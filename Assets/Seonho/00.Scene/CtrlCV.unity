@@ -7670,7 +7670,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13d86deeb2e01464ca283e3c99563f14, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.RaycastWallDecoration2D
-  image: {fileID: 2800000, guid: d4688a1dc0375a145b22a89448f57530, type: 3}
+  image: {fileID: 2800000, guid: 1ca178dec6a00c643ac54a76b500cf5a, type: 3}
   width: 0.82
   height: 0.5
   elevation: 0.3
