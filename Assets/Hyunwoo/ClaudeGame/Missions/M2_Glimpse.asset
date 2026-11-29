@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47043c2ce84747718818ec9df05bc496, type: 3}
+  m_Name: M2_Glimpse
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Mission.StoryMissionSO
+  saveId: m2-glimpse
+  missionTitle: "\uBA85\uB839 3"
+  objectives:
+  - description: "\uC11C\uAD00 \uAC04\uD638\uC0AC\uC2E4 \uBC30\uC804 \uC2A4\uC704\uCE58"
+    eventType: 3
+    targetId: MonsterSequenceFinished
+    requiredCount: 1
+  nextMission: {fileID: 11400000, guid: 5e0dd0ce1b3841144b4ea812aede236c, type: 2}
+  monsterActions:
+  - type: 0
+    pointName: Glimpse A
+    speed: 3
+    seconds: 0.5
+  - type: 2
+    pointName: 
+    speed: 3
+    seconds: 1.1
+  - type: 1
+    pointName: Glimpse B
+    speed: 1.4
+    seconds: 0.5
+  - type: 2
+    pointName: 
+    speed: 3
+    seconds: 0.35
+  - type: 1
+    pointName: Glimpse C
+    speed: 1.6
+    seconds: 0.5
+  - type: 3
+    pointName: 
+    speed: 3
+    seconds: 0.5

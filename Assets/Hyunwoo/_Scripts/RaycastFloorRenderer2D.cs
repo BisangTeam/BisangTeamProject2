@@ -5,7 +5,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
     public static class RaycastFloorRenderer2D
     {
         public static void Draw(RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting,
-            Texture2D floorTexture, Texture2D ceilingTexture, float surfaceTileSize)
+            Texture2D floorTexture, Texture2D ceilingTexture, float surfaceTileSize, RaycastSurfaceMap floorMap = null)
         {
             resources.Clear();
 
@@ -13,6 +13,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
             Color32[] ceilingPixels = resources.GetTexturePixels(ceilingTexture);
 
             float tileSize = Mathf.Max(0.01f, surfaceTileSize);
+            bool tiledFloor = floorMap != null && !floorMap.IsEmpty;
 
             Vector2 leftRay = view.Forward - view.Right * view.HalfPlaneWidth;
             Vector2 rayStep = view.Right * (2f * view.HalfPlaneWidth / view.Width);
@@ -31,12 +32,24 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 float depthSquared = depth * depth;
                 float maxDistanceSquared = view.MaxDistance * view.MaxDistance;
 
+                // 거리 어둠 너머의 줄은 어차피 검은색이다. 깊이만 기록하고 텍스처·조명 계산은 건너뛴다.
+                if (brightness <= 0f)
+                {
+                    int rowStart = y * view.Width;
+                    for (int x = 0; x < view.Width; x++) resources.Depths[rowStart + x] = depth;
+                    continue;
+                }
+
+                float place = 1f;
                 for (int x = 0; x < view.Width; x++, ray += rayStep)
                 {
-                    if (depthSquared * ray.sqrMagnitude > maxDistanceSquared) 
+                    if (depthSquared * ray.sqrMagnitude > maxDistanceSquared)
                         continue;
 
-                    DrawPixel(resources, view, lighting, source, colors, ray, tileSize, depth, brightness, x, y);
+                    // 조명은 두 픽셀마다 한 번 계산해 옆 픽셀과 나눠 쓴다.
+                    if ((x & 1) == 0) place = lighting.PlaceBrightness(view.Origin + ray * depth);
+                    DrawPixel(resources, view, source, colors, ray, tileSize, depth, brightness * place, x, y,
+                        isFloor && tiledFloor ? floorMap : null);
                 }
             }
         }   
@@ -59,17 +72,23 @@ namespace Hyunwoo.Raycasting2D.Scripts
             return true;
         }
 
-        private static void DrawPixel(RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting, Texture2D source, Color32[] colors,
-            Vector2 ray, float tileSize, float depth, float brightness, int x, int y)
+        private static void DrawPixel(RaycastRenderResources resources, RaycastView2D view, Texture2D source, Color32[] colors,
+            Vector2 ray, float tileSize, float depth, float brightness, int x, int y, RaycastSurfaceMap floorMap = null)
         {
             int index = y * view.Width + x;
             resources.Depths[index] = depth;
 
             Vector2 worldPoint = view.Origin + ray * depth;
+            // 바닥 타일맵에 칸별 텍스처가 정해져 있으면 그 텍스처를 쓴다.
+            if (floorMap != null && floorMap.TryGet(worldPoint, out Texture2D tileTexture, out Color32[] tilePixels))
+            {
+                source = tileTexture;
+                colors = tilePixels;
+            }
 
             Color32 color = colors != null ? GetTextureColor(worldPoint, tileSize, source, colors) : new Color32(0, 0, 0, 255);
 
-            resources.Pixels[index] = RaycastLighting2D.Shade(color, brightness * lighting.PlaceBrightness(worldPoint));
+            resources.Pixels[index] = RaycastLighting2D.Shade(color, brightness);
         }
 
         private static Color32 GetTextureColor(Vector2 worldPoint, float tileSize, Texture2D source, Color32[] colors)
