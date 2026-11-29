@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: R07_ResearchLog
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "\uC5F0\uAD6C \uC77C\uC9C0 p.37"
+  <Writing>k__BackingField: "10/21  07, 12 \uB3D9\uC2DC \uCE21\uC815.\n  07  \uC6B0\uC138
+    \uAE30\uAD00 \uB208. \uC554\uC21C\uC751 2.8\uCD08. \uC18C\uB4F1 \uBCF5\uB3C4
+    \uB05D \uD45C\uC2DD \uD310\uB3C5.\n  12  \uC6B0\uC138 \uAE30\uAD00 \uC2EC\uC7A5.
+    \uBD84\uBC30 \uD559\uC2B5 \uC18D\uB3C4 \uCD5C\uC0C1\uC704.\n  \uB458 \uB2E4 \uC678\uBD80
+    \uC2E0\uD638 \uC800\uD56D \uC788\uC74C. 07\uC774 \uB354 \uAC15\uD568.\n\n10/24 
+    \uC800\uD56D \uAC1C\uCCB4\uB294 \uCD9C\uB825 \uC0C1\uD55C\uC744 \uB0AE\uCDB0
+    \uAD00\uB9AC\uD558\uB77C\uB294 \uC9C0\uC2DC.\n  (\uC0C1\uD55C\uC744 \uD480\uBA74
+    \uC2E0\uD638\uB3C4 \uC798 \uB4E3\uC9C0\uB9CC \uC800\uD56D\uB3C4 \uCEE4\uC9C4\uB2E4.
+    \uB458 \uB2E4.)\n\n10/29  \uAD6D\uBC29 \uCABD \uCC38\uAD00 2\uBA85. 12\uC758
+    \uBD84\uBC30 \uC2DC\uC5F0\uC5D0 \uB9CC\uC871.\n  07\uC740 \uC2DC\uC5F0 \uC81C\uC678.
+    \uCC38\uAD00\uC778\uC774 07\uC744 \"\uBD88\uB7C9\uD488\"\uC774\uB77C\uACE0 \uD568.\n 
+    07\uC774 \uC720\uB9AC \uB108\uBA38\uB85C \uADF8 \uC0AC\uB78C\uC744 \uB05D\uAE4C\uC9C0
+    \uBD24\uB2E4."
+  <Paper>k__BackingField: {fileID: -799421908166319183, guid: f0373b440a501a34a8f78bb237895c05, type: 3}
+  <Image>k__BackingField: []
+  links:
+  - term: "\uBD84\uBC30 \uD559\uC2B5 \uC18D\uB3C4 \uCD5C\uC0C1\uC704"
+    gloss: "\uD608\uB958\uB97C \uC62E\uAE30\uB294 \uBC95\uC744 \uBE68\uB9AC \uC775\uD78C\uB2E4."
+    related: {fileID: 11400000, guid: 31b7357afa55b8d49895a90caae33c8b, type: 2}
+    excerpt: "\uD608\uB958 \uC7AC\uBD84\uBC30 \uBC18\uC751 \uC591\uD638. \uB2E4\uB9AC,
+      \uB208 \uC21C\uC73C\uB85C \uBE60\uB984."
+  - term: "\uC678\uBD80 \uC2E0\uD638 \uC800\uD56D"
+    gloss: "\uC6D0\uACA9 \uC2E0\uD638\uB97C \uB530\uB974\uC9C0 \uC54A\uC73C\uB824\uB294
+      \uBC18\uC751."
+    related: {fileID: 11400000, guid: c175af493793fd246ac36e833341ba22, type: 2}
+    excerpt: "\uAC00\uB3D9 \uC989\uC2DC \uC218\uC2E0\uC18C\uAC00 \uC81C\uC5B4\uAD8C\uC744
+      \uAC00\uC9C4\uB2E4."
+  - term: "\uAD6D\uBC29 \uCABD \uCC38\uAD00"
+    gloss: "\uAD00\uB828 \uAE30\uB85D\uC744 \uC544\uC9C1 \uC77D\uC9C0 \uC54A\uC558\uB2E4."
+    related: {fileID: 11400000, guid: c175af493793fd246ac36e833341ba22, type: 2}
+    excerpt: "\uC1A1\uCD9C \uAD00\uC81C\uC2E4 \u2192 \uC678\uBD80 \uB3D9\uAE30 \uD68C\uC120
+      \u2192 \uAD6D\uBC29 \uC218\uC2E0\uC18C"
+  - term: "\uBD88\uB7C9\uD488"
+    gloss: "\uAD00\uB828 \uAE30\uB85D\uC744 \uC544\uC9C1 \uC77D\uC9C0 \uC54A\uC558\uB2E4."
+    related: {fileID: 11400000, guid: dd05fc82066bd17479bcc872f9088ebb, type: 2}
+    excerpt: "\uC5BC\uAD74\uB9CC \uBCF4\uACE0 \uAC00\uACA0\uC2B5\uB2C8\uB2E4."
