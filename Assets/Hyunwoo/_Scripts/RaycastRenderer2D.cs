@@ -43,7 +43,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
         [SerializeField, Range(0.01f, 0.3f)]
         private float peekSlitWidth = 0.08f;
-
+        
         private float _activeFieldOfView;
         private float _verticalViewOffset;
         
@@ -64,6 +64,9 @@ namespace Hyunwoo.Raycasting2D.Scripts
         private readonly RaycastRenderResources _resources = new();
         private readonly RaycastWallRenderer2D _walls = new();
         private readonly RaycastObjectRenderer2D _objects = new();
+        
+        private readonly RaycastBoxRenderer2D _boxes = new(); 
+
 
         private void Awake()
         {
@@ -91,6 +94,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
             RaycastFloorRenderer2D.Draw(_resources, view, lighting, floorTexture, ceilingTexture, surfaceTileSize);
             _walls.Draw(_resources, view, lighting, wallMask, wallTilemap, defaultWallTexture, _peekingDoor, peekSlitWidth);
+            _boxes.Draw(_resources, view, lighting);
             _objects.Draw(_resources, view, lighting);
             _resources.Present();
         }
