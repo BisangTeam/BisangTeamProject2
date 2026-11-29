@@ -50,16 +50,18 @@ public class institution : MonoBehaviour
             if (!viscera.ConnectedToHeart)
             {
                 _nowLine = null;
-                line.Retract(false);
+                line.Retract();
                 return;
             }
             _pulse = line.GetComponent<BloodPulse>();
-            if (_pulse != null) viscera.BloodSupplied += _pulse.Play;
+            if (_pulse != null) viscera.BloodSupplied += PlayBloodPulse;
         }
         _nowLine = line;
         line.AttachTo(insManager.Instance.GetBloodPoint(camera, _pos));
         _isCon = true;
     }
+
+    private void PlayBloodPulse() => _pulse.Play(viscera);
 
     public void RestoreConnection() => BeginConnection(Camera.main, animate: false);
 
@@ -95,10 +97,10 @@ public class institution : MonoBehaviour
         if (!HasVessel) return;
         if (_isCon && viscera != null)
         {
-            if (_pulse != null) viscera.BloodSupplied -= _pulse.Play;
+            if (_pulse != null) viscera.BloodSupplied -= PlayBloodPulse;
             viscera.DisConnectionBlood();
         }
-        if (_nowLine != null && _nowLine.isActiveAndEnabled) _nowLine.Retract(true);
+        if (_nowLine != null && _nowLine.isActiveAndEnabled) _nowLine.Retract();
         _isCon = false;
         _nowLine = null;
         _pulse = null;
