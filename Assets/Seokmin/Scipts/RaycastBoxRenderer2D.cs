@@ -10,7 +10,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
     {
         public void Draw(RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting)
         {
-            float eye = view.WallHeight * 0.5f;
+            // 벽·빌보드와 같은 눈높이(심장 박동 흔들림 포함)를 쓴다.
+            float eye = view.EyeHeight;
 
             foreach (RaycastBox2D box in RaycastBox2D.Active)
             {
@@ -118,7 +119,9 @@ namespace Hyunwoo.Raycasting2D.Scripts
             }
 
             Vector2 normal = (isXFace ? axisX : axisY) * sign;
-            float brightness = lighting.WallShade(normal, depth);
+            // 벽처럼 주변 조명(RaycastLight2D)과 장소의 기본 밝기를 곱한다.
+            Vector2 worldHit = (Vector2)box.transform.position + axisX * hitX + axisY * hitY;
+            float brightness = lighting.WallShade(normal, depth) * lighting.PlaceBrightness(worldHit);
 
             float scale = view.PixelLength / depth;
             float bottom = view.Horizon + (box.Elevation - eye) * scale;
@@ -183,7 +186,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
                     int textureY = Mathf.Min((int)(v * texture.height), texture.height - 1);
                     color = pixels[textureY * texture.width + textureX];
                 }
-                DrawPixel(resources, index, color, lighting.DistanceShade(depth), depth);
+                Vector2 worldPoint = (Vector2)box.transform.position + (Vector2)box.transform.right * localX + (Vector2)box.transform.up * localY;
+                DrawPixel(resources, index, color, lighting.DistanceShade(depth) * lighting.PlaceBrightness(worldPoint), depth);
             }
         }
 

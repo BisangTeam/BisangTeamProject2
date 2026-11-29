@@ -30,6 +30,10 @@ namespace Hyunwoo.Raycasting2D.Scripts
         [SerializeField] private Texture2D ceilingTexture;
         [SerializeField, Min(0.01f)] private float surfaceTileSize = 1f;
 
+        [Tooltip("비워 두면 모든 바닥에 Floor Texture를 쓴다. 지정하면 이 타일맵의 타일별 텍스처를 쓴다.")]
+        [SerializeField] private Tilemap floorTilemap;
+        [SerializeField] private WallTexture[] floorTextures;
+
         [Header("Settings")]
         [SerializeField, Range(10f, 150f)] private float fieldOfView = 80f;
         [SerializeField, Min(0.01f)] private float wallHeight = 1f;
@@ -56,6 +60,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
         [Header("Corridor Lighting")]
         [SerializeField, Range(0f, 1f)] private float ambientBrightness = 1f;
+        public float AmbientBrightness { get => ambientBrightness; set => ambientBrightness = Mathf.Clamp01(value); }
         [SerializeField] private LowBloodPulse lowBloodPulse;
         private readonly List<RaycastLight2D.Sample> _lights = new();
 
@@ -66,11 +71,13 @@ namespace Hyunwoo.Raycasting2D.Scripts
         private readonly RaycastObjectRenderer2D _objects = new();
         
         private readonly RaycastBoxRenderer2D _boxes = new(); 
+        private readonly RaycastSurfaceMap _floorMap = new();
 
 
         private void Awake()
         {
             _walls.SetTileTextures(wallTextures);
+            _floorMap.Build(floorTilemap, floorTextures);
             _resources.Resize(rawImage, ScreenWidth);
 
             _activeFieldOfView = fieldOfView;
@@ -92,7 +99,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
             var lighting = new RaycastLighting2D(ShadowStrength, shadowStartDistance,
                 shadowEndDistance, sideWallBrightness, ambientBrightness, _lights);
 
-            RaycastFloorRenderer2D.Draw(_resources, view, lighting, floorTexture, ceilingTexture, surfaceTileSize);
+            _floorMap.Resolve(_resources);
+            RaycastFloorRenderer2D.Draw(_resources, view, lighting, floorTexture, ceilingTexture, surfaceTileSize, _floorMap);
             _walls.Draw(_resources, view, lighting, wallMask, wallTilemap, defaultWallTexture, _peekingDoor, peekSlitWidth);
             _boxes.Draw(_resources, view, lighting);
             _objects.Draw(_resources, view, lighting);
