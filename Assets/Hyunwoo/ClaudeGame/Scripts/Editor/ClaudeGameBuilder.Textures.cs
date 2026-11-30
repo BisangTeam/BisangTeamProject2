@@ -8,10 +8,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     {
         internal static readonly List<(string path, bool repeat)> PendingTextures = new();
 
-        private const string TexRoot = "Assets/Hyunwoo/ClaudeGame/Textures/";
-        private const string PropDir = TexRoot + "Props/";
-        private const string SurfaceDir = TexRoot + "Surfaces/";
-        private const string MonsterDir = TexRoot + "Monster/";
+        internal const string TexRoot = "Assets/Hyunwoo/ClaudeGame/Textures/";
+        internal const string PropDir = TexRoot + "Props/";
+        internal const string SurfaceDir = TexRoot + "Surfaces/";
+        internal const string MonsterDir = TexRoot + "Monster/";
 
         private static readonly Color32 PaintTeal = new(86, 104, 100, 255);
         private static readonly Color32 PaintLight = new(122, 140, 134, 255);
@@ -29,7 +29,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private static readonly Color32 LedGreen = new(111, 211, 154, 255);
         private static readonly Color32 AmberLamp = new(217, 164, 65, 255);
 
-        private static void BuildTextures()
+        internal static void BuildTextures()
         {
             PendingTextures.Clear();
             Lockers();
@@ -852,7 +852,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         #endregion
 
-        private static void ImportPending()
+        internal static void ImportPending()
         {
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             foreach (var (path, repeat) in PendingTextures)

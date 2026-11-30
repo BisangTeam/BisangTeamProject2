@@ -23,7 +23,23 @@ namespace Hyunwoo.Raycasting2D.Scripts
         Curtain,
         FloorDecal,
         Paper,
-        Pipe
+        Pipe,
+        Generator,
+        Drum,
+        JerryCan,
+        MorgueBank,
+        Tray,
+        OperatingTable,
+        Sink,
+        Wheelchair,
+        Vending,
+        ValveWheel,
+        WallSafe,
+        BodyBag,
+        CctvDesk,
+        Bench,
+        Stretcher,
+        BigCrate
     }
 
     // RaycastBedBuilder2D와 같은 방식으로 병원 소품을 RaycastBox2D 여러 개로 조립한다.
@@ -92,6 +108,22 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 RaycastPropKind.FloorDecal => BuildFlat(0.002f, 0.003f),
                 RaycastPropKind.Paper => BuildFlat(elevation, 0.004f),
                 RaycastPropKind.Pipe => BuildPipe(),
+                RaycastPropKind.Generator => BuildGenerator(),
+                RaycastPropKind.Drum => BuildDrum(),
+                RaycastPropKind.JerryCan => BuildJerryCan(),
+                RaycastPropKind.MorgueBank => BuildMorgueBank(),
+                RaycastPropKind.Tray => BuildTray(),
+                RaycastPropKind.OperatingTable => BuildOperatingTable(),
+                RaycastPropKind.Sink => BuildSink(),
+                RaycastPropKind.Wheelchair => BuildWheelchair(),
+                RaycastPropKind.Vending => BuildVending(),
+                RaycastPropKind.ValveWheel => BuildValveWheel(),
+                RaycastPropKind.WallSafe => BuildWallSafe(),
+                RaycastPropKind.BodyBag => BuildBodyBag(),
+                RaycastPropKind.CctvDesk => BuildCctvDesk(),
+                RaycastPropKind.Bench => BuildBench(),
+                RaycastPropKind.Stretcher => BuildStretcher(),
+                RaycastPropKind.BigCrate => BuildBigCrate(),
                 _ => Vector2.zero
             };
 
@@ -257,6 +289,151 @@ namespace Hyunwoo.Raycasting2D.Scripts
         {
             Part("Box_Pipe", 0f, 0f, 0.16f, 0.16f, 0f, 2.7f, _dark, T("pipe"), T("pipe"), T("pipe"), T("metal_dark"));
             return new Vector2(0.18f, 0.18f);
+        }
+
+        // 비상 발전기: 받침 위에 엔진, 옆에 라디에이터, 앞에 계기판, 천장으로 배기관
+        private Vector2 BuildGenerator()
+        {
+            Color32 green = new(78, 96, 72, 255);
+            Part("Box_Skid", 0f, 0f, 2.0f, 0.96f, 0f, 0.12f, _dark, T("metal_dark"), T("metal_dark"), T("metal_dark"), T("metal_dark"));
+            Part("Box_Engine", -0.25f, -0.04f, 1.25f, 0.78f, 0.12f, 0.92f, green, T("gen_engine"), T("gen_engine"), T("gen_engine_end"), T("gen_top"));
+            Part("Box_Radiator", 0.72f, -0.04f, 0.42f, 0.84f, 0.12f, 1.08f, green, T("gen_radiator"), T("gen_engine_end"), T("gen_radiator_side"), T("gen_top"));
+            Part("Box_Panel", -0.3f, 0.4f, 0.56f, 0.1f, 0.62f, 0.46f, _dark, T("gen_panel_0"), T("metal_dark"), T("metal_dark"), T("metal_dark"));
+            Part("Box_Tank", -0.25f, -0.38f, 1.1f, 0.18f, 0.12f, 0.5f, _metal, T("gen_tank"), T("gen_tank"), T("metal_dark"), T("metal_top"));
+            Part("Box_Exhaust", -0.55f, -0.28f, 0.12f, 0.12f, 1.04f, 1.66f, _dark, T("pipe"), T("pipe"), T("pipe"), T("metal_dark"));
+            return new Vector2(2.0f, 0.96f);
+        }
+
+        private Vector2 BuildDrum()
+        {
+            Part("Box_Drum", 0f, 0f, 0.58f, 0.58f, 0f, 0.88f, _metal, T("drum_side"), T("drum_side"), T("drum_side"), T("drum_top"));
+            Part("Box_Pump", 0.1f, 0f, 0.07f, 0.07f, 0.88f, 0.42f, _dark, T("metal_dark"), T("metal_dark"), T("metal_dark"), T("metal_dark"));
+            Part("Box_Handle", 0.1f, 0f, 0.26f, 0.05f, 1.26f, 0.04f, new Color32(150, 40, 34, 255), T("lever"), T("lever"), T("lever"), T("lever"));
+            return new Vector2(0.6f, 0.6f);
+        }
+
+        private Vector2 BuildJerryCan()
+        {
+            Part("Box_Can", 0f, 0f, 0.36f, 0.17f, 0f, 0.46f, new Color32(150, 40, 34, 255), T("can_front"), T("can_front"), T("can_side"), T("can_top"));
+            Part("Box_Spout", -0.11f, 0f, 0.06f, 0.06f, 0.46f, 0.05f, _dark, T("metal_dark"), T("metal_dark"), T("metal_dark"), T("metal_dark"));
+            return Vector2.zero;
+        }
+
+        // 영안실 냉장고: 벽에 붙은 스테인리스 문 여섯 칸. 서랍은 Tray로 따로 만든다.
+        private Vector2 BuildMorgueBank()
+        {
+            Part("Box_Body", 0f, 0f, 2.4f, 0.8f, 0f, 1.95f, _metal, T("morgue_front"), T("morgue_side"), T("morgue_side"), T("metal_top"));
+            Part("Box_Base", 0f, 0.02f, 2.36f, 0.78f, 0f, 0.1f, _dark, T("metal_dark"), T("metal_dark"), T("metal_dark"), T("metal_dark"));
+            return new Vector2(2.4f, 0.8f);
+        }
+
+        // 냉장고 서랍 받침과 시신 가방. 앞(+up)이 문 쪽이다.
+        private Vector2 BuildTray()
+        {
+            // custom = 번호가 적힌 문짝, size.x <= 0 이면 빈 서랍
+            float bottom = elevation;
+            Texture2D door = custom != null ? custom : T("morgue_door_1");
+            Part("Box_Tray", 0f, 0f, 0.6f, 1.9f, bottom, 0.04f, _metal, T("metal_top"), T("metal_top"), T("metal_top"), T("metal_top"));
+            Part("Box_Face", 0f, 0.93f, 0.66f, 0.05f, Mathf.Max(0f, bottom - 0.12f), 0.78f, _metal, door, door, T("metal_top"), T("metal_top"));
+            if (size.x > 0f)
+                Part("Box_Bag", 0f, -0.05f, 0.46f, 1.6f, bottom + 0.04f, 0.2f, new Color32(26, 28, 30, 255), T("bag_side"), T("bag_side"), T("bag_side"), T("bag_top"));
+            return Vector2.zero;
+        }
+
+        private Vector2 BuildOperatingTable()
+        {
+            Part("Box_Foot", 0f, 0.1f, 0.62f, 0.9f, 0f, 0.06f, _dark, T("metal_dark"), T("metal_dark"), T("metal_dark"), T("metal_dark"));
+            Part("Box_Column", 0f, 0.1f, 0.22f, 0.32f, 0.06f, 0.74f, _metal, T("optable_base"), T("optable_base"), T("optable_base"), T("metal_top"));
+            Part("Box_Top", 0f, 0f, 0.56f, 2.0f, 0.8f, 0.1f, new Color32(64, 92, 92, 255), T("optable_side"), T("optable_side"), T("optable_side"), T("optable_pad"));
+            Part("Box_Strap", 0f, 0.35f, 0.6f, 0.08f, 0.9f, 0.02f, _dark, T("metal_dark"), T("metal_dark"), T("metal_dark"), T("strap"));
+            Part("Box_Strap2", 0f, -0.45f, 0.6f, 0.08f, 0.9f, 0.02f, _dark, T("metal_dark"), T("metal_dark"), T("metal_dark"), T("strap"));
+            return new Vector2(0.6f, 2.0f);
+        }
+
+        private Vector2 BuildSink()
+        {
+            Part("Box_Basin", 0f, 0f, 0.56f, 0.44f, 0.72f, 0.2f, _paper, T("sink_front"), T("sink_front"), T("sink_front"), T("sink_top"));
+            Part("Box_Pedestal", 0f, -0.08f, 0.18f, 0.2f, 0f, 0.72f, _paper, T("sink_front"), T("sink_front"), T("sink_front"), T("sink_front"));
+            Part("Box_Tap", 0f, -0.18f, 0.05f, 0.1f, 0.92f, 0.12f, _metal, T("metal_top"), T("metal_top"), T("metal_top"), T("metal_top"));
+            Part("Box_Mirror", 0f, -0.215f, 0.5f, 0.01f, 1.15f, 0.6f, _metal, T("mirror"), T("mirror"), T("metal_top"), T("metal_top"));
+            return new Vector2(0.56f, 0.44f);
+        }
+
+        private Vector2 BuildWheelchair()
+        {
+            Part("Box_Seat", 0f, 0f, 0.46f, 0.44f, 0.46f, 0.05f, _dark, T("chair_seat"), T("chair_seat"), T("chair_seat"), T("chair_seat"));
+            Part("Box_Back", 0f, -0.22f, 0.46f, 0.04f, 0.5f, 0.46f, _dark, T("chair_back"), T("chair_back"), T("metal_dark"), T("metal_dark"));
+            Part("Box_WheelL", -0.27f, -0.05f, 0.04f, 0.6f, 0.04f, 0.6f, _dark, T("wheel"), T("wheel"), T("wheel"), T("metal_dark"));
+            Part("Box_WheelR", 0.27f, -0.05f, 0.04f, 0.6f, 0.04f, 0.6f, _dark, T("wheel"), T("wheel"), T("wheel"), T("metal_dark"));
+            Part("Box_Foot", 0f, 0.28f, 0.36f, 0.12f, 0.1f, 0.03f, _metal, T("metal_top"), T("metal_top"), T("metal_top"), T("metal_top"));
+            return new Vector2(0.62f, 0.7f);
+        }
+
+        private Vector2 BuildVending()
+        {
+            Part("Box_Body", 0f, 0f, 0.92f, 0.8f, 0f, 1.85f, new Color32(150, 40, 34, 255), T("vending_front"), T("vending_side"), T("vending_side"), T("metal_dark"));
+            return new Vector2(0.92f, 0.8f);
+        }
+
+        // 벽을 타고 내려온 배관에 달린 밸브 손잡이
+        private Vector2 BuildValveWheel()
+        {
+            Part("Box_Pipe", 0f, -0.12f, 0.14f, 0.14f, 0f, 2.7f, _dark, T("pipe"), T("pipe"), T("pipe"), T("metal_dark"));
+            Part("Box_Body", 0f, -0.04f, 0.22f, 0.16f, 0.92f, 0.22f, _dark, T("metal_dark"), T("metal_dark"), T("metal_dark"), T("metal_dark"));
+            Part("Box_Wheel", 0f, 0.07f, 0.46f, 0.04f, 0.8f, 0.46f, new Color32(150, 40, 34, 255), T("valve_0"), T("valve_0"), T("lever"), T("lever"));
+            return new Vector2(0.2f, 0.2f);
+        }
+
+        private Vector2 BuildWallSafe()
+        {
+            // 문짝(Box_Door)을 치우면 몸통 앞면의 어두운 속이 보인다.
+            Part("Box_Safe", 0f, 0f, 0.52f, 0.36f, 0.82f, 0.56f, _dark, T("safe_inside"), T("safe_side"), T("safe_side"), T("safe_side"));
+            Part("Box_Door", 0f, 0.185f, 0.46f, 0.03f, 0.85f, 0.5f, _dark, T("safe_front"), T("safe_side"), T("safe_side"), T("safe_side"));
+            return Vector2.zero;
+        }
+
+        private Vector2 BuildBodyBag()
+        {
+            Part("Box_Bag", 0f, 0f, 0.52f, 1.78f, elevation, 0.22f, new Color32(26, 28, 30, 255), T("bag_side"), T("bag_side"), T("bag_side"), T("bag_top"));
+            return Vector2.zero;
+        }
+
+        private Vector2 BuildCctvDesk()
+        {
+            Part("Box_Top", 0f, 0f, 2.2f, 0.7f, 0.72f, 0.04f, _tile, T("desk_edge"), T("desk_edge"), T("desk_edge"), T("desk_top"));
+            Part("Box_Under", 0f, -0.05f, 2.1f, 0.6f, 0f, 0.72f, _metal, T("desk_drawers"), T("desk_side"), T("desk_side"), T("desk_side"));
+            Part("Box_Screens", 0f, -0.18f, 2.0f, 0.3f, 0.76f, 0.5f, _dark, T("cctv_off"), T("metal_dark"), T("metal_dark"), T("metal_dark"));
+            Part("Box_Keys", 0.3f, 0.12f, 0.48f, 0.18f, 0.76f, 0.03f, _dark, T("metal_dark"), T("metal_dark"), T("metal_dark"), T("keyboard"));
+            return new Vector2(2.2f, 0.7f);
+        }
+
+        private Vector2 BuildBench()
+        {
+            Part("Box_Seat", 0f, 0f, 1.6f, 0.42f, 0.42f, 0.05f, _tile, T("bench_seat"), T("bench_seat"), T("bench_seat"), T("bench_seat"));
+            Part("Box_LegL", -0.7f, 0f, 0.05f, 0.38f, 0f, 0.42f, _dark, T("metal_dark"), T("metal_dark"), T("metal_dark"), T("metal_dark"));
+            Part("Box_LegR", 0.7f, 0f, 0.05f, 0.38f, 0f, 0.42f, _dark, T("metal_dark"), T("metal_dark"), T("metal_dark"), T("metal_dark"));
+            return new Vector2(1.6f, 0.44f);
+        }
+
+        // 몸만 빠져나간 들것. 끈이 풀려 있다.
+        private Vector2 BuildStretcher()
+        {
+            Part("Box_Frame", 0f, 0f, 0.62f, 1.95f, 0.58f, 0.05f, _dark, T("metal_dark"), T("metal_dark"), T("metal_dark"), T("metal_dark"));
+            Part("Box_Pad", 0f, 0f, 0.58f, 1.85f, 0.63f, 0.06f, _paper, T("sheet_side"), T("sheet_side"), T("sheet_side"), T("stretcher_top"));
+            for (int i = 0; i < 4; i++)
+            {
+                float x = i % 2 == 0 ? -0.26f : 0.26f;
+                float y = i < 2 ? -0.85f : 0.85f;
+                Part("Box_Leg" + i, x, y, 0.04f, 0.04f, 0f, 0.58f, _metal, T("metal_top"), T("metal_top"), T("metal_top"), T("metal_top"));
+            }
+            return new Vector2(0.66f, 2.0f);
+        }
+
+        private Vector2 BuildBigCrate()
+        {
+            Texture2D face = custom != null ? custom : T("crate");
+            Part("Box_Crate", 0f, 0f, 1.2f, 0.9f, 0f, 0.92f, _tile, face, T("crate"), T("crate_side"), T("crate_top"));
+            return new Vector2(1.22f, 0.92f);
         }
 
         #endregion

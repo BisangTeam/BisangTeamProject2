@@ -1,0 +1,67 @@
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace Hyunwoo.ClaudeGame
+{
+    // 조건이 맞아야 쓸 수 있는 장치: 제어반, 카드 리더, 설비 콘솔, 빗장 같은 것.
+    // 전원, 소지품, 진행 표시를 확인하고 모자라면 이유를 짧게 알려 준다.
+    public sealed class UseSpot : FacingInteractable
+    {
+        [SerializeField] private KeyRing keyRing;
+        [SerializeField] private bool needsPower;
+        [SerializeField] private string noPowerMessage = "전원이 들어오지 않는다.";
+        [SerializeField] private string requiredItem;
+        [SerializeField] private string missingItemMessage = "뭔가 꽂을 자리가 있다.";
+        [SerializeField] private bool consumeItem;
+        [SerializeField] private string[] requiredFlags;
+        [SerializeField] private int[] requiredCounts;
+        [SerializeField] private string missingFlagMessage = "아직은 아무 반응이 없다.";
+        [Tooltip("쓰고 나면 올릴 진행 표시")]
+        [SerializeField] private string doneFlag;
+        [SerializeField] private bool oneShot = true;
+        [SerializeField] private string doneMessage;
+        [SerializeField, Min(0f)] private float noise = 2f;
+        [SerializeField] private UnityEvent onUsed = new();
+
+        private bool _used;
+        private float _nextRefusal;
+
+        public bool Used => _used;
+        public override bool CanInteract => base.CanInteract && !(oneShot && _used);
+
+        public override void Interact(PlayerInteractor interactor)
+        {
+            if (oneShot && _used) return;
+            string refusal = Refusal();
+            if (refusal != null)
+            {
+                if (Time.time < _nextRefusal) return;
+                _nextRefusal = Time.time + 0.6f;
+                if (HudOverlay.Instance != null) HudOverlay.Instance.Toast(refusal, 3.2f);
+                if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Buzz, transform.position, 0.5f);
+                return;
+            }
+
+            _used = true;
+            if (consumeItem && !string.IsNullOrEmpty(requiredItem)) keyRing.Take(requiredItem);
+            StoryFlags.Raise(doneFlag);
+            NoiseBus.Emit(transform.position, noise);
+            if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Clunk, transform.position, 0.8f);
+            if (!string.IsNullOrEmpty(doneMessage) && HudOverlay.Instance != null) HudOverlay.Instance.Toast(doneMessage, 3f);
+            onUsed.Invoke();
+        }
+
+        private string Refusal()
+        {
+            if (needsPower && (StoryDirectorBase.Current == null || !StoryDirectorBase.Current.PowerOn)) return noPowerMessage;
+            if (!string.IsNullOrEmpty(requiredItem) && (keyRing == null || !keyRing.Has(requiredItem))) return missingItemMessage;
+            if (requiredFlags != null)
+                for (int i = 0; i < requiredFlags.Length; i++)
+                {
+                    int need = requiredCounts != null && i < requiredCounts.Length ? Mathf.Max(1, requiredCounts[i]) : 1;
+                    if (StoryFlags.Count(requiredFlags[i]) < need) return missingFlagMessage;
+                }
+            return null;
+        }
+    }
+}

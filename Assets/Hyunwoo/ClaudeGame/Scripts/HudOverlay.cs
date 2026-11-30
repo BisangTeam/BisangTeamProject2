@@ -29,6 +29,14 @@ namespace Hyunwoo.ClaudeGame
         private CanvasGroup _objectiveGroup;
         private TextMeshProUGUI _hint;
         private CanvasGroup _hintGroup;
+        private TextMeshProUGUI _status;
+        private CanvasGroup _statusGroup;
+        private TextMeshProUGUI _panelTitle;
+        private TextMeshProUGUI _panelBody;
+        private CanvasGroup _panelGroup;
+        private TextMeshProUGUI _area;
+        private CanvasGroup _areaGroup;
+        private float _areaUntil;
 
         private Image _fade;
         private Image _flash;
@@ -42,12 +50,14 @@ namespace Hyunwoo.ClaudeGame
         private MissionManager _missions;
         private GameObject _screenLayer;
 
+        public static HudOverlay Instance { get; private set; }
         public bool FadeBusy { get; private set; }
         // 엔딩처럼 조작이 끝난 장면에서는 안내와 명령을 숨긴다.
         public bool Suppressed { get; set; }
 
         private void Awake()
         {
+            Instance = this;
             BuildMapLayer();
             BuildScreenLayer();
         }
@@ -62,6 +72,7 @@ namespace Hyunwoo.ClaudeGame
 
         private void OnDestroy()
         {
+            if (Instance == this) Instance = null;
             if (_missions != null) _missions.MissionChanged -= ShowMission;
             if (_screenLayer != null) Destroy(_screenLayer);
         }
@@ -87,6 +98,32 @@ namespace Hyunwoo.ClaudeGame
             _objectiveTitle.text = title;
             _objectiveBody.text = body;
             _objectiveShownAt = Time.unscaledTime;
+        }
+
+        // 목표 진행 수만 바뀌었을 때 다시 그린다. MissionManager는 수가 바뀔 때 이벤트를 내지 않는다.
+        public void RefreshObjective()
+        {
+            if (_missions != null) ShowMission(_missions.GetcurrentMission());
+        }
+
+        // 오른쪽 위 한 줄: 소지품과 발전기 연료
+        public void SetStatus(string text) => _status.text = text;
+
+        // 번호 자물쇠 같은 작은 창
+        public void ShowPanel(string title, string body)
+        {
+            _panelTitle.text = title;
+            _panelBody.text = body;
+            _panelGroup.alpha = 1f;
+        }
+
+        public void HidePanel() => _panelGroup.alpha = 0f;
+
+        // 처음 들어간 구역 이름
+        public void AreaTitle(string text)
+        {
+            _area.text = text;
+            _areaUntil = Time.unscaledTime + 2.6f;
         }
 
         public void HideObjective()
@@ -173,7 +210,28 @@ namespace Hyunwoo.ClaudeGame
                 HideObjective();
                 return;
             }
-            ShowObjective(mission.missionTitle, mission.objectives[0].description);
+            if (mission.objectives.Count == 1)
+            {
+                ShowObjective(mission.missionTitle, mission.objectives[0].description);
+                return;
+            }
+
+            // 목표가 여럿이면 한 줄씩. 끝난 것은 흐리게 긋는다.
+            var body = new System.Text.StringBuilder();
+            for (int i = 0; i < mission.objectives.Count; i++)
+            {
+                MissionObjective objective = mission.objectives[i];
+                int count = _missions != null ? _missions.GetCurrentCount(i) : 0;
+                bool done = count >= objective.requiredCount;
+                if (i > 0) body.Append('\n');
+                if (done) body.Append("<color=#6E6A60><s>").Append(objective.description).Append("</s></color>");
+                else
+                {
+                    body.Append("· ").Append(objective.description);
+                    if (objective.requiredCount > 1) body.Append($" ({count}/{objective.requiredCount})");
+                }
+            }
+            ShowObjective(mission.missionTitle, body.ToString());
         }
 
         private void LateUpdate()
@@ -182,7 +240,7 @@ namespace Hyunwoo.ClaudeGame
             if (Suppressed)
             {
                 _offered = null;
-                _promptGroup.alpha = _toastGroup.alpha = _hintGroup.alpha = 0f;
+                _promptGroup.alpha = _toastGroup.alpha = _hintGroup.alpha = _statusGroup.alpha = _areaGroup.alpha = 0f;
                 _objectiveGroup.alpha = Mathf.MoveTowards(_objectiveGroup.alpha, 0f, dt / 0.5f);
                 return;
             }
@@ -193,6 +251,8 @@ namespace Hyunwoo.ClaudeGame
 
             _toastGroup.alpha = Mathf.MoveTowards(_toastGroup.alpha, Time.unscaledTime < _toastUntil ? 1f : 0f, dt / 0.25f);
             _hintGroup.alpha = Mathf.MoveTowards(_hintGroup.alpha, Time.unscaledTime < _hintUntil ? 0.85f : 0f, dt / 0.6f);
+            _statusGroup.alpha = Mathf.MoveTowards(_statusGroup.alpha, string.IsNullOrEmpty(_status.text) ? 0f : 0.8f, dt / 0.5f);
+            _areaGroup.alpha = Mathf.MoveTowards(_areaGroup.alpha, Time.unscaledTime < _areaUntil ? 1f : 0f, dt / 0.7f);
 
             // 명령이 바뀌면 또렷하게 보였다가 잠시 뒤 흐려진다.
             float since = Time.unscaledTime - _objectiveShownAt;
@@ -221,12 +281,31 @@ namespace Hyunwoo.ClaudeGame
             _hint.fontSizeMin = 22f;
             _hint.fontSizeMax = PixelText;
 
-            _objectiveGroup = Group("Objective", mapArea, new Vector2(0f, 1f), new Vector2(40f, -40f), new Vector2(1000f, 112f));
+            _objectiveGroup = Group("Objective", mapArea, new Vector2(0f, 1f), new Vector2(40f, -40f), new Vector2(760f, 112f));
             ((RectTransform)_objectiveGroup.transform).pivot = new Vector2(0f, 1f);
             _objectiveTitle = Label("Title", _objectiveGroup.transform, PixelText, HospitalPalette.Amber, TextAlignmentOptions.TopLeft);
             _objectiveBody = Label("Body", _objectiveGroup.transform, PixelText, HospitalPalette.Paper, TextAlignmentOptions.TopLeft);
             _objectiveBody.rectTransform.offsetMax = new Vector2(0f, -52f);
+            _objectiveBody.rectTransform.offsetMin = new Vector2(0f, -240f);
             _objectiveGroup.alpha = 0f;
+
+            // 오른쪽 위 좁은 칸: 발전기 연료 한 줄, 아래로 소지품
+            _statusGroup = Group("Status", mapArea, new Vector2(1f, 1f), new Vector2(-40f, -40f), new Vector2(420f, 260f));
+            ((RectTransform)_statusGroup.transform).pivot = new Vector2(1f, 1f);
+            _status = Label("Text", _statusGroup.transform, PixelText, HospitalPalette.Tile, TextAlignmentOptions.TopRight);
+            _statusGroup.alpha = 0f;
+
+            _areaGroup = Group("Area", mapArea, new Vector2(0.5f, 0f), new Vector2(0f, 300f), new Vector2(900f, 60f));
+            _area = Label("Text", _areaGroup.transform, PixelText, HospitalPalette.Paper, TextAlignmentOptions.Center);
+            _areaGroup.alpha = 0f;
+
+            _panelGroup = Group("Panel", mapArea, new Vector2(0.5f, 0.5f), new Vector2(0f, -150f), new Vector2(1100f, 300f));
+            Scrim(_panelGroup.transform, 0.82f);
+            _panelTitle = Label("Title", _panelGroup.transform, PixelText, HospitalPalette.Amber, TextAlignmentOptions.Top);
+            _panelTitle.rectTransform.offsetMax = new Vector2(0f, -24f);
+            _panelBody = Label("Body", _panelGroup.transform, PixelText, HospitalPalette.Paper, TextAlignmentOptions.Top);
+            _panelBody.rectTransform.offsetMax = new Vector2(0f, -96f);
+            _panelGroup.alpha = 0f;
             _promptGroup.alpha = 0f;
             _toastGroup.alpha = 0f;
             _hintGroup.alpha = 0f;

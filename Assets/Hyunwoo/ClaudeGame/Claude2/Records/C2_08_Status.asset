@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: C2_08_Status
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "\uBC29\uC7AC \uC218\uC2E0\uBC18 \uAE30\uB85D \uCD9C\uB825"
+  <Writing>k__BackingField: "** \uBC29\uC7AC \uC218\uC2E0\uBC18 \uAE30\uB85D \uCD9C\uB825
+    **  98/11/03\n\n02:15:06  \uAD00\uC81C\uB3D9   \uC6D0\uACA9 \uC2E0\uD638 \uC774\uC0C1
+    (SYNC LOST)\n02:16:40  \uC11C\uAD00     203 \uACA9\uB9AC\uC2E4 \uBE44\uC0C1\uD638\uCD9C\n02:17:12 
+    \uC5F0\uAD6C\uB3D9   \uACA9\uB9AC \uC7A0\uAE08 \uC720\uC9C0 (\uCD9C\uB825 \uC81C\uD55C
+    \uC5F0\uB3D9)\n02:19:55  \uC11C\uAD00     \uBC29\uD654\uBB38 \uAC1C\uBC29 \uAC10\uC9C0\n02:23:31 
+    \uAD00\uC81C\uB3D9   \uCD9C\uC785\uBB38 \uAC15\uC81C \uAC1C\uBC29\n02:31:02 
+    \uC751\uAE09\uC2E4   \uBC29\uD654\uBB38 \uAC1C\uBC29 \uAC10\uC9C0\n02:40:18 
+    \uBC29\uD654\uC154\uD130 \uB3D9\uAD00 \uD558\uAC15 (\uC218\uB3D9)\n02:40:21 
+    \uBC29\uD654\uC154\uD130 \uBD81\uCE21 \uD558\uAC15 (\uC218\uB3D9)\n02:58:47 
+    \uC8FC\uC804\uC6D0   \uCC28\uB2E8\n02:58:48  \uBE44\uC0C1 \uBC1C\uC804\uAE30
+    \uAE30\uB3D9\n07:12:30  \uBE44\uC0C1 \uBC1C\uC804\uAE30 \uC5F0\uB8CC \uC5C6\uC74C
+    \u2014 \uC815\uC9C0"
+  <Paper>k__BackingField: {fileID: 21300000, guid: a5fc51298040568449d4be6848d40a9e, type: 3}
+  <Image>k__BackingField: []
+  links:
+  - term: SYNC LOST
+    gloss: "\uC678\uBD80\uC640 \uC774\uC5B4\uC9C4 \uB3D9\uAE30 \uC2E0\uD638\uAC00
+      \uB04A\uACBC\uB2E4\uB294 \uB73B."
+    related: {fileID: 11400000, guid: 3264e81c7774b724bb21ab58eed7261b, type: 2}
+    excerpt: "02:15 \uBC30\uC804\uC2E4 3\uBC88 \uCC28\uB2E8\uAE30\uAC00 \uC218\uB3D9\uC73C\uB85C
+      \uB0B4\uB824\uC9D0. \uAC19\uC740 \uC2DC\uAC01 \uAD00\uC81C\uC2E4 \uC6D0\uACA9
+      \uC2E0\uD638 \uB450\uC808 (SYNC LOST)."
+  - term: "\uCD9C\uB825 \uC81C\uD55C \uC5F0\uB3D9"
+    gloss: "\uAD00\uB828 \uAE30\uB85D\uC744 \uC544\uC9C1 \uC77D\uC9C0 \uC54A\uC558\uB2E4."
+    related: {fileID: 11400000, guid: b5d3827ce0a6ee542b6ae410f5b335e5, type: 2}
+    excerpt: "\uC5F0\uAD6C\uB3D9 \uACA9\uB9AC \uC7A0\uAE08\uC740 \uC774 \uC7A5\uCE58\uC640
+      \uC5F0\uB3D9\uB41C\uB2E4. \uC81C\uD55C\uC774 \uAC78\uB9B0 \uB3D9\uC548 \uACA9\uB9AC
+      \uC7A0\uAE08\uC774 \uC720\uC9C0\uB41C\uB2E4."

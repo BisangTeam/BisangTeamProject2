@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: C2_28_LimiterManual
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "\uCD9C\uB825 \uC81C\uD55C \uC7A5\uCE58 \uC6B4\uC6A9 \uC9C0\uCE68"
+  <Writing>k__BackingField: "\uCD9C\uB825 \uC81C\uD55C \uC7A5\uCE58 (OL-2) \uC6B4\uC6A9
+    \uC9C0\uCE68 \u2014 \uC2DC\uC124\uACFC\n\n1. \uC774 \uC7A5\uCE58\uB294 \uC6D0\uB0B4
+    \uBAA8\uB4E0 \uAC1C\uCCB4\uC758 \uC7A5\uAE30 \uCD9C\uB825 \uC0C1\uD55C\uC744
+    \uAC74\uB2E4.\n   \uAC1C\uCCB4\uBCC4\uC774 \uC544\uB2C8\uB2E4. \uD574\uC81C\uD558\uBA74
+    \uC804\uC6D0 \uD574\uC81C\uB41C\uB2E4.\n2. \uC5F0\uAD6C\uB3D9 \uACA9\uB9AC \uC7A0\uAE08\uC740
+    \uC774 \uC7A5\uCE58\uC640 \uC5F0\uB3D9\uB41C\uB2E4.\n   \uC81C\uD55C\uC774 \uAC78\uB9B0
+    \uB3D9\uC548 \uACA9\uB9AC \uC7A0\uAE08\uC774 \uC720\uC9C0\uB41C\uB2E4.\n3. \uD574\uC81C
+    \uC808\uCC28\n   \uAC00. \uBCF4\uC77C\uB7EC\uC2E4 \uB0C9\uAC01\uC218 \uBC38\uBE0C
+    \uC138 \uAC1C\uB97C \uBAA8\uB450 \uC5F0\uB2E4.\n   \uB098. \uD574\uC81C \uD0A4(\uC2DC\uC124\uACFC
+    \uBCF4\uAD00)\uB97C \uAF42\uACE0 \uB3CC\uB9B0\uB2E4.\n4. \uD574\uC81C \uC911
+    \uC7A5\uCE58\uAC00 \uACFC\uC5F4\uB418\uBA74 \uC989\uC2DC \uD0A4\uB97C \uBE80\uB2E4."
+  <Paper>k__BackingField: {fileID: 21300000, guid: 01bc3c473752ee649b58ca4d6fb0ceeb, type: 3}
+  <Image>k__BackingField:
+  - {fileID: 21300000, guid: 4e441301bb2ff5848bfd75630d5c490c, type: 3}
+  links:
+  - term: "\uD574\uC81C \uD0A4"
+    gloss: "\uC2DC\uC124\uACFC \uBC15\uC815\uD638 \uC8FC\uC784\uC774 \uAC16\uACE0
+      \uB2E4\uB154\uB2E4."
+    related: {fileID: 11400000, guid: ed85e1c7ff3d4144baabda0feeae567b, type: 2}
+    excerpt: " 9    \uBC15\uC815\uD638      \uC2DC\uC124\uACFC (\uC124\uBE44\uC8FC\uC784)
+      \u2014 \uC18C\uC9C0\uD488 \uB3D9\uBD09"
+  - term: "\uC5F0\uAD6C\uB3D9 \uACA9\uB9AC \uC7A0\uAE08"
+    gloss: "\uBD81\uCABD \uC5F0\uAD6C\uB3D9\uC73C\uB85C \uAC00\uB294 \uCC28\uB2E8\uBB38
+      \uB450 \uACF3."
+    related: {fileID: 11400000, guid: 6e8122b49f4c48548a92636eadfaa89b, type: 2}
+    excerpt: "02:17:12  \uC5F0\uAD6C\uB3D9   \uACA9\uB9AC \uC7A0\uAE08 \uC720\uC9C0
+      (\uCD9C\uB825 \uC81C\uD55C \uC5F0\uB3D9)"

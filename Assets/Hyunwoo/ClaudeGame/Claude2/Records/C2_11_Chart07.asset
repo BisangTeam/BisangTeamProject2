@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: C2_11_Chart07
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "203\uD638 \uACA9\uB9AC\uC2E4 7\uBC88 \uAC04\uD638 \uAE30\uB85D"
+  <Writing>k__BackingField: "\uC11C\uAD00 203\uD638 \uACA9\uB9AC\uC2E4 7\uBC88 \u2014
+    \uAC04\uD638 \uAE30\uB85D (\uBC1C\uCDCC)\n\n9/9   \uC785\uC2E4 (12\uBC88\uACFC
+    \uAC19\uC740 \uB0A0, \uAC19\uC740 \uC2DC\uAC01).\n9/20  1\uCC28 \uC2DC\uC220.
+    \uC591\uC548 \uD608\uB958 \uC9D1\uC911. \uC554\uC21C\uC751 \uC218 \uCD08.\n     
+    \uBE5B\uC5D0 \uADF9\uB3C4\uB85C \uC608\uBBFC\uD568 \u2014 \uB0AE\uC5D0\uB294
+    \uC548\uB300, \uCEE4\uD2BC \uC0C1\uC2DC \uB2EB\uC74C.\n      \uBD88 \uCF1C\uC9C4
+    \uBCF5\uB3C4\uB85C\uB294 \uB098\uC624\uC9C0 \uC54A\uC73C\uB824 \uD568.\n10/8 
+    12\uBC88\uC774 \uC77D\uC5B4 \uC8FC\uB294 \uC18C\uB9AC\uB97C \uB4E4\uC73C\uB824\uACE0
+    \uBCBD\uC5D0 \uBD99\uC5B4 \uC7A0.\n10/30 \uC138\uC158 \uC911 \uBC1C\uC791. \uAD6C\uC18D\uB300
+    2\uAC1C \uD30C\uC190.\n      \uC5F0\uAD6C\uD300 \uC9C0\uC2DC\uB85C \uCD9C\uB825
+    \uC81C\uD55C \uC0C1\uD5A5.\n11/2  \uBA74\uD68C \uAE08\uC9C0 (12\uBC88 \uD3EC\uD568)."
+  <Paper>k__BackingField: {fileID: 21300000, guid: 0d63ed84e88a674478898cd8920e1116, type: 3}
+  <Image>k__BackingField:
+  - {fileID: 21300000, guid: d05c5d541ec837441b0452161bed6aea, type: 3}
+  links:
+  - term: "\uBE5B\uC5D0 \uADF9\uB3C4\uB85C \uC608\uBBFC\uD568"
+    gloss: "\uC5B4\uB460\uC5D0\uC11C\uB294 \uC798 \uBCF4\uC9C0\uB9CC \uBC1D\uC740
+      \uACF3\uC744 \uC2EB\uC5B4\uD55C\uB2E4."
+    related: {fileID: 11400000, guid: 7db36943cee0d3b41bc323d243939123, type: 2}
+    excerpt: "\uBD88 \uB044\uC9C0 \uB9C8\uB77C. \uADF8\uAC74 \uBD88 \uCF1C\uC9C4
+      \uB370\uB85C\uB294 \uC798 \uC548 \uC628\uB2E4."
+  - term: "\uCD9C\uB825 \uC81C\uD55C"
+    gloss: "\uAD00\uB828 \uAE30\uB85D\uC744 \uC544\uC9C1 \uC77D\uC9C0 \uC54A\uC558\uB2E4."
+    related: {fileID: 11400000, guid: b5d3827ce0a6ee542b6ae410f5b335e5, type: 2}
+    excerpt: "\uD574\uC81C\uD558\uBA74 \uC804\uC6D0 \uD574\uC81C\uB41C\uB2E4."

@@ -17,10 +17,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     {
         public const string ScenePath = "Assets/Hyunwoo/Scene2/RealHyunzun_Claude.unity";
         private const string Root = "Assets/Hyunwoo/ClaudeGame/";
-        private const string TileDir = Root + "Tiles/";
-        private const int WallLayer = 3;
+        internal const string TileDir = Root + "Tiles/";
+        internal const int WallLayer = 3;
 
-        private static readonly StringBuilder Report = new();
+        internal static readonly StringBuilder Report = new();
 
         [MenuItem("Tools/Claude Game/Rebuild Scene")]
         public static void RebuildFromMenu()
@@ -90,9 +90,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             return t;
         }
 
-        private static Texture2D Surface(string file) => AssetDatabase.LoadAssetAtPath<Texture2D>(SurfaceDir + file + ".png");
+        internal static Texture2D Surface(string file) => AssetDatabase.LoadAssetAtPath<Texture2D>(SurfaceDir + file + ".png");
 
-        private static Tile MakeTile(string name, Sprite sprite, Color color, Tile.ColliderType collider)
+        internal static Tile MakeTile(string name, Sprite sprite, Color color, Tile.ColliderType collider)
         {
             string path = TileDir + name + ".asset";
             var tile = AssetDatabase.LoadAssetAtPath<Tile>(path);
@@ -112,7 +112,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         #region 씬 도구
 
-        private static GameObject Find(Scene scene, string path)
+        internal static GameObject Find(Scene scene, string path)
         {
             string[] parts = path.Split('/');
             GameObject root = scene.GetRootGameObjects().FirstOrDefault(g => g.name == parts[0]);
@@ -123,7 +123,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             return current != null ? current.gameObject : null;
         }
 
-        private static GameObject Go(string name, Transform parent, Vector2 position, float angle = 0f)
+        internal static GameObject Go(string name, Transform parent, Vector2 position, float angle = 0f)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -132,7 +132,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             return go;
         }
 
-        private static void S(Object target, string path, object value)
+        internal static void S(Object target, string path, object value)
         {
             var so = new SerializedObject(target);
             SerializedProperty p = so.FindProperty(path);
@@ -157,7 +157,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void SArray(Object target, string path, IList<Object> values)
+        internal static void SArray(Object target, string path, IList<Object> values)
         {
             var so = new SerializedObject(target);
             SerializedProperty p = so.FindProperty(path);
@@ -171,7 +171,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static T Add<T>(GameObject go) where T : Component => go.GetComponent<T>() ?? go.AddComponent<T>();
+        internal static T Add<T>(GameObject go) where T : Component => go.GetComponent<T>() ?? go.AddComponent<T>();
 
         #endregion
     }
