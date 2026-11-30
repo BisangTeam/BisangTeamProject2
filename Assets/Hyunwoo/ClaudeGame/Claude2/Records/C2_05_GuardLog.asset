@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: C2_05_GuardLog
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "\uBC29\uC7AC\uC2E4 \uB2F9\uC9C1 \uC77C\uC9C0"
+  <Writing>k__BackingField: "11\uC6D4 2\uC77C (\uC6D4) \uC57C\uAC04 \uB2F9\uC9C1 
+    \uCD5C\uC6A9\uC218\n\n21:00  \uC21C\uCC30 \uC774\uC0C1 \uC5C6\uC74C. \uC5F0\uAD6C\uB3D9
+    \uACA9\uB9AC\uBB38 \uC7A0\uAE40 \uD655\uC778.\n23:30  \uAD00\uC81C\uB3D9 \uCD9C\uC785
+    3\uBA85 (\uC5F0\uAD6C\uD300). \uB2A6\uAC8C\uAE4C\uC9C0 \uB0A8\uB294\uB2E4\uACE0
+    \uD568.\n01:50  \uBC1C\uC804\uAE30 \uC5F0\uB8CC \uC810\uAC80. \uC608\uBE44 \uACBD\uC720\uB294
+    \uBCF4\uC77C\uB7EC\uC2E4 \uB4DC\uB7FC.\n02:15  \uAD00\uC81C\uC2E4 \uCABD \uACBD\uBCF4
+    \uD55C \uBC88 \uC6B8\uB9AC\uACE0 \uB04A\uAE40.\n02:17  \uC11C\uAD00 203 \uACA9\uB9AC\uC2E4
+    \uBE44\uC0C1\uBCA8.\n02:20  \uC218\uC2E0\uBC18\uC5D0 \uC11C\uAD00\xB7\uAD00\uC81C\uB3D9\xB7\uC5F0\uAD6C\uB3D9
+    \uBD88 \uC804\uBD80 \uB4E4\uC5B4\uC634.\n02:26  \uC11C\uAD00 \uC62C\uB77C\uAC10.\n\n02:41 
+    \uB3CC\uC544\uC634. \uC11C\uAD00\uC5D0\n       \uC544\uB2C8\uB2E4. \uC4F8 \uC218\uAC00
+    \uC5C6\uB2E4.\n       \uBD88 \uB044\uC9C0 \uB9C8\uB77C. \uADF8\uAC74 \uBD88 \uCF1C\uC9C4
+    \uB370\uB85C\uB294 \uC798 \uC548 \uC628\uB2E4.\n       \uBC29\uD654\uC154\uD130
+    \uB0B4\uB838\uB2E4. \uAD00\uB9AC\uC790 \uD0A4\uB294 \uB0B4\uAC00 \uAC16\uACE0
+    \uC788\uB294\uB2E4.\n       \uC11C\uAD00 \uC0E4\uC6CC\uC2E4\uC5D0 \uAC04\uD638\uC0AC
+    \uD55C \uBA85\uC774 \uC228\uC5B4 \uC788\uB2E4. \uB370\uB9AC\uB7EC \uAC04\uB2E4."
+  <Paper>k__BackingField: {fileID: 21300000, guid: 344fe8558856b334ab5fb70707d02d92, type: 3}
+  <Image>k__BackingField: []
+  links:
+  - term: "\uBD88 \uCF1C\uC9C4 \uB370\uB85C\uB294 \uC798 \uC548 \uC628\uB2E4"
+    gloss: "07\uC740 \uBC1D\uC740 \uACF3\uC744 \uD53C\uD55C\uB2E4. \uBC1C\uC804\uAE30\uAC00
+      \uB3CC\uBA74 \uD640\uACFC \uBC29\uC7AC\uC2E4\uC740 \uBC1D\uB2E4."
+    related: {fileID: 11400000, guid: c960c119d2fba3c4da4ea3d2f9ebc051, type: 2}
+    excerpt: "\uBD88 \uCF1C\uC9C4 \uBCF5\uB3C4\uB85C\uB294 \uB098\uC624\uC9C0 \uC54A\uC73C\uB824
+      \uD568."
+  - term: "\uAD00\uB9AC\uC790 \uD0A4"
+    gloss: "\uBC29\uC7AC\uC2E4 \uBC29\uD654\uC154\uD130 \uC81C\uC5B4\uBC18\uC5D0
+      \uAF42\uB294 \uC5F4\uC1E0."
+    related: {fileID: 11400000, guid: 7909f7f79c31db543b87e0c525c031f4, type: 2}
+    excerpt: "\uAD00\uB9AC\uC790 \uD0A4 \uC5EC\uAE30 \uB454\uB2E4. \uB204\uAC00 \uC624\uBA74
+      \uBC29\uC7AC\uC2E4 \uC81C\uC5B4\uBC18\uC5D0 \uAF42\uC544\uB77C."
+  - term: "\uC11C\uAD00 \uC0E4\uC6CC\uC2E4"
+    gloss: "\uC11C\uAD00 \uBCF5\uB3C4 \uB3D9\uCABD, \uAC04\uD638\uC0AC\uC2E4 \uC704."
+    related: {fileID: 0}
+    excerpt: 

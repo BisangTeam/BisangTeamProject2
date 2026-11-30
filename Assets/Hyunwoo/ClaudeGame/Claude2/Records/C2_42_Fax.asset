@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: C2_42_Fax
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "\uC0AC\uC5C5\uB2E8 \uC804\uBB38 (\uD329\uC2A4)"
+  <Writing>k__BackingField: "FAX  11/28 22:17  \uD2B9\uC218\uC758\uB8CC\uC0AC\uC5C5\uB2E8
+    \u2192 \uD604\uC7A5\uD1B5\uC81C\uAD00\n\n1. \uD68C\uC218 \uAC1C\uCCB4 12 \uD22C\uC785
+    \uC2B9\uC778.\n2. \uBAA9\uD45C: \uC6D0\uACA9 \uC81C\uC5B4 \uC124\uBE44 \uBCF5\uAD6C,
+    \uC218\uC2E0\uC18C \uC7AC\uB3D9\uAE30.\n3. 07\uC774 \uC124\uBE44 \uC811\uADFC\uC744
+    \uB9C9\uACE0 \uC788\uC74C. 12\uB294 07\uACFC \uAC19\uC740 \uBC18\uC1A1\uD30C\uB97C\n  
+    \uC4F0\uBBC0\uB85C 07\uC774 \uAC00\uAE4C\uC774 \uC624\uBA74 '\uB290\uB084' \uC218
+    \uC788\uC744 \uAC83.\n4. \uBCF5\uAD6C \uC2E4\uD328 \uC2DC 13 \uD22C\uC785. 13\uC740
+    \uC900\uBE44\uB428.\n5. 12\uC758 \uAE30\uC5B5 \uC0C1\uD0DC: 9\uC6D4 \uC774\uC804
+    \uC18C\uAC70 \uD655\uC778."
+  <Paper>k__BackingField: {fileID: 21300000, guid: ce84ae735cd2eaa4a9d7d5b919b72bc9, type: 3}
+  <Image>k__BackingField: []
+  links:
+  - term: "13 \uD22C\uC785"
+    gloss: "\uAD00\uB828 \uAE30\uB85D\uC744 \uC544\uC9C1 \uC77D\uC9C0 \uC54A\uC558\uB2E4."
+    related: {fileID: 11400000, guid: cb64cd4357259374289ba06476c755c8, type: 2}
+    excerpt: "\uAD00\uB9AC\uBC88\uD638 13 / \uC608\uC57D \u2014 11. 30. \uC774\uD6C4"
+  - term: "'\uB290\uB084' \uC218 \uC788\uC744 \uAC83"
+    gloss: "\uADC0\uC5D0 \uD53C\uB97C \uBCF4\uB0B4\uBA74 \uBCBD \uB108\uBA38 07\uC758
+      \uC228\uC18C\uB9AC\uAC00 \uB4E4\uB9B0\uB2E4."
+    related: {fileID: 11400000, guid: e6f26a2dc3c22de4eb5efb669c801784, type: 2}
+    excerpt: "\uAC19\uC740 \uD658\uC790, \uC18C\uC0DD\uC2E4 \uC55E\uC5D0 \uBA48\uCDB0
+      \uC11C\uC11C \uBCBD\uC5D0 \uADC0\uB97C \uB310."

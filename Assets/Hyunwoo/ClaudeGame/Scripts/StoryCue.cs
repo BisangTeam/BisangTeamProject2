@@ -12,7 +12,12 @@ namespace Hyunwoo.ClaudeGame
         Breath,
         DoorBang,
         MonsterStep,
-        Swell
+        Swell,
+        PhoneRing,
+        VentCrawl,
+        Drip,
+        Roar,
+        MonitorBeep
     }
 
     // 플레이어가 처음 밟을 때 한 번만 일어나는 연출. 소리, 전등 끄기, 체크포인트를 묶어서 쓴다.
@@ -39,7 +44,7 @@ namespace Hyunwoo.ClaudeGame
         private void OnTriggerEnter2D(Collider2D other)
         {
             if (_done || other.GetComponentInParent<PlayerInteractor>() == null) return;
-            HospitalDirector director = HospitalDirector.Instance;
+            StoryDirectorBase director = StoryDirectorBase.Current;
             if (director == null) return;
             if (onlyAfterPower && !director.PowerOn) return;
             if (onlyBeforePower && director.PowerOn) return;
@@ -66,6 +71,11 @@ namespace Hyunwoo.ClaudeGame
                 CueSound.DoorBang => ProcAudio.DoorBang,
                 CueSound.MonsterStep => ProcAudio.MonsterStep,
                 CueSound.Swell => ProcAudio.Swell,
+                CueSound.PhoneRing => ProcAudio.PhoneRing,
+                CueSound.VentCrawl => ProcAudio.VentCrawl,
+                CueSound.Drip => ProcAudio.Drip,
+                CueSound.Roar => ProcAudio.Roar,
+                CueSound.MonitorBeep => ProcAudio.MonitorBeep,
                 _ => null
             };
             if (clip != null && AudioHub.Instance != null)

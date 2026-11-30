@@ -22,7 +22,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 {
     public static partial class ClaudeGameBuilder
     {
-        private const string PropsTex = "Assets/Hyunwoo/Raycasting2D/Textures/HospitalWallProps/";
+        internal const string PropsTex = "Assets/Hyunwoo/Raycasting2D/Textures/HospitalWallProps/";
 
         // 씬 안 참조를 모아 두는 곳
         private sealed class Ctx
@@ -241,7 +241,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(c.Player.GetComponent<PlayerInteractor>(), "hud", c.Hud);
         }
 
-        private static TMP_FontAsset Font() =>
+        internal static TMP_FontAsset Font() =>
             AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Hyunwoo/Raycasting2D/Documents/Fonts/Galmuri11-SDF.asset");
 
         #endregion
@@ -327,7 +327,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             return go;
         }
 
-        private static Texture2D PropTex(string file) => AssetDatabase.LoadAssetAtPath<Texture2D>(PropDir + file + ".png");
+        internal static Texture2D PropTex(string file) => AssetDatabase.LoadAssetAtPath<Texture2D>(PropDir + file + ".png");
 
         // 벽 칸(wx, wy)의 face 방향 면에 붙는 장식
         private static GameObject WallDecor(Ctx c, string texture, int wx, int wy, Vector2Int face, float along,

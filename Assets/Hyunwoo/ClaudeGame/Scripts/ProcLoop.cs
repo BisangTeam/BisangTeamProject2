@@ -6,7 +6,9 @@ namespace Hyunwoo.ClaudeGame
     {
         MonsterBreath,
         PowerHum,
-        RoomTone
+        RoomTone,
+        GeneratorRun,
+        MonitorBeep
     }
 
     // 합성한 반복음을 같은 오브젝트의 AudioSource에 넣는다. LoudPos(귀)의 음원도 이걸로 채운다.
@@ -24,6 +26,8 @@ namespace Hyunwoo.ClaudeGame
             {
                 ProcLoopClip.MonsterBreath => ProcAudio.MonsterBreath,
                 ProcLoopClip.PowerHum => ProcAudio.PowerHum,
+                ProcLoopClip.GeneratorRun => ProcAudio.GeneratorRun,
+                ProcLoopClip.MonitorBeep => ProcAudio.MonitorBeep,
                 _ => ProcAudio.RoomTone
             };
             source.loop = true;

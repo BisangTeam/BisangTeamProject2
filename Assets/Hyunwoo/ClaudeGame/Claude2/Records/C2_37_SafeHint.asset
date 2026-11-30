@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: C2_37_SafeHint
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "\uC2E4\uD5D8\uC2E4 \uBA54\uBAA8"
+  <Writing>k__BackingField: "\uC2E4\uC7A5\uB2D8 \uAE08\uACE0 \uBC88\uD638 \uBC14\uB01C.\n\uB530\uB2D8
+    \uC0DD\uC77C\uC774\uB798\uC694. \uCC45\uC0C1 \uC0AC\uC9C4 \uB4A4\uC5D0 \uC801\uD600
+    \uC788\uB2E4\uACE0.\n(\uC6D4\uC77C \uB124 \uC790\uB9AC)\n\n                               
+    \u2014 \uC0C1\uC6B0"
+  <Paper>k__BackingField: {fileID: 21300000, guid: 7036bca38f1394045aa133ca28d120b2, type: 3}
+  <Image>k__BackingField: []
+  links:
+  - term: "\uB530\uB2D8 \uC0DD\uC77C"
+    gloss: "\uAD00\uB828 \uAE30\uB85D\uC744 \uC544\uC9C1 \uC77D\uC9C0 \uC54A\uC558\uB2E4."
+    related: {fileID: 11400000, guid: 480b90201ba4ad744b8cf3fc9ca27960, type: 2}
+    excerpt: "\uD55C\uC11C\uACBD\uACFC \uB3CC\uC794\uCE58 \uD55C\uBCF5\uC744 \uC785\uC740
+      \uC544\uC774."

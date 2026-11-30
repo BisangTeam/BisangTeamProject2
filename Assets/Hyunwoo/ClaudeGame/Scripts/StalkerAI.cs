@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Hyunwoo.Raycasting2D.Scripts;
 using UnityEngine;
 using UnityEngine.AI;
@@ -69,12 +70,19 @@ namespace Hyunwoo.ClaudeGame
         private bool _seesPrevious;
         private bool _pausedHere;
         private Transform _lastPoint;
+        private readonly Queue<Vector2> _route = new();
+        private Action _routeDone;
+        private bool _onRoute;
 
         public Mode Current => _mode;
         public bool SeesPlayer { get; private set; }
         public Vector2 Facing => _facing;
         public float SpeedScale { get; set; } = 1f;
         public float SenseScale { get; set; } = 1f;
+        // 플레이어가 잠긴 안전실 안에 있으면 보이지도 잡히지도 않는다.
+        public bool PlayerSheltered { get; set; }
+        // 배회 지점 거르기: 다른 층이거나 불이 켜진 곳은 감독이 막는다.
+        public Func<Vector2, bool> AllowPoint { get; set; }
         public float DistanceToPlayer => player != null ? Vector2.Distance(transform.position, player.position) : float.PositiveInfinity;
 
         public event Action Caught;
@@ -103,21 +111,28 @@ namespace Hyunwoo.ClaudeGame
             gameObject.SetActive(true);
             if (legacyChase != null) legacyChase.enabled = false;
             Warp(at);
+            _route.Clear();
+            _routeDone = null;
+            _onRoute = false;
             _graceUntil = Time.time + grace;
             _nextStalk = Time.time + UnityEngine.Random.Range(stalkEvery.x, stalkEvery.y);
             SetMode(Mode.Wander);
             PickWander(false);
         }
 
+        // 연출 감독이 07을 꺼 둔 채 시작하면 Awake 전에 불릴 수 있다.
+        private NavMeshAgent Agent => _agent != null ? _agent : _agent = GetComponent<NavMeshAgent>();
+
         public void Sleep()
         {
+            _ = Agent;
             SetMode(Mode.Dormant);
             if (_agent.enabled && _agent.isOnNavMesh) _agent.isStopped = true;
         }
 
         public bool Warp(Vector2 at)
         {
-            _agent.enabled = true;
+            Agent.enabled = true;
             if (!NavMesh.SamplePosition(at, out NavMeshHit hit, 1.5f, NavMesh.AllAreas))
             {
                 Debug.LogWarning($"07을 {at} 근처 NavMesh에 놓을 수 없습니다.", this);
@@ -132,6 +147,7 @@ namespace Hyunwoo.ClaudeGame
         // 연출용: 쫓지 않고 지정한 곳으로 걷거나 멈춰 선다.
         public void Stroll(Vector2 to, float speed)
         {
+            _ = Agent;
             SetMode(Mode.Passive);
             if (!_agent.enabled || !_agent.isOnNavMesh) return;
             _agent.isStopped = false;
@@ -141,8 +157,35 @@ namespace Hyunwoo.ClaudeGame
 
         public void Hold()
         {
+            _ = Agent;
             SetMode(Mode.Passive);
             if (_agent.enabled && _agent.isOnNavMesh) _agent.isStopped = true;
+        }
+
+        // 정해 둔 길을 따라 걷는다. 걷는 동안에도 보고 듣는다. 쫓기 시작하면 길은 버린다.
+        public void FollowRoute(IEnumerable<Vector2> points, Action finished = null)
+        {
+            gameObject.SetActive(true);
+            _route.Clear();
+            foreach (Vector2 point in points) _route.Enqueue(point);
+            _routeDone = finished;
+            _onRoute = true;
+            _graceUntil = 0f;
+            SetMode(Mode.Wander);
+            NextRoutePoint();
+        }
+
+        private void NextRoutePoint()
+        {
+            if (_route.Count > 0)
+            {
+                Go(_route.Dequeue(), wanderSpeed);
+                return;
+            }
+            _onRoute = false;
+            Action done = _routeDone;
+            _routeDone = null;
+            done?.Invoke();
         }
 
         public void Investigate(Vector2 at)
@@ -190,6 +233,11 @@ namespace Hyunwoo.ClaudeGame
         {
             _agent.speed = wanderSpeed * SpeedScale;
             if (!Reached()) return;
+            if (_onRoute)
+            {
+                NextRoutePoint();
+                return;
+            }
             if (Time.time < _pauseUntil)
             {
                 LookAround(0.5f);
@@ -267,6 +315,9 @@ namespace Hyunwoo.ClaudeGame
 
         private void StartChase()
         {
+            _route.Clear();
+            _routeDone = null;
+            _onRoute = false;
             _chaseStarted = Time.time;
             _repathAt = 0f;
             SetMode(Mode.Chase);
@@ -290,12 +341,13 @@ namespace Hyunwoo.ClaudeGame
                 {
                     Transform candidate = _points[UnityEngine.Random.Range(0, _points.Length)];
                     float distance = Vector2.Distance(candidate.position, transform.position);
-                    if (candidate == _lastPoint || distance < 3f) continue;
+                    if (candidate == _lastPoint || distance < 3f || !Allowed(candidate)) continue;
                     choice = candidate;
                     break;
                 }
             }
-            if (choice == null) choice = _points[UnityEngine.Random.Range(0, _points.Length)];
+            if (choice == null) choice = AnyAllowed();
+            if (choice == null) return;
             _lastPoint = choice;
             Go(choice.position, wanderSpeed);
         }
@@ -306,6 +358,7 @@ namespace Hyunwoo.ClaudeGame
             float best = -1f;
             foreach (Transform point in _points)
             {
+                if (!Allowed(point)) continue;
                 float distance = Vector2.Distance(point.position, player.position) + UnityEngine.Random.Range(0f, 3f);
                 if (distance <= best) continue;
                 best = distance;
@@ -324,7 +377,7 @@ namespace Hyunwoo.ClaudeGame
             foreach (Transform point in _points)
             {
                 float distance = Vector2.Distance(point.position, player.position);
-                if (distance < 3.5f || distance > 10f) continue;
+                if (distance < 3.5f || distance > 10f || !Allowed(point)) continue;
                 if (!Physics2D.Linecast(point.position, player.position, wallMask)) continue;
                 float score = distance + UnityEngine.Random.Range(0f, 2.5f);
                 if (score >= bestScore) continue;
@@ -332,6 +385,19 @@ namespace Hyunwoo.ClaudeGame
                 best = point;
             }
             return best;
+        }
+
+        private bool Allowed(Transform point) => AllowPoint == null || AllowPoint(point.position);
+
+        private Transform AnyAllowed()
+        {
+            int start = UnityEngine.Random.Range(0, Mathf.Max(1, _points.Length));
+            for (int i = 0; i < _points.Length; i++)
+            {
+                Transform point = _points[(start + i) % _points.Length];
+                if (Allowed(point)) return point;
+            }
+            return null;
         }
 
         private void Go(Vector2 at, float speed)
@@ -364,7 +430,7 @@ namespace Hyunwoo.ClaudeGame
 
         private bool CanSeePlayer()
         {
-            if (player == null) return false;
+            if (player == null || PlayerSheltered) return false;
             bool hidden = hiding != null && hiding.IsHidden;
             if (hidden && !_sawHide) return false;
 
@@ -377,7 +443,7 @@ namespace Hyunwoo.ClaudeGame
 
         private void TryCatch()
         {
-            if (Time.time < _graceUntil || player == null) return;
+            if (Time.time < _graceUntil || player == null || PlayerSheltered) return;
             bool hidden = hiding != null && hiding.IsHidden;
             if (hidden && !_sawHide) return;
             float radius = hidden ? 0.85f : catchDistance;

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: C2_36_FamilyPhoto
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "\uCC45\uC0C1 \uC720\uB9AC \uBC11\uC758 \uC0AC\uC9C4"
+  <Writing>k__BackingField: "\uCC45\uC0C1 \uC720\uB9AC \uBC11\uC5D0 \uB07C\uC6CC
+    \uB454 \uC0AC\uC9C4.\n\uD55C\uC11C\uACBD\uACFC \uB3CC\uC794\uCE58 \uD55C\uBCF5\uC744
+    \uC785\uC740 \uC544\uC774.\n\uB4B7\uBA74\uC5D0 \uBCFC\uD39C \uAE00\uC528\uAC00
+    \uC788\uB2E4.\n\n(\uD720\uC744 \uB0B4\uB824 \uC55E\uBA74\uACFC \uB4B7\uBA74\uC744
+    \uBCF8\uB2E4)"
+  <Paper>k__BackingField: {fileID: 21300000, guid: 03f094edcb41b834ca2a2279e81e7c78, type: 3}
+  <Image>k__BackingField:
+  - {fileID: 21300000, guid: 6225df8e0d0d658428ad73e4416d0c6c, type: 3}
+  - {fileID: 21300000, guid: 15cb554089606354d99b3d3f1117e371, type: 3}
+  links: []

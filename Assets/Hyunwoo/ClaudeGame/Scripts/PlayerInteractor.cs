@@ -26,10 +26,14 @@ namespace Hyunwoo.ClaudeGame
         private float _stride;
         private bool _wasHidden;
         private float _nextLockedToast;
+        private KeyRing _keyRing;
+        private float _holdUntil;
+        private bool _holding;
 
         public bool Locked { get; set; }
         public Rigidbody2D Body => _body;
         public HidingController2D Hiding => hiding;
+        public PlayerMove Move => move;
 
         private void Awake()
         {
@@ -37,6 +41,22 @@ namespace Hyunwoo.ClaudeGame
             if (move == null) move = GetComponent<PlayerMove>();
             if (hiding == null) hiding = GetComponent<HidingController2D>();
             if (bodyCollider == null) bodyCollider = GetComponent<Collider2D>();
+            _keyRing = GetComponent<KeyRing>();
+        }
+
+        // 기름을 붓거나 밸브를 돌리는 동안 잠깐 발을 묶는다.
+        public void HoldStill(float seconds)
+        {
+            _holdUntil = Mathf.Max(_holdUntil, Time.time + seconds);
+            _holding = true;
+            if (move != null) move.CanMove = false;
+        }
+
+        private void UpdateHold()
+        {
+            if (!_holding || Time.time < _holdUntil) return;
+            _holding = false;
+            if (!Locked && move != null) move.CanMove = true;
         }
 
         // 숨는 순간 같은 프레임 안에서 충돌체를 꺼야 다음 물리 단계에서 사물함 밖으로 밀려나지 않는다.
@@ -44,11 +64,12 @@ namespace Hyunwoo.ClaudeGame
 
         private void Update()
         {
+            UpdateHold();
             UpdateFootsteps();
 
             bool hidden = hiding != null && hiding.IsHidden;
             if (hidden && !Locked && hud != null && !RaycastPaperView.IsReading) hud.OfferPrompt("F  나가기");
-            if (Locked || hidden || RaycastPaperView.IsReading || Time.timeScale <= 0f)
+            if (Locked || _holding || hidden || RaycastPaperView.IsReading || Time.timeScale <= 0f)
             {
                 _target = null;
                 return;
@@ -66,7 +87,7 @@ namespace Hyunwoo.ClaudeGame
                 return;
             }
 
-            if (use) CheckLockedGate(1.3f);
+            if (use && !TryKeyOnGate()) CheckLockedGate(1.3f);
             else if (keys.wKey.isPressed && move != null && move.CanMove) CheckLockedGate(0.45f);
         }
 
@@ -94,6 +115,15 @@ namespace Hyunwoo.ClaudeGame
                 best = item;
             }
             return best;
+        }
+
+        // 맞는 열쇠를 가지고 잠긴 문 앞에서 F를 누르면 연다.
+        private bool TryKeyOnGate()
+        {
+            if (_keyRing == null) return false;
+            RaycastHit2D hit = Physics2D.Raycast(_body.position, transform.up, 1.3f, wallMask);
+            StoryGate gate = hit.collider != null ? hit.collider.GetComponentInParent<StoryGate>() : null;
+            return gate != null && gate.TryUnlockWith(_keyRing);
         }
 
         private void CheckLockedGate(float range)

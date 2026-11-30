@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: C2_16_Schedule
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "11\uC6D4 \uC870\uC885 \uC138\uC158 \uC77C\uC815\uD45C"
+  <Writing>k__BackingField: "11\uC6D4 \uC870\uC885 \uC138\uC158 \uC77C\uC815 (\uC11C\uAD00
+    \uAC8C\uC2DC\uC6A9)\n\n\uD654 \xB7 \uBAA9 02:00 ~ 02:40  \uC815\uAE30 \uC138\uC158
+    (\uAD00\uC81C\uC2E4 \uC6D0\uACA9)\n\uB300\uC0C1  01 \xB7 03 \xB7 05 \xB7 07 \xB7
+    12\n      \u203B 07 \xB7 12\uB294 \uB3D9\uC2DC \uC138\uC158 (\uB3D9\uC870 \uD655\uC778\uC6A9)\n\n\uC138\uC158
+    \uC911 \uC11C\uAD00 \uCD9C\uC785 \uAE08\uC9C0.\n\uC138\uC158 \uC911 \uD658\uC790\uC758
+    \uD608\uB958\uAC00 \uC758\uC9C0\uC640 \uB2E4\uB974\uAC8C \uC6C0\uC9C1\uC5EC\uB3C4\n\uCC98\uCE58\uD558\uC9C0
+    \uB9D0 \uAC83. \uC815\uC0C1 \uBC18\uC751\uC784.\n                         \u2014
+    \uC5F0\uAD6C\uB3D9 (\uB0B4\uC120 401)"
+  <Paper>k__BackingField: {fileID: 21300000, guid: 097ca364cf12a9c469782c79ac9bc24e, type: 3}
+  <Image>k__BackingField:
+  - {fileID: 21300000, guid: 9f6aa21e779c75f4bb17d7b0101c5c63, type: 3}
+  links:
+  - term: "\uB3D9\uC2DC \uC138\uC158"
+    gloss: "\uAD00\uB828 \uAE30\uB85D\uC744 \uC544\uC9C1 \uC77D\uC9C0 \uC54A\uC558\uB2E4."
+    related: {fileID: 11400000, guid: 441aca58bc0bfc544b5e4ef52998363c, type: 2}
+    excerpt: "\uC138\uC158 \uC2DC\uC791 4\uBD84 \uB4A4\uBD80\uD130 \uB450 \uC2EC\uC7A5\uC758
+      \uBC15\uB3D9\uC774 \uACB9\uCE5C\uB2E4."
+  - term: "\uAD00\uC81C\uC2E4 \uC6D0\uACA9"
+    gloss: "\uAD00\uB828 \uAE30\uB85D\uC744 \uC544\uC9C1 \uC77D\uC9C0 \uC54A\uC558\uB2E4."
+    related: {fileID: 11400000, guid: c0ee1b766f3325b4880a59ec7123264c, type: 2}
+    excerpt: "\uC774\uD6C4 \uD608\uB958 \uBC30\uBD84\uC740 \uC218\uC2E0\uC18C\uAC00
+      \uB9E1\uB294\uB2E4."
