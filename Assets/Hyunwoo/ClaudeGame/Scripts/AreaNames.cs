@@ -45,6 +45,8 @@ namespace Hyunwoo.ClaudeGame
             _current = here;
             if (string.IsNullOrEmpty(here) || !_visited.Add(here)) return;
             HudOverlay.Instance.AreaTitle(here);
+            // 새 구역을 찾으면 지도를 펼치는 소리
+            if (AudioHub.Instance != null && SoundBank.Active != null) AudioHub.Instance.Play2D(SoundBank.Active.MapUnfold, 0.5f);
         }
     }
 }

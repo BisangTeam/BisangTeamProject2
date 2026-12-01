@@ -48,6 +48,10 @@ namespace Hyunwoo.ClaudeGame
 
         [Header("압박")]
         [SerializeField] private Vector2 stalkEvery = new(45f, 80f);
+
+        [Header("소리")]
+        [Tooltip("돌아다니다 가끔 그르렁거리는 간격(초)")]
+        [SerializeField] private Vector2 growlEvery = new(16f, 32f);
         [SerializeField, Range(0f, 1f)] private float pauseChance = 0.4f;
 
         private NavMeshAgent _agent;
@@ -65,6 +69,8 @@ namespace Hyunwoo.ClaudeGame
         private float _chaseStarted;
         private float _stride;
         private float _lookSwing;
+        private float _nextGrowl;
+        private float _nextSpotted;
         private bool _sawHide;
         private bool _wasHidden;
         private bool _seesPrevious;
@@ -116,6 +122,7 @@ namespace Hyunwoo.ClaudeGame
             _onRoute = false;
             _graceUntil = Time.time + grace;
             _nextStalk = Time.time + UnityEngine.Random.Range(stalkEvery.x, stalkEvery.y);
+            _nextGrowl = Time.time + UnityEngine.Random.Range(growlEvery.x, growlEvery.y) * 0.5f;
             SetMode(Mode.Wander);
             PickWander(false);
         }
@@ -204,6 +211,7 @@ namespace Hyunwoo.ClaudeGame
 
             UpdateFacing();
             UpdateFootsteps();
+            UpdateGrowl();
             OpenDoorsAhead();
             if (_mode == Mode.Passive) return;
 
@@ -320,6 +328,12 @@ namespace Hyunwoo.ClaudeGame
             _onRoute = false;
             _chaseStarted = Time.time;
             _repathAt = 0f;
+            // 들켰다는 걸 소리로 먼저 알려 준다. 잠깐 놓쳤다 다시 본 것까지 매번 울리지는 않는다.
+            if (AudioHub.Instance != null && Time.time >= _nextSpotted)
+            {
+                _nextSpotted = Time.time + 8f;
+                AudioHub.Instance.PlayAt(ProcAudio.Spotted, transform.position, 1f, UnityEngine.Random.Range(0.92f, 1.02f), 30f);
+            }
             SetMode(Mode.Chase);
         }
 
@@ -482,6 +496,15 @@ namespace Hyunwoo.ClaudeGame
             if (AudioHub.Instance == null) return;
             float volume = Mathf.Lerp(0.45f, 0.95f, Mathf.InverseLerp(wanderSpeed, chaseSpeed, speed));
             AudioHub.Instance.PlayAt(ProcAudio.MonsterStep, transform.position, volume, UnityEngine.Random.Range(0.82f, 0.98f), 16f);
+        }
+
+        private void UpdateGrowl()
+        {
+            if (_mode == Mode.Chase || _mode == Mode.Passive || Time.time < _nextGrowl) return;
+            _nextGrowl = Time.time + UnityEngine.Random.Range(growlEvery.x, growlEvery.y);
+            if (AudioHub.Instance == null || DistanceToPlayer > 20f) return;
+            AudioHub.Instance.PlayAt(ProcAudio.Growl, transform.position, UnityEngine.Random.Range(0.55f, 0.85f),
+                UnityEngine.Random.Range(0.86f, 1.04f), 22f);
         }
 
         private void OpenDoorsAhead()

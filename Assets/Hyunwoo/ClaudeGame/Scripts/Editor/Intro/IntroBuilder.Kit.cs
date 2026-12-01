@@ -1,0 +1,262 @@
+using System.Collections.Generic;
+using System.Reflection;
+using Hyunwoo.Raycasting2D.Scripts;
+using Seonho._09.SO.Scripts;
+using UnityEditor;
+using UnityEditor.Events;
+using UnityEngine;
+using UnityEngine.Events;
+using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;
+
+namespace Hyunwoo.ClaudeGame.EditorTools
+{
+    // 방을 꾸밀 때 쓰는 도구. 좌표는 모두 설계 좌표(Y 아래쪽)로 받는다.
+    public static partial class IntroBuilder
+    {
+        private static readonly Vector2 Sheet = new(0.21f, 0.3f);
+        private const float DeskTop = 0.755f;
+
+        private static readonly Color32 MetalC = new(107, 114, 118, 255);
+        private static readonly Color32 DarkC = new(52, 58, 60, 255);
+        private static readonly Color32 PaperC = new(217, 211, 191, 255);
+        private static readonly Color32 TileC = new(184, 174, 148, 255);
+
+        #region 텍스처
+
+        internal static Texture2D T(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + name + ".png");
+        private static Texture2D PropTex(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>(PropDir + name + ".png");
+        private static Texture2D TeamWall(string file) => AssetDatabase.LoadAssetAtPath<Texture2D>(PropsTex + file + ".png");
+        private static Texture2D Decor2(string file) => AssetDatabase.LoadAssetAtPath<Texture2D>(TexRoot + "Decor/" + file + ".png");
+
+        #endregion
+
+        #region 소품
+
+        private static GameObject Prop(Ctx c, RaycastPropKind kind, float x, float y, float face, string name = null,
+            Vector2? size = null, float elevation = 0f, Texture2D custom = null, bool collider = true, Transform parent = null)
+        {
+            GameObject go = Go(name ?? kind.ToString(), parent != null ? parent : c.Props, P(x, y), face);
+            var builder = go.AddComponent<RaycastPropBuilder2D>();
+            builder.Setup(kind, size ?? Sheet, elevation, custom, collider, false);
+            S(builder, "metersPerUnit", Mpu);
+            builder.Build();
+            return go;
+        }
+
+        // 여러 상자를 묶은 소품의 뿌리
+        private static Transform Group(Ctx c, string name, float x, float y, float face, Transform parent = null) =>
+            Go(name, parent != null ? parent : c.Props, P(x, y), face).transform;
+
+        // 단위 m. 앞 = +up
+        private static RaycastBox2D Box(Transform parent, string name, float cx, float cy, float w, float l, float bottom, float h,
+            Color32 color, Texture2D front, Texture2D back = null, Texture2D side = null, Texture2D top = null)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(cx / Mpu, cy / Mpu, 0f);
+            var box = go.AddComponent<RaycastBox2D>();
+            box.Configure(new Vector2(w, l) / Mpu, bottom / Mpu, h / Mpu, color, front, back, side, top, top != null);
+            return box;
+        }
+
+        private static void Solid(Transform owner, float w, float l, float cx = 0f, float cy = 0f)
+        {
+            var col = owner.gameObject.AddComponent<BoxCollider2D>();
+            col.size = new Vector2(w, l) / Mpu;
+            col.offset = new Vector2(cx, cy) / Mpu;
+        }
+
+        // 바퀴 달린 평판 운반 카트. 짐을 실을 수 있다.
+        private static Transform Cart(Ctx c, float x, float y, float face, string name, bool load)
+        {
+            Transform g = Group(c, name, x, y, face);
+            Texture2D dark = PropTex("metal_dark"), top = PropTex("metal_top");
+            Box(g, "Box_Deck", 0f, 0f, 0.62f, 1.0f, 0.2f, 0.05f, MetalC, dark, dark, dark, top);
+            Box(g, "Box_Handle", 0f, -0.48f, 0.58f, 0.035f, 0.25f, 0.78f, DarkC, dark, dark, dark, top);
+            for (int i = 0; i < 4; i++)
+                Box(g, "Box_Wheel" + i, i % 2 == 0 ? -0.24f : 0.24f, i < 2 ? -0.38f : 0.38f, 0.05f, 0.11f, 0f, 0.14f, DarkC, dark, dark, dark, null);
+            if (load)
+            {
+                Box(g, "Box_Load", 0.02f, 0.1f, 0.5f, 0.56f, 0.25f, 0.42f, TileC, PropTex("crate_transport"), PropTex("crate"), PropTex("crate_side"), PropTex("crate_top"));
+                Box(g, "Box_Load2", -0.04f, 0.12f, 0.38f, 0.4f, 0.67f, 0.26f, TileC, PropTex("crate"), PropTex("crate"), PropTex("crate_side"), PropTex("crate_top"));
+            }
+            Solid(g, 0.62f, 1.04f);
+            return g;
+        }
+
+        // 바퀴 의자. 충돌체 없이 둔다 (밀고 지나가도 된다는 느낌).
+        private static Transform Chair(Ctx c, float x, float y, float face)
+        {
+            Transform g = Group(c, "Office Chair", x, y, face);
+            Texture2D dark = PropTex("metal_dark");
+            Box(g, "Box_Base", 0f, 0f, 0.5f, 0.5f, 0f, 0.05f, DarkC, dark, dark, dark, dark);
+            Box(g, "Box_Post", 0f, 0f, 0.05f, 0.05f, 0.05f, 0.4f, DarkC, dark, dark, dark, dark);
+            Box(g, "Box_Seat", 0f, 0f, 0.46f, 0.44f, 0.45f, 0.07f, DarkC, PropTex("chair_seat"), PropTex("chair_seat"), PropTex("chair_seat"), PropTex("chair_seat"));
+            Box(g, "Box_Back", 0f, -0.22f, 0.44f, 0.05f, 0.55f, 0.48f, DarkC, PropTex("chair_back"), dark, dark, dark);
+            return g;
+        }
+
+        private static GameObject Locker(Ctx c, float x, float y, float face, bool hide, string name = "Locker")
+        {
+            GameObject locker = Prop(c, RaycastPropKind.Locker, x, y, face, name);
+            if (!hide) return locker;
+            locker.name = name + " (숨는 곳)";
+            AddHidingSpot(locker.transform, HidingSpotType.Cabinet, 0f, 0.42f, 0.32f, 35f);
+            return locker;
+        }
+
+        private static GameObject HideDesk(Ctx c, float x, float y, float face, string name)
+        {
+            GameObject desk = Prop(c, RaycastPropKind.Desk, x, y, face, name + " (숨는 곳)");
+            AddHidingSpot(desk.transform, HidingSpotType.UnderDesk, 0f, 0.42f, 0.34f, 55f);
+            return desk;
+        }
+
+        private static void AddHidingSpot(Transform owner, HidingSpotType type, float enterForward, float exitForward, float zoneSize, float fov)
+        {
+            Vector2 forward = owner.up;
+            GameObject zone = Go("Hide Zone", owner, (Vector2)owner.position + forward * (exitForward - 0.05f), owner.eulerAngles.z);
+            var box = zone.AddComponent<BoxCollider2D>();
+            box.isTrigger = true;
+            box.size = new Vector2(zoneSize, zoneSize);
+            var spot = zone.AddComponent<HidingSpot2D>();
+            GameObject enter = Go("Enter", zone.transform, (Vector2)owner.position + forward * enterForward, owner.eulerAngles.z);
+            GameObject exit = Go("Exit", zone.transform, (Vector2)owner.position + forward * exitForward, owner.eulerAngles.z);
+            S(spot, "type", (int)type);
+            S(spot, "enterPoint", enter.transform);
+            S(spot, "exitPoint", exit.transform);
+            S(spot, "hiddenFieldOfView", fov);
+            S(zone.AddComponent<HidePrompt>(), "prompt", type == HidingSpotType.Cabinet ? "사물함에 숨기" : "책상 밑에 숨기");
+        }
+
+        private static GameObject FloorDecal(Ctx c, Texture2D texture, float x, float y, float angle, float w, float l, Transform parent = null) =>
+            Prop(c, RaycastPropKind.FloorDecal, x, y, angle, "Decal " + (texture != null ? texture.name : "?"), new Vector2(w, l), 0f, texture, false, parent);
+
+        private static RecordPickup Paper(Ctx c, DocumentWritingDataSO record, float x, float y, float elevation, string texture,
+            Vector2 size, float angle = 0f)
+        {
+            Texture2D look = PropTex(texture);
+            if (look == null) look = T(texture);
+            GameObject go = Prop(c, RaycastPropKind.Paper, x, y, angle, "Record " + record.name, size, elevation, look, false, c.Paper);
+            var pickup = go.AddComponent<RecordPickup>();
+            S(pickup, "record", record);
+            S(pickup, "reader", c.Reader);
+            S(pickup, "prompt", "읽기");
+            return pickup;
+        }
+
+        // 평평하게 놓인 혈액팩. 집으면 사라지고 오른쪽 패널의 혈액팩이 하나 는다.
+        private static void BloodPack(Ctx c, float x, float y, float elevation, float angle, string message)
+        {
+            GameObject look = Prop(c, RaycastPropKind.Paper, x, y, angle, "Blood Pack (혈액팩)", new Vector2(0.24f, 0.34f), elevation,
+                T("item_bloodpack"), false, c.Items);
+            var supply = look.AddComponent<SupplyPickup>();
+            S(supply, "inventory", c.Inventory);
+            S(supply, "prompt", "혈액팩 챙기기");
+            S(supply, "takenMessage", message);
+            S(supply, "reach", 1.3f);
+            SArray(supply, "hideWhenTaken", new List<Object> { look });
+        }
+
+        #endregion
+
+        #region 벽 장식
+
+        // 설계 벽 칸 (wx, wy)의 face 쪽 면에 붙인다. face는 장식이 바라보는 방향(N/S/E/W, 설계 기준).
+        // along은 면을 따라 옮기는 거리: N/S 면이면 +x, E/W 면이면 +y(설계 아래쪽).
+        private static GameObject Decor(Ctx c, Texture2D tex, int wx, int wy, char face, float along, float elevation,
+            float width, float height, Transform parent = null, string name = null)
+        {
+            if (tex == null)
+            {
+                Report.AppendLine($"장식 텍스처 없음: {name} ({wx},{wy})");
+                return null;
+            }
+            Vector2Int n = face switch { 'N' => Vector2Int.up, 'S' => Vector2Int.down, 'E' => Vector2Int.right, _ => Vector2Int.left };
+            Vector2Int u = Cell(wx, wy);
+            if (!IsWall(c.Grid, u.x, u.y)) Report.AppendLine($"벽이 아닌 칸에 장식: {tex.name} ({wx},{wy})");
+            if (!IsFloor(c.Grid, u.x + n.x, u.y + n.y)) Report.AppendLine($"바닥을 보지 않는 장식: {tex.name} ({wx},{wy}) {face}");
+            Vector2 normal = n;
+            Vector2 tangent = new(Mathf.Abs(normal.y), Mathf.Abs(normal.x));
+            float unityAlong = face is 'E' or 'W' ? -along : along;
+            Vector2 position = new Vector2(u.x + 0.5f, u.y + 0.5f) + normal * 0.512f + tangent * unityAlong;
+            float angle = Mathf.Atan2(normal.y, normal.x) * Mathf.Rad2Deg - 90f;
+            GameObject go = Go(name ?? tex.name, parent != null ? parent : c.Decor, position, angle);
+            var decor = go.AddComponent<RaycastWallDecoration2D>();
+            S(decor, "image", tex);
+            S(decor, "width", width);
+            S(decor, "height", height);
+            S(decor, "elevation", elevation);
+            S(decor, "twoSided", false);
+            return go;
+        }
+
+        #endregion
+
+        #region 빛·트리거·지점
+
+        private static GameObject Lamp(Transform group, float x, float y, float brightness, float radius, bool flicker,
+            bool sprite = true, float speed = 4f, string name = "Lamp")
+        {
+            GameObject go = Go(name, group, P(x, y));
+            var light = go.AddComponent<RaycastLight2D>();
+            S(light, "brightness", brightness);
+            S(light, "radius", radius);
+            S(light, "flicker", flicker);
+            S(light, "flickerSpeed", speed);
+            if (!sprite) return go;
+            var billboard = go.AddComponent<RaycastSprite2D>();
+            S(billboard, "image", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Hyunwoo/Raycasting2D/Textures/CeilingLamp.png"));
+            S(billboard, "height", 0.13f);
+            S(billboard, "elevation", 0.85f);
+            return go;
+        }
+
+        private static Transform Point(Transform parent, string name, float x, float y, float angle = 0f) =>
+            Go(name, parent, P(x, y), angle).transform;
+
+        // 플레이어가 처음 밟을 때 한 번. w, h는 유니티 단위 (설계와 같다).
+        private static StoryCue Cue(Ctx c, string name, float x, float y, float w, float h, UnityAction action = null,
+            CueSound sound = CueSound.None, Vector2? soundAt = null, float volume = 0.8f, Transform parent = null)
+        {
+            GameObject go = Go(name, parent != null ? parent : c.Triggers, P(x, y));
+            var box = go.AddComponent<BoxCollider2D>();
+            box.isTrigger = true;
+            box.size = new Vector2(w, h);
+            var cue = go.AddComponent<StoryCue>();
+            S(cue, "sound", (int)sound);
+            Vector2 at = soundAt ?? new Vector2(x, y);
+            S(cue, "soundAt", Point(go.transform, "Sound", at.x, at.y));
+            S(cue, "volume", volume);
+            if (action != null) OnUse(cue, "onTriggered", action);
+            return cue;
+        }
+
+        private static void OnUse(Object target, string eventField, UnityAction action)
+        {
+            FieldInfo field = target.GetType().GetField(eventField, BindingFlags.NonPublic | BindingFlags.Instance);
+            var unityEvent = (UnityEvent)field!.GetValue(target);
+            UnityEventTools.AddPersistentListener(unityEvent, action);
+            EditorUtility.SetDirty(target);
+        }
+
+        private static void OnUseInt(Object target, string eventField, UnityAction<int> action, int argument)
+        {
+            FieldInfo field = target.GetType().GetField(eventField, BindingFlags.NonPublic | BindingFlags.Instance);
+            var unityEvent = (UnityEvent)field!.GetValue(target);
+            UnityEventTools.AddIntPersistentListener(unityEvent, action, argument);
+            EditorUtility.SetDirty(target);
+        }
+
+        private static void Strings(Object target, string path, params string[] values)
+        {
+            var so = new SerializedObject(target);
+            SerializedProperty p = so.FindProperty(path);
+            p.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) p.GetArrayElementAtIndex(i).stringValue = values[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        #endregion
+    }
+}
