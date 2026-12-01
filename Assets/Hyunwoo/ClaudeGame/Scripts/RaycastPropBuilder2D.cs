@@ -355,7 +355,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
             Part("Box_Basin", 0f, 0f, 0.56f, 0.44f, 0.72f, 0.2f, _paper, T("sink_front"), T("sink_front"), T("sink_front"), T("sink_top"));
             Part("Box_Pedestal", 0f, -0.08f, 0.18f, 0.2f, 0f, 0.72f, _paper, T("sink_front"), T("sink_front"), T("sink_front"), T("sink_front"));
             Part("Box_Tap", 0f, -0.18f, 0.05f, 0.1f, 0.92f, 0.12f, _metal, T("metal_top"), T("metal_top"), T("metal_top"), T("metal_top"));
-            Part("Box_Mirror", 0f, -0.215f, 0.5f, 0.01f, 1.15f, 0.6f, _metal, T("mirror"), T("mirror"), T("metal_top"), T("metal_top"));
+            Texture2D glass = custom != null ? custom : T("mirror");
+            Part("Box_Mirror", 0f, -0.215f, 0.5f, 0.01f, 1.15f, 0.6f, _metal, glass, glass, T("metal_top"), T("metal_top"));
             return new Vector2(0.56f, 0.44f);
         }
 

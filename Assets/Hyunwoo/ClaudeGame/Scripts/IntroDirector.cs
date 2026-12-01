@@ -77,6 +77,8 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private GameObject[] hallLights;
 
         private readonly Dictionary<System.Type, institution> _socketByOrgan = new();
+        private AbstractViscera _ear;
+        private float? _volumeBeforeEarMute;
         private Transform _checkpoint;
         private bool _pausedForReading;
         private bool _inEvent;
@@ -96,6 +98,20 @@ namespace Hyunwoo.ClaudeGame
             PowerOn = false;
             foreach (institution socket in sockets)
                 if (socket != null && socket.Organ != null) _socketByOrgan[socket.Organ.GetType()] = socket;
+            _ear = Organ<EarModule>();
+        }
+
+        private void OnEnable()
+        {
+            if (_ear == null) return;
+            _ear.OnBloodGaugeChanged += UpdateEarMute;
+            UpdateEarMute();
+        }
+
+        private void OnDisable()
+        {
+            if (_ear != null) _ear.OnBloodGaugeChanged -= UpdateEarMute;
+            RestoreHearingVolume();
         }
 
         private void Start()
@@ -154,12 +170,30 @@ namespace Hyunwoo.ClaudeGame
             }
         }
 
+        private void UpdateEarMute()
+        {
+            if (_ear.BloodGauge > 0f)
+            {
+                RestoreHearingVolume();
+                return;
+            }
+
+            _volumeBeforeEarMute ??= AudioListener.volume;
+            AudioListener.volume = 0f;
+        }
+
+        private void RestoreHearingVolume()
+        {
+            if (!_volumeBeforeEarMute.HasValue) return;
+            AudioListener.volume = _volumeBeforeEarMute.Value;
+            _volumeBeforeEarMute = null;
+        }
+
         // 귀에 피가 모자라면 세상 소리가 먹먹하다. 관리실 기계음 같은 작은 소리는 귀가 있어야 또렷하다.
         private void UpdateHearing()
         {
             if (AudioHub.Instance == null || _inEvent) return;
-            AbstractViscera ear = Organ<EarModule>();
-            float ratio = ear != null ? ear.BloodGaugeRatio : 1f;
+            float ratio = _ear != null ? _ear.BloodGaugeRatio : 1f;
             AudioHub.Instance.Muffle = (1f - Mathf.SmoothStep(0f, 1f, ratio / 0.35f)) * 0.6f;
         }
 

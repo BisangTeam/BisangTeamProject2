@@ -25,13 +25,15 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         Shutter     // 다음 구역 (임시)
     }
 
-    // 도입부 평면. 기획서의 설계 좌표(X 오른쪽, Y 아래쪽)를 그대로 쓰고, 유니티로 옮길 때만 뒤집는다.
+    // 도입부 평면. 설계 좌표(X 오른쪽, Y 아래쪽)로 적고, 유니티로 옮길 때만 뒤집는다.
     // 한 칸 = 1유닛. 방 사이 벽은 한 칸, 문 칸만 뚫는다.
+    // 기획서 가안(28×38)보다 좁게 줄였다: 직원 통로와 연결 통로는 한 칸 폭, 방은 3~5칸.
+    // 연결 관계와 진행 순서(반입실 → 전실 → 창고 → 방화문 → 직원 통로 → 연결 통로 A·B·C → H-1 → 중앙 홀)는 같다.
     public static partial class IntroBuilder
     {
-        private const int MapW = 28;
-        private const int MapH = 38;
-        // 설계 y 0 → 유니티 y 37
+        private const int MapW = 20;
+        private const int MapH = 29;
+        // 설계 y 0 → 유니티 y 28
         private const int Top = MapH - 1;
 
         // 소품이 바라보는 방향 (설계 기준, 앞면 = +up)
@@ -55,41 +57,41 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static readonly Room[] Rooms =
         {
-            R(2, 2, 8, 6, IntroZone.Bay, "후문 물품 반입실"),
-            R(10, 3, 13, 5, IntroZone.Logistics, "반입 전실"),
-            R(15, 2, 21, 8, IntroZone.Logistics, "의료용품 창고"),
-            R(3, 8, 7, 11, IntroZone.Logistics, "보조 창고"),
-            R(18, 10, 19, 17, IntroZone.Staff, "직원 통로"),
-            R(9, 16, 19, 17, IntroZone.Staff, "직원 통로"),
-            R(21, 11, 26, 15, IntroZone.Staff, "직원 탈의실"),
-            R(11, 10, 16, 14, IntroZone.Staff, "직원 사무실"),
-            R(21, 17, 24, 20, IntroZone.Staff, "청소도구실"),
-            R(3, 14, 7, 19, IntroZone.Control, "관리실"),
-            R(10, 18, 11, 20, IntroZone.Passage, "중앙홀 연결 통로"),
-            R(10, 21, 15, 22, IntroZone.Passage, "중앙홀 연결 통로"),
-            R(14, 23, 15, 25, IntroZone.Passage, "중앙홀 연결 통로"),
-            R(9, 27, 23, 35, IntroZone.Hall, "중앙 홀")
+            R(2, 2, 6, 5, IntroZone.Bay, "후문 물품 반입실"),
+            R(8, 3, 9, 4, IntroZone.Logistics, "반입 전실"),
+            R(11, 2, 15, 6, IntroZone.Logistics, "의료용품 창고"),
+            R(3, 7, 5, 9, IntroZone.Logistics, "보조 창고"),
+            R(13, 8, 13, 12, IntroZone.Staff, "직원 통로"),
+            R(7, 12, 13, 12, IntroZone.Staff, "직원 통로"),
+            R(15, 8, 18, 10, IntroZone.Staff, "직원 탈의실"),
+            R(9, 8, 11, 10, IntroZone.Staff, "직원 사무실"),
+            R(15, 12, 16, 14, IntroZone.Staff, "청소도구실"),
+            R(2, 11, 5, 14, IntroZone.Control, "관리실"),
+            R(8, 13, 8, 15, IntroZone.Passage, "중앙홀 연결 통로"),
+            R(8, 16, 12, 16, IntroZone.Passage, "중앙홀 연결 통로"),
+            R(12, 17, 13, 18, IntroZone.Passage, "중앙홀 연결 통로"),
+            R(6, 20, 17, 26, IntroZone.Hall, "중앙 홀")
         };
 
         // 중앙 홀 기둥 (설계 좌표)
-        private static readonly Vector2Int[] Pillars = { new(12, 30), new(20, 30) };
+        private static readonly Vector2Int[] Pillars = { new(9, 23), new(16, 23) };
 
         private static readonly DoorSpec[] Doors =
         {
-            G(5, 1, IntroDoor.Back, "Door Back (외부 반입구)", "바깥에서 빗장이 걸려 있다. 꿈쩍도 하지 않는다."),
-            D(9, 4, IntroDoor.Metal, "Door Bay → Ante"),
-            D(14, 4, IntroDoor.Metal, "Door Ante → Storage"),
-            D(5, 7, IntroDoor.Metal, "Door Bay → Aux Storage"),
-            D(18, 9, IntroDoor.Heavy, "Door Heavy (방화문)"),
-            D(20, 13, IntroDoor.Staff, "Door Locker Room"),
-            D(13, 15, IntroDoor.Staff, "Door Office"),
-            D(20, 17, IntroDoor.Staff, "Door Janitor"),
-            D(8, 16, IntroDoor.Staff, "Door Control Room"),
-            G(14, 26, IntroDoor.Hall, "Door H-1 (중앙홀 출입문)",
+            G(4, 1, IntroDoor.Back, "Door Back (외부 반입구)", "바깥에서 빗장이 걸려 있다. 꿈쩍도 하지 않는다."),
+            D(7, 4, IntroDoor.Metal, "Door Bay → Ante"),
+            D(10, 3, IntroDoor.Metal, "Door Ante → Storage"),
+            D(4, 6, IntroDoor.Metal, "Door Bay → Aux Storage"),
+            D(13, 7, IntroDoor.Heavy, "Door Heavy (방화문)"),
+            D(14, 9, IntroDoor.Staff, "Door Locker Room"),
+            D(10, 11, IntroDoor.Staff, "Door Office"),
+            D(14, 12, IntroDoor.Staff, "Door Janitor"),
+            D(6, 12, IntroDoor.Staff, "Door Control Room"),
+            G(12, 19, IntroDoor.Hall, "Door H-1 (중앙홀 출입문)",
                 "전자 잠금 장치에 붉은 불이 켜져 있다. 「H-1 원격 잠금 · 해제는 관리실 출입 통제반」"),
-            T(8, 31, "[TEMP] Exit West (서관 연결 예정)"),
-            T(24, 31, "[TEMP] Exit East (동관 연결 예정)"),
-            T(16, 36, "[TEMP] Exit South (남관 연결 예정)")
+            T(5, 23, "[TEMP] Exit West (서관 연결 예정)"),
+            T(18, 23, "[TEMP] Exit East (동관 연결 예정)"),
+            T(11, 27, "[TEMP] Exit South (남관 연결 예정)")
         };
 
         private static Room R(int x0, int y0, int x1, int y1, IntroZone zone, string name) =>
