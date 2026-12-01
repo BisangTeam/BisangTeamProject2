@@ -72,7 +72,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         {
             // 중앙홀 카메라는 문과 표시등이 크게 보이게 더 좁게 자른다.
             bool hall = raw.StartsWith("raw_h1");
-            Color32[] picture = LoadRaw(raw, hall ? 0.52f : 0.8f, hall ? 0.47f : 0.42f) ?? fallback;
+            Color32[] picture = LoadRaw(raw, hall ? 0.66f : 0.8f, hall ? 0.45f : 0.42f) ?? fallback;
             var p = new PixelCanvas(FeedW, FeedH, raw.GetHashCode());
             for (int i = 0; i < picture.Length; i++)
             {
@@ -104,7 +104,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             float bestScore = 25f;
             bool green = false;
             for (int y = FeedH / 5; y < FeedH * 4 / 5; y++)
-            for (int x = FeedW / 5; x < FeedW / 2; x++)
+            for (int x = FeedW / 5; x < FeedW * 3 / 5; x++)
             {
                 Color32 s = source[y * FeedW + x];
                 float red = s.r - Mathf.Max(s.g, s.b), grn = s.g - Mathf.Max(s.r, s.b);
@@ -308,10 +308,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static readonly Shot[] Shots =
         {
-            new() { Name = "raw_h1_locked", From = new Vector2(15.62f, 21.25f), LookAt = new Vector2(14.55f, 26.5f), Height = 0.34f },
-            new() { Name = "raw_h1_open", From = new Vector2(15.62f, 21.25f), LookAt = new Vector2(14.55f, 26.5f), Height = 0.34f, HallOpen = true },
-            new() { Name = "raw_cam01", From = new Vector2(2.3f, 6.7f), LookAt = new Vector2(7.5f, 2.6f), Height = 0.36f },
-            new() { Name = "raw_cam02", From = new Vector2(21.7f, 2.3f), LookAt = new Vector2(16.0f, 6.5f), Height = 0.36f }
+            new() { Name = "raw_h1_locked", From = new Vector2(13.35f, 17.12f), LookAt = new Vector2(12.6f, 19.5f), Height = 0.34f },
+            new() { Name = "raw_h1_open", From = new Vector2(13.35f, 17.12f), LookAt = new Vector2(12.6f, 19.5f), Height = 0.34f, HallOpen = true },
+            new() { Name = "raw_cam01", From = new Vector2(2.25f, 5.75f), LookAt = new Vector2(6.3f, 2.5f), Height = 0.36f },
+            new() { Name = "raw_cam02", From = new Vector2(15.75f, 2.25f), LookAt = new Vector2(12.0f, 5.5f), Height = 0.36f }
         };
 
         private static int _shot = -1;

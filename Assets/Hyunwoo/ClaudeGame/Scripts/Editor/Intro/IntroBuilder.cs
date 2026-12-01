@@ -273,7 +273,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             c.PlayerBody = c.Player.GetComponent<Rigidbody2D>();
             c.Inventory = c.Player.GetComponent<PlayerInventory>();
             // 반입실 벽 쪽 바닥에서 깨어나 방 안쪽을 본다.
-            c.Player.transform.SetPositionAndRotation(P(3.4f, 3.1f), Quaternion.Euler(0f, 0f, -115f));
+            c.Player.transform.SetPositionAndRotation(P(2.9f, 3.0f), Quaternion.Euler(0f, 0f, -115f));
             // 다른 씬의 저장(혈액량·위치)이 섞이지 않게 체크포인트 저장은 이 씬에서 뺀다.
             var save = c.Player.GetComponent<CheckpointSave>();
             if (save != null) Object.DestroyImmediate(save);
@@ -429,10 +429,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             // 멀리서 삐걱이는 소리는 연결 통로와 창고 안쪽에서만 난다.
             var distant = new List<Object>
             {
-                Point(c.Sounds, "Distant · 통로 B", 12.5f, 21.5f),
-                Point(c.Sounds, "Distant · 창고 안쪽", 21.3f, 5.5f),
-                Point(c.Sounds, "Distant · 청소도구실", 23.5f, 19.5f),
-                Point(c.Sounds, "Distant · 홀 건너편", 16.5f, 33.5f)
+                Point(c.Sounds, "Distant · 통로 B", 10.5f, 16.5f),
+                Point(c.Sounds, "Distant · 창고 안쪽", 15.5f, 4.8f),
+                Point(c.Sounds, "Distant · 청소도구실", 16.3f, 14.3f),
+                Point(c.Sounds, "Distant · 홀 건너편", 12.0f, 25.5f)
             };
             SArray(audio, "distantPoints", distant);
             S(audio, "distantInterval", new Vector2(35f, 60f));
@@ -443,11 +443,11 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             BloodSyringe syringe = c.Scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<BloodSyringe>(true)).FirstOrDefault();
             S(body, "syringe", syringe);
 
-            Ambient(c, "Drip (반입실 천장 누수)", 2.6f, 6.4f, ProcLoopClip.WaterDrip, 0.4f, 6f);
-            Ambient(c, "Fridge (창고 냉장 카트)", 21.3f, 8.3f, ProcLoopClip.PowerHum, 0.25f, 4f);
-            Ambient(c, "Machines (관리실 장비)", 4.2f, 16.6f, ProcLoopClip.GeneratorRun, 0.5f, 9f);
-            Ambient(c, "Vent (탈의실)", 25.6f, 11.4f, ProcLoopClip.AirVent, 0.35f, 6f);
-            Ambient(c, "Drip (청소도구실)", 23.6f, 19.6f, ProcLoopClip.WaterDrip, 0.5f, 6f);
+            Ambient(c, "Drip (반입실 천장 누수)", 2.4f, 5.6f, ProcLoopClip.WaterDrip, 0.4f, 5f);
+            Ambient(c, "Fridge (창고 냉장 카트)", 15.45f, 6.5f, ProcLoopClip.PowerHum, 0.25f, 4f);
+            Ambient(c, "Machines (관리실 장비)", 3.0f, 12.7f, ProcLoopClip.GeneratorRun, 0.5f, 7f);
+            Ambient(c, "Vent (탈의실)", 18.6f, 8.4f, ProcLoopClip.AirVent, 0.35f, 5f);
+            Ambient(c, "Drip (청소도구실)", 16.6f, 14.6f, ProcLoopClip.WaterDrip, 0.5f, 5f);
         }
 
         private static void Ambient(Ctx c, string name, float x, float y, ProcLoopClip clip, float volume, float range)
@@ -513,7 +513,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(d, "hud", c.Hud);
             S(d, "view", c.View);
             S(d, "inventory", c.Inventory);
-            S(d, "startPoint", Point(c.Points, "Start", 3.4f, 3.1f, -115f));
+            S(d, "startPoint", Point(c.Points, "Start", 2.9f, 3.0f, -115f));
 
             S(d, "heavyDoor", c.Heavy);
             S(d, "hallGate", c.HallGate);

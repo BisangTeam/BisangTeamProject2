@@ -449,7 +449,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 p.Rect(pad + u.x * cell, pad + u.y * cell, cell, cell, col);
             }
             // 현 위치 (관리실)
-            Vector2Int here = Cell(5, 16);
+            Vector2Int here = Cell(3, 13);
             p.Disc(pad + here.x * cell + 1.5f, pad + here.y * cell + 1.5f, 2.2f, SignRed);
             p.Frame(0, 0, w, h, new Color32(90, 86, 76, 255));
             p.Noise(0.02f);
