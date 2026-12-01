@@ -1,11 +1,11 @@
 fileFormatVersion: 2
-guid: a5f4161a94241ec4daca6ca96627696f
+guid: d0da86e11e50e6d4ebb5da6175e4313e
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 9036653805259436840
-    second: "ChatGPT \uC774\uBBF8\uC9C0 2026\uB144 11\uC6D4 28\uC77C \uC624\uD6C4
-      06_32_06-2_0"
+      213: -486742747354197565
+    second: "\uCC28\uAC11\uACE0 \uB0A1\uC740 \uCCAD\uD68C\uC0C9 \uCF58\uD06C\uB9AC\uD2B8
+      \uBCBD_0"
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -101,14 +101,14 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: "ChatGPT \uC774\uBBF8\uC9C0 2026\uB144 11\uC6D4 28\uC77C \uC624\uD6C4
-        06_32_06-2_0"
+      name: "\uCC28\uAC11\uACE0 \uB0A1\uC740 \uCCAD\uD68C\uC0C9 \uCF58\uD06C\uB9AC\uD2B8
+        \uBCBD_0"
       rect:
         serializedVersion: 2
         x: 0
-        y: 17
-        width: 1226
-        height: 1234
+        y: 0
+        width: 1254
+        height: 1254
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 823bba4f1c4a86d70800000000000000
-      internalID: 9036653805259436840
+      spriteID: 3c194f6dc0ebe39f0800000000000000
+      internalID: -486742747354197565
       vertices: []
       indices: 
       edges: []
@@ -137,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      "ChatGPT \uC774\uBBF8\uC9C0 2026\uB144 11\uC6D4 28\uC77C \uC624\uD6C4 06_32_06-2_0": 9036653805259436840
+      "\uCC28\uAC11\uACE0 \uB0A1\uC740 \uCCAD\uD68C\uC0C9 \uCF58\uD06C\uB9AC\uD2B8 \uBCBD_0": -486742747354197565
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

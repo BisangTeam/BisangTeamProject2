@@ -1202,6 +1202,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JanggiGuage
   bloodRect: {fileID: 280915789}
   emptyOverlay: {fileID: 280915792}
+  visibleHeight: {x: 0, y: 1}
   emptyPosY: 0
   fullPosY: 70.933334
   fillDuration: 0.4
@@ -6620,6 +6621,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JanggiGuage
   bloodRect: {fileID: 1163783275}
   emptyOverlay: {fileID: 1163783277}
+  visibleHeight: {x: 0, y: 1}
   emptyPosY: 0
   fullPosY: 93.12
   fillDuration: 0.4
@@ -6986,6 +6988,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JanggiGuage
   bloodRect: {fileID: 1287336104}
   emptyOverlay: {fileID: 1287336106}
+  visibleHeight: {x: 0, y: 1}
   emptyPosY: 0
   fullPosY: 104.28
   fillDuration: 0.4
@@ -7670,8 +7673,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13d86deeb2e01464ca283e3c99563f14, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.RaycastWallDecoration2D
-  image: {fileID: 2800000, guid: 1ca178dec6a00c643ac54a76b500cf5a, type: 3}
-  width: 0.82
+  image: {fileID: 2800000, guid: 878c413b1575e2a40b5a2405f178d3c3, type: 3}
+  width: 0.5
   height: 0.5
   elevation: 0.3
   twoSided: 0
@@ -8222,6 +8225,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JanggiGuage
   bloodRect: {fileID: 1757432374}
   emptyOverlay: {fileID: 1757432376}
+  visibleHeight: {x: 0, y: 1}
   emptyPosY: 0
   fullPosY: 94.92
   fillDuration: 0.4
@@ -8689,6 +8693,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JanggiGuage
   bloodRect: {fileID: 1933349046}
   emptyOverlay: {fileID: 1933349048}
+  visibleHeight: {x: 0, y: 1}
   emptyPosY: 0
   fullPosY: 169.65
   fillDuration: 0.4
@@ -10603,7 +10608,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   wallTilemap: {fileID: 4000000007}
-  defaultWallTexture: {fileID: 2800000, guid: 0c9058508f04f5f4796dbde9a1a5696b, type: 3}
+  defaultWallTexture: {fileID: 2800000, guid: d0da86e11e50e6d4ebb5da6175e4313e, type: 3}
   wallTextures:
   - tile: {fileID: 11400000, guid: 9b3022ac15401a1499d9b9c2421a874d, type: 2}
     texture: {fileID: 2800000, guid: edb3e06ad4610714895500d5062dfecb, type: 3}
@@ -10613,9 +10618,11 @@ MonoBehaviour:
     texture: {fileID: 2800000, guid: 75b23e3ca75644242939bb7b4946a10b, type: 3}
   - tile: {fileID: 11400000, guid: 75018df8568d14d4faa5d3ad6f55286e, type: 2}
     texture: {fileID: 2800000, guid: cdf9d138d6802674f86c70102ac4602f, type: 3}
-  floorTexture: {fileID: 2800000, guid: 683b78ddcd51dd0469590500d7f7743e, type: 3}
-  ceilingTexture: {fileID: 2800000, guid: bcbc2fcf101209243b084025caffd924, type: 3}
+  floorTexture: {fileID: 2800000, guid: 9a69fa89b66904848a18c9147a824712, type: 3}
+  ceilingTexture: {fileID: 2800000, guid: d0da86e11e50e6d4ebb5da6175e4313e, type: 3}
   surfaceTileSize: 1
+  floorTilemap: {fileID: 0}
+  floorTextures: []
   fieldOfView: 80
   wallHeight: 1
   maxDistance: 30
