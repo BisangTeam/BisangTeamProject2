@@ -171,7 +171,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
                     float v = (y + 0.5f - bottom) / height;
                     float rowU = u - sway * (1f - v);
                     if (rowU < 0f || rowU > 1f) continue;
-                    if (facing > 0f) rowU = 1f - rowU;
+                    // 앞면을 볼 때 화면 오른쪽이 장식의 -right 쪽이라 u가 거꾸로 간다. 뒤집어 글자가 바로 읽히게 한다.
+                    if (facing < 0f) rowU = 1f - rowU;
                     int textureX = Mathf.Min((int)(rowU * image.width), image.width - 1);
                     int textureY = Mathf.Clamp((int)(v * image.height), 0, image.height - 1);
                     DrawPixel(resources, index, colors[textureY * image.width + textureX], brightness, depth);
