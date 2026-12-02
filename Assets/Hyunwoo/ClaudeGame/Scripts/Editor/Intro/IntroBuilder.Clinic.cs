@@ -47,7 +47,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             // 메인 홀로 가는 지름길: 이쪽에서만 빗장을 풀 수 있다.
             DecorFit(c, T("sign_main_hall"), 32, 11, 'E', 0f, 0.74f, 0.12f);
             Decor(c, T("bolt_bar"), 32, 9, 'E', 0.26f, 0.44f, 0.44f, 0.18f, name: "Shortcut Bolt (빗장)");
-            Use(c, "지름길 빗장", 33.25f, 10.5f, "빗장 풀기", c.H.Flow.OpenShortcut, 1.2f, noise: 4f);
+            var bolt = Use(c, "지름길 빗장", 33.25f, 10.5f, "빗장 풀기", c.H.Flow.OpenShortcut, 1.2f, noise: 4f);
+            S(bolt, "opensDoor", true);
 
             // ── 촬영 조정실 ──
             DoorSign(c, "sign_xray_ctrl", 32, -18, 'E');

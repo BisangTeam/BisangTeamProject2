@@ -12,11 +12,18 @@ namespace Hyunwoo.Raycasting2D.Scripts
         private readonly float _ambient;
         private readonly float _eyeVisibility;
         private readonly List<RaycastLight2D.Sample> _lights;
+        private readonly RaycastLightGrid2D _lightGrid;
 
         public bool DistanceDarknessEnabled => _strength > 0f;
 
         public RaycastLighting2D(float strength, float startDistance, float endDistance, float sideBrightness,
             float ambient = 1f, List<RaycastLight2D.Sample> lights = null, float eyeVisibility = 1f)
+            : this(strength, startDistance, endDistance, sideBrightness, ambient, lights, eyeVisibility, null)
+        {
+        }
+
+        internal RaycastLighting2D(float strength, float startDistance, float endDistance, float sideBrightness,
+            float ambient, List<RaycastLight2D.Sample> lights, float eyeVisibility, RaycastLightGrid2D lightGrid)
         {
             _strength = strength;
             _startDistance = startDistance;
@@ -26,14 +33,18 @@ namespace Hyunwoo.Raycasting2D.Scripts
             // 픽셀 버퍼는 sRGB다. 밝기 비율을 그대로 곱하면 디더링에서 낮은 혈액 구간이 전부 검정이 된다.
             _eyeVisibility = Mathf.LinearToGammaSpace(Mathf.Clamp01(eyeVisibility));
             _lights = lights;
+            // 전등이 한두 개면 바로 계산한다.
+            _lightGrid = lights != null && lights.Count > 2 ? lightGrid : null;
+            _lightGrid?.BeginFrame();
         }
 
         public float PlaceBrightness(Vector2 point)
         {
             float result = _ambient;
-            if (_lights != null)
-                for (int i = 0; i < _lights.Count; i++)
-                    result += _lights[i].At(point);
+            var lights = _lightGrid == null ? _lights : _lightGrid.LightsAt(point, _lights);
+            if (lights != null)
+                for (int i = 0; i < lights.Count; i++)
+                    result += lights[i].At(point);
             return Mathf.Clamp01(result);
         }
 

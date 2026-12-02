@@ -33,6 +33,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
         private void OnDisable()
         {
+            EndPeek();
+            pendingPeekDoor = null;
             if (doorPromptLabel != null) doorPromptLabel.text = string.Empty;
         }
 
@@ -72,13 +74,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 return;
             }
 
-            if (pendingPeekDoor == null)
-            {
-                if (playerMove != null && !playerMove.CanMove) return;
-                if (keyboard.eKey.wasPressedThisFrame)
-                    TryInteract();
-                return;
-            }
+            if (pendingPeekDoor == null) return;
 
             if (keyboard.fKey.isPressed)
             {

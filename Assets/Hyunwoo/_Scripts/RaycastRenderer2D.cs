@@ -64,6 +64,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
         public float AmbientBrightness { get => ambientBrightness; set => ambientBrightness = Mathf.Clamp01(value); }
         [SerializeField] private LowBloodPulse lowBloodPulse;
         private readonly List<RaycastLight2D.Sample> _lights = new();
+        private readonly RaycastLightGrid2D _lightGrid = new();
 
         private const int ScreenWidth = 320;
 
@@ -98,7 +99,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 _activeFieldOfView, wallHeight, maxDistance, lowBloodPulse != null ? lowBloodPulse.HeightOffset : 0f);
             RaycastLight2D.Collect(gameObject.scene, view, Time.time, _lights);
             var lighting = new RaycastLighting2D(ShadowStrength, shadowStartDistance,
-                shadowEndDistance, sideWallBrightness, ambientBrightness, _lights, EyeVisibility);
+                shadowEndDistance, sideWallBrightness, ambientBrightness, _lights, EyeVisibility, _lightGrid);
 
             _floorMap.Resolve(_resources);
             RaycastFloorRenderer2D.Draw(_resources, view, lighting, floorTexture, ceilingTexture, surfaceTileSize, _floorMap);

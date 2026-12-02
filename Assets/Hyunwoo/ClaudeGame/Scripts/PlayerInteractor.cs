@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 namespace Hyunwoo.ClaudeGame
 {
-    // 정면의 물건을 고르고 F/E로 사용한다. 발소리와 숨는 동안의 충돌체도 여기서 처리한다.
+    // 정면의 물건을 고르고 상호작용한다. 발소리와 숨는 동안의 충돌체도 여기서 처리한다.
     [DefaultExecutionOrder(-20)]
     [RequireComponent(typeof(Rigidbody2D))]
     public sealed class PlayerInteractor : MonoBehaviour
@@ -83,12 +83,12 @@ namespace Hyunwoo.ClaudeGame
             }
 
             Keyboard keys = Keyboard.current;
-            bool use = keys != null && (keys.fKey.wasPressedThisFrame || keys.eKey.wasPressedThisFrame);
+            bool pressedF = keys != null && keys.fKey.wasPressedThisFrame;
             FacingInteractable target = FindTarget();
             if (target != null)
             {
                 if (hud != null) hud.OfferPrompt("F  " + target.Prompt);
-                if (use)
+                if (pressedF || (!target.OpensDoor && keys != null && keys.eKey.wasPressedThisFrame))
                 {
                     if (_doors != null) _doors.ConsumeInputThisFrame();
                     target.Interact(this);
@@ -108,7 +108,7 @@ namespace Hyunwoo.ClaudeGame
 
             if (!door.TryGetComponent(out StoryGate gate) || !gate.Locked) return;
             if (hud != null) hud.OfferPrompt("F  잠긴 문 확인");
-            if (use)
+            if (pressedF)
             {
                 _doors.ConsumeInputThisFrame();
                 if (!gate.TryUnlockWith(_keyRing)) RattleLockedGate(gate);
