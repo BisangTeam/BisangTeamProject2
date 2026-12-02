@@ -59,6 +59,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             BuildWaypoints(c);
             SetupMonster(c);
             WireDirector(c);
+            SetupSound(c);
             BuildCues(c);
         }
 

@@ -17,16 +17,19 @@ namespace Hyunwoo.BloodPack
         [SerializeField] private BloodPackLiquid liquid;
 
         private RectTransform _rect;
+        private Heart _heart;
         private Vector2 _home;
         private Vector3 _normalScale;
         private bool _dragging;
-        private bool _overHeart;
+        private bool _overOrgan;
         private Tween _scaleTween;
         private Tween _returnTween;
 
         private void Awake()
         {
             _rect = (RectTransform)transform;
+            if (heartModule != null) _heart = heartModule.GetComponent<Heart>();
+            if (canvasRect == null) canvasRect = _rect.parent as RectTransform;
             _home = _rect.anchoredPosition;
             _normalScale = _rect.localScale;
         }
@@ -41,9 +44,14 @@ namespace Hyunwoo.BloodPack
             if (liquid != null) liquid.FollowBag(_rect.anchoredPosition, Time.unscaledDeltaTime);
         }
 
-        private bool CanUse(PointerEventData data) =>
-            !RaycastPaperView.IsReading && Time.timeScale > 0f && insertBloodAmount > 0f && heartModule.CanReceiveBloodPack &&
-            RectTransformUtility.RectangleContainsScreenPoint((RectTransform)heartModule.transform, data.position, data.pressEventCamera);
+        private AbstractViscera GetTarget(Vector2 position)
+        {
+            if (_heart == null || RaycastPaperView.IsReading || Time.timeScale <= 0f || insertBloodAmount <= 0f)
+                return null;
+
+            var organ = _heart.OrganAt(position)?.Organ;
+            return organ != null && organ.BloodGauge < organ.Capacity ? organ : null;
+        }
 
         public void OnBeginDrag(PointerEventData data)
         {
@@ -56,22 +64,23 @@ namespace Hyunwoo.BloodPack
             if (!_dragging) return;
             if (RectTransformUtility.ScreenPointToWorldPointInRectangle(canvasRect, data.position, data.pressEventCamera, out var point))
                 _rect.position = point;
-            bool overHeart = CanUse(data);
-            if (_overHeart == overHeart) return;
-            _overHeart = overHeart;
+            bool overOrgan = GetTarget(data.position) != null;
+            if (_overOrgan == overOrgan) return;
+            _overOrgan = overOrgan;
             _scaleTween?.Kill();
-            _scaleTween = _rect.DOScale(_normalScale * (_overHeart ? hoverScale : 1f), 0.10f).SetEase(Ease.OutQuad);
+            _scaleTween = _rect.DOScale(_normalScale * (_overOrgan ? hoverScale : 1f), 0.10f).SetEase(Ease.OutQuad);
         }
 
         public void OnEndDrag(PointerEventData data)
         {
             if (!_dragging) return;
-            _dragging = _overHeart = false;
+            _dragging = _overOrgan = false;
             _scaleTween?.Kill();
             _rect.localScale = _normalScale;
-            if (CanUse(data) && (inventory == null || inventory.TryConsume("blood-pack")))
+            var organ = GetTarget(data.position);
+            if (organ != null && (inventory == null || inventory.TryConsume("blood-pack")))
             {
-                heartModule.DistributeBlood(insertBloodAmount);
+                organ.InsertBlood(insertBloodAmount);
                 _rect.anchoredPosition = _home;
                 if (liquid != null) liquid.ResetMotion(_home);
                 if (inventory == null) gameObject.SetActive(false);
@@ -84,7 +93,7 @@ namespace Hyunwoo.BloodPack
         {
             _returnTween?.Kill();
             _scaleTween?.Kill();
-            _dragging = _overHeart = false;
+            _dragging = _overOrgan = false;
             if (_rect == null) return;
             _rect.anchoredPosition = _home;
             _rect.localScale = _normalScale;

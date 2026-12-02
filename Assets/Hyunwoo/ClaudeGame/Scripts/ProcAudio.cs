@@ -4,48 +4,59 @@ using UnityEngine;
 
 namespace Hyunwoo.ClaudeGame
 {
-    // 소리 에셋이 거의 없어서 효과음을 코드로 합성한다. 처음 요청할 때 한 번만 만든다.
+    // 팀이 모은 소리가 없는 효과음은 코드로 합성한다. 처음 요청할 때 한 번만 만든다.
     public static class ProcAudio
     {
         private const int Rate = 22050;
         private static readonly Dictionary<string, AudioClip> Cache = new();
 
-        public static AudioClip RoomTone => Get("RoomTone", MakeRoomTone);
-        public static AudioClip PowerHum => Get("PowerHum", MakePowerHum);
+        public static AudioClip RoomTone => Team(b => b.Ambience, "RoomTone", MakeRoomTone);
+        public static AudioClip PowerHum => Team(b => b.PowerBuzz, "PowerHum", MakePowerHum);
         public static AudioClip PowerUp => Get("PowerUp", MakePowerUp);
         public static AudioClip PowerDown => Get("PowerDown", MakePowerDown);
-        public static AudioClip Clunk => Get("Clunk", MakeClunk);
+        public static AudioClip Clunk => Team(b => b.LightSwitch, "Clunk", MakeClunk);
         public static AudioClip Alarm => Get("Alarm", MakeAlarm);
-        public static AudioClip DoorBang => Get("DoorBang", MakeDoorBang);
+        public static AudioClip DoorBang => Team(b => b.DoorOpen, "DoorBang", MakeDoorBang);
+        public static AudioClip Slam => Team(b => b.Slam, "DoorBang", MakeDoorBang);
         public static AudioClip Rattle => Get("Rattle", MakeRattle);
-        public static AudioClip MonsterBreath => Get("MonsterBreath", MakeBreath);
-        public static AudioClip MonsterStep => Get("MonsterStep", MakeMonsterStep);
-        public static AudioClip Roar => Get("Roar", MakeRoar);
-        public static AudioClip Sting => Get("Sting", MakeSting);
+        public static AudioClip MonsterBreath => Team(b => b.MonsterBreath, "MonsterBreath", MakeBreath);
+        public static AudioClip MonsterStep => Team(b => b.MonsterStep, "MonsterStep", MakeMonsterStep);
+        public static AudioClip Growl => Team(b => b.MonsterGrowl, "Roar", MakeRoar);
+        public static AudioClip Spotted => Team(b => b.MonsterSpotted, "Sting", MakeSting);
+        public static AudioClip Roar => Team(b => b.MonsterRoar, "Roar", MakeRoar);
+        public static AudioClip Sting => Team(b => b.MonsterAppear, "Sting", MakeSting);
         public static AudioClip Swell => Get("Swell", MakeSwell);
-        public static AudioClip Footstep => Get("Footstep", MakeFootstep);
+        public static AudioClip Footstep => Team(b => b.Step, "Footstep", MakeFootstep);
         public static AudioClip Creak => Get("Creak", MakeCreak);
-        public static AudioClip Knock => Get("Knock", MakeKnock);
+        public static AudioClip Knock => Team(b => b.WallHit, "Knock", MakeKnock);
         public static AudioClip LightPop => Get("LightPop", MakeLightPop);
-        public static AudioClip HeartThump => Get("HeartThump", MakeHeartThump);
-        public static AudioClip Rumble => Get("Rumble", MakeRumble);
+        public static AudioClip HeartThump => Team(b => b.Heartbeat, "HeartThump", MakeHeartThump);
+        public static AudioClip Rumble => Team(b => b.GateOpen, "Rumble", MakeRumble);
         public static AudioClip Beep => Get("Beep", MakeBeep);
-        public static AudioClip Pickup => Get("Pickup", MakePickup);
+        public static AudioClip Pickup => Team(b => b.Pickup, "Pickup", MakePickup);
         public static AudioClip Buzz => Get("Buzz", MakeBuzz);
         public static AudioClip Accept => Get("Accept", MakeAccept);
-        public static AudioClip KeyPress => Get("KeyPress", MakeKeyPress);
+        public static AudioClip KeyPress => Team(b => b.Click, "KeyPress", MakeKeyPress);
         public static AudioClip FuelPour => Get("FuelPour", MakeFuelPour);
         public static AudioClip GeneratorStart => Get("GeneratorStart", MakeGeneratorStart);
-        public static AudioClip GeneratorRun => Get("GeneratorRun", MakeGeneratorRun);
+        public static AudioClip GeneratorRun => Team(b => b.Machine, "GeneratorRun", MakeGeneratorRun);
         public static AudioClip Pump => Get("Pump", MakePump);
         public static AudioClip ValveSqueal => Get("ValveSqueal", MakeValveSqueal);
         public static AudioClip DrawerSlide => Get("DrawerSlide", MakeDrawerSlide);
         public static AudioClip PhoneRing => Get("PhoneRing", MakePhoneRing);
-        public static AudioClip Drip => Get("Drip", MakeDrip);
+        public static AudioClip Drip => Team(b => b.WaterDrip, "Drip", MakeDrip);
         public static AudioClip EngineAway => Get("EngineAway", MakeEngineAway);
-        public static AudioClip ShutterSlam => Get("ShutterSlam", MakeShutterSlam);
+        public static AudioClip ShutterSlam => Team(b => b.Clangs, "ShutterSlam", MakeShutterSlam);
         public static AudioClip VentCrawl => Get("VentCrawl", MakeVentCrawl);
         public static AudioClip MonitorBeep => Get("MonitorBeep", MakeMonitorBeep);
+
+        // 팀이 모은 소리(SoundBank)가 있으면 그것을, 없으면 합성음을 쓴다.
+        private static AudioClip Team(Func<SoundBank, AudioClip> pick, string name, Func<float[]> make)
+        {
+            SoundBank bank = SoundBank.Active;
+            AudioClip clip = bank != null ? pick(bank) : null;
+            return clip != null ? clip : Get(name, make);
+        }
 
         private static AudioClip Get(string name, Func<float[]> make)
         {

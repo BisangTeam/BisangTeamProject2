@@ -39,7 +39,7 @@ namespace Hyunwoo.ClaudeGame
             _busy = true;
             if (interactor != null) interactor.HoldStill(0.9f);
             if (AudioHub.Instance != null)
-                AudioHub.Instance.PlayAt(open ? ProcAudio.DrawerSlide : ProcAudio.DoorBang, transform.position, open ? 0.8f : 1f,
+                AudioHub.Instance.PlayAt(open ? ProcAudio.DrawerSlide : ProcAudio.Slam, transform.position, open ? 0.8f : 1f,
                     Random.Range(0.92f, 1.04f), 22f);
             NoiseBus.Emit(transform.position, open ? 3.5f : 6f);
 

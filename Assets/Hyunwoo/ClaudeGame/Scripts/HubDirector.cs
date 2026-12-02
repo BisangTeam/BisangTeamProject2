@@ -104,6 +104,7 @@ namespace Hyunwoo.ClaudeGame
         private bool _dying;
         private bool _pausedForReading;
         private bool _missionDirty;
+        private MissionDataSO _lastMission;
         private bool _fuelHintShown;
         private float _nextHunt;
         private float _nextStatus;
@@ -138,6 +139,7 @@ namespace Hyunwoo.ClaudeGame
             generator.RunningChanged += OnPowerChanged;
             foreach (BreakerSwitch breaker in breakers)
                 if (breaker != null) breaker.Pulled += OnBreaker;
+            _lastMission = missions.GetcurrentMission();
             missions.MissionChanged += OnMissionChanged;
             StoryFlags.Raised += OnFlag;
             keyRing.Changed += UpdateStatus;
@@ -240,7 +242,7 @@ namespace Hyunwoo.ClaudeGame
             if (arrival == null) return;
             stalker.Activate(arrival.position, 3f);
             stalker.Investigate(playerBody.position + Random.insideUnitCircle * 2f);
-            if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.DoorBang, arrival.position, 0.9f, 0.85f, 26f);
+            if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Slam, arrival.position, 0.9f, 0.95f, 26f);
             _floorSplitSince = Time.time;
             _wasSplit = false;
         }
@@ -273,7 +275,14 @@ namespace Hyunwoo.ClaudeGame
         #region 임무와 진행 표시
 
         // 진행 표시가 먼저 올라가 있을 수 있다 (예: 임무가 오기 전에 주운 경유 통). 바뀐 임무에 다시 채운다.
-        private void OnMissionChanged(MissionDataSO mission) => _missionDirty = true;
+        private void OnMissionChanged(MissionDataSO mission)
+        {
+            _missionDirty = true;
+            // 임무 하나를 끝내고 다음으로 넘어갈 때 알림음
+            if (mission != _lastMission && AudioHub.Instance != null && SoundBank.Active != null)
+                AudioHub.Instance.Play2D(SoundBank.Active.MissionComplete, 0.55f);
+            _lastMission = mission;
+        }
 
         private void OnFlag(string flag)
         {
@@ -359,7 +368,7 @@ namespace Hyunwoo.ClaudeGame
         {
             if (erExit == null) return;
             erExit.Door.SetOpen(false);
-            if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.DoorBang, erExit.transform.position, 1f, 0.9f);
+            if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Slam, erExit.transform.position, 0.85f, 1.05f);
         }
 
         #endregion
@@ -510,7 +519,7 @@ namespace Hyunwoo.ClaudeGame
             StartCoroutine(FlickerOff(basementLights));
             yield return new WaitForSeconds(2.2f);
             if (AudioHub.Instance != null && basementStairs != null)
-                AudioHub.Instance.PlayAt(ProcAudio.DoorBang, basementStairs.position, 1f, 0.8f, 30f);
+                AudioHub.Instance.PlayAt(ProcAudio.Slam, basementStairs.position, 1f, 0.9f, 30f);
             yield return new WaitForSeconds(1.6f);
             if (!_monsterAwake || stalker.Current == StalkerAI.Mode.Chase) yield break;
             stalker.Activate(basementStairs.position, 2f);
@@ -660,6 +669,7 @@ namespace Hyunwoo.ClaudeGame
                 float k = t / 5f;
                 Pull<BrainModule>(0f, k);
                 Pull<EarModule>(0f, k);
+                if (AudioHub.Instance != null) AudioHub.Instance.Muffle = k;
                 Pull<LegModule>(100f, k);
                 Pull<EyeModule>(100f, k);
                 Pull<HandModule>(100f, k);
@@ -743,6 +753,9 @@ namespace Hyunwoo.ClaudeGame
         {
             if (mode == StalkerAI.Mode.Chase && heartbeatAudio != null) heartbeatAudio.Boost = 0.25f;
             else if (mode == StalkerAI.Mode.Wander && heartbeatAudio != null) heartbeatAudio.Boost = 0f;
+            // 쫓기는 동안 배경음을 깔고, 놓친 뒤 찾는 동안은 조금 남긴다.
+            if (AudioHub.Instance != null)
+                AudioHub.Instance.SetChase(mode == StalkerAI.Mode.Chase ? 1f : mode == StalkerAI.Mode.Search ? 0.45f : 0f);
         }
 
         private void OnCaught()
@@ -757,6 +770,13 @@ namespace Hyunwoo.ClaudeGame
             LockPlayer(true);
             if (hiding != null && hiding.IsHidden) hiding.TryHandleInteraction();
             if (AudioHub.Instance != null) AudioHub.Instance.Play2D(ProcAudio.Sting, 1f);
+            if (AudioHub.Instance != null)
+            {
+                // 붙잡히면 귀가 울리고 물속처럼 멀어진다. 다시 깨어나며 돌아온다.
+                AudioHub.Instance.SetChase(0f);
+                AudioHub.Instance.Muffle = 1f;
+                if (SoundBank.Active != null) AudioHub.Instance.Play2DFor(SoundBank.Active.Tinnitus, 0.6f, 2.6f, 2.2f);
+            }
             StartCoroutine(hud.Flash(HospitalPalette.BloodBright, 0.8f, 0.6f));
             yield return hud.FadeTo(1f, 0.35f);
             stalker.Sleep();
@@ -774,6 +794,7 @@ namespace Hyunwoo.ClaudeGame
             stalker.Activate(far != null ? (Vector2)far.position : playerBody.position + Vector2.one * 12f, 12f);
             _floorSplitSince = Time.time;
 
+            if (AudioHub.Instance != null) AudioHub.Instance.Muffle = 0f;
             yield return hud.Caption("", "다시", 0.6f, 0.4f);
             yield return hud.FadeTo(0f, 1.2f);
             LockPlayer(false);

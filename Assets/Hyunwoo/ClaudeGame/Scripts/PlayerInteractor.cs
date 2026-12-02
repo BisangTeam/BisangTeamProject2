@@ -165,8 +165,10 @@ namespace Hyunwoo.ClaudeGame
             if (_stride < length) return;
             _stride -= length;
 
-            if (AudioHub.Instance != null)
-                AudioHub.Instance.Play2D(ProcAudio.Footstep, sprinting ? 0.5f : 0.26f, Random.Range(0.88f, 1.12f));
+            // 뛸 때는 PlayerSounds가 달리기 소리를 이어서 낸다.
+            bool runLoop = sprinting && SoundBank.Active != null && SoundBank.Active.Run != null;
+            if (AudioHub.Instance != null && !runLoop)
+                AudioHub.Instance.Play2D(ProcAudio.Footstep, sprinting ? 0.5f : 0.32f, Random.Range(0.94f, 1.06f));
             NoiseBus.Emit(_body.position, sprinting ? sprintNoise : walkNoise);
         }
 
