@@ -14,6 +14,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
             float tileSize = Mathf.Max(0.01f, surfaceTileSize);
             bool tiledFloor = floorMap != null && !floorMap.IsEmpty;
+            var sampler = new TextureSampler();
 
             Vector2 leftRay = view.Forward - view.Right * view.HalfPlaneWidth;
             Vector2 rayStep = view.Right * (2f * view.HalfPlaneWidth / view.Width);
@@ -25,6 +26,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
                 Texture2D source = isFloor ? floorTexture : ceilingTexture;
                 Color32[] colors = isFloor ? floorPixels : ceilingPixels;
+                RaycastSurfaceMap rowMap = isFloor && tiledFloor ? floorMap : null;
 
                 Vector2 ray = leftRay + rayStep * 0.5f;
                 float brightness = lighting.DistanceShade(depth);
@@ -47,9 +49,12 @@ namespace Hyunwoo.Raycasting2D.Scripts
                         continue;
 
                     // 조명은 두 픽셀마다 한 번 계산해 옆 픽셀과 나눠 쓴다.
-                    if ((x & 1) == 0) place = lighting.PlaceBrightness(view.Origin + ray * depth);
-                    DrawPixel(resources, view, source, colors, ray, tileSize, depth, brightness * place, x, y,
-                        isFloor && tiledFloor ? floorMap : null);
+                    Vector2 worldPoint = view.Origin + ray * depth;
+                    if ((x & 1) == 0) place = lighting.PlaceBrightness(worldPoint);
+                    Color32 color = sampler.Sample(worldPoint, tileSize, source, colors, rowMap);
+                    int index = y * view.Width + x;
+                    resources.Depths[index] = depth;
+                    resources.Pixels[index] = RaycastLighting2D.Shade(color, brightness * place);
                 }
             }
         }   
@@ -72,36 +77,35 @@ namespace Hyunwoo.Raycasting2D.Scripts
             return true;
         }
 
-        private static void DrawPixel(RaycastRenderResources resources, RaycastView2D view, Texture2D source, Color32[] colors,
-            Vector2 ray, float tileSize, float depth, float brightness, int x, int y, RaycastSurfaceMap floorMap = null)
+        private struct TextureSampler
         {
-            int index = y * view.Width + x;
-            resources.Depths[index] = depth;
+            private Color32[] _pixels;
+            private int _width;
+            private int _height;
 
-            Vector2 worldPoint = view.Origin + ray * depth;
-            // 바닥 타일맵에 칸별 텍스처가 정해져 있으면 그 텍스처를 쓴다.
-            if (floorMap != null && floorMap.TryGet(worldPoint, out Texture2D tileTexture, out Color32[] tilePixels))
+            public Color32 Sample(Vector2 worldPoint, float tileSize, Texture2D source, Color32[] pixels, RaycastSurfaceMap floorMap)
             {
-                source = tileTexture;
-                colors = tilePixels;
+                if (floorMap != null && floorMap.TryGet(worldPoint, out Texture2D tileTexture, out Color32[] tilePixels))
+                {
+                    source = tileTexture;
+                    pixels = tilePixels;
+                }
+                if (pixels == null) return new Color32(0, 0, 0, 255);
+
+                if (pixels != _pixels)
+                {
+                    _pixels = pixels;
+                    _width = source.width;
+                    _height = source.height;
+                }
+
+                Vector2 texturePoint = worldPoint / tileSize;
+                float u = Mathf.Repeat(texturePoint.x, 1f);
+                float v = Mathf.Repeat(texturePoint.y, 1f);
+                int x = Mathf.Min((int)(u * _width), _width - 1);
+                int y = Mathf.Min((int)(v * _height), _height - 1);
+                return pixels[y * _width + x];
             }
-
-            Color32 color = colors != null ? GetTextureColor(worldPoint, tileSize, source, colors) : new Color32(0, 0, 0, 255);
-
-            resources.Pixels[index] = RaycastLighting2D.Shade(color, brightness);
-        }
-
-        private static Color32 GetTextureColor(Vector2 worldPoint, float tileSize, Texture2D source, Color32[] colors)
-        {
-            Vector2 texturePoint = worldPoint / tileSize;
-
-            float u = Mathf.Repeat(texturePoint.x, 1f);
-            float v = Mathf.Repeat(texturePoint.y, 1f);
-
-            int textureX = Mathf.Min((int)(u * source.width), source.width - 1);
-            int textureY = Mathf.Min((int)(v * source.height), source.height - 1);
-
-            return colors[textureY * source.width + textureX];
         }
     }
 }

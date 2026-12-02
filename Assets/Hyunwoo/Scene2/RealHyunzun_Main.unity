@@ -193686,6 +193686,7 @@ MonoBehaviour:
   missingFlagMessage: 
   doneFlag: 
   oneShot: 1
+  opensDoor: 1
   doneMessage: 
   noise: 4
   onUsed:

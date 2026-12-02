@@ -3086,6 +3086,7 @@ MonoBehaviour:
   missingFlagMessage: "\uC544\uC9C1\uC740 \uC544\uBB34 \uBC18\uC751\uC774 \uC5C6\uB2E4."
   doneFlag: control_open
   oneShot: 1
+  opensDoor: 1
   doneMessage: 
   noise: 2
   onUsed:
@@ -3509,6 +3510,7 @@ MonoBehaviour:
   missingFlagMessage: "\uC544\uC9C1\uC740 \uC544\uBB34 \uBC18\uC751\uC774 \uC5C6\uB2E4."
   doneFlag: 
   oneShot: 1
+  opensDoor: 1
   doneMessage: 
   noise: 4
   onUsed:

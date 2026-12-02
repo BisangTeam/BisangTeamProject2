@@ -57,6 +57,7 @@ namespace Hyunwoo.ClaudeGame
         public event Action Opening;
 
         public override string Prompt => "길게 눌러 철문 밀기";
+        public override bool OpensDoor => true;
 
         // 힘이 빠져 문이 쾅 닫히는 동안에는 다시 붙잡을 수 없다. 손만 뗀 경우에는 다시 눌러 이어서 민다.
         public override bool CanInteract =>
@@ -203,7 +204,7 @@ namespace Hyunwoo.ClaudeGame
         private static bool PushKeyHeld()
         {
             Keyboard keys = Keyboard.current;
-            return keys != null && (keys.fKey.isPressed || keys.eKey.isPressed);
+            return keys != null && keys.fKey.isPressed;
         }
     }
 }
