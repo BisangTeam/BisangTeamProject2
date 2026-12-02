@@ -14,7 +14,18 @@ namespace Hyunwoo.Raycasting2D.Scripts
         
         private bool permanentlyLocked;
         public bool CanPeek => canPeek;
+        public bool CanToggle => canToggle && !permanentlyLocked;
         public bool IsClosed => !IsMoving && _openAmount <= 0.0001f;
+
+        public string InteractionPrompt
+        {
+            get
+            {
+                if (!isActiveAndEnabled) return null;
+                if (CanToggle) return TargetOpen ? "F  문 닫기" : "F  문 열기";
+                return CanPeek && IsClosed ? "F  길게 눌러 엿보기" : null;
+            }
+        }
 
         private static readonly List<RaycastDoor2D> ActiveDoors = new();
         private readonly RaycastHit2D[] _castHits = new RaycastHit2D[32];
@@ -84,7 +95,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
         {
             Initialize();
 
-            if (permanentlyLocked || !canToggle)
+            if (!CanToggle)
                 return;
 
             _targetOpen = !_targetOpen;

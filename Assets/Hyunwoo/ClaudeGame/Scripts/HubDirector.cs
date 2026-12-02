@@ -105,7 +105,6 @@ namespace Hyunwoo.ClaudeGame
         private bool _pausedForReading;
         private bool _missionDirty;
         private MissionDataSO _lastMission;
-        private bool _fuelHintShown;
         private float _nextHunt;
         private float _nextStatus;
         private float _floorSplitSince;
@@ -287,11 +286,6 @@ namespace Hyunwoo.ClaudeGame
         private void OnFlag(string flag)
         {
             _missionDirty = true;
-            if (flag == "fuel" && !_fuelHintShown)
-            {
-                _fuelHintShown = true;
-                hud.Hint("경유 통은 방재실 발전기에 붓는다", 9f);
-            }
         }
 
         // 현재 임무의 목표마다 "올라간 진행 표시 수"까지만 채운다. 몇 번 불러도 결과가 같다.
@@ -349,12 +343,6 @@ namespace Hyunwoo.ClaudeGame
             Connect<LegModule>();
             yield return new WaitForSeconds(0.5f);
             Connect<EyeModule>();
-
-            hud.Hint("W S 이동 · A D 회전 · Shift 달리기 · F 조사/문 · J 읽은 기록", 16f);
-            yield return new WaitForSeconds(18f);
-            hud.Hint("장기를 클릭해 혈관을 잇거나 끊는다. 뇌를 이으면 기록의 밑줄이 보인다", 12f);
-            yield return new WaitForSeconds(40f);
-            hud.Hint("기록에 붙은 사진과 도면은 마우스 휠로 넘겨 본다", 10f);
         }
 
         // 응급 처치 구역 안으로 들어서면 07이 저 끝에서 잠깐 서 있다가 뒤 통로로 사라진다 (StoryMissionSO).
@@ -414,7 +402,6 @@ namespace Hyunwoo.ClaudeGame
         {
             StoryFlags.Raise("generator_on");
             yield return new WaitForSeconds(3.5f);
-            hud.Hint("연료는 줄어든다. 꺼지면 불도, 방재실 잠금도 함께 나간다", 12f);
 
             // 연출용 MonsterDirector2D를 내려놓고, 실제로 돌아다니는 07을 깨운다.
             if (monsterDirector != null) monsterDirector.enabled = false;
@@ -483,9 +470,7 @@ namespace Hyunwoo.ClaudeGame
             yield return new WaitForSeconds(1.2f);
             if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Knock, showerWall.position, 1f, 0.85f, 20f);
             heartbeatAudio.Boost = 0.4f;
-            yield return new WaitForSeconds(1.5f);
-            hud.Hint("숨어라 — 사물함, 책상 밑 (F). 들어가는 걸 들키면 소용없다", 10f);
-            yield return new WaitForSeconds(4f);
+            yield return new WaitForSeconds(5.5f);
             if (_monsterAwake && stalker.Current != StalkerAI.Mode.Chase)
             {
                 stalker.Activate(showerApproach.position, 0.5f);

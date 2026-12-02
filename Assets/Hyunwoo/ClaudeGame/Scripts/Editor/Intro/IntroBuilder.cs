@@ -8,6 +8,7 @@ using Hyunwoo.Save;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 using UnityEngine.UI;
@@ -15,7 +16,7 @@ using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;
 
 namespace Hyunwoo.ClaudeGame.EditorTools
 {
-    // RealHyunzun_Main에 도입부(후문 반입실 → 중앙 홀)를 깐다.
+    // RealHyunzun_Main에 도입부(후문 반입실 → 메인 홀)를 깐다.
     // 카메라·장기 UI·혈관·혈액팩·레이캐스트 렌더러는 RealHyunzun 것을 그대로 두고, 맵과 소품·문·연출만 새로 만든다.
     // 메뉴: Tools/Claude Game/Rebuild Intro (Main). 다시 눌러도 같은 결과가 나온다.
     public static partial class IntroBuilder
@@ -29,6 +30,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         // 소품 크기: 벽 높이 1유닛을 몇 m로 볼지. 다른 씬은 2.7, 여기서는 2.1로 잡아 소품을 약 1.3배 키운다.
         private const float Mpu = 2.1f;
 
+        // 메인 홀 출입문 번호. 문 옆 번호판에 적혀 있고, 관리실 출입 통제반 숫자판에 넣으면 잠금이 풀린다.
+        private const string HallDoorCode = "472";
+
         [MenuItem("Tools/Claude Game/Rebuild Intro (Main)")]
         public static void RebuildFromMenu()
         {
@@ -36,11 +40,36 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Debug.Log(Rebuild());
         }
 
-        public static string Rebuild()
+        // 타일맵을 코드에 적힌 처음 평면으로 되돌린다. 손으로 칠한 맵은 사라진다.
+        [MenuItem("Tools/Claude Game/Intro/Reset Tilemap To Default Layout")]
+        public static void ResetTilemapFromMenu()
+        {
+            if (!EditorUtility.DisplayDialog("타일맵 되돌리기",
+                    "RealHyunzun_Main의 벽·바닥 타일을 처음 평면으로 다시 칠합니다.\n손으로 바꾼 타일은 사라집니다. 계속할까요?",
+                    "되돌리기", "취소")) return;
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            Debug.Log(Rebuild(true));
+        }
+
+        // 메인 홀 이후(병동·진료동·지하)만 코드 평면으로 다시 칠한다. 도입부 칸은 손으로 칠한 그대로 둔다.
+        [MenuItem("Tools/Claude Game/Intro/Reset Hospital Tiles (도입부 제외)")]
+        public static void ResetHospitalTilesFromMenu()
+        {
+            if (!EditorUtility.DisplayDialog("병원 타일 되돌리기",
+                    "메인 홀부터 지하까지의 벽·바닥 타일을 코드 평면으로 다시 칠합니다.\n도입부 타일은 그대로 둡니다. 계속할까요?",
+                    "되돌리기", "취소")) return;
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            Debug.Log(Rebuild(false, true));
+        }
+
+        // repaintTiles가 false이고 씬에 이미 도입부 타일이 칠해져 있으면 그 타일맵을 그대로 두고 읽어서 쓴다.
+        // 그래서 타일 팔레트로 바꾼 맵은 다시 지어도 남는다. 소품·문·연출 오브젝트는 코드대로 다시 만든다.
+        // 칠해진 맵에 메인 홀 이후 구역이 아직 없으면(또는 repaintHospital이면) 도입부 칸만 남기고 나머지를 코드 평면으로 칠한다.
+        public static string Rebuild(bool repaintTiles = false, bool repaintHospital = false)
         {
             Report.Clear();
             string project = Directory.GetParent(Application.dataPath)!.FullName;
-            foreach (string folder in new[] { "Records", "Tiles", "Textures", "Textures/Cctv" })
+            foreach (string folder in new[] { "Records", "Tiles", "Tiles/Sprites", "Textures", "Textures/Cctv" })
                 Directory.CreateDirectory(Path.Combine(project, Root + folder));
             AssetDatabase.Refresh();
 
@@ -48,7 +77,21 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Scene scene = SceneManager.GetActiveScene();
             if (scene.path != ScenePath) scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
-            var c = new Ctx { Scene = scene, Grid = LayoutGrid() };
+            var c = new Ctx { Scene = scene };
+            c.Tiles = BuildTiles();
+            BuildPalette(c.Tiles);
+            bool painted = !repaintTiles && HasPaintedMap(scene, c.Tiles);
+            if (painted && (repaintHospital || !HasHospitalTiles(scene, c.Tiles)))
+            {
+                c.Grid = MergeHospitalGrid(scene, c.Tiles, out c.PaintKeep);
+                Report.AppendLine("타일맵: 도입부는 칠해진 그대로 두고 메인 홀 이후를 코드 평면으로 칠했다.");
+            }
+            else
+            {
+                c.KeepTiles = painted;
+                c.Grid = c.KeepTiles ? ReadGrid(scene, c.Tiles) : LayoutGrid();
+                Report.AppendLine(c.KeepTiles ? "타일맵: 씬에 칠해진 맵을 그대로 썼다." : "타일맵: 코드의 처음 평면으로 칠했다.");
+            }
             Report.AppendLine(Ascii(c.Grid));
 
             PendingTextures.Clear();
@@ -56,7 +99,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             BakeCctv();
             ImportPending();
 
-            c.Tiles = BuildTiles();
             c.Records = BuildRecords();
             BuildLevel(c);
 
@@ -71,8 +113,11 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         {
             public Scene Scene;
             public int[,] Grid;
+            public bool KeepTiles;
             public IntroTiles Tiles;
             public IntroRecords Records;
+            public HospitalCtx H;
+            public HashSet<Vector2Int> PaintKeep;
             public Transform Level, Doors, Props, Decor, Lights, Paper, Items, Triggers, Points, Sounds, HallLights, Temp;
             public GameObject Player;
             public Rigidbody2D PlayerBody;
@@ -83,12 +128,11 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             public IntroDirector Director;
             public HeavyDoor Heavy;
             public StoryGate HallGate;
-            public UseSpot Panel;
+            public NumberPadSpot Pad;
             public RaycastBox2D HallMonitor;
             public GameObject MonitorGlow;
-            public Transform MonitorStand, MonitorFocus;
             public GameObject LampLocked, LampOpen;
-            public Transform CameraPoint, VentPoint, HallDoorPoint;
+            public Transform CameraPoint, VentPoint, HallDoorPoint, HallBeyond;
             public readonly List<GameObject> CameraIntact = new();
             public readonly List<GameObject> CameraBroken = new();
             public readonly Dictionary<string, RaycastDoor2D> DoorByName = new();
@@ -98,7 +142,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private static void BuildLevel(Ctx c)
         {
             ClearOldContent(c);
-            PaintTilemaps(c);
+            if (c.PaintKeep != null) PaintOutside(c, c.PaintKeep);
+            else if (c.KeepTiles) MirrorLoudPlace(c.Scene);
+            else PaintTilemaps(c);
             SetupRenderer(c);
 
             Transform left = Find(c.Scene, "Left").transform;
@@ -120,76 +166,29 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             SetupDirectorObject(c);
             BuildDoors(c);
 
-            BuildBay(c);
-            BuildAnte(c);
+            BuildStartRoom(c);
             BuildStorage(c);
-            BuildAux(c);
-            BuildStaffCorridor(c);
-            BuildOffice(c);
+            BuildAnte(c);
             BuildLockerRoom(c);
-            BuildJanitor(c);
+            BuildStaffHall(c);
+            BuildRestRoom(c);
+            BuildOffice(c);
+            BuildEntry(c);
             BuildControlRoom(c);
-            BuildPassage(c);
-            BuildHall(c);
+            BuildHospital(c);
 
             SetupSound(c);
             WireDirector(c);
 
-            // 도입부에서는 괴물을 보여 주지 않는다. 기존 Watcher는 꺼 둔다.
+            // 07(Watcher)은 병동에 들어서야 HospitalFlow가 깨운다. 굽는 동안만 켜 둔다.
             GameObject watcher = Find(c.Scene, "Left/Watcher");
+            if (watcher != null) watcher.SetActive(true);
+            BakeHospitalNavMesh(c);
             if (watcher != null) watcher.SetActive(false);
         }
 
         #region 타일
 
-        private sealed class IntroTiles
-        {
-            public readonly Dictionary<IntroZone, Tile> Wall = new();
-            public readonly Dictionary<IntroZone, Tile> Floor = new();
-            public readonly Dictionary<IntroZone, Texture2D> WallTexture = new();
-            public readonly Dictionary<IntroZone, Texture2D> FloorTexture = new();
-        }
-
-        private static IntroTiles BuildTiles()
-        {
-            var square = AssetDatabase.LoadAllAssetsAtPath("Assets/Hyunwoo/Raycasting2D/Tiles/WallSquare.png").OfType<Sprite>().FirstOrDefault();
-            var t = new IntroTiles();
-            var wall = new Dictionary<IntroZone, string>
-            {
-                [IntroZone.Bay] = "wall_garage", [IntroZone.Logistics] = "wall_basement", [IntroZone.Staff] = "wall_safe",
-                [IntroZone.Control] = "wall_control", [IntroZone.Passage] = "wall_safe", [IntroZone.Hall] = "wall_lobby"
-            };
-            var floor = new Dictionary<IntroZone, string>
-            {
-                [IntroZone.Bay] = "floor_concrete", [IntroZone.Logistics] = "floor_industrial", [IntroZone.Staff] = "floor_vinyl",
-                [IntroZone.Control] = "floor_vinyl", [IntroZone.Passage] = "floor_vinyl", [IntroZone.Hall] = "floor_terrazzo"
-            };
-            foreach (IntroZone zone in System.Enum.GetValues(typeof(IntroZone)))
-            {
-                t.WallTexture[zone] = Surface(wall[zone]);
-                t.FloorTexture[zone] = Surface(floor[zone]);
-                t.Wall[zone] = MakeIntroTile("IW_" + zone, square, new Color(0.38f, 0.45f, 0.45f), UnityEngine.Tilemaps.Tile.ColliderType.Grid);
-                t.Floor[zone] = MakeIntroTile("IF_" + zone, square, new Color(0.72f, 0.74f, 0.7f), UnityEngine.Tilemaps.Tile.ColliderType.None);
-            }
-            AssetDatabase.SaveAssets();
-            return t;
-        }
-
-        private static Tile MakeIntroTile(string name, Sprite sprite, Color color, Tile.ColliderType collider)
-        {
-            string path = Root + "Tiles/" + name + ".asset";
-            var tile = AssetDatabase.LoadAssetAtPath<Tile>(path);
-            if (tile == null)
-            {
-                tile = ScriptableObject.CreateInstance<Tile>();
-                AssetDatabase.CreateAsset(tile, path);
-            }
-            tile.sprite = sprite;
-            tile.color = color;
-            tile.colliderType = collider;
-            EditorUtility.SetDirty(tile);
-            return tile;
-        }
 
         #endregion
 
@@ -220,8 +219,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             loud.ClearAllTiles();
             bottom.ClearAllTiles();
 
-            for (int x = 0; x < MapW; x++)
-            for (int y = 0; y < MapH; y++)
+            for (int x = 0; x < c.Grid.GetLength(0); x++)
+            for (int y = 0; y < c.Grid.GetLength(1); y++)
             {
                 int v = c.Grid[x, y];
                 var cell = new Vector3Int(x, y, 0);
@@ -272,11 +271,32 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             c.Player = Find(c.Scene, "Left/Map Player");
             c.PlayerBody = c.Player.GetComponent<Rigidbody2D>();
             c.Inventory = c.Player.GetComponent<PlayerInventory>();
-            // 반입실 벽 쪽 바닥에서 깨어나 방 안쪽을 본다.
-            c.Player.transform.SetPositionAndRotation(P(2.9f, 3.0f), Quaternion.Euler(0f, 0f, -115f));
+            // 후문 반입실 후문 앞에서 깨어난다.
+            c.Player.transform.SetPositionAndRotation(P(StartAt.x, StartAt.y), Quaternion.Euler(0f, 0f, StartAngle));
             // 다른 씬의 저장(혈액량·위치)이 섞이지 않게 체크포인트 저장은 이 씬에서 뺀다.
             var save = c.Player.GetComponent<CheckpointSave>();
             if (save != null) Object.DestroyImmediate(save);
+
+            // 좌우 회전 최고 속도를 올린다 (다리 피가 가득일 때). 피가 없을 때는 LegModule이 0.45배로 줄인다.
+            S(c.Player.GetComponent<PlayerMove>(), "turnSpeed", 170f);
+            // 눈에 피가 찰수록 거리 어둠을 연속적으로 줄인다.
+            var eye = new SerializedObject(Find(c.Scene, "Right/PlayerUI/Player Panel/Player/Eye").GetComponent<EyeModule>());
+            eye.FindProperty("smoothBloodVision").boolValue = true;
+            float[] darkness = { 3.7f, 3.2f, 2.8f, 2.7f, 2.6f };
+            SerializedProperty steps = eye.FindProperty("wantGaugeList");
+            for (int i = 0; i < darkness.Length && i < steps.arraySize; i++)
+                steps.GetArrayElementAtIndex(i).FindPropertyRelative("abillityValue").floatValue = darkness[i];
+            eye.ApplyModifiedPropertiesWithoutUndo();
+
+            // 장기 테두리: 모두 흰색, 얇게. 씬에 저장된 값이 코드 기본값보다 우선하므로 여기서 직접 넣는다.
+            foreach (MedicalHover hover in c.Scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<MedicalHover>(true)))
+            {
+                S(hover, "outlineWidth", 0.75f);
+                S(hover, "restColor", new Color(1f, 1f, 1f, 0.3f));
+                S(hover, "hoverColor", Color.white);
+                S(hover, "glowColor", new Color(1f, 1f, 1f, 0.35f));
+                S(hover, "glowWidth", 2f);
+            }
 
             // 혈액팩은 맵에서 줍게 한다.
             var inv = new SerializedObject(c.Inventory);
@@ -347,6 +367,20 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             go.AddComponent<BrainAnnotations>();
             go.AddComponent<HeartbeatAudio>();
             go.AddComponent<AreaNames>();
+            // 문 번호·비밀번호를 넣는 숫자판 창. 맵 화면 가운데에 뜬다.
+            var pad = go.AddComponent<NumberPad>();
+            S(pad, "font", Font());
+            S(pad, "area", Find(c.Scene, "Left/MapCanvas/Map Panel/Map View").transform);
+        }
+
+        // 시작 자리 (설계 좌표)와 바라보는 방향: 후문 반입실 후문 앞에서 방 안쪽(화분, 반입 전실 문)을 본다.
+        private static readonly Vector2 StartAt = new(2.2f, 19.5f);
+        private static float StartAngle => LookAngle(StartAt, new Vector2(4.6f, 18.4f));
+
+        private static float LookAngle(Vector2 from, Vector2 to)
+        {
+            Vector2 d = P(to.x, to.y) - P(from.x, from.y);
+            return Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg - 90f;
         }
 
         #endregion
@@ -369,10 +403,14 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 var box = go.AddComponent<BoxCollider2D>();
                 box.size = new Vector2(1f, 0.12f);
                 var surface = go.AddComponent<RaycastWallSurface2D>();
-                S(surface, "image", DoorTexture(def.Look));
+                S(surface, "image", HospitalDoorTexture(def.Look) ?? DoorTexture(def));
                 var door = go.AddComponent<RaycastDoor2D>();
                 S(door, "slideOffset", new Vector2(slidePositive ? 1.02f : -1.02f, 0f));
-                S(door, "openSpeed", def.Look switch { IntroDoor.Heavy => 0.45f, IntroDoor.Hall => 0.9f, _ => 1.5f });
+                S(door, "openSpeed", def.Look switch
+                {
+                    IntroDoor.Heavy => 0.45f, IntroDoor.Hall => 0.9f, IntroDoor.Elevator => 0.8f, IntroDoor.Blast => 0.6f,
+                    IntroDoor.Security => 1.0f, _ => 1.5f
+                });
                 S(door, "startOpen", false);
                 S(door, "canPeek", false);
                 // 방화문은 한 번 밀어 열면 그대로 둔다.
@@ -381,8 +419,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
                 if (def.Look == IntroDoor.Heavy)
                 {
-                    // 손잡이는 창고 쪽(설계 북쪽)에 둔다. 문 충돌체가 시선을 가리지 않게.
-                    Vector2 handle = P(def.Cell.x + 0.5f, def.Cell.y - 0.22f);
+                    // 손잡이는 물류 구역 쪽(플레이어가 다가오는 쪽)에 둔다. 문 충돌체가 시선을 가리지 않게.
+                    Vector2Int below = Cell(def.Cell.x, def.Cell.y + 1);
+                    bool fromBelow = IsFloor(c.Grid, below.x, below.y) && c.Grid[below.x, below.y] == (int)IntroZone.Logistics;
+                    Vector2 handle = fromBelow ? P(def.Cell.x + 0.5f, def.Cell.y + 1.22f) : P(def.Cell.x + 0.5f, def.Cell.y - 0.22f);
                     GameObject handleGo = Go("Heavy Door Handle (손)", c.Doors, handle);
                     c.Heavy = handleGo.AddComponent<HeavyDoor>();
                     S(c.Heavy, "door", door);
@@ -399,14 +439,21 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 S(gate, "locked", true);
                 S(gate, "lockedMessage", def.LockedMessage);
                 door.enabled = false;
+                // 잠긴 동안 07이 이 문을 지나는 길을 찾지 않게 NavMesh에 구멍을 낸다 (StoryGate가 잠금과 같이 켜고 끈다).
+                var block = go.AddComponent<NavMeshObstacle>();
+                block.shape = NavMeshObstacleShape.Box;
+                block.size = new Vector3(1f, 0.4f, 1f);
+                block.carving = true;
+                S(gate, "block", block);
                 c.Gates[def.Name] = gate;
                 if (def.Look == IntroDoor.Hall) c.HallGate = gate;
             }
         }
 
-        private static Texture2D DoorTexture(IntroDoor look) => look switch
+        private static Texture2D DoorTexture(DoorSpec def) => def.Look switch
         {
             IntroDoor.Metal => AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Hyunwoo/Raycasting2D/Textures/Door.png"),
+            IntroDoor.Staff when def.LockedMessage == null => T("door_staff"),
             IntroDoor.Staff => Surface("door_ward"),
             IntroDoor.Back => T("door_back"),
             IntroDoor.Heavy => T("door_heavy"),
@@ -426,28 +473,26 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(audio, "bank", bank);
             S(audio, "listener", c.Player.transform);
             S(audio, "pageTurn", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Seonho/06.Sound/49053354-page-turn-305789.mp3"));
-            // 멀리서 삐걱이는 소리는 연결 통로와 창고 안쪽에서만 난다.
-            var distant = new List<Object>
-            {
-                Point(c.Sounds, "Distant · 통로 B", 10.5f, 16.5f),
-                Point(c.Sounds, "Distant · 창고 안쪽", 15.5f, 4.8f),
-                Point(c.Sounds, "Distant · 청소도구실", 16.3f, 14.3f),
-                Point(c.Sounds, "Distant · 홀 건너편", 12.0f, 25.5f)
-            };
-            SArray(audio, "distantPoints", distant);
-            S(audio, "distantInterval", new Vector2(35f, 60f));
+            // 어디서 나는지 모를 소리는 뺀다: 아무 데서나 나던 삐걱·두드림, 물속 먹먹한 소리 층.
+            // 배경 공기 소리는 깔되 작게. 귀에 피가 없을 때의 먹먹함은 저역 통과 필터와 전체 크기로만 낸다.
+            SArray(audio, "distantPoints", new List<Object>());
+            S(audio, "ambienceVolume", 0.14f);
+            S(audio, "underwaterVolume", 0f);
+            S(audio, "muffledCutoff", 380f);
 
-            Add<PlayerSounds>(c.Player);
+            // 숨찬 소리는 작게. 저혈액 경고음(전역으로 울리던 삑 소리)은 이 씬에서 끈다.
+            S(Add<PlayerSounds>(c.Player), "tiredVolume", 0.15f);
             var body = Add<BodySounds>(directorGo);
             SArray(body, "sockets", Sockets(c));
             BloodSyringe syringe = c.Scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<BloodSyringe>(true)).FirstOrDefault();
             S(body, "syringe", syringe);
+            S(body, "warnVolume", 0f);
 
-            Ambient(c, "Drip (반입실 천장 누수)", 2.4f, 5.6f, ProcLoopClip.WaterDrip, 0.4f, 5f);
-            Ambient(c, "Fridge (창고 냉장 카트)", 15.45f, 6.5f, ProcLoopClip.PowerHum, 0.25f, 4f);
-            Ambient(c, "Machines (관리실 장비)", 3.0f, 12.7f, ProcLoopClip.GeneratorRun, 0.5f, 7f);
-            Ambient(c, "Vent (탈의실)", 18.6f, 8.4f, ProcLoopClip.AirVent, 0.35f, 5f);
-            Ambient(c, "Drip (청소도구실)", 16.6f, 14.6f, ProcLoopClip.WaterDrip, 0.5f, 5f);
+            // 소리마다 눈에 보이는 출처가 있다: 관리실 CCTV 장비, 탈의실 환기구, 세면대.
+            // 삑삑 소리는 반입 전실 검수대 위 심전도 모니터에서만 난다 (BuildAnte).
+            Ambient(c, "Machines (관리실 CCTV 장비)", 15.7f, 16.6f, ProcLoopClip.GeneratorRun, 0.4f, 5f);
+            Ambient(c, "Vent (탈의실 환기구)", 1.15f, 12.4f, ProcLoopClip.AirVent, 0.3f, 4f);
+            Ambient(c, "Drip (탈의·세면실 세면대)", 4.8f, 13.3f, ProcLoopClip.WaterDrip, 0.45f, 4f);
         }
 
         private static void Ambient(Ctx c, string name, float x, float y, ProcLoopClip clip, float volume, float range)
@@ -512,21 +557,18 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(d, "reader", c.Reader);
             S(d, "hud", c.Hud);
             S(d, "view", c.View);
-            S(d, "inventory", c.Inventory);
-            S(d, "startPoint", Point(c.Points, "Start", 2.9f, 3.0f, -115f));
+            S(d, "startPoint", Point(c.Points, "Start", StartAt.x, StartAt.y, StartAngle));
 
             S(d, "heavyDoor", c.Heavy);
             S(d, "hallGate", c.HallGate);
-            S(d, "accessPanel", c.Panel);
+            S(d, "accessPad", c.Pad);
 
             S(d, "hallMonitor", c.HallMonitor);
             SArray(d, "hallFeed", HallFeedTextures().Cast<Object>().ToList());
             S(d, "monitorGlow", c.MonitorGlow);
-            S(d, "monitorStand", c.MonitorStand);
-            S(d, "monitorFocus", c.MonitorFocus);
-            S(d, "monitorWidth", 0.66f / Mpu);
 
             S(d, "hallDoorPoint", c.HallDoorPoint);
+            S(d, "hallBeyond", c.HallBeyond);
             S(d, "lampLocked", c.LampLocked);
             S(d, "lampOpen", c.LampOpen);
             S(d, "cameraPoint", c.CameraPoint);

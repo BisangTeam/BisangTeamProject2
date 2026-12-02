@@ -5,9 +5,9 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
-using UnityEngine.UI;
 using Object = UnityEngine.Object;
 using Hyunwoo.Raycasting2D.Scripts;
 
@@ -108,6 +108,10 @@ namespace Hyunwoo.Raycasting2D.Editor
             Undo.RecordObject(interactor, "Set door interaction distance");
             interaction.FindProperty("wallMask").intValue = wallMask;
             interaction.FindProperty("interactionDistance").floatValue = 1.6f;
+            var view = settings.FindProperty("rawImage").objectReferenceValue as RawImage;
+            Transform controls = view != null ? view.transform.Find("Controls") : null;
+            if (controls != null)
+                interaction.FindProperty("doorPromptLabel").objectReferenceValue = controls.GetComponent<Text>();
             interaction.ApplyModifiedProperties();
 
             Transform group = FindInScene<Transform>(scene).FirstOrDefault(item => item.name == GroupName);
@@ -132,16 +136,6 @@ namespace Hyunwoo.Raycasting2D.Editor
             if (group.Find("Ceiling Lamp") == null)
                 CreateLamp(group, player, map, reachable, lamp, wallHeight);
 
-            RawImage view = settings.FindProperty("rawImage").objectReferenceValue as RawImage;
-            if (view != null)
-            {
-                foreach (Text text in view.GetComponentsInChildren<Text>(true))
-                {
-                    if (!text.text.Contains("WASD") || text.text.Contains("F: Door")) continue;
-                    Undo.RecordObject(text, "Add door control hint");
-                    text.text += "     F: Door";
-                }
-            }
             Undo.CollapseUndoOperations(undoGroup);
             EditorSceneManager.MarkSceneDirty(scene);
             Debug.Log("Ready: floor/ceiling textures, wall window, sliding door (F), ceiling lamp. " + scene.path, renderer);

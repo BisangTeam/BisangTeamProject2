@@ -8,8 +8,7 @@ using Random = UnityEngine.Random;
 namespace Hyunwoo.ClaudeGame
 {
     // 물류 구역과 병원 안쪽을 가르는 무거운 철제 방화문. 손에 피가 충분히 돌아야 밀어서 연다.
-    // 모자라면 문짝이 몇 센티 밀리다 멈추고 "손에 혈액이 부족합니다"를 띄운다.
-    // 문 자체는 RaycastDoor2D 그대로 쓰되, 열리기 전까지 꺼 두어 F·E·W로는 열리지 않게 한다.
+    // 힘이 모자라면 문짝이 조금 밀리다가 되돌아온다.
     // 이 컴포넌트는 문 앞(창고 쪽)에 따로 둔 손잡이 오브젝트에 붙는다. 문 충돌체가 시선을 가리지 않게.
     public sealed class HeavyDoor : FacingInteractable
     {
@@ -19,7 +18,8 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField, Min(0f)] private float requiredBlood = 55f;
         [Tooltip("열 때 손에서 빠지는 피")]
         [SerializeField, Min(0f)] private float bloodCost = 20f;
-        [SerializeField] private string failMessage = "손에 혈액이 부족합니다";
+        [Tooltip("못 열었을 때 띄우는 말. 비우면 띄우지 않는다")]
+        [SerializeField] private string failMessage = "손에 혈액이 부족한 것 같다.";
         [Tooltip("문짝이 미는 방향 (문 로컬, 미닫이 방향과 같게)")]
         [SerializeField] private Vector2 slideDirection = Vector2.right;
         [SerializeField, Min(0f)] private float budge = 0.07f;
@@ -69,7 +69,7 @@ namespace Hyunwoo.ClaudeGame
             Vector3 offset = door.transform.localRotation * (Vector3)(slideDirection.normalized * budge);
             yield return Slide(Vector3.zero, offset, 0.45f, true);
             yield return Shake(offset, 0.25f);
-            if (HudOverlay.Instance != null) HudOverlay.Instance.Toast(failMessage, 3f);
+            if (!string.IsNullOrEmpty(failMessage) && HudOverlay.Instance != null) HudOverlay.Instance.Toast(failMessage, 3f);
             Failed?.Invoke();
             yield return Slide(offset, Vector3.zero, 0.3f, false);
             if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Knock, at, 0.7f, 0.6f);

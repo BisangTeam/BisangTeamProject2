@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace Hyunwoo.Raycasting2D.Scripts
 {
@@ -9,6 +10,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
         [SerializeField, Min(0.01f)] private float interactionDistance = 1.6f;
         [SerializeField] private RaycastRenderer2D raycastRenderer;
         [SerializeField] private PlayerMove playerMove;
+        [SerializeField] private Text doorPromptLabel;
         [SerializeField, Min(0.05f)] private float holdToPeekTime = 0.2f;
         [SerializeField, Range(10f, 60f)] private float peekFieldOfView = 30f;
 
@@ -16,13 +18,28 @@ namespace Hyunwoo.Raycasting2D.Scripts
         private bool isPeeking;
         private bool canMoveBeforePeek;
         private float interactionPressedAt;
+        private int consumedFrame = -1;
 
         private readonly RaycastHit2D[] _hits = new RaycastHit2D[16];
+
+        private void LateUpdate()
+        {
+            if (doorPromptLabel == null || !doorPromptLabel.isActiveAndEnabled) return;
+            bool canInteract = Time.timeScale > 0f && !RaycastPaperView.IsReading &&
+                               (playerMove == null || playerMove.CanMove) && consumedFrame != Time.frameCount;
+            RaycastDoor2D door = canInteract ? FindInteractionDoor() : null;
+            doorPromptLabel.text = door != null ? door.InteractionPrompt : string.Empty;
+        }
+
+        private void OnDisable()
+        {
+            if (doorPromptLabel != null) doorPromptLabel.text = string.Empty;
+        }
 
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || RaycastPaperView.IsReading || Time.timeScale <= 0f)
+            if (keyboard == null || RaycastPaperView.IsReading || Time.timeScale <= 0f || consumedFrame == Time.frameCount)
             {
                 if (!isPeeking || keyboard == null || !keyboard.fKey.isPressed)
                 {
@@ -40,16 +57,18 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 if (hiding != null && hiding.TryHandleInteraction())
                     return;
 
-                RaycastDoor2D door = FindDoorInFront();
+                if (playerMove != null && !playerMove.CanMove) return;
+                RaycastDoor2D door = FindInteractionDoor();
+                if (door == null || !door.isActiveAndEnabled) return;
 
-                if (door != null && door.CanPeek && door.IsClosed)
+                if (door.CanPeek && door.IsClosed)
                 {
                     pendingPeekDoor = door;
                     interactionPressedAt = Time.time;
                     return;
                 }
 
-                TryInteract();
+                door.Toggle();
                 return;
             }
 
@@ -58,12 +77,6 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 if (playerMove != null && !playerMove.CanMove) return;
                 if (keyboard.eKey.wasPressedThisFrame)
                     TryInteract();
-                else if (keyboard.wKey.isPressed)
-                {
-                    RaycastDoor2D door = FindDoorInFront();
-                    if (door != null && door.isActiveAndEnabled && door.IsClosed)
-                        door.Toggle();
-                }
                 return;
             }
 
@@ -93,23 +106,29 @@ namespace Hyunwoo.Raycasting2D.Scripts
         public bool TryInteract()
         {
             if (RaycastPaperView.IsReading) return false;
+            RaycastDoor2D door = FindInteractionDoor();
+            if (door == null || !door.isActiveAndEnabled || !door.CanToggle) return false;
+            door.Toggle();
+            return true;
+        }
+
+        public void ConsumeInputThisFrame() => consumedFrame = Time.frameCount;
+
+        public RaycastDoor2D FindInteractionDoor()
+        {
             Physics2D.SyncTransforms();
             var filter = new ContactFilter2D();
             filter.SetLayerMask(wallMask);
             filter.useTriggers = false;
             Collider2D nearest = ClosestBlocker(transform.up, interactionDistance, filter);
             RaycastDoor2D door = nearest != null ? nearest.GetComponentInParent<RaycastDoor2D>() : null;
-            if (door != null && door.isActiveAndEnabled && door.gameObject.scene == gameObject.scene)
-            {
-                door.Toggle();
-                return true;
-            }
+            if (door != null) return door;
 
             RaycastDoor2D selected = null;
             float closest = interactionDistance;
             foreach (RaycastDoor2D candidate in RaycastDoor2D.Active)
             {
-                if (candidate == null || !candidate.isActiveAndEnabled || candidate.OpenAmount <= 0f ||
+                if (candidate == null || !candidate.CanToggle || candidate.OpenAmount <= 0f ||
                     candidate.gameObject.scene != gameObject.scene) continue;
 
                 Vector2 offset = candidate.InteractionPosition - (Vector2)transform.position;
@@ -123,9 +142,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 selected = candidate;
                 closest = distance;
             }
-            if (selected == null) return false;
-            selected.Toggle();
-            return true;
+            return selected;
         }
 
         private Collider2D ClosestBlocker(Vector2 direction, float range, ContactFilter2D filter)
@@ -143,22 +160,6 @@ namespace Hyunwoo.Raycasting2D.Scripts
             }
 
             return nearest;
-        }
-        
-        private RaycastDoor2D FindDoorInFront()
-        {
-            Physics2D.SyncTransforms();
-
-            var filter = new ContactFilter2D();
-            filter.SetLayerMask(wallMask);
-            filter.useTriggers = false;
-
-            Collider2D nearest =
-                ClosestBlocker(transform.up, interactionDistance, filter);
-
-            return nearest != null
-                ? nearest.GetComponentInParent<RaycastDoor2D>()
-                : null;
         }
         
         private void BeginPeek(RaycastDoor2D door)

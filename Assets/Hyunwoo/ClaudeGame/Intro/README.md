@@ -1,69 +1,266 @@
-# RealHyunzun_Main 도입부
+# RealHyunzun_Main 병원 전체 맵
 
-후문 물품 반입실에서 눈을 떠 중앙 홀에 들어서기까지. `Assets/Hyunwoo/Scene2/RealHyunzun_Main.unity`
-카메라·장기 UI·혈관·혈액팩·레이캐스트 렌더러는 RealHyunzun 것을 그대로 두고 맵·소품·문·연출만 깔았다.
+`Assets/Hyunwoo/Scene2/RealHyunzun_Main.unity`
+후문 반입실에서 눈을 떠 지하 최종 설비실에 이르기까지 한 건물로 이어진 맵이다.
+카메라·장기 UI·혈관·혈액팩·레이캐스트 렌더러·괴물 AI는 팀 것을 그대로 쓰고, 맵·소품·문·장치·진행만 새로 깔았다.
+
+- 도입부(후문 반입실 ~ 472번 문)는 사용자가 칠한 타일과 연출을 그대로 둔다.
+- 메인 홀은 다시 만들었고, 병동·진료동·전용 엘리베이터·지하 연구 시설·내부 조종실·중앙 제어 설비실을 새로 붙였다.
+- 렌더러가 한 층만 그리기 때문에 지하는 지상과 떨어진 자리(x 50~89)에 그려 두고 엘리베이터가 플레이어를 옮긴다.
+
+## 평면
+
+`Rebuild`가 찍어 주는 평면 그대로다. 위가 북쪽, 왼쪽 숫자는 설계 y. 왼쪽 덩어리(x 0~42)가 지상층, 오른쪽(x 50~89)이 지하층이다.
+
+```
+    012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789
+-22 ###########################################
+-21 #wwwww#wwww#wwww#w#ppp#pppppp#mmmmmmmmmmmm#
+-20 #wwwww#wwww#wwww#wDpppDppppppDmmmmmmmmmmmm#
+-19 #wwwww#wwww#wwww#w#ppp###########mm######n#
+-18 #####D##D####D###w#####xxxxxx#xx#mm#mmmm#n#
+-17 #www#wwwwwwwwwwwww#www#xxxxxxDxxDmm#mmmmDn#             ########################
+-16 #www#w##D#####D##w#www#xxxxxx#xx#mmDmmmm#n#       #######aaaaaaaaaaaaaaaaaaaaaa#
+-15 #wwwDw#nnnn#nnnn#wDwww#xxxxxx####mm#mmmm#n#       #ooooo#aa#######u###########u#
+-14 #www#w#nnnn#nnnn#w#www#xxxxxxDxx#mm######n#       #ooooo#aa#aaaaa#u#uuuu#uuuu#u#
+-13 #####w#nnnn#nnnnDw#####xxxxxx#xxDmm#xxxx#n#       #oooooDaa#aaaaa#uDuuuu#uuuu#u#
+-12 #www#w#nnnn#nnnn#w#www###########mm#xxxxDn#       #ooooo#aaDaaaaa#u#uuuu#uuuuDu#
+-11 #www#w##D########w#www####eeeeee#mmDxxxx#n#       #ooooo#aa#aaaaa#u#uuuu#uuuu#u#   #######
+-10 #www#w#nnnnnn#nn#w#www#ee#eeeeee#mm#xxxx#n#       #######aa#aaaaa#u###########u#####KKKKK#
+ -9 #wwwDwDnnnnnnDnnDwDwww#eeEeeeeeeSmm#xxxx#n#       #ooooo#aa#######u#uuuu#uuuu#u#uuu#KKKKK#
+ -8 #www#w#nnnnnn#nn#w#www####eeeeee#mm######n#       #ooooo#aa#aaaaa#u#uuuu#uuuuDu#uuu#KKKKK#
+ -7 #www#w##nnnn#####w#www#  #eeeeee#mm#mmmm#n#       #oooooDaa#aaaaa#uDuuuu#uuuu#uSuuuZKKKKK#
+ -6 #www#wwwwwwwwwwwww#www###########mm#mmmmDn#       #ooooo#aaDaaaaaDu#uuuu#uuuu#u#uuu#KKKKK#
+ -5 #####w########D########nnnnn#nnn#mmDmmmm#n#       #ooooo#aa#aaaaa#u###########u#uuu#KKKKK#
+ -4 #rrr#w#wwww#wwwww#nnnn#nnnnn#nnn#mm#mmmm#n#       #######aa#aaaaa#u#uuuu#uuuu#u#####KKKKK#
+ -3 #rrr#wDwwww#wwwww#nnnn#nnnnnDnnnDmm######n#       #ooooo#aa#######u#uuuu#uuuu#u#   ###G###
+ -2 #rrrDw#wwww#wwwwwDnnnn#nnnnn#nnn#mm#mmmm#n#       #ooooo#aa#aaaaa#u#uuuu#uuuu#u#     #v#
+ -1 #rrr#w#wwww#wwwww#nnnn#nnnnn#nnn#mm#mmmmDn#       #oooooDaa#aaaaa#u#uuuu#uuuu#u#     #v#
+  0 #####D########D##################mmDmmmm#n#       #ooooo#aaDaaaaa#u#uuuu#uuuu#u#######D##
+  1 #wwwwwwwww#hhhhhhhhhhhhhhhhhhhhh#mm#mmmm#n#       #ooooo#aa#aaaaa#u##G#####D##u#KKKKKKKK#
+  2 #wwwwwwwwwDhhhhhhhhhhhhhhhhhhhhh#mm######n#       #######aa#aaaaa#uuuuuuuuuuuuuGKKKKKKKK#
+  3 #wwwwwwwww#hhhhhhhhhhhhhhhhhhhhh#mm#mmmm#n#           ###S######################KKKKKKKK#
+  4 #wwwwwwwww#hhhhhhhhhhhhhhhhhhhhh#mmDmmmm#n#           #aaaaaa#                 #KKKKKKKK#
+  5 ##############L###hhhhhhhhhhhhhh#mm#mmmmDn#        ####aaaaaa#                 #KKKKKKKK#
+  6 #ssss#ssss#kkkkk##hhhhhhhhhhhhhh#mm#mmmm#n#        #ee#aaaaaa#                 #KKKKKKKK#
+  7 #ssssDssss#kkkkk##hhhhhhhhhhhhhh#mm######n#        #eeEaaaaaa#                 #KKKKKKKK#
+  8 #ssss#ssss#kkkkk##hhhhhhhhhhhhhh#mm#mmmm#n#        ####aaaaaa#                 ##########
+  9 ##D#####D##kkkkk##hhhhhhhhhhhhhh#mmDmmmm#n#           ########
+ 10 #sssssssssDkkkkk##hhhhhhhhhhhhhhBmm#mmmmDn#
+ 11 ##D###ssss#k######hhhhhhhhhhhhhh#mm#mmmm#n#
+ 12 #ssss#ssss#k#rrrrDhhhhhhhhhhhhhh#mm######n#
+ 13 #ssss#ssss#k#rrrr#hhhhhhhhhhhhhh#mm#nnnn#n#
+ 14 ########H##k######hhhhhhhhhhhhhh#mmGnnnn#n#
+ 15 #llll#llll#k#ccc##hhhhhhhhhhhhhh#mm#nnnn#n#
+ 16 #llllDllll#kDccc#######hhhh######mm######D#
+ 17 ##D###llll#k#ccc##ssss#hhhh#ssss#mm#cccccc#
+ 18 #bbbb#llll########ssssDhhhhDssss#mmDcccccc#
+ 19 #bbbbDllll#      #ssss#hhhh#ssss#mm#cccccc#
+ 20 ##X########      ##########################
+```
+
+구역 글자: b 후문 반입실 · l 물류 · s 직원/약국/경비 · c 관리실 · k 출입 전실 · h 메인 홀 · w 병동 · n 간호·직원 공간 ·
+p 환자 이송 통로 · m 외래 진료 · x 검사·촬영 · e 엘리베이터 · r 화장실·샤워실 · a 지하 연구동 · o 지하 사무 · u 수용 구역 ·
+K 내부 조종실·중앙 제어 설비실 · v 설비 통로.
+문 글자: D 문 · G 이야기 진행 전까지 잠긴 문 · L 472번 문 · H 무거운 문 · X 후문 · B 지름길 빗장 문 · S 출입 통제문 · E 엘리베이터 · Z 회수 통로 차단문.
+
+방 이름과 칸 범위는 `Scripts/Editor/Intro/IntroBuilder.HospitalMap.cs`의 `HospitalRooms`, 문은 `HospitalDoors`에 있다.
+
+## 진행
+
+| 단계 | 장소 | 일어나는 일 |
+|---|---|---|
+| 깨어남 ~ 472번 문 | 도입부 | 그대로다. 무거운 문은 손 혈액 55 이상, 472번은 관리실 숫자판, CCTV 연출 |
+| 메인 홀 | (14,5) | 들어서면 홀 불이 켜진다. 정문은 밖에서 사슬로 감겨 있고, 진료동 쪽 문(32,10)은 반대편에서 빗장이 걸려 있다 |
+| 병동 | 북쪽 유리문(14,0) 또는 환자 휴게실(10,2) | 병동에 들어서면 07이 깨어나 병동 고리 복도를 돈다 |
+| 이송 통로 찾기 | 병동 북동쪽 끝 이송 대기실 | 열쇠는 없다. 고리를 돌다 보면 열린 이송 대기실 문과 환자 이송 통로가 나온다 |
+| 진료동 | 진료동 복도(31,-20)부터 | 들어서면 07은 병동에 남는다. 진료실·검사실·의무기록실을 둘러볼 수 있다 |
+| 지름길 | 외래 진료 복도 서쪽 끝 (32,10) | 빗장을 풀면 메인 홀과 바로 이어진다 |
+| 엘리베이터 | 전용 엘리베이터 홀 (24,-9) | 출입 통제문이 잠겨 있고 버튼도 반응하지 않는다 |
+| 호출 | 진료동 관리실 조작대 | "엘리베이터 호출". 통제문이 풀리고, 승강로에서 엘리베이터가 올라오는 소리가 들린다. 3.5초 뒤 의료기기 준비실에서 07이 튀어나온다 |
+| 피하거나 숨기 | 진료동 | 엘리베이터가 올라오는 데 30초쯤 걸린다. 사물함에 숨거나 복도를 돌아 따돌린다 |
+| 내려가기 | 엘리베이터 안 조작반 | 표시등이 1층이 되고 문이 열리면 "B2 누르기". 암전 뒤 지하에 내린다 |
+| 지하 | B2 엘리베이터 홀, 연구동 | 처음엔 07이 없다. 사무실·회의실·기록 보관실·연구실에 기록물 |
+| 수용 구역 | 연구동 북쪽 복도에서 이어지는 고리 | 어두운 수용실 C 앞에 가면 07이 문을 부수고 나온다. 내부 조종실 사이렌이 울리고 회수 통로가 열린다 |
+| 회수 | 내부 조종실 회수 장치 | "회수 시작". 뒤에서 차단문이 닫히고 사이렌과 07 소리가 멎는다. 화면에 "실험체 회수 완료" |
+| 중앙 제어 설비실 | 설비 통로를 지나 | 회수 뒤 서쪽 문도 풀려 수용 구역으로 되돌아갈 수 있다. 설비 통로로 조종실에도 돌아갈 수 있다 |
+| 일반 엔딩 | 중앙 제어 장치 | "제어 장치 가동" |
+| 숨겨진 엔딩 | 분전반, 비상 정지 레버 | 3번 차단기를 내린 뒤 레버를 당긴다. 3번을 내리기 전에는 레버가 움직이지 않는다 |
+| 끝 | 화면이 검게 된 뒤 | R을 누르면 처음부터 |
+
+기록물은 어느 것도 진행 조건이 아니다. 읽으면 길과 장치, 이 병원에서 있었던 일을 짐작할 수 있다.
+숨겨진 엔딩의 순서는 연구원 사무실의 정지 경위서에 적혀 있다.
+
+## 이어지는 길
+
+- 병동은 고리 복도라서 07을 피해 돌아 나갈 수 있다. 출입구도 둘(유리문, 환자 휴게실)이다.
+- 진료동 복도는 외래 진료 복도와 직원 통로가 양쪽에서 이어져, 관리실을 두 문으로 드나들 수 있다.
+- 지름길 빗장을 풀면 메인 홀 ↔ 진료동이 짧게 이어진다. 진료동 쪽에서만 풀 수 있다.
+- 지하 수용 구역은 관찰실·수용실을 둘러싼 고리다. 연구실 문과 북쪽 복도 두 곳으로 들어간다.
+- 회수 뒤에는 중앙 제어 설비실 서쪽 문이 풀려 수용 구역 남쪽과 이어진다. 설비 통로로 내부 조종실에도 돌아갈 수 있다.
+
+## 07 (괴물)
+
+팀의 `StalkerAI`를 그대로 쓴다. 소리(UseSpot의 `noise`, 발소리)를 듣고 찾아오고, 보이면 쫓는다. 잡히면 마지막 체크포인트로 돌아간다. 이미 연 문과 장치는 그대로다.
+
+| 언제 | 어디서 |
+|---|---|
+| 병동에 들어설 때 | 병동을 돈다 |
+| 진료동에 들어설 때 | 플레이어 눈에 띄지 않을 때 치운다. 병동으로 돌아가면 다시 깨운다 |
+| 엘리베이터 호출 3.5초 뒤 | 의료기기 준비실에서 튀어나온다 |
+| 엘리베이터를 타면 | 지상에 남는다 |
+| 수용실 C 앞 | 문을 부수고 나온다 |
+| 회수 장치를 켜면 | 사라진다. 이후 지하에는 나오지 않는다 |
+
+NavMesh는 `Intro/NavMesh/NavMesh-Hospital.asset`에 굽는다 (`Rebuild`할 때마다). 다른 씬이 쓰는 `HyunwooTestScene2/NavMesh-NavMesh.asset`은 건드리지 않는다.
+이야기 진행 전까지 잠긴 문에는 NavMesh를 막는 장애물이 붙어 있어서, 07도 그 문을 지나가지 못한다.
+
+## 체크포인트
+
+병동 진입(유리문, 환자 휴게실) · 진료동 진입 · 진료동 관리실(복도 문, 직원 통로 문) · B2 엘리베이터 홀 · 수용 구역(북쪽 복도, 연구실 문) · 내부 조종실 · 중앙 제어 설비실(설비 통로, 수용 구역 쪽).
+지나가기만 하면 저장된다. 화면에는 아무것도 뜨지 않는다.
+
+## 숨을 곳과 혈액팩
+
+숨을 곳은 사물함뿐이다 (`HideLocker`). 메인 홀 1 (경비실), 병동 4, 진료동 9, 지하 12.
+혈액팩은 사람이 피를 다루거나 보관할 만한 자리에만 두었다: 병동 2 (처치실, 투약 준비실), 진료동 2 (채혈실, 검체 검사실 냉장고 옆), 지하 2 (B2 경비 책상, 실험 준비실). 도입부에 있던 것은 그대로다.
+
+## 신체기관
+
+| 기관 | 쓰이는 곳 |
+|---|---|
+| 귀 | 엘리베이터가 올라오는 승강로 소리, 준비실 쪽 07 발소리, 지하 사이렌 방향. 피가 적으면 먹먹하다 |
+| 손 | 무거운 문(도입부). 지름길 빗장, 호출 장치, 차단기·레버 같은 조작 |
+| 다리 | 호출 뒤 엘리베이터가 올 때까지, 수용실 C에서 조종실까지 07을 따돌리는 구간 |
+| 뇌 | 기록물의 밑줄 표현(Links). 숨겨진 엔딩의 근거가 기록물 셋에 나뉘어 있다 |
+
+눈은 팀 설계(피가 적을수록 멀리가 어둡다)를 그대로 두었고, 빛에 기대는 새 장치는 만들지 않았다.
+
+## 맵 고치기 (타일 팔레트)
+
+1. `Window → 2D → Tile Palette`를 열고 팔레트 목록에서 **도입부 타일 팔레트**를 고른다 (`Intro/Tiles/도입부 타일 팔레트.prefab`).
+2. 윗줄이 벽, 아랫줄이 바닥이다. 타일 그림은 실제 벽·바닥 텍스처를 줄인 것이고, 테두리 색이 구역을 나타낸다.
+3. 씬 뷰에 칠한다. 이 씬에서는 칠하는 순간 자동으로 정리된다.
+   - 벽 타일은 `Walls`로 가고 같은 칸의 바닥은 지워진다. 소리 길찾기용 `Walls_LoudPlace`에도 같이 칠해진다.
+   - 바닥 타일은 `Bottom`으로 가고 같은 칸의 벽은 지워진다 (벽 자리에 바닥을 칠하면 길이 뚫린다).
+   - 자동 정리를 끄려면 `Tools/Claude Game/Intro/Auto Sort Painted Tiles` 체크를 푼다.
+4. `Rebuild Intro (Main)`을 눌러도 칠한 맵은 그대로 남는다. 관리실 벽 안내도도 칠한 맵을 따라 다시 그려진다.
+
+주의: 문·소품·트리거·조명은 `Rebuild`할 때마다 코드 좌표로 다시 만들어진다.
+씬에서 오브젝트를 손으로 옮겼다면 `Rebuild`를 누르지 않는다. 문 자리를 바꾸려면 `IntroBuilder.Map.cs`의 `Doors`나 `IntroBuilder.HospitalMap.cs`의 `HospitalDoors`를 고친다.
 
 ## 다시 만들기
 
 | 메뉴 | 하는 일 |
 |---|---|
-| `Tools/Claude Game/Rebuild Intro (Main)` | 타일맵, 소품, 문, 기록물, 텍스처, 감독을 처음부터 다시 만든다 |
+| `Tools/Claude Game/Rebuild Intro (Main)` | 소품, 문, 텍스처, 진행, NavMesh를 다시 만든다. 칠해 둔 타일맵과 이미 있는 기록물은 건드리지 않는다 |
+| `Tools/Claude Game/Intro/Reset Hospital Tiles (도입부 제외)` | 도입부 타일은 남기고 메인 홀 이후 타일만 코드의 평면으로 다시 칠한다 |
+| `Tools/Claude Game/Intro/Reset Tilemap To Default Layout` | 도입부까지 전부 코드의 평면으로 다시 칠한다 |
 | `Tools/Claude Game/Intro/Capture CCTV Frames (플레이 모드에서)` | 플레이 중 실제 화면을 카메라 자리에서 찍어 `Capture~/raw_*.png`에 저장하고 모니터 화면을 다시 굽는다 |
 | `Tools/Claude Game/Intro/Rebake CCTV Screens` | 찍어 둔 원본으로 모니터 화면만 다시 굽는다 |
 
-맵을 고쳐 통로 C나 H-1이 달라지면 CCTV를 다시 찍는다. 찍은 게 없으면 단순한 대체 그림이 들어간다.
+출입 전실이나 472번 문이 달라지면 CCTV를 다시 찍는다.
 
-- 평면(설계 좌표, Y 아래쪽): `Scripts/Editor/Intro/IntroBuilder.Map.cs`의 `Rooms`, `Doors`. 기획서 가안(28×38)을 20×29로 줄였다: 직원·연결 통로는 한 칸 폭, 방은 3~5칸
-- 방마다 놓은 것: `IntroBuilder.Rooms.cs`
-- 흐름: `Scripts/IntroDirector.cs`, 방화문: `Scripts/HeavyDoor.cs`
+| 무엇 | 어디 |
+|---|---|
+| 도입부 평면 | `Scripts/Editor/Intro/IntroBuilder.Map.cs` (`IntroRooms`, `Doors`) |
+| 메인 홀 이후 평면 | `IntroBuilder.HospitalMap.cs` (`HospitalRooms`, `HospitalDoors`, 지하는 `B(u, v)` 좌표) |
+| 구역별 소품·장치 | `IntroBuilder.Rooms.cs` (도입부), `.Hall.cs`, `.Ward.cs`, `.Clinic.cs`, `.Basement.cs` |
+| 간판·안내판·화면 그림 | `IntroBuilder.HospitalArt.cs` (코드로 그려 `Intro/Textures`에 저장) |
+| 기록물 글 | `IntroBuilder.Records.cs` (도입부), `IntroBuilder.HospitalRecords.cs` |
+| 진행 | `Scripts/IntroDirector.cs` (도입부), `Scripts/HospitalFlow.cs` (메인 홀 이후), `Scripts/ElevatorButton.cs` |
+
+## 숫자 입력 (NumberPad)
+
+`Scripts/NumberPad.cs`는 1~9 아홉 칸(휴대폰 숫자판 배열) 입력 창이고, `Scripts/NumberPadSpot.cs`는 바라보고 F를 누르면 그 창을 여는 장치다.
+기록물을 펼칠 때처럼 맵 화면 위에 바로 뜬다: 위에 한 줄 제목(`title`), 입력한 숫자, 흰 네모 숫자 키 아홉 개뿐이다.
+다른 비밀번호 장치를 만들 때는 오브젝트에 `NumberPadSpot`을 붙이고 `code`(1~9 숫자), `title`, `onSolved`만 채우면 된다.
+씬에 `NumberPad`가 하나 있어야 한다 (`Intro Director` 오브젝트에 있다). 마우스로 누르거나 키보드 1~9. F나 Esc, 또는 키 바깥을 누르면 닫힌다. 창이 떠 있는 동안 장기 클릭(혈관 잇기)은 막힌다.
+
+## 화면에 띄우는 말
+
+목표나 임무 안내는 없다. 띄우는 것은 이것뿐이다.
+
+- 처음 "기관을 눌러 혈액을 공급할 수 있다." (`IntroDirector`의 `startMessage`)
+- 무거운 문을 못 열었을 때 "손에 혈액이 부족한 것 같다." (`HeavyDoor`의 `failMessage`), 후문을 열려 할 때 "나가는 문이다."
+- 각 구역에 처음 들어갈 때 구역 이름 (`AreaNames`)
+- 상호작용 안내 (F 문 열기, F 엘리베이터 호출, F B2 누르기 같은 것)
+- 엔딩 뒤 "R  처음부터"
+
+잠긴 문이나 아직 반응하지 않는 장치는 아무 말도 띄우지 않는다. 표시등, 화면, 소리로만 알 수 있다.
 
 ## 기록물 고치기
 
 `Intro/Records/` 의 에셋을 프로젝트 창에서 골라 인스펙터에서 고친다. 다시 지어도 덮어쓰지 않는다.
+처음 글로 되돌리려면 그 에셋을 지우고 `Rebuild Intro (Main)`을 누른다.
 
 | 에셋 | 기록물 | 놓인 곳 |
 |---|---|---|
-| `I_01_Mission` | 임무 문서 | 반입실 책상 |
-| `I_02_Intake` | 반입 확인서 | 반입실 책상 |
-| `I_03_Stock` | 보조 창고 재고표 | 보조 창고 캐비닛 위 |
-| `I_04_Handover` | 야간 인수인계 | 직원 사무실 동쪽 책상 |
-| `I_05_Note` | 사물함 쪽지 | 탈의실 벤치 |
-| `I_06_Cleaning` | 청소 일지 | 청소도구실 상자 위 |
+| `I_02_Intake` | 반입 확인서 | 반입 전실 검수대 |
+| `I_03_Stock` | 소모품 재고표 | 물품·린넨 창고 린넨 팔레트 위 |
+| `I_04_Handover` | 야간 인수인계 | 직원 사무실 오른쪽 책상 |
+| `I_05_Note` | 사물함 쪽지 | 탈의·세면실 벤치 |
+| `I_06_Cleaning` | 청소 일지 | 탈의·세면실 벤치 |
 | `I_07_ControlLog` | 관리실 근무 일지 | 관리실 CCTV 책상 |
+| `H_01_Reception` | 원무과 전화 메모 | 메인 홀 원무과 창구 |
+| `H_02_Guard` | 경비 순찰표 | 경비실 CCTV 책상 |
+| `H_03_NurseLog` | 간호 기록지 | 간호사실 카운터 |
+| `H_04_PatientNote` | 106호 쪽지 | 106호 |
+| `H_05_TransferBook` | 환자 이송 대장 | 이송 대기실 대장 받침대 |
+| `H_06_DutyNote` | 당직실 메모 | 병동 당직실 |
+| `H_07_TransferRule` | 특수 환자 이송 절차 | 의무기록실 책상 |
+| `H_08_Specimen` | 검체 반출 기록 | 검체 검사실 |
+| `H_09_ClinicMemo` | 진료실 메모 | 진료실 2 |
+| `H_10_ControlRule` | 진료동 관리실 근무 수칙 | 진료동 관리실 책상 |
+| `H_11_Imaging` | 영상 판독 소견 | 촬영 조정실 책상 |
+| `H_12_B2Log` | B2 출입 기록 | B2 엘리베이터 홀 경비 책상 |
+| `H_13_BloodStudy` | 혈중 농도와 기관 반응 | 실험 준비실 |
+| `H_14_Agreement` | 협력 협약서 사본 | 회의실 |
+| `H_15_ControlTest` | 원격 제어 시험 보고 | 관찰실 |
+| `H_16_StopReport` | 정지 경위서 | 연구원 사무실 |
+| `H_17_SubjectTable` | 피험체 대조표 | 기록 보관실 |
+| `H_18_Accident` | 사고 보고 (작성 중) | 연구실 |
+| `H_19_BreachRule` | 수용 위반 대응 수칙 | 장비 보관실 |
 
 - Theme: 제목 / Writing: 본문 / Paper: 겉장 그림 / Image: 휠로 넘겨 보는 그림
 - Links: 뇌에 피가 돌 때 밑줄이 생기는 표현(term)과 풀이(gloss)
-- 처음 글로 되돌리려면 그 에셋을 지우고 `Rebuild Intro (Main)`을 누른다. 처음 글은 `IntroBuilder.Records.cs`에 있다.
-- 놓인 자리를 옮기려면 `IntroBuilder.Rooms.cs`의 `Paper(...)` 줄을 고친다.
-- 새 기록물을 늘리려면 Records 폴더에서 우클릭 → Create → SO → Claude → Linked Record로 만들고, 씬의 기존 기록물 오브젝트(`Left/Intro Level/Records`)를 복제해 RecordPickup의 Record 칸에 넣는다. 이렇게 손으로 놓은 것은 다시 지으면 사라지므로 Rooms.cs에도 한 줄 추가해 두는 편이 낫다.
+- 지상층 기록은 지하를 직접 말하지 않는다 ("아래층", "B2", "전용 엘리베이터" 정도까지만).
 
-## 흐름
+## 소리
 
-| 단계 | 장소 | 배우는 것 / 일어나는 일 |
-|---|---|---|
-| 깨어남 | 후문 반입실 | 눈 혈액 0에서 시작. 눈을 클릭해 혈관을 이으면 보인다 |
-| 반입실·창고 | 반입실 → 전실 → 창고 | 다리 혈액에 따라 걷기·회전 속도. 창고는 선반 두 줄이 엇갈린 지그재그 |
-| 방화문 | 창고 남쪽 (13,7) | 손 혈액 55 이상이어야 열림. 모자라면 문이 조금 밀리다 멈추고 "손에 혈액이 부족합니다" |
-| 직원 구역 | 직원 통로·탈의실·사무실·청소도구실 | 뇌(미니맵·기록 밑줄), 귀(관리실 기계음) |
-| H-1 발견 | 연결 통로 C 끝 | 붉은 표시등. 관리실 출입 통제반이 이때부터 반응 |
-| 원격 해제 | 관리실 | CAM 04를 들여다봄 → 표시등 초록 → 환기구 소리, 충격, 지직임, 신호 없음 |
-| 중앙 홀 | (12,19) H-1 | 뜯긴 카메라와 떨어진 환기구 덮개를 지나 홀에 들어서면 불이 켜지고 도입부 끝 |
+새 소리 파일은 없다. 팀 소리와 원래 있던 합성음(`ProcAudio`, `ProcLoopClip`)만 쓴다.
 
-시작은 글자 없이 검은 화면에서 밝아진다. 제목 화면과 왼쪽 위 목표 표시는 쓰지 않는다. 안내는 화면 아래 힌트로만 띄운다.
-괴물은 화면에 나오지 않는다. 씬의 `Left/Watcher`는 꺼 둔다.
+| 소리 | 나는 곳 |
+|---|---|
+| 삑삑 (아주 작게) | 반입 전실 심전도 모니터, 병동 105호 심전도 |
+| 기계 웅웅 | 관리실 CCTV 장비, 메인 홀 자판기, 촬영실 대기 전원, 검체 냉장고, 지하 연구동·내부 조종실 |
+| 환기구 | 탈의·세면실, 메인 홀, 이송 통로, 진료동, B2 홀 |
+| 물방울 | 탈의·세면실, 병동 샤워실, 수용 구역, 세척실 |
+| 승강로 | 엘리베이터 홀. 호출 뒤 엘리베이터가 올라오는 동안 |
+| 사이렌 | 내부 조종실. 수용실 C가 열리면 울리고 회수하면 멎는다 |
+| 발전기 | 중앙 제어 설비실 |
+
+귀: 피가 없으면 전체 소리가 30% 크기로 아주 먹먹하게 들리고, 피가 찰수록 크고 또렷해진다.
 
 ## 공용 코드에서 바꾼 것
 
 | 파일 | 내용 |
 |---|---|
 | `Hyunwoo/_Scripts/PlayerMove.cs` | S(뒤로) 이동 속도 배율 `backwardSpeedMultiplier` (기본 0.7), `TurnSpeedMultiplier` |
-| `Hyunwoo/HumanBodySystem/LegModule.cs` | 다리 혈액 단계에 맞춰 A/D 회전 속도 배율을 정한다 (가장 낮을 때 0.45, 가장 높을 때 1) |
-| `Hyunwoo/ClaudeGame/Scripts/HudOverlay.cs` | `crtOverlays`: 암전 중에는 CRT 격자를 끈다 (비워 두면 예전과 같다) |
-| `Hyunwoo/_Scripts/RaycastObjectRenderer2D.cs` | 벽 장식을 앞에서 볼 때 그림이 좌우로 뒤집혀 그려지던 것을 바로잡음 (모든 씬의 벽 장식에 적용) |
+| `Hyunwoo/HumanBodySystem/LegModule.cs` | 다리 혈액 단계에 맞춰 A/D 회전 속도 배율 (가장 낮을 때 0.45, 가장 높을 때 1) |
+| `Hyunwoo/BloodPack/MedicalHover.cs` | 장기 테두리를 흰색으로 통일, 평소 0.75px · 마우스를 올리면 1.25px 테두리와 옅은 흰 빛 (모든 씬) |
+| `Hyunwoo/ClaudeGame/Scripts/HudOverlay.cs` | `crtOverlays`: 암전 중에는 CRT 격자를 끈다. 상호작용 안내 띠를 글자 길이에 맞춘다 |
+| `Hyunwoo/ClaudeGame/Scripts/PlayerInteractor.cs`, `SupplyPickup.cs`, `UseSpot.cs` | 잠긴 문·혈액팩·장치 메시지가 비어 있으면 띄우지 않는다 |
+| `Hyunwoo/_Scripts/RaycastObjectRenderer2D.cs` | 벽 장식이 좌우로 뒤집혀 그려지던 것을 바로잡음 (모든 씬) |
 
-## 미구현 / 임시
+새로 만든 런타임 스크립트: `HospitalFlow.cs` (메인 홀 이후 진행), `ElevatorButton.cs` (엘리베이터 안 조작반).
+이 씬 값만 바꾼 것: 최고 회전 속도 120 → 170, 눈 혈액이 낮을 때 어둠 세기 3 → 3.7.
+눈 혈액이 낮으면 넓은 방(메인 홀 등)은 4칸 너머가 거의 검게 보인다. 팀의 눈 설계 그대로다.
 
-- 중앙 홀 서·동·남 출입구는 `[TEMP]` 셔터(잠김)와 간판만 있다. 세 구역은 아직 없다.
-- 귀·뇌 전용 퍼즐은 만들지 않았다. 귀는 이 씬에서만 귀 혈액에 따라 전체 소리가 먹먹해지는 정도로, 뇌는 기존 미니맵·기록 밑줄로만 쓴다.
-- NavMesh는 굽지 않았다 (도입부에 괴물이 다니지 않음).
-- 이 씬은 `CheckpointSave`를 뺐다. 다른 씬의 저장 혈액량·위치가 섞이지 않게 하기 위해서다.
+## 미구현 / 확인 못 한 것
+
+- 무거운 문(손 혈액)은 도입부에만 있다. 지하에는 쓰지 않았다 (회수 뒤 갇힐 수 있는 자리라서).
+- 주사기를 줍는 장치는 없다. 혈액은 혈액팩으로만 얻는다.
+- 진료동 방들과 지하 방들은 하나씩 화면으로 다 보지는 못했다 (주요 자리만 찍어 봤다).
+- 07이 실제로 쫓아오는 상황에서 사물함에 숨어 따돌리는 것은 손으로 해 보지 않았다.
+- 이 씬은 `CheckpointSave`를 뺐다. 다른 씬의 저장 혈액량·위치가 섞이지 않게 하기 위해서다. 게임을 껐다 켜면 처음부터다.

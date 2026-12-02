@@ -4,7 +4,7 @@ using UnityEngine.AI;
 
 namespace Hyunwoo.ClaudeGame
 {
-    // 이야기 진행 전까지 잠가 두는 문. 잠긴 동안에는 RaycastDoor2D를 꺼서 F/E/W가 통하지 않게 한다.
+    // 이야기 진행 전까지 RaycastDoor2D를 꺼 두는 문.
     // 열쇠를 정해 두면 그 소지품을 가지고 F를 눌러 열 수 있다. 장애물을 연결하면 잠긴 동안 07도 못 지나간다.
     [RequireComponent(typeof(RaycastDoor2D))]
     public sealed class StoryGate : MonoBehaviour

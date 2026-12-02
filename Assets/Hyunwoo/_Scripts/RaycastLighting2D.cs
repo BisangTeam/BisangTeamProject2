@@ -10,18 +10,21 @@ namespace Hyunwoo.Raycasting2D.Scripts
         private readonly float _endDistance;
         private readonly float _sideBrightness;
         private readonly float _ambient;
+        private readonly float _eyeVisibility;
         private readonly List<RaycastLight2D.Sample> _lights;
 
         public bool DistanceDarknessEnabled => _strength > 0f;
 
         public RaycastLighting2D(float strength, float startDistance, float endDistance, float sideBrightness,
-            float ambient = 1f, List<RaycastLight2D.Sample> lights = null)
+            float ambient = 1f, List<RaycastLight2D.Sample> lights = null, float eyeVisibility = 1f)
         {
             _strength = strength;
             _startDistance = startDistance;
             _endDistance = endDistance;
             _sideBrightness = sideBrightness;
             _ambient = ambient;
+            // 픽셀 버퍼는 sRGB다. 밝기 비율을 그대로 곱하면 디더링에서 낮은 혈액 구간이 전부 검정이 된다.
+            _eyeVisibility = Mathf.LinearToGammaSpace(Mathf.Clamp01(eyeVisibility));
             _lights = lights;
         }
 
@@ -36,14 +39,14 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
         public float DistanceShade(float depth)
         {
-            if (!DistanceDarknessEnabled) return 1f;
+            if (!DistanceDarknessEnabled) return _eyeVisibility;
 
             float start = Mathf.Max(0f, _startDistance) / _strength;
             float end = Mathf.Max(start + 0.01f, _endDistance) / _strength;
             float t = Mathf.InverseLerp(start, end, depth);
 
             float smoothStep = 1f - t * t * (3f - 2f * t);
-            return smoothStep;
+            return smoothStep * _eyeVisibility;
         }
 
         public float WallShade(Vector2 normal, float depth)
