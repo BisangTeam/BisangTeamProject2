@@ -14,7 +14,18 @@ namespace Hyunwoo.Raycasting2D.Scripts
         
         private bool permanentlyLocked;
         public bool CanPeek => canPeek;
+        public bool CanToggle => canToggle && !permanentlyLocked;
         public bool IsClosed => !IsMoving && _openAmount <= 0.0001f;
+
+        public string InteractionPrompt
+        {
+            get
+            {
+                if (!isActiveAndEnabled) return null;
+                if (CanToggle) return TargetOpen ? "F  문 닫기" : "F  문 열기";
+                return CanPeek && IsClosed ? "F  길게 눌러 엿보기" : null;
+            }
+        }
 
         private static readonly List<RaycastDoor2D> ActiveDoors = new();
         private readonly RaycastHit2D[] _castHits = new RaycastHit2D[32];
@@ -84,7 +95,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
         {
             Initialize();
 
-            if (permanentlyLocked || !canToggle)
+            if (!CanToggle)
                 return;
 
             _targetOpen = !_targetOpen;
@@ -111,6 +122,14 @@ namespace Hyunwoo.Raycasting2D.Scripts
         {
             SetOpen(open);
             _openAmount = open ? 1f : 0f;
+            transform.localPosition = _closedPosition + _slide * _openAmount;
+        }
+
+        // 꺼 둔 문을 다른 스크립트가 직접 움직일 때 쓴다(무거운 철문 밀기). 열고 닫는 목표는 바꾸지 않는다.
+        public void SetOpenAmount(float amount)
+        {
+            Initialize();
+            _openAmount = Mathf.Clamp01(amount);
             transform.localPosition = _closedPosition + _slide * _openAmount;
         }
 

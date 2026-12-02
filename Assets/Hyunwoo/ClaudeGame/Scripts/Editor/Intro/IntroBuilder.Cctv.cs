@@ -72,7 +72,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         {
             // 중앙홀 카메라는 문과 표시등이 크게 보이게 더 좁게 자른다.
             bool hall = raw.StartsWith("raw_h1");
-            Color32[] picture = LoadRaw(raw, hall ? 0.66f : 0.8f, hall ? 0.45f : 0.42f) ?? fallback;
+            Color32[] picture = LoadRaw(raw, hall ? 0.56f : 0.8f, hall ? 0.46f : 0.42f) ?? fallback;
             var p = new PixelCanvas(FeedW, FeedH, raw.GetHashCode());
             for (int i = 0; i < picture.Length; i++)
             {
@@ -88,11 +88,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             if (hall) BloomLamp(p, picture);
             Vignette(p);
             Scanlines(p, raw.GetHashCode());
-            p.Text(3, FeedH - 8, cam, new Color32(230, 236, 230, 255));
-            p.Disc(FeedW - 17, FeedH - 6, 1.6f, new Color32(255, 50, 40, 255));
-            p.Text(FeedW - 14, FeedH - 8, "REC", new Color32(230, 236, 230, 255));
-            p.Text(FeedW - 35, 3, time, new Color32(220, 226, 220, 255));
-            HangulText.Draw(p, 3, 3, place, new Color32(220, 226, 220, 255), 0.9f);
+            // 모니터는 상자 면이라 글자를 넣으면 깨진다. 녹화 중 빨간 점만 찍는다.
+            p.Disc(FeedW - 7, FeedH - 7, 2.2f, new Color32(255, 50, 40, 255));
             return p.C;
         }
 
@@ -104,7 +101,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             float bestScore = 25f;
             bool green = false;
             for (int y = FeedH / 5; y < FeedH * 4 / 5; y++)
-            for (int x = FeedW / 5; x < FeedW * 3 / 5; x++)
+            for (int x = FeedW / 8; x < FeedW * 7 / 8; x++)
             {
                 Color32 s = source[y * FeedW + x];
                 float red = s.r - Mathf.Max(s.g, s.b), grn = s.g - Mathf.Max(s.r, s.b);
@@ -244,13 +241,15 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static Color32[] NoSignal(string cam)
         {
+            // 신호가 끊긴 화면: 글자 없이 파란 바탕과 가로 줄무늬 띠
             var p = new PixelCanvas(FeedW, FeedH, cam.GetHashCode());
-            p.Fill(new Color32(18, 26, 34, 255));
-            p.Noise(0.15f);
-            p.Frame(8, 34, FeedW - 16, 28, new Color32(120, 140, 150, 255));
-            HangulText.Centered(p, FeedW / 2, 45, "신호 없음", new Color32(210, 220, 225, 255));
-            p.Text(3, FeedH - 8, cam, new Color32(170, 180, 186, 255));
-            p.TextCentered(FeedW / 2, 22, "NO SIGNAL", new Color32(120, 140, 150, 255));
+            p.Fill(new Color32(22, 40, 92, 255));
+            p.VGradient(0.8f, 1.1f);
+            Color32[] bars = { new(190, 190, 190, 255), new(190, 190, 40, 255), new(40, 190, 190, 255), new(40, 190, 40, 255),
+                new(190, 40, 190, 255), new(190, 40, 40, 255), new(40, 40, 190, 255) };
+            int barW = (FeedW - 16) / bars.Length;
+            for (int i = 0; i < bars.Length; i++) p.Rect(8 + i * barW, 40, barW, 16, bars[i]);
+            p.Noise(0.08f);
             return p.C;
         }
 
@@ -260,7 +259,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             p.Fill(new Color32(10, 12, 12, 255));
             p.Line(10, 80, 50, 20, new Color32(40, 46, 46, 255), 0.5f);
             p.Line(16, 82, 56, 22, new Color32(40, 46, 46, 255), 0.3f);
-            p.Text(3, 3, "CAM 05", new Color32(50, 56, 56, 255));
             return p.C;
         }
 
@@ -308,10 +306,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static readonly Shot[] Shots =
         {
-            new() { Name = "raw_h1_locked", From = new Vector2(13.35f, 17.12f), LookAt = new Vector2(12.6f, 19.5f), Height = 0.34f },
-            new() { Name = "raw_h1_open", From = new Vector2(13.35f, 17.12f), LookAt = new Vector2(12.6f, 19.5f), Height = 0.34f, HallOpen = true },
-            new() { Name = "raw_cam01", From = new Vector2(2.25f, 5.75f), LookAt = new Vector2(6.3f, 2.5f), Height = 0.36f },
-            new() { Name = "raw_cam02", From = new Vector2(15.75f, 2.25f), LookAt = new Vector2(12.0f, 5.5f), Height = 0.36f }
+            new() { Name = "raw_h1_locked", From = new Vector2(11.25f, 8.75f), LookAt = new Vector2(14.5f, 5.3f), Height = 0.34f },
+            new() { Name = "raw_h1_open", From = new Vector2(11.25f, 8.75f), LookAt = new Vector2(14.5f, 5.3f), Height = 0.34f, HallOpen = true },
+            new() { Name = "raw_cam01", From = new Vector2(1.2f, 18.2f), LookAt = new Vector2(4.6f, 19.6f), Height = 0.36f },
+            new() { Name = "raw_cam02", From = new Vector2(4.7f, 16.8f), LookAt = new Vector2(1.4f, 15.3f), Height = 0.36f }
         };
 
         private static int _shot = -1;
@@ -362,8 +360,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             player.transform.SetPositionAndRotation(from, Quaternion.Euler(0f, 0f, angle));
             foreach (var eye in Object.FindObjectsByType<EyeModule>(FindObjectsSortMode.None)) eye.BloodGauge = eye.Capacity;
             SetHeight(shot.Height);
-            SetActiveByName("H-1 Lock (잠김)", !shot.HallOpen);
-            SetActiveByName("H-1 Lock (해제)", shot.HallOpen);
+            SetActiveByName("Hall Door Lock (잠김)", !shot.HallOpen);
+            SetActiveByName("Hall Door Lock (해제)", shot.HallOpen);
         }
 
         private static void Grab(string name)
@@ -385,8 +383,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             _shot = -1;
             if (!Application.isPlaying) return;
             SetHeight(0f);
-            SetActiveByName("H-1 Lock (잠김)", true);
-            SetActiveByName("H-1 Lock (해제)", false);
+            SetActiveByName("Hall Door Lock (잠김)", true);
+            SetActiveByName("Hall Door Lock (해제)", false);
             PendingTextures.Clear();
             BakeCctv();
             ImportPending();

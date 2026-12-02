@@ -22,7 +22,8 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField, Min(0f)] private float sprintNoise = 6.5f;
 
         private Rigidbody2D _body;
-        private FacingInteractable _target;
+        private RaycastDoorInteractor2D _doors;
+        private string _doorPrompt;
         private float _stride;
         private bool _wasHidden;
         private float _nextLockedToast;
@@ -38,6 +39,7 @@ namespace Hyunwoo.ClaudeGame
         private void Awake()
         {
             _body = GetComponent<Rigidbody2D>();
+            _doors = GetComponent<RaycastDoorInteractor2D>();
             if (move == null) move = GetComponent<PlayerMove>();
             if (hiding == null) hiding = GetComponent<HidingController2D>();
             if (bodyCollider == null) bodyCollider = GetComponent<Collider2D>();
@@ -60,7 +62,11 @@ namespace Hyunwoo.ClaudeGame
         }
 
         // 숨는 순간 같은 프레임 안에서 충돌체를 꺼야 다음 물리 단계에서 사물함 밖으로 밀려나지 않는다.
-        private void LateUpdate() => UpdateHiddenCollider();
+        private void LateUpdate()
+        {
+            UpdateHiddenCollider();
+            if (_doorPrompt != null && hud != null) hud.OfferPrompt(_doorPrompt);
+        }
 
         private void Update()
         {
@@ -68,27 +74,45 @@ namespace Hyunwoo.ClaudeGame
             UpdateFootsteps();
 
             bool hidden = hiding != null && hiding.IsHidden;
+            _doorPrompt = null;
             if (hidden && !Locked && hud != null && !RaycastPaperView.IsReading) hud.OfferPrompt("F  나가기");
             if (Locked || _holding || hidden || RaycastPaperView.IsReading || Time.timeScale <= 0f)
             {
-                _target = null;
+                if ((Locked || _holding) && _doors != null) _doors.ConsumeInputThisFrame();
                 return;
             }
-
-            _target = FindTarget();
-            if (_target != null && hud != null) hud.OfferPrompt("F  " + _target.Prompt);
 
             Keyboard keys = Keyboard.current;
-            if (keys == null) return;
-            bool use = keys.fKey.wasPressedThisFrame || keys.eKey.wasPressedThisFrame;
-            if (use && _target != null)
+            bool use = keys != null && (keys.fKey.wasPressedThisFrame || keys.eKey.wasPressedThisFrame);
+            FacingInteractable target = FindTarget();
+            if (target != null)
             {
-                _target.Interact(this);
+                if (hud != null) hud.OfferPrompt("F  " + target.Prompt);
+                if (use)
+                {
+                    if (_doors != null) _doors.ConsumeInputThisFrame();
+                    target.Interact(this);
+                }
                 return;
             }
 
-            if (use && !TryKeyOnGate()) CheckLockedGate(1.3f);
-            else if (keys.wKey.isPressed && move != null && move.CanMove) CheckLockedGate(0.45f);
+            if (_doors == null || !_doors.isActiveAndEnabled || (move != null && !move.CanMove)) return;
+            RaycastDoor2D door = _doors.FindInteractionDoor();
+            if (door == null) return;
+
+            if (door.isActiveAndEnabled)
+            {
+                _doorPrompt = door.InteractionPrompt;
+                return;
+            }
+
+            if (!door.TryGetComponent(out StoryGate gate) || !gate.Locked) return;
+            if (hud != null) hud.OfferPrompt("F  잠긴 문 확인");
+            if (use)
+            {
+                _doors.ConsumeInputThisFrame();
+                if (!gate.TryUnlockWith(_keyRing)) RattleLockedGate(gate);
+            }
         }
 
         private FacingInteractable FindTarget()
@@ -117,27 +141,14 @@ namespace Hyunwoo.ClaudeGame
             return best;
         }
 
-        // 맞는 열쇠를 가지고 잠긴 문 앞에서 F를 누르면 연다.
-        private bool TryKeyOnGate()
-        {
-            if (_keyRing == null) return false;
-            RaycastHit2D hit = Physics2D.Raycast(_body.position, transform.up, 1.3f, wallMask);
-            StoryGate gate = hit.collider != null ? hit.collider.GetComponentInParent<StoryGate>() : null;
-            return gate != null && gate.TryUnlockWith(_keyRing);
-        }
-
-        private void CheckLockedGate(float range)
+        private void RattleLockedGate(StoryGate gate)
         {
             if (Time.time < _nextLockedToast) return;
-            RaycastHit2D hit = Physics2D.Raycast(_body.position, transform.up, range, wallMask);
-            if (hit.collider == null) return;
-            StoryGate gate = hit.collider.GetComponentInParent<StoryGate>();
-            if (gate == null || !gate.Locked) return;
-
             _nextLockedToast = Time.time + 2.2f;
-            if (hud != null) hud.Toast(gate.LockedMessage);
-            if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Rattle, hit.point, 0.8f, Random.Range(0.92f, 1.06f));
-            NoiseBus.Emit(hit.point, 3.5f);
+            if (hud != null && !string.IsNullOrEmpty(gate.LockedMessage)) hud.Toast(gate.LockedMessage);
+            Vector2 at = gate.transform.position;
+            if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Rattle, at, 0.8f, Random.Range(0.92f, 1.06f));
+            NoiseBus.Emit(at, 3.5f);
         }
 
         private void UpdateHiddenCollider()

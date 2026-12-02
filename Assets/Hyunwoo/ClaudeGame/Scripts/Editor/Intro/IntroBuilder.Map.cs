@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using UnityEngine;
 
@@ -8,32 +9,75 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     public enum IntroZone
     {
         Bay,        // 후문 반입실: 하역장 콘크리트
-        Logistics,  // 전실·창고·보조 창고: 노출 배관 콘크리트
-        Staff,      // 직원 통로·탈의실·사무실·청소도구실: 베이지 도장, 녹색 걸레받이
+        Logistics,  // 물품·린넨 창고, 반입 전실: 노출 배관 콘크리트
+        Staff,      // 직원 전실·휴게실·사무실·탈의·세면실: 베이지 도장, 녹색 걸레받이
         Control,    // 관리실
-        Passage,    // 중앙홀 연결 통로
-        Hall        // 중앙 홀
+        Passage,    // 메인 홀 앞 출입 전실과 관리실로 내려가는 통로
+        Hall,       // 메인 홀
+        // ── 메인 홀 이후 (IntroBuilder.HospitalMap.cs) ──
+        Ward,       // 병동 복도·병실: 연베이지 벽, 비닐 바닥
+        Care,       // 간호사실·처치실·직원 공간: 밝은 회색 패널
+        Transfer,   // 환자 이송 통로: 노출 콘크리트
+        Clinic,     // 외래 진료 복도·진료실: 회색 벽에 붉은 띠
+        Exam,       // 검사·촬영실: 흰 타일
+        Restricted, // 전용 엘리베이터 홀 (출입 제한)
+        Restroom,   // 화장실·샤워실
+        Lab,        // 지하 연구동 복도·연구실
+        Office,     // 지하 사무실·기록 보관실
+        Holding,    // 지하 수용 구역
+        Core,       // 내부 조종실·최종 설비실
+        Service     // 지하 관리 통로
     }
 
     public enum IntroDoor
     {
         Metal,      // 물류 구역 철문
         Staff,      // 직원 구역 문
-        Back,       // 외부 반입구 (열리지 않음)
-        Heavy,      // 방화문 (손)
-        Hall,       // H-1 (원격 잠금)
-        Shutter     // 다음 구역 (임시)
+        Back,       // 후문 (열리지 않음)
+        Heavy,      // 무거운 문 (손)
+        Hall,       // 메인 홀 출입문 472 (원격 잠금)
+        Shutter,    // 셔터
+        Ward,       // 병실 문 (작은 창)
+        Fire,       // 병동 방화 양문
+        Glass,      // 메인 홀 유리문
+        Clinic,     // 진료실·검사실 문
+        Security,   // 출입 제한 철문 (카드 리더)
+        Elevator,   // 전용 엘리베이터 문
+        Bolted,     // 안쪽 빗장이 걸린 문 (지름길)
+        Lab,        // 지하 연구동 문
+        Cell,       // 수용실 철문
+        Blast       // 회수 통로 차단 철문
     }
 
-    // 도입부 평면. 설계 좌표(X 오른쪽, Y 아래쪽)로 적고, 유니티로 옮길 때만 뒤집는다.
-    // 한 칸 = 1유닛. 방 사이 벽은 한 칸, 문 칸만 뚫는다.
-    // 기획서 가안(28×38)보다 좁게 줄였다: 직원 통로와 연결 통로는 한 칸 폭, 방은 3~5칸.
-    // 연결 관계와 진행 순서(반입실 → 전실 → 창고 → 방화문 → 직원 통로 → 연결 통로 A·B·C → H-1 → 중앙 홀)는 같다.
+    // 도입부 평면. 팀 평면도(후문 반입실 · 물품·린넨 창고 · 반입 전실 / 탈의·세면실 · 직원 전실 / 휴게실 · 사무실 /
+    // 메인 홀 앞 출입 전실 · 관리실 / 메인 홀)를 그대로 칸으로 옮겼다.
+    // 설계 좌표(X 오른쪽, Y 아래쪽)로 적고, 유니티로 옮길 때만 뒤집는다. 한 칸 = 1유닛. 방 사이 벽은 한 칸, 문 칸만 뚫는다.
+    //
+    //      0123456789012345678
+    //   0             #######      메인 홀 (IntroBuilder.HospitalMap.cs에서 새로 만든다)
+    //   1             #hhhhhh#
+    //   2             hhhhhhhh
+    //   4             #hhhhhh#
+    //   5  ##########    #L###     원격 잠금 (472)
+    //   6  #휴게실#사무실 #출입 전실#   CCTV는 출입 전실 왼쪽 위
+    //   9  #D####D###  #     #
+    //  10  #직원 전실-----D     #
+    //  11  #D####    #  #  ####
+    //  12  #탈의·세면#   #  #
+    //  14  ######H###  # #관리실#
+    //  15  #창고#반입 #  # D    #
+    //  17  ##D## 전실  #######
+    //  18  #반입실D    #
+    //  20  ##X#######               후문 (닫힘). 시작은 후문 반입실
+    //
+    // 진행: 후문 반입실(시작) → 반입 전실(창고는 선택) → 무거운 문 → 직원 전실 → 출입 전실(472번 문 발견)
+    //       → 관리실(번호 입력, CCTV) → 472번 문 → 메인 홀.
+    // 메인 홀부터 지하 최종 설비실까지의 평면과 문은 IntroBuilder.HospitalMap.cs, 진행은 Scripts/HospitalFlow.cs에 있다.
     public static partial class IntroBuilder
     {
-        private const int MapW = 20;
-        private const int MapH = 29;
-        // 설계 y 0 → 유니티 y 28
+        private const int MapW = 18;
+        private const int MapH = 21;
+        // 설계 y 0 → 유니티 y 20
         private const int Top = MapH - 1;
 
         // 소품이 바라보는 방향 (설계 기준, 앞면 = +up)
@@ -55,43 +99,45 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             public bool Temp;
         }
 
-        private static readonly Room[] Rooms =
+        // 도입부 방과 메인 홀 이후 방을 합친 전체. 메인 홀 이후는 IntroBuilder.HospitalMap.cs.
+        private static Room[] _rooms;
+        private static DoorSpec[] _doors;
+        private static Room[] Rooms => _rooms ??= IntroRooms.Concat(HospitalRooms).ToArray();
+        private static DoorSpec[] Doors => _doors ??= IntroDoors.Concat(HospitalDoors).ToArray();
+
+        private static readonly Room[] IntroRooms =
         {
-            R(2, 2, 6, 5, IntroZone.Bay, "후문 물품 반입실"),
-            R(8, 3, 9, 4, IntroZone.Logistics, "반입 전실"),
-            R(11, 2, 15, 6, IntroZone.Logistics, "의료용품 창고"),
-            R(3, 7, 5, 9, IntroZone.Logistics, "보조 창고"),
-            R(13, 8, 13, 12, IntroZone.Staff, "직원 통로"),
-            R(7, 12, 13, 12, IntroZone.Staff, "직원 통로"),
-            R(15, 8, 18, 10, IntroZone.Staff, "직원 탈의실"),
-            R(9, 8, 11, 10, IntroZone.Staff, "직원 사무실"),
-            R(15, 12, 16, 14, IntroZone.Staff, "청소도구실"),
-            R(2, 11, 5, 14, IntroZone.Control, "관리실"),
-            R(8, 13, 8, 15, IntroZone.Passage, "중앙홀 연결 통로"),
-            R(8, 16, 12, 16, IntroZone.Passage, "중앙홀 연결 통로"),
-            R(12, 17, 13, 18, IntroZone.Passage, "중앙홀 연결 통로"),
-            R(6, 20, 17, 26, IntroZone.Hall, "중앙 홀")
+            R(1, 18, 4, 19, IntroZone.Bay, "후문 반입실"),
+            R(1, 15, 4, 16, IntroZone.Logistics, "물품·린넨 창고"),
+            R(6, 15, 9, 19, IntroZone.Logistics, "반입 전실"),
+            R(1, 12, 4, 13, IntroZone.Staff, "탈의·세면실"),
+            R(6, 10, 9, 13, IntroZone.Staff, "직원 전실"),
+            R(1, 10, 5, 10, IntroZone.Staff, "직원 전실"),
+            R(1, 6, 4, 8, IntroZone.Staff, "직원 휴게실"),
+            R(6, 6, 9, 8, IntroZone.Staff, "직원 사무실"),
+            R(11, 6, 15, 10, IntroZone.Passage, "메인 홀 앞 출입 전실"),
+            R(11, 11, 11, 17, IntroZone.Passage, "관리실 앞 통로"),
+            R(13, 15, 15, 17, IntroZone.Control, "관리실")
         };
 
-        // 중앙 홀 기둥 (설계 좌표)
-        private static readonly Vector2Int[] Pillars = { new(9, 23), new(16, 23) };
+        // 기둥 (설계 좌표). 지금 평면에는 없다. 메인 홀 기둥은 소품(상자)으로 세운다.
+        private static readonly Vector2Int[] Pillars = { };
 
-        private static readonly DoorSpec[] Doors =
+        private static readonly DoorSpec[] IntroDoors =
         {
-            G(4, 1, IntroDoor.Back, "Door Back (외부 반입구)", "바깥에서 빗장이 걸려 있다. 꿈쩍도 하지 않는다."),
-            D(7, 4, IntroDoor.Metal, "Door Bay → Ante"),
-            D(10, 3, IntroDoor.Metal, "Door Ante → Storage"),
-            D(4, 6, IntroDoor.Metal, "Door Bay → Aux Storage"),
-            D(13, 7, IntroDoor.Heavy, "Door Heavy (방화문)"),
-            D(14, 9, IntroDoor.Staff, "Door Locker Room"),
-            D(10, 11, IntroDoor.Staff, "Door Office"),
-            D(14, 12, IntroDoor.Staff, "Door Janitor"),
-            D(6, 12, IntroDoor.Staff, "Door Control Room"),
-            G(12, 19, IntroDoor.Hall, "Door H-1 (중앙홀 출입문)",
-                "전자 잠금 장치에 붉은 불이 켜져 있다. 「H-1 원격 잠금 · 해제는 관리실 출입 통제반」"),
-            T(5, 23, "[TEMP] Exit West (서관 연결 예정)"),
-            T(18, 23, "[TEMP] Exit East (동관 연결 예정)"),
-            T(11, 27, "[TEMP] Exit South (남관 연결 예정)")
+            G(2, 20, IntroDoor.Back, "Door Back (후문)", "나가는 문이다."),
+            D(2, 17, IntroDoor.Metal, "Door 반입실 → 창고"),
+            D(5, 19, IntroDoor.Metal, "Door 반입실 → 반입 전실"),
+            D(5, 16, IntroDoor.Metal, "Door 창고 → 반입 전실"),
+            D(8, 14, IntroDoor.Heavy, "Door Heavy (무거운 문)"),
+            D(2, 11, IntroDoor.Staff, "Door 탈의·세면실"),
+            D(2, 9, IntroDoor.Staff, "Door 휴게실"),
+            D(8, 9, IntroDoor.Staff, "Door 사무실"),
+            D(5, 7, IntroDoor.Staff, "Door 휴게실 ↔ 사무실"),
+            D(10, 10, IntroDoor.Staff, "Door 직원 전실 → 출입 전실"),
+            D(12, 16, IntroDoor.Staff, "Door 관리실"),
+            G(14, 5, IntroDoor.Hall, "Door 472 (메인 홀 출입문)",
+                "")
         };
 
         private static Room R(int x0, int y0, int x1, int y1, IntroZone zone, string name) =>
@@ -104,7 +150,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             new() { Cell = new Vector2Int(x, y), Look = look, Name = name, LockedMessage = message };
 
         private static DoorSpec T(int x, int y, string name) =>
-            new() { Cell = new Vector2Int(x, y), Look = IntroDoor.Shutter, Name = name, LockedMessage = "셔터가 내려와 있다. 아직은 이쪽으로 갈 수 없다.", Temp = true };
+            new() { Cell = new Vector2Int(x, y), Look = IntroDoor.Shutter, Name = name, LockedMessage = "", Temp = true };
 
         #region 좌표
 
@@ -129,19 +175,41 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private const int Void = -1;
         private const int WallBase = 100;
 
-        private static int[,] LayoutGrid()
-        {
-            var grid = new int[MapW, MapH];
-            for (int x = 0; x < MapW; x++)
-            for (int y = 0; y < MapH; y++) grid[x, y] = Void;
+        // 지금 다루는 격자 크기. 코드 평면은 MapW×MapH, 손으로 그린 타일맵은 더 클 수 있다.
+        private static int _gridW = MapW, _gridH = MapH;
 
+        // 코드 평면 전체(도입부 + 메인 홀 이후 + 지하)가 들어가는 격자 크기. 설계 y가 음수(북쪽)면 유니티 y는 20보다 커진다.
+        private static Vector2Int LayoutSize()
+        {
+            int maxX = MapW - 1, minY = 0;
             foreach (Room room in Rooms)
+            {
+                maxX = Mathf.Max(maxX, room.Area.xMax);
+                minY = Mathf.Min(minY, room.Area.yMin - 1);
+            }
+            return new Vector2Int(maxX + 2, Top - minY + 2);
+        }
+
+        private static int[,] LayoutGrid() => LayoutGrid(Rooms, Doors);
+
+        private static int[,] LayoutGrid(IEnumerable<Room> rooms, IEnumerable<DoorSpec> doors)
+        {
+            Vector2Int size = LayoutSize();
+            _gridW = size.x;
+            _gridH = size.y;
+            var grid = new int[_gridW, _gridH];
+            for (int x = 0; x < _gridW; x++)
+            for (int y = 0; y < _gridH; y++) grid[x, y] = Void;
+            Room[] roomList = rooms.ToArray();
+            DoorSpec[] doorList = doors.ToArray();
+
+            foreach (Room room in roomList)
                 foreach (Vector2Int d in room.Area.allPositionsWithin)
                 {
                     Vector2Int u = Cell(d.x, d.y);
                     grid[u.x, u.y] = (int)room.Zone;
                 }
-            foreach (DoorSpec door in Doors)
+            foreach (DoorSpec door in doorList)
             {
                 Vector2Int u = Cell(door.Cell.x, door.Cell.y);
                 grid[u.x, u.y] = (int)NeighbourZone(grid, u, door.Look);
@@ -150,8 +218,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             var pillars = new HashSet<Vector2Int>();
             foreach (Vector2Int p in Pillars) pillars.Add(Cell(p.x, p.y));
             var walls = new List<(int x, int y, int zone)>();
-            for (int x = 0; x < MapW; x++)
-            for (int y = 0; y < MapH; y++)
+            for (int x = 0; x < _gridW; x++)
+            for (int y = 0; y < _gridH; y++)
             {
                 if (pillars.Contains(new Vector2Int(x, y)))
                 {
@@ -183,7 +251,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             return IntroZone.Staff;
         }
 
-        private static bool In(int x, int y) => x >= 0 && y >= 0 && x < MapW && y < MapH;
+        private static bool In(int x, int y) => x >= 0 && y >= 0 && x < _gridW && y < _gridH;
         private static bool IsFloor(int[,] g, int x, int y) => In(x, y) && g[x, y] >= 0 && g[x, y] < WallBase;
         private static bool IsWall(int[,] g, int x, int y) => In(x, y) && g[x, y] >= WallBase;
 
@@ -193,6 +261,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Vector2Int u = Cell(x, y);
             return IsWall(g, u.x, u.y);
         }
+
+        // 구역 글자 (IntroZone 순서): 반입실 b, 물류 l, 직원 s, 관리실 c, 출입 전실 k, 메인 홀 h,
+        // 병동 w, 간호·직원 n, 이송 통로 p, 진료 m, 검사 x, 엘리베이터 e, 화장실 r, 지하 연구 a, 지하 사무 o, 수용 u, 조종·설비 K, 관리 통로 v
+        private const string ZoneLetters = "blsckhwnpmxeraouKv";
 
         // 위가 설계 y 0인 평면도. 문은 D, 방화문 H, 원격 잠금 L, 임시 출구 T.
         private static string Ascii(int[,] grid)
@@ -205,20 +277,25 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                     IntroDoor.Hall => 'L',
                     IntroDoor.Shutter => 'T',
                     IntroDoor.Back => 'X',
-                    _ => 'D'
+                    IntroDoor.Elevator => 'E',
+                    IntroDoor.Bolted => 'B',
+                    IntroDoor.Security => 'S',
+                    IntroDoor.Blast => 'Z',
+                    _ => door.LockedMessage != null ? 'G' : 'D'
                 };
             var sb = new StringBuilder();
             sb.Append("    ");
-            for (int x = 0; x < MapW; x++) sb.Append(x % 10);
+            for (int x = 0; x < _gridW; x++) sb.Append(x % 10);
             sb.AppendLine();
-            for (int dy = 0; dy < MapH; dy++)
+            // 유니티 위쪽 줄부터 찍는다. 왼쪽 숫자는 설계 y (타일맵을 위로 늘리면 음수가 된다).
+            for (int uy = _gridH - 1; uy >= 0; uy--)
             {
+                int dy = Top - uy;
                 sb.Append(dy.ToString().PadLeft(3)).Append(' ');
-                for (int x = 0; x < MapW; x++)
+                for (int x = 0; x < _gridW; x++)
                 {
-                    Vector2Int u = Cell(x, dy);
-                    int v = grid[u.x, u.y];
-                    char c = v == Void ? ' ' : v >= WallBase ? '#' : "blsckh"[v];
+                    int v = grid[x, uy];
+                    char c = v == Void ? ' ' : v >= WallBase ? '#' : ZoneLetters[v];
                     if (marks.TryGetValue(new Vector2Int(x, dy), out char m)) c = m;
                     sb.Append(c);
                 }

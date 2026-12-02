@@ -230,7 +230,7 @@ namespace Hyunwoo.Raycasting2D.Editor
             controlsRect.sizeDelta = new Vector2(0f, 36f);
             Text text = controls.GetComponent<Text>();
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.text = "WASD: Move     Q / E or Left / Right: Turn";
+            text.text = string.Empty;
             text.fontSize = 18;
             text.alignment = TextAnchor.MiddleCenter;
             text.color = new Color(1f, 1f, 1f, 0.8f);

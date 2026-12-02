@@ -37,7 +37,7 @@ namespace Hyunwoo.ClaudeGame
             {
                 if (Time.time < _nextRefusal) return;
                 _nextRefusal = Time.time + 0.6f;
-                if (HudOverlay.Instance != null) HudOverlay.Instance.Toast(refusal, 3.2f);
+                if (refusal.Length > 0 && HudOverlay.Instance != null) HudOverlay.Instance.Toast(refusal, 3.2f);
                 if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Buzz, transform.position, 0.5f);
                 return;
             }
