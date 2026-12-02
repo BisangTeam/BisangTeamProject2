@@ -125,6 +125,14 @@ namespace Hyunwoo.Raycasting2D.Scripts
             transform.localPosition = _closedPosition + _slide * _openAmount;
         }
 
+        // 꺼 둔 문을 다른 스크립트가 직접 움직일 때 쓴다(무거운 철문 밀기). 열고 닫는 목표는 바꾸지 않는다.
+        public void SetOpenAmount(float amount)
+        {
+            Initialize();
+            _openAmount = Mathf.Clamp01(amount);
+            transform.localPosition = _closedPosition + _slide * _openAmount;
+        }
+
         // 시간을 인자로 받아 에디터 검증에서도 같은 이동을 확인할 수 있다.
         public void Step(float deltaTime)
         {

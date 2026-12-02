@@ -70,7 +70,7 @@ K 내부 조종실·중앙 제어 설비실 · v 설비 통로.
 
 | 단계 | 장소 | 일어나는 일 |
 |---|---|---|
-| 깨어남 ~ 472번 문 | 도입부 | 그대로다. 무거운 문은 손 혈액 55 이상, 472번은 관리실 숫자판, CCTV 연출 |
+| 깨어남 ~ 472번 문 | 도입부 | 그대로다. 무거운 문은 F를 길게 눌러 민다(손 혈액 40쯤이면 열린다). 472번은 관리실 숫자판, CCTV 연출 |
 | 메인 홀 | (14,5) | 들어서면 홀 불이 켜진다. 정문은 밖에서 사슬로 감겨 있고, 진료동 쪽 문(32,10)은 반대편에서 빗장이 걸려 있다 |
 | 병동 | 북쪽 유리문(14,0) 또는 환자 휴게실(10,2) | 병동에 들어서면 07이 깨어나 병동 고리 복도를 돈다 |
 | 이송 통로 찾기 | 병동 북동쪽 끝 이송 대기실 | 열쇠는 없다. 고리를 돌다 보면 열린 이송 대기실 문과 환자 이송 통로가 나온다 |
@@ -136,6 +136,46 @@ NavMesh는 `Intro/NavMesh/NavMesh-Hospital.asset`에 굽는다 (`Rebuild`할 때
 
 눈은 팀 설계(피가 적을수록 멀리가 어둡다)를 그대로 두었고, 빛에 기대는 새 장치는 만들지 않았다.
 
+마우스를 장기나 주사기·혈액팩에 올리면 실루엣을 따라 흰 선이 한 줄 둘린다. 화면은 480x270으로 줄여 디더링하므로 선도 그 해상도의 한 픽셀 두께로 그려서 끊기지 않게 했다 (`BloodPack/HoverOutline.shader`). 반투명한 선은 디더링 때문에 점선이 되어서, 평소에는 선을 그리지 않는다 (`MedicalHover`의 `restAlpha`).
+
+## 무거운 문 (도입부 철문)
+
+문 앞에서 F를 누르고 있는 동안 문짝이 조금씩 밀린다. 그동안 손의 피가 빠지는데, 처음에는 천천히(문이 초당 3) 빠지다가 끝에 갈수록 빨라진다(초당 11.7). 손이 원래 쓰는 피(초당 5)도 그대로 빠진다.
+끝까지 미는 데 3초가 걸리고 모두 37쯤이 든다. 그래서 손에 40쯤 있을 때 밀기 시작하면 겨우 열리고, 35쯤이면 거의 다 밀었다가 놓친다.
+미는 동안에는 심장이 손으로 보내는 피를 받지 않는다. 혈관이 이어져 있어도 결과가 같도록, 열 수 있는지는 밀기 시작할 때 손에 든 피로만 정해진다.
+
+- 도중에 F를 떼면 문이 천천히 제자리로 돌아온다. 다시 누르면 남은 자리부터 이어서 민다.
+- 손의 피가 0이 되면 힘이 빠져 문이 쾅 닫히고 "손에 혈액량이 부족합니다"가 뜬다.
+- 끝까지 밀면 문이 제 힘으로 마저 열린다. 한 번 열린 문은 다시 닫히지 않는다.
+
+숫자는 `HeavyDoor`의 `pushSeconds`, `startDrain`, `endDrain`이다 (`IntroBuilder.cs`에서 넣는다).
+
+## 씬 창에서 소품 고치기
+
+레이캐스트 화면에만 그려지던 소품, 벽 장식, 빌보드, 조명을 씬 창에서도 위에서 본 그림으로 볼 수 있다 (`Scripts/Editor/ScenePreviewSprites.cs`).
+그림은 씬 파일에 저장되지 않는 숨은 스프라이트라서 게임에도, 씬 변경 기록에도 나오지 않는다. 메뉴 `Tools/Claude Game/씬 창에 소품 그림 보기`로 끄고 켠다.
+
+- 상자는 윗면 텍스처를 바닥 크기대로 깐 그림이다. 높은 상자가 위에 보인다.
+- 벽 장식은 벽에서 방 쪽으로 눕힌 그림이다. 그림 위쪽이 벽에 닿아 있다.
+- 빌보드(화분 잎, 천장등 등)는 늘 똑바로 선 그림이고, 그림 없는 조명은 노란 점이다.
+- 씬 창 위의 AI Navigation 오버레이에서 NavMesh·장애물 표시를 켜 두면 파란 칠이 그림을 덮는다. 소품을 고칠 때는 꺼 두는 편이 보기 좋다.
+
+그림을 누르면 그 소품 전체가 선택된다(`PlacedObject`가 붙어 있다). 옮기기, 돌리기, 지우기, 복제를 그대로 하면 된다.
+크기를 바꿀 때는 Transform의 Scale이 아니라 상자(`RaycastBox2D`)의 Size나 장식의 Width·Height를 고친다. 레이캐스트 화면은 Scale을 쓰지 않는다.
+
+`Rebuild Intro (Main)`을 다시 눌러도 손으로 고친 배치는 남는다 (`IntroBuilder.Placement.cs`).
+
+| 씬에서 한 일 | 다시 지었을 때 |
+|---|---|
+| 소품을 옮기거나 돌렸다 | 새로 지은 같은 소품을 그 자리로 옮긴다 |
+| 소품을 지웠다 | 다시 만들지 않는다 |
+| 묶음(Props, Wall Decor, Lights, Records, Items, Ambient Sounds) 안에서 복제하거나 새로 놓았다 | `Left/직접 놓은 오브젝트`로 옮겨 그대로 둔다 |
+| 빌더 소품을 `Left/직접 놓은 오브젝트`로 끌어다 놓았다 | 빌더가 그 소품을 더 만들지 않는다. 텍스처나 크기 같은 컴포넌트 값을 고친 소품은 이렇게 옮겨 두어야 남는다 |
+
+`직접 놓은 오브젝트`는 빌더가 건드리지 않는다. 손으로 새 물건을 만들 때는 처음부터 여기에 두면 된다.
+코드에서 소품의 이름이나 처음 자리를 바꾸면 그 소품에 대해 손으로 고친 것은 잊힌다. 손으로 지운 물건을 되살리려면 `Intro Level`의 `PlacedObjectRegistry`를 지우고 다시 짓는다 (이때 옮긴 것도 모두 코드 자리로 돌아간다).
+기록물·혈액팩·장치처럼 진행에 쓰이는 물건을 지우면 그 진행이 막힐 수 있다.
+
 ## 맵 고치기 (타일 팔레트)
 
 1. `Window → 2D → Tile Palette`를 열고 팔레트 목록에서 **도입부 타일 팔레트**를 고른다 (`Intro/Tiles/도입부 타일 팔레트.prefab`).
@@ -146,14 +186,14 @@ NavMesh는 `Intro/NavMesh/NavMesh-Hospital.asset`에 굽는다 (`Rebuild`할 때
    - 자동 정리를 끄려면 `Tools/Claude Game/Intro/Auto Sort Painted Tiles` 체크를 푼다.
 4. `Rebuild Intro (Main)`을 눌러도 칠한 맵은 그대로 남는다. 관리실 벽 안내도도 칠한 맵을 따라 다시 그려진다.
 
-주의: 문·소품·트리거·조명은 `Rebuild`할 때마다 코드 좌표로 다시 만들어진다.
-씬에서 오브젝트를 손으로 옮겼다면 `Rebuild`를 누르지 않는다. 문 자리를 바꾸려면 `IntroBuilder.Map.cs`의 `Doors`나 `IntroBuilder.HospitalMap.cs`의 `HospitalDoors`를 고친다.
+주의: 문·트리거·지점은 `Rebuild`할 때마다 코드 좌표로 다시 만들어진다. 손으로 고친 것이 남는 것은 위 "씬 창에서 소품 고치기"의 묶음뿐이다.
+문 자리를 바꾸려면 `IntroBuilder.Map.cs`의 `Doors`나 `IntroBuilder.HospitalMap.cs`의 `HospitalDoors`를 고친다.
 
 ## 다시 만들기
 
 | 메뉴 | 하는 일 |
 |---|---|
-| `Tools/Claude Game/Rebuild Intro (Main)` | 소품, 문, 텍스처, 진행, NavMesh를 다시 만든다. 칠해 둔 타일맵과 이미 있는 기록물은 건드리지 않는다 |
+| `Tools/Claude Game/Rebuild Intro (Main)` | 소품, 문, 텍스처, 진행, NavMesh를 다시 만든다. 칠해 둔 타일맵, 이미 있는 기록물, 씬에서 손으로 고친 소품 배치는 그대로 둔다 |
 | `Tools/Claude Game/Intro/Reset Hospital Tiles (도입부 제외)` | 도입부 타일은 남기고 메인 홀 이후 타일만 코드의 평면으로 다시 칠한다 |
 | `Tools/Claude Game/Intro/Reset Tilemap To Default Layout` | 도입부까지 전부 코드의 평면으로 다시 칠한다 |
 | `Tools/Claude Game/Intro/Capture CCTV Frames (플레이 모드에서)` | 플레이 중 실제 화면을 카메라 자리에서 찍어 `Capture~/raw_*.png`에 저장하고 모니터 화면을 다시 굽는다 |
@@ -182,7 +222,7 @@ NavMesh는 `Intro/NavMesh/NavMesh-Hospital.asset`에 굽는다 (`Rebuild`할 때
 목표나 임무 안내는 없다. 띄우는 것은 이것뿐이다.
 
 - 처음 "기관을 눌러 혈액을 공급할 수 있다." (`IntroDirector`의 `startMessage`)
-- 무거운 문을 못 열었을 때 "손에 혈액이 부족한 것 같다." (`HeavyDoor`의 `failMessage`), 후문을 열려 할 때 "나가는 문이다."
+- 무거운 문을 밀다가 손의 피가 바닥났을 때 "손에 혈액량이 부족합니다" (`HeavyDoor`의 `failMessage`), 후문을 열려 할 때 "나가는 문이다."
 - 각 구역에 처음 들어갈 때 구역 이름 (`AreaNames`)
 - 상호작용 안내 (F 문 열기, F 엘리베이터 호출, F B2 누르기 같은 것)
 - 엔딩 뒤 "R  처음부터"
@@ -248,12 +288,14 @@ NavMesh는 `Intro/NavMesh/NavMesh-Hospital.asset`에 굽는다 (`Rebuild`할 때
 |---|---|
 | `Hyunwoo/_Scripts/PlayerMove.cs` | S(뒤로) 이동 속도 배율 `backwardSpeedMultiplier` (기본 0.7), `TurnSpeedMultiplier` |
 | `Hyunwoo/HumanBodySystem/LegModule.cs` | 다리 혈액 단계에 맞춰 A/D 회전 속도 배율 (가장 낮을 때 0.45, 가장 높을 때 1) |
-| `Hyunwoo/BloodPack/MedicalHover.cs` | 장기 테두리를 흰색으로 통일, 평소 0.75px · 마우스를 올리면 1.25px 테두리와 옅은 흰 빛 (모든 씬) |
+| `Hyunwoo/BloodPack/MedicalHover.cs` | 테두리를 새로 만들었다. 마우스를 올리면 실루엣 바깥에 저해상도 한 픽셀짜리 흰 선(`HoverOutline.shader`, `HoverOutlineMesh.cs`, `Resources/HoverOutline.mat`). 예전 UGUI `Outline` 두 겹은 없앴다 (모든 씬) |
+| `Hyunwoo/Scene2/LowResCameraOutput.cs` | 화면 크기로 그린 UI가 저해상도 한 칸에 몇 픽셀씩 들어가는지를 셰이더 전역값 `_LowResPixelGrid`로 알린다 |
+| `Hyunwoo/_Scripts/RaycastDoor2D.cs` | `SetOpenAmount`: 꺼 둔 문을 다른 스크립트가 조금씩 움직일 때 쓴다 (무거운 문) |
 | `Hyunwoo/ClaudeGame/Scripts/HudOverlay.cs` | `crtOverlays`: 암전 중에는 CRT 격자를 끈다. 상호작용 안내 띠를 글자 길이에 맞춘다 |
 | `Hyunwoo/ClaudeGame/Scripts/PlayerInteractor.cs`, `SupplyPickup.cs`, `UseSpot.cs` | 잠긴 문·혈액팩·장치 메시지가 비어 있으면 띄우지 않는다 |
 | `Hyunwoo/_Scripts/RaycastObjectRenderer2D.cs` | 벽 장식이 좌우로 뒤집혀 그려지던 것을 바로잡음 (모든 씬) |
 
-새로 만든 런타임 스크립트: `HospitalFlow.cs` (메인 홀 이후 진행), `ElevatorButton.cs` (엘리베이터 안 조작반).
+새로 만든 런타임 스크립트: `HospitalFlow.cs` (메인 홀 이후 진행), `ElevatorButton.cs` (엘리베이터 안 조작반), `PlacedObject.cs`·`PlacedObjectRegistry.cs` (손으로 고친 배치 표시, 게임 중에는 하는 일이 없다).
 이 씬 값만 바꾼 것: 최고 회전 속도 120 → 170, 눈 혈액이 낮을 때 어둠 세기 3 → 3.7.
 눈 혈액이 낮으면 넓은 방(메인 홀 등)은 4칸 너머가 거의 검게 보인다. 팀의 눈 설계 그대로다.
 

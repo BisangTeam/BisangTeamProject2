@@ -141,6 +141,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static void BuildLevel(Ctx c)
         {
+            // 씬에서 손으로 옮기거나 지운 물건을 먼저 읽어 둔다 (IntroBuilder.Placement.cs).
+            PlacementEdits edits = CapturePlacementEdits(c.Scene);
             ClearOldContent(c);
             if (c.PaintKeep != null) PaintOutside(c, c.PaintKeep);
             else if (c.KeepTiles) MirrorLoudPlace(c.Scene);
@@ -179,6 +181,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             SetupSound(c);
             WireDirector(c);
+            ApplyPlacementEdits(c, edits);
 
             // 07(Watcher)은 병동에 들어서야 HospitalFlow가 깨운다. 굽는 동안만 켜 둔다.
             GameObject watcher = Find(c.Scene, "Left/Watcher");
@@ -288,14 +291,13 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 steps.GetArrayElementAtIndex(i).FindPropertyRelative("abillityValue").floatValue = darkness[i];
             eye.ApplyModifiedPropertiesWithoutUndo();
 
-            // 장기 테두리: 모두 흰색, 얇게. 씬에 저장된 값이 코드 기본값보다 우선하므로 여기서 직접 넣는다.
+            // 장기 테두리: 마우스를 올렸을 때만 저해상도 한 픽셀짜리 흰 선. 반투명 선은 디더링에 점선이 되므로 평소에는 그리지 않는다.
+            // 씬에 저장된 값이 코드 기본값보다 우선하므로 여기서 직접 넣는다.
             foreach (MedicalHover hover in c.Scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<MedicalHover>(true)))
             {
-                S(hover, "outlineWidth", 0.75f);
-                S(hover, "restColor", new Color(1f, 1f, 1f, 0.3f));
-                S(hover, "hoverColor", Color.white);
-                S(hover, "glowColor", new Color(1f, 1f, 1f, 0.35f));
-                S(hover, "glowWidth", 2f);
+                S(hover, "lineColor", Color.white);
+                S(hover, "restAlpha", 0f);
+                S(hover, "fadeSeconds", 0.06f);
             }
 
             // 혈액팩은 맵에서 줍게 한다.
@@ -428,9 +430,11 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                     S(c.Heavy, "door", door);
                     S(c.Heavy, "hand", Find(c.Scene, "Right/PlayerUI/Player Panel/Player/Hand").GetComponent<HandModule>());
                     S(c.Heavy, "reach", 1.15f);
-                    S(c.Heavy, "requiredBlood", 55f);
-                    S(c.Heavy, "bloodCost", 20f);
-                    S(c.Heavy, "slideDirection", new Vector2(slidePositive ? 1f : -1f, 0f));
+                    // F를 누르고 있는 3초 동안 손이 원래 쓰는 피 15에 문이 22쯤을 더 빼 간다. 손에 40쯤 있으면 겨우 열린다.
+                    S(c.Heavy, "pushSeconds", 3f);
+                    S(c.Heavy, "startDrain", 3f);
+                    S(c.Heavy, "endDrain", 11.7f);
+                    S(c.Heavy, "failMessage", "손에 혈액량이 부족합니다");
                     continue;
                 }
 

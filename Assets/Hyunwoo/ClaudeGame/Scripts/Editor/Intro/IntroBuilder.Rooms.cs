@@ -11,7 +11,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     public static partial class IntroBuilder
     {
         // 후문 반입실 1~4 × 18~19. 처음 눈을 뜨는 작은 방. 닫힌 후문 (2,20)과 화분 하나뿐이다.
-        // 불은 깜빡이지 않는 작은 등 하나. 깜빡이는 등은 옆 창고에 있다.
         private static void BuildStartRoom(Ctx c)
         {
             Plant(c, 4.62f, 18.35f);
@@ -33,7 +32,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             BloodPack(c, 4.53f, 15.44f, 0.71f, 12f);
             Prop(c, RaycastPropKind.Pipe, 4.9f, 15.1f, 0f, "Exposed Pipe");
 
-            Lamp(c.Lights, 3.0f, 16.1f, 0.45f, 2.4f, true, speed: 3f, name: "Flickering Lamp");
+            Lamp(c.Lights, 3.0f, 16.1f, 0.45f, 2.4f, false, speed: 3f, name: "Linen Storage Lamp");
         }
 
         // 반입 전실 6~9 × 15~19. 왼쪽 문 둘 (5,16) 창고·(5,19) 반입실, 위쪽 (8,14) 무거운 문.
