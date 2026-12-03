@@ -1,15 +1,17 @@
-using System.Collections;
 using System.Collections.Generic;
 using Hyunwoo.Raycasting2D.Scripts;
+using Jun.Enemies;
 using UnityEngine;
 
 namespace Hyunwoo.ClaudeGame
 {
     // 메인 홀 이후의 진행 (RealHyunzun_Main). 목표 HUD는 없다. 장소·소리·장치의 상태로만 알리고, 기록을 읽는 것은 진행 조건이 아니다.
+    //  · 07은 JUN의 Enemy 1 프리팹이다. 움직임(TemporaryMonsterAI)과 잡는 장면(MonsterCapture)은 JUN의 것을 그대로 쓰고,
+    //    여기서는 언제 어디에 나오는지와 1구역 밖으로 나가지 않게 하는 것만 맡는다.
     //  · 1구역(내과 병동·중정)에 들어서면 07이 병실 복도 동쪽 끝에서 깨어나 1구역을 돈다. 멀리서 문이 한 번 부딪힌다.
-    //  · 07은 1구역 몫이다. 플레이어가 메인 홀로 물러나 있고, 07이 쫓거나 살피는 중이 아니고, 눈에 띄지 않으면 치워 둔다.
+    //  · 07은 1구역 몫이다. 플레이어가 메인 홀로 물러나 있고, 07이 쫓는 중이 아니고, 눈에 띄지 않으면 치워 둔다.
     //    다시 1구역에 들어서 잠깐 머물면 플레이어에게서 먼 배회 지점에서 다시 깨운다.
-    //  · 잡히면 마지막 체크포인트로 돌아간다. 이미 연 문과 푼 빗장은 그대로 둔다.
+    //  · 잡히면 MonsterCapture가 마지막 체크포인트로 돌려보낸다. 화면이 검은 사이 07을 멀리 옮겨 둔다. 이미 연 문과 푼 빗장은 그대로다.
     //  · 2구역으로 가는 문 둘(메인 홀 동쪽, 병실 복도 동쪽 끝)은 아직 저쪽에서 잠겨 있다. 2구역을 지을 때 여기에 단계를 더한다.
     public sealed class HospitalFlow : MonoBehaviour
     {
@@ -21,17 +23,15 @@ namespace Hyunwoo.ClaudeGame
 
         [Header("플레이어")]
         [SerializeField] private Rigidbody2D playerBody;
-        [SerializeField] private PlayerMove playerMove;
-        [SerializeField] private PlayerInteractor interactor;
-        [SerializeField] private HidingController2D hiding;
-        [SerializeField] private HudOverlay hud;
         [SerializeField] private RaycastRenderer2D view;
         [SerializeField] private IntroDirector director;
         [SerializeField] private LayerMask wallMask;
 
-        [Header("07")]
-        [SerializeField] private StalkerAI monster;
-        [Tooltip("07이 도는 1구역 (유니티 좌표). 배회 지점도 이 안의 것만 쓴다.")]
+        [Header("07 (JUN의 Enemy 1 프리팹)")]
+        [SerializeField] private TemporaryMonsterAI monster;
+        [SerializeField] private MonsterCapture capture;
+        [SerializeField] private MonsterSounds sounds;
+        [Tooltip("07이 도는 1구역 (유니티 좌표). 07은 이 안의 칸으로만 다니고, 깨어나는 자리도 이 안의 배회 지점에서 고른다.")]
         [SerializeField] private Rect[] zone1Area;
         [Tooltip("1구역에 처음 들어설 때 07이 깨어나는 곳 (입구에서 먼 쪽)")]
         [SerializeField] private Transform wardWake;
@@ -42,39 +42,40 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private Rect[] ambientRects;
         [SerializeField] private float[] ambientLevels;
 
-        private bool _catching;
         private float _inZoneFor;
+        private bool _musicOn;
 
         public Stage Current { get; private set; } = Stage.Hall;
 
-        // 소리 크기, 07이 나오는 때, 07의 추격 값은 IntroDirector에 연결된 EventTuning 에셋에서 읽는다.
+        // 소리 크기, 07이 나오는 때는 IntroDirector에 연결된 EventTuning 에셋에서 읽는다.
         private EventTuning T => director != null ? director.Tuning : EventTuning.Fallback;
+
+        private bool Capturing => capture != null && capture.Capturing;
+        private bool Chasing => monster.isActiveAndEnabled && monster.CurrentState == TemporaryMonsterAI.State.Chase;
 
         private void Awake()
         {
-            if (monster != null) monster.Tuning = T.monster;
+            if (sounds != null) sounds.Tuning = T.enemySounds;
         }
 
         private void Start()
         {
             if (monster == null) return;
-            monster.Caught += OnCaught;
-            monster.ModeChanged += OnMonsterMode;
-            monster.AllowPoint = Allowed;
+            monster.AllowPoint = point => Inside(zone1Area, point);
+            if (capture != null) capture.Respawned += OnRespawned;
             monster.gameObject.SetActive(false);
         }
 
         private void OnDestroy()
         {
-            if (monster == null) return;
-            monster.Caught -= OnCaught;
-            monster.ModeChanged -= OnMonsterMode;
+            if (capture != null) capture.Respawned -= OnRespawned;
         }
 
         private void Update()
         {
             UpdateAmbient();
-            if (monster == null || _catching || Current != Stage.Zone1) return;
+            if (monster == null || Current != Stage.Zone1 || Capturing) return;
+            UpdateChaseMusic();
             KeepMonsterInZone();
         }
 
@@ -98,12 +99,11 @@ namespace Hyunwoo.ClaudeGame
             WardWake wake = T.wardWake;
             if (!monster.gameObject.activeSelf)
             {
-                if (_inZoneFor > wake.rewakeAfter) monster.Activate(FarPoint(zone1Area, player, wake.rewakeDistance), wake.rewakeGrace);
+                if (_inZoneFor > wake.rewakeAfter) Wake(FarPoint(zone1Area, player, wake.rewakeDistance), wake.rewakeGrace);
                 return;
             }
-            if (inside) return;
-            if (monster.Current is StalkerAI.Mode.Chase or StalkerAI.Mode.Investigate || monster.SeesPlayer) return;
-            if (monster.DistanceToPlayer < 6f || Visible(monster.transform.position)) return;
+            if (inside || Chasing) return;
+            if (Vector2.Distance(monster.transform.position, player) < 6f || Visible(monster.transform.position)) return;
             Park();
         }
 
@@ -115,59 +115,37 @@ namespace Hyunwoo.ClaudeGame
             _inZoneFor = 0f;
             if (monster == null) return;
             WardWake wake = T.wardWake;
-            monster.Activate(wardWake != null ? (Vector2)wardWake.position : FarPoint(zone1Area, playerBody.position, 8f), wake.grace);
+            Wake(wardWake != null ? (Vector2)wardWake.position : FarPoint(zone1Area, playerBody.position, 8f), wake.grace);
             // 멀리서 문이 한 번 부딪히는 소리. 이 층에 무언가 있다는 것만 알린다.
             if (wardWake != null) wake.doorBang.PlayAt(ProcAudio.DoorBang, wardWake.position);
         }
 
-        #region 잡혔을 때
-
-        private void OnCaught()
+        private void Wake(Vector2 at, float grace)
         {
-            if (_catching) return;
-            StartCoroutine(CaughtRoutine());
+            monster.gameObject.SetActive(true);
+            monster.Place(at, grace);
         }
 
-        // 마지막 체크포인트에서 다시 시작한다. 이미 연 문과 장치 상태는 그대로 둔다.
-        private IEnumerator CaughtRoutine()
+        // 잡히는 장면 중 화면이 검고, 플레이어는 이미 체크포인트에 있다. 07을 플레이어에게서 먼 배회 지점으로 옮긴다.
+        // 07에 붙은 MonsterCapture가 아직 장면을 돌리는 중이라 끄지는 않는다. 홀로 돌아왔으면 장면이 끝난 뒤 KeepMonsterInZone이 치운다.
+        private void OnRespawned()
         {
-            _catching = true;
-            Lock(true);
-            Caught caught = T.caught;
-            caught.roar.Play(ProcAudio.Roar);
-            if (AudioHub.Instance != null) AudioHub.Instance.SetChase(0f);
-            StartCoroutine(hud.Flash(new Color32(120, 0, 0, 255), 0.8f, 0.5f));
-            yield return hud.FadeTo(1f, 0.7f);
-            // 사물함에 들어가던 중에 잡혔어도 바로 꺼낸다. 꺼내면서 풀린 발은 다시 묶는다.
-            if (hiding != null) hiding.LeaveNow();
-            Lock(true);
-            Transform checkpoint = director != null ? director.Checkpoint : null;
-            if (checkpoint != null) Teleport(checkpoint.position, checkpoint.eulerAngles.z);
-
-            monster.Sleep();
-            monster.gameObject.SetActive(false);
-            yield return new WaitForSeconds(0.9f);
-            Vector2 player = playerBody.position;
             _inZoneFor = 0f;
-            if (Current == Stage.Zone1 && Inside(zone1Area, player))
-                monster.Activate(FarPoint(zone1Area, player, caught.respawnDistance), caught.respawnGrace);
-            yield return hud.FadeTo(0f, 1.2f);
-            Lock(false);
-            _catching = false;
+            SetMusic(false);
+            Caught caught = T.caught;
+            monster.Place(FarPoint(zone1Area, playerBody.position, caught.respawnDistance), caught.respawnGrace);
         }
-
-        #endregion
 
         #region 도구
 
-        private void OnMonsterMode(StalkerAI.Mode mode)
-        {
-            if (AudioHub.Instance == null) return;
-            ChaseMusic music = T.chaseMusic;
-            AudioHub.Instance.SetChase(mode == StalkerAI.Mode.Chase ? music.chase : mode == StalkerAI.Mode.Search ? music.search : 0f);
-        }
+        private void UpdateChaseMusic() => SetMusic(Chasing);
 
-        private bool Allowed(Vector2 point) => Current != Stage.Zone1 || Inside(zone1Area, point);
+        private void SetMusic(bool on)
+        {
+            if (_musicOn == on) return;
+            _musicOn = on;
+            if (AudioHub.Instance != null) AudioHub.Instance.SetChase(on ? T.chaseMusic.chase : 0f);
+        }
 
         private static bool Inside(Rect[] area, Vector2 point)
         {
@@ -197,24 +175,8 @@ namespace Hyunwoo.ClaudeGame
 
         private void Park()
         {
-            monster.Sleep();
             monster.gameObject.SetActive(false);
-            if (AudioHub.Instance != null) AudioHub.Instance.SetChase(0f);
-        }
-
-        private void Teleport(Vector2 position, float angle)
-        {
-            playerBody.linearVelocity = Vector2.zero;
-            playerBody.position = position;
-            playerBody.rotation = angle;
-            playerBody.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, 0f, angle));
-            Physics2D.SyncTransforms();
-        }
-
-        private void Lock(bool locked)
-        {
-            if (playerMove != null) playerMove.CanMove = !locked;
-            if (interactor != null) interactor.Locked = locked;
+            SetMusic(false);
         }
 
         #endregion

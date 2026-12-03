@@ -90,7 +90,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Prop(c, RaycastPropKind.Sink, 4.89f, 13.3f, FaceW, "Wash Basin");
             FloorDecal(c, T("puddle"), 4.6f, 13.5f, 15f, 0.7f, 0.55f);
             // 환기구 소리가 나는 자리
-            Decor(c, TeamWall("13_vent"), 0, 12, 'E', 0.3f, 0.87f, 0.28f, 0.12f, name: "Vent (탈의실 환기구)");
+            Decor(c, SeonhoArt("vent"), 0, 12, 'E', 0.3f, 0.87f, 0.28f, 0.12f, name: "Vent (탈의실 환기구)");
             Lamp(c.Lights, 3.0f, 13.0f, 0.45f, 2.4f, false);
         }
 
@@ -102,7 +102,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Decor(c, T("sign_office"), 9, 9, 'S', 0f, 0.7f, 0.44f, 0.12f);
             Decor(c, T("sign_rest"), 1, 9, 'S', 0f, 0.7f, 0.44f, 0.12f);
             Decor(c, T("sign_locker"), 3, 11, 'N', 0.2f, 0.7f, 0.44f, 0.12f);
-            Decor(c, Decor2("hydrant"), 5, 12, 'E', 0f, 0.22f, 0.34f, 0.44f);
+            Decor(c, SeonhoArt("hydrant"), 5, 12, 'E', 0f, 0.22f, 0.3f, 0.44f);
             // 낮은 높이의 긁힌 자국. 누가 덮어 칠한 흔적 위로 다시 났다.
             Decor(c, TeamWall("26_decal_scratches"), 5, 13, 'E', 0f, 0.06f, 0.38f, 0.24f);
             Decor(c, Decor2("board_cork"), 7, 9, 'S', 0f, 0.36f, 0.46f, 0.34f);
@@ -120,7 +120,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Chair(c, 3.3f, 6.95f, FaceS);
             Vending(c, 1.4f, 6.2f, FaceS);
             Prop(c, RaycastPropKind.Bench, 1.1f, 8.1f, FaceE, "Wall Bench");
-            Decor(c, TeamWall("14_wall_clock"), 3, 5, 'S', 0f, 0.75f, 0.16f, 0.16f);
+            Decor(c, SeonhoArt("clock"), 3, 5, 'S', 0f, 0.75f, 0.16f, 0.16f);
             Decor(c, TeamWall("12_poster_circulation"), 4, 5, 'S', 0f, 0.34f, 0.34f, 0.44f);
             Lamp(c.Lights, 3.0f, 7.5f, 0.45f, 2.4f, false);
         }
@@ -137,7 +137,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 Prop(c, RaycastPropKind.FileCabinet, x, 6.16f, FaceS, "File Cabinet");
             DecorFit(c, T("board_shift"), 7, 5, 'S', 0f, 0.38f, 0.44f, "Shift Whiteboard (교대 시간)");
             Decor(c, Decor2("board_calendar"), 5, 8, 'E', 0f, 0.42f, 0.3f, 0.36f);
-            Decor(c, TeamWall("14_wall_clock"), 10, 7, 'W', 0f, 0.74f, 0.16f, 0.16f);
+            Decor(c, SeonhoArt("clock"), 10, 7, 'W', 0f, 0.74f, 0.16f, 0.16f);
             Lamp(c.Lights, 8.0f, 7.6f, 0.5f, 2.4f, false);
         }
 
@@ -156,9 +156,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             c.HallBeyond = Point(c.Points, "Behind Hall Door", 18.6f, 9.5f);
 
             // 벽 위쪽 환기구. 사건 뒤에는 덮개가 떨어져 있다.
-            GameObject vent = Decor(c, TeamWall("13_vent"), 11, 5, 'S', 0f, 0.76f, 0.3f, 0.18f, name: "Vent (닫힘)");
+            GameObject vent = Decor(c, SeonhoArt("vent"), 11, 5, 'S', 0f, 0.76f, 0.3f, 0.18f, name: "Vent (닫힘)");
             GameObject ventOpen = Decor(c, T("vent_open"), 11, 5, 'S', 0f, 0.76f, 0.3f, 0.18f, name: "Vent (뜯김)");
-            GameObject cover = FloorDecal(c, TeamWall("13_vent"), 11.9f, 6.9f, 28f, 0.62f, 0.38f);
+            GameObject cover = FloorDecal(c, SeonhoArt("vent"), 11.9f, 6.9f, 28f, 0.62f, 0.38f);
             c.VentPoint = Point(c.Points, "Vent", 11.5f, 6.2f);
 
             // 왼쪽 벽의 카메라 (CAM 04)
@@ -234,7 +234,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             DecorFit(c, T("board_plan"), 14, 14, 'S', 0f, 0.28f, 0.58f, "Floor Plan Board (안내도)");
             Decor(c, T("sign_control_inside"), 15, 14, 'S', 0f, 0.74f, 0.44f, 0.12f);
-            Decor(c, TeamWall("14_wall_clock"), 12, 15, 'E', 0f, 0.76f, 0.16f, 0.16f);
+            Decor(c, SeonhoArt("clock"), 12, 15, 'E', 0f, 0.76f, 0.16f, 0.16f);
             Prop(c, RaycastPropKind.Breaker, 14.5f, 17.95f, FaceN, "Door Relay Box", custom: T("relay_box"));
             Prop(c, RaycastPropKind.FileCabinet, 13.25f, 17.84f, FaceN, "Key Cabinet");
             Prop(c, RaycastPropKind.FileCabinet, 13.73f, 17.84f, FaceN, "Log Cabinet");
