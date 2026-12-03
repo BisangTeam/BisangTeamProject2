@@ -552,6 +552,54 @@ NavMeshObstacle:
   m_CarveOnlyStationary: 0
   m_Center: {x: 0, y: 0, z: 0}
   m_TimeToStationary: 0.5
+--- !u!1 &28517932
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 28517933}
+  - component: {fileID: 28517934}
+  m_Layer: 0
+  m_Name: Box_Mug
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &28517933
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 28517932}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.15555555, y: 0.37777776, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 178259140}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &28517934
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 28517932}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
+  image: {fileID: 2800000, guid: f028497fb9106c242bbe459c473d2a69, type: 3}
+  height: 0.04444444
+  elevation: 0.28148147
+  document: {fileID: 0}
 --- !u!1 &30520000
 GameObject:
   m_ObjectHideFlags: 0
@@ -1082,6 +1130,61 @@ MonoBehaviour:
   bumpStrength: 0.06
   bumpDuration: 0.2
   bumpDarkness: 0.2
+--- !u!1 &159056705
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 159056706}
+  - component: {fileID: 159056707}
+  m_Layer: 0
+  m_Name: Box_MainScreen
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &159056706
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 159056705}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1002053683}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &159056707
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 159056705}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.2962963, y: 0.19259258}
+  elevation: 0.29999998
+  height: 0.22962962
+  frontTexture: {fileID: 2800000, guid: 9882f9f00f690ce4a9d9ff90d08d4419, type: 3}
+  backTexture: {fileID: 2800000, guid: d4cbd0eadc4e69946a082b46ef0f7fef, type: 3}
+  sideTexture: {fileID: 2800000, guid: d4cbd0eadc4e69946a082b46ef0f7fef, type: 3}
+  topTexture: {fileID: 2800000, guid: d0b6e3e12cc80f3469cdf5044dcc0b76, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4281216042
+  drawTop: 1
 --- !u!1 &172686313
 GameObject:
   m_ObjectHideFlags: 0
@@ -1233,6 +1336,201 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4283054638
   drawTop: 1
+--- !u!1 &178259138
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 178259140}
+  - component: {fileID: 178259139}
+  - component: {fileID: 178259141}
+  m_Layer: 0
+  m_Name: GameObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &178259139
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 178259138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea375517c000b6b41b2dacb7ac62db74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSteelDeskBuilder2D
+  widthCells: 1
+  depthCells: 0.5
+  heightMeters: 0.76
+  metersPerUnit: 2.7
+  top: {fileID: 2800000, guid: 3079c5d3e101b1e4dba456dbb79083c8, type: 3}
+  edge: {fileID: 2800000, guid: 43a3449138ccf41459c9d0bc2c61431f, type: 3}
+  pedestalFront: {fileID: 2800000, guid: deb480d1c9e0e434ca31a390130cdc6c, type: 3}
+  side: {fileID: 2800000, guid: b903bcd168b6159459508c2a10f1b257, type: 3}
+  panel: {fileID: 2800000, guid: 0b61b513a8a600a4ea4844ae6a1be194, type: 3}
+  centerDrawer: {fileID: 2800000, guid: 76dbaf67bbc027341b0051b510df1aab, type: 3}
+  cctvMain: {fileID: 2800000, guid: 9882f9f00f690ce4a9d9ff90d08d4419, type: 3}
+  cam1: {fileID: 2800000, guid: 3d0d5698dd0bb4540a2b83804037a75c, type: 3}
+  cam2: {fileID: 2800000, guid: 1286a276693d15a4d99fe73a73e1d328, type: 3}
+  cam3: {fileID: 2800000, guid: 96646e867ed26714f839ccf2e51b0af5, type: 3}
+  cam4: {fileID: 2800000, guid: d0a40090a8b534b4d9519ad377706487, type: 3}
+  caseSide: {fileID: 2800000, guid: d4cbd0eadc4e69946a082b46ef0f7fef, type: 3}
+  caseTop: {fileID: 2800000, guid: d0b6e3e12cc80f3469cdf5044dcc0b76, type: 3}
+  crtTube: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  monitorStand: {fileID: 2800000, guid: 6b68a8568fdbf4649906063d6958f06e, type: 3}
+  vcrFront: {fileID: 2800000, guid: a4da614ba7514764b82ac70eb3093e69, type: 3}
+  vcrTop: {fileID: 2800000, guid: f9bb5c6842dcbdd43bca34da1a813f05, type: 3}
+  keyboardTop: {fileID: 2800000, guid: 1c3cc0f8a6499ae4c974f0c6bc42b5b1, type: 3}
+  keyboardSide: {fileID: 2800000, guid: 2166bf0d3ecf4bd418d3e347c0441365, type: 3}
+  clipboardTop: {fileID: 2800000, guid: 2e4067d2278705a44889e256dab0537e, type: 3}
+  clipboardSide: {fileID: 2800000, guid: 4e6f35ead195567428afdf3d7767e8ba, type: 3}
+  paperTop: {fileID: 2800000, guid: 995e95db11f2c624ab3b14e73479452a, type: 3}
+  mugSprite: {fileID: 2800000, guid: f028497fb9106c242bbe459c473d2a69, type: 3}
+  lampSprite: {fileID: 2800000, guid: f62ec8a24519d004ba44acbbcfdbb1f7, type: 3}
+  steelColor:
+    serializedVersion: 2
+    rgba: 4287268480
+  darkSteelColor:
+    serializedVersion: 2
+    rgba: 4284768348
+  maxKneeSpace: 2.4
+  addProps: 1
+  propsOffsetX: 0
+  sideMonitorsFaceSeat: 1
+  seatDistance: 0.6
+  sideMonitorAngle: 30
+  addCollider: 1
+--- !u!4 &178259140
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 178259138}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 10.31, y: 1.24, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1379695171}
+  - {fileID: 1360946519}
+  - {fileID: 995064254}
+  - {fileID: 2146816786}
+  - {fileID: 784706692}
+  - {fileID: 1002053683}
+  - {fileID: 1434702478}
+  - {fileID: 1218025688}
+  - {fileID: 2146770591}
+  - {fileID: 1513056529}
+  - {fileID: 1119200557}
+  - {fileID: 1101075685}
+  - {fileID: 199607113}
+  - {fileID: 28517933}
+  - {fileID: 182529731}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!61 &178259141
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 178259138}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0.25}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1, y: 0.5}
+  m_EdgeRadius: 0
+--- !u!1 &182529730
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 182529731}
+  - component: {fileID: 182529732}
+  m_Layer: 0
+  m_Name: Box_Lamp
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &182529731
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 182529730}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.4148148, y: 0.2962963, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 178259140}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &182529732
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 182529730}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
+  image: {fileID: 2800000, guid: f62ec8a24519d004ba44acbbcfdbb1f7, type: 3}
+  height: 0.19259258
+  elevation: 0.28148147
+  document: {fileID: 0}
 --- !u!1 &197767187
 GameObject:
   m_ObjectHideFlags: 0
@@ -1328,6 +1626,61 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4811200004}
   m_CullTransparentMesh: 1
+--- !u!1 &199607112
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 199607113}
+  - component: {fileID: 199607114}
+  m_Layer: 0
+  m_Name: Box_Paper2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &199607113
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 199607112}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0.104528464, w: 0.9945219}
+  m_LocalPosition: {x: 0.39259258, y: 0.42962962, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 178259140}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &199607114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 199607112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.08148148, y: 0.11111111}
+  elevation: 0.28296295
+  height: 0.0014814815
+  frontTexture: {fileID: 2800000, guid: 995e95db11f2c624ab3b14e73479452a, type: 3}
+  backTexture: {fileID: 2800000, guid: 995e95db11f2c624ab3b14e73479452a, type: 3}
+  sideTexture: {fileID: 2800000, guid: 995e95db11f2c624ab3b14e73479452a, type: 3}
+  topTexture: {fileID: 2800000, guid: 995e95db11f2c624ab3b14e73479452a, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4288327864
+  drawTop: 1
 --- !u!1 &245786637
 GameObject:
   m_ObjectHideFlags: 0
@@ -5989,6 +6342,171 @@ Transform:
   m_Children: []
   m_Father: {fileID: 692635636}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &784706691
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 784706692}
+  - component: {fileID: 784706693}
+  m_Layer: 0
+  m_Name: Box_CenterDrawer0
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &784706692
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 784706691}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.2574074, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 178259140}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &784706693
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 784706691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.66666675, y: 0.47777778}
+  elevation: 0.23703703
+  height: 0.033333335
+  frontTexture: {fileID: 2800000, guid: 76dbaf67bbc027341b0051b510df1aab, type: 3}
+  backTexture: {fileID: 2800000, guid: 0b61b513a8a600a4ea4844ae6a1be194, type: 3}
+  sideTexture: {fileID: 2800000, guid: b903bcd168b6159459508c2a10f1b257, type: 3}
+  topTexture: {fileID: 2800000, guid: b903bcd168b6159459508c2a10f1b257, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4287268480
+  drawTop: 1
+--- !u!1 &791108007
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 791108008}
+  - component: {fileID: 791108009}
+  m_Layer: 0
+  m_Name: Box_MainTube
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &791108008
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 791108007}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.15185185, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1002053683}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &791108009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 791108007}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.21481481, y: 0.11111111}
+  elevation: 0.31851852
+  height: 0.17037037
+  frontTexture: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  backTexture: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  sideTexture: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  topTexture: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4281216042
+  drawTop: 1
+--- !u!1 &802752831
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 802752832}
+  - component: {fileID: 802752833}
+  m_Layer: 0
+  m_Name: Box_MonR_Low
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &802752832
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 802752831}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1218025688}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &802752833
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 802752831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.19259258, y: 0.15555555}
+  elevation: 0.28148147
+  height: 0.15555555
+  frontTexture: {fileID: 2800000, guid: d0a40090a8b534b4d9519ad377706487, type: 3}
+  backTexture: {fileID: 2800000, guid: d4cbd0eadc4e69946a082b46ef0f7fef, type: 3}
+  sideTexture: {fileID: 2800000, guid: d4cbd0eadc4e69946a082b46ef0f7fef, type: 3}
+  topTexture: {fileID: 2800000, guid: d0b6e3e12cc80f3469cdf5044dcc0b76, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4281216042
+  drawTop: 1
 --- !u!1 &815116100
 GameObject:
   m_ObjectHideFlags: 0
@@ -6212,6 +6730,61 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4292271838
   drawTop: 1
+--- !u!1 &909779888
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 909779889}
+  - component: {fileID: 909779890}
+  m_Layer: 0
+  m_Name: Box_TubeR_High
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &909779889
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 909779888}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.12222222, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1218025688}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &909779890
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 909779888}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.14074074, y: 0.08888888}
+  elevation: 0.4555555
+  height: 0.11851852
+  frontTexture: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  backTexture: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  sideTexture: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  topTexture: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4281216042
+  drawTop: 1
 --- !u!1 &910766211
 GameObject:
   m_ObjectHideFlags: 0
@@ -6368,6 +6941,7 @@ MonoBehaviour:
     abillityValue: 1
   gaugeUI: {fileID: 280915790}
   raycastRenderer: {fileID: 4000000017}
+  smoothBloodVision: 0
 --- !u!114 &946273952
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6646,6 +7220,61 @@ MonoBehaviour:
   fallbackColor:
     serializedVersion: 2
     rgba: 4288715926
+  drawTop: 1
+--- !u!1 &974359863
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 974359864}
+  - component: {fileID: 974359865}
+  m_Layer: 0
+  m_Name: Box_TubeL_Low
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &974359864
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 974359863}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.12222222, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1434702478}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &974359865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 974359863}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.14074074, y: 0.08888888}
+  elevation: 0.29999998
+  height: 0.11851852
+  frontTexture: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  backTexture: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  sideTexture: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  topTexture: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4281216042
   drawTop: 1
 --- !u!1 &992525754
 GameObject:
@@ -6930,6 +7559,95 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 993964539}
   m_CullTransparentMesh: 1
+--- !u!1 &995064253
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 995064254}
+  - component: {fileID: 995064255}
+  m_Layer: 0
+  m_Name: Box_Pedestal1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &995064254
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 995064253}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.4166667, y: 0.25185186, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 178259140}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &995064255
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 995064253}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.16666666, y: 0.4888889}
+  elevation: 0
+  height: 0.27037036
+  frontTexture: {fileID: 2800000, guid: deb480d1c9e0e434ca31a390130cdc6c, type: 3}
+  backTexture: {fileID: 2800000, guid: b903bcd168b6159459508c2a10f1b257, type: 3}
+  sideTexture: {fileID: 2800000, guid: b903bcd168b6159459508c2a10f1b257, type: 3}
+  topTexture: {fileID: 2800000, guid: b903bcd168b6159459508c2a10f1b257, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4287268480
+  drawTop: 1
+--- !u!1 &1002053682
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1002053683}
+  m_Layer: 0
+  m_Name: Box_GroupMain
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1002053683
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1002053682}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.24444444, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1894155034}
+  - {fileID: 159056706}
+  - {fileID: 791108008}
+  m_Father: {fileID: 178259140}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1004017354
 GameObject:
   m_ObjectHideFlags: 0
@@ -7054,7 +7772,7 @@ Transform:
   m_GameObject: {fileID: 1032912543}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10.714, y: 1.966, z: 0}
+  m_LocalPosition: {x: 12.63, y: 1.85, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -7117,6 +7835,61 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.37037036, y: 0.78518516}
   m_EdgeRadius: 0
+--- !u!1 &1044964738
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1044964739}
+  - component: {fileID: 1044964740}
+  m_Layer: 0
+  m_Name: Box_MonL_Low
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1044964739
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1044964738}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1434702478}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1044964740
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1044964738}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.19259258, y: 0.15555555}
+  elevation: 0.28148147
+  height: 0.15555555
+  frontTexture: {fileID: 2800000, guid: 96646e867ed26714f839ccf2e51b0af5, type: 3}
+  backTexture: {fileID: 2800000, guid: d4cbd0eadc4e69946a082b46ef0f7fef, type: 3}
+  sideTexture: {fileID: 2800000, guid: d4cbd0eadc4e69946a082b46ef0f7fef, type: 3}
+  topTexture: {fileID: 2800000, guid: d0b6e3e12cc80f3469cdf5044dcc0b76, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4281216042
+  drawTop: 1
 --- !u!1 &1066848744
 GameObject:
   m_ObjectHideFlags: 0
@@ -7171,6 +7944,61 @@ MonoBehaviour:
   fallbackColor:
     serializedVersion: 2
     rgba: 4292259980
+  drawTop: 1
+--- !u!1 &1101075684
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1101075685}
+  - component: {fileID: 1101075686}
+  m_Layer: 0
+  m_Name: Box_Paper1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1101075685
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1101075684}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: -0.1305262, w: 0.9914449}
+  m_LocalPosition: {x: 0.4259259, y: 0.4, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 178259140}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1101075686
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1101075684}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.08148148, y: 0.11111111}
+  elevation: 0.28148147
+  height: 0.0014814815
+  frontTexture: {fileID: 2800000, guid: 995e95db11f2c624ab3b14e73479452a, type: 3}
+  backTexture: {fileID: 2800000, guid: 995e95db11f2c624ab3b14e73479452a, type: 3}
+  sideTexture: {fileID: 2800000, guid: 995e95db11f2c624ab3b14e73479452a, type: 3}
+  topTexture: {fileID: 2800000, guid: 995e95db11f2c624ab3b14e73479452a, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4288327864
   drawTop: 1
 --- !u!1 &1103363945
 GameObject:
@@ -7310,6 +8138,61 @@ MonoBehaviour:
   height: 0.11851852
   elevation: 0.63703704
   document: {fileID: 0}
+--- !u!1 &1119200556
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1119200557}
+  - component: {fileID: 1119200558}
+  m_Layer: 0
+  m_Name: Box_Clipboard
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1119200557
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1119200556}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: -0.12186935, w: 0.99254614}
+  m_LocalPosition: {x: -0.18518518, y: 0.4, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 178259140}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1119200558
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1119200556}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.12592593, y: 0.09629629}
+  elevation: 0.28148147
+  height: 0.0051851855
+  frontTexture: {fileID: 2800000, guid: 4e6f35ead195567428afdf3d7767e8ba, type: 3}
+  backTexture: {fileID: 2800000, guid: 4e6f35ead195567428afdf3d7767e8ba, type: 3}
+  sideTexture: {fileID: 2800000, guid: 4e6f35ead195567428afdf3d7767e8ba, type: 3}
+  topTexture: {fileID: 2800000, guid: 2e4067d2278705a44889e256dab0537e, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4288327864
+  drawTop: 1
 --- !u!1 &1121288148
 GameObject:
   m_ObjectHideFlags: 0
@@ -7865,6 +8748,41 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &1218025687
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1218025688}
+  m_Layer: 0
+  m_Name: Box_GroupRight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1218025688
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218025687}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: -0.26119897, w: 0.965285}
+  m_LocalPosition: {x: -0.2962963, y: 0.21481481, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 802752832}
+  - {fileID: 2014308687}
+  - {fileID: 1497984159}
+  - {fileID: 909779889}
+  m_Father: {fileID: 178259140}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1218186638
 GameObject:
   m_ObjectHideFlags: 0
@@ -8097,7 +9015,7 @@ Transform:
   m_GameObject: {fileID: 1307203220}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 9.663, y: 1.773, z: 0}
+  m_LocalPosition: {x: 8.64, y: 4.11, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -8159,6 +9077,116 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.22222222, y: 0.7407407}
   m_EdgeRadius: 0
+--- !u!1 &1360946518
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1360946519}
+  - component: {fileID: 1360946520}
+  m_Layer: 0
+  m_Name: Box_Pedestal0
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1360946519
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1360946518}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.4166667, y: 0.25185186, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 178259140}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1360946520
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1360946518}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.16666666, y: 0.4888889}
+  elevation: 0
+  height: 0.27037036
+  frontTexture: {fileID: 2800000, guid: deb480d1c9e0e434ca31a390130cdc6c, type: 3}
+  backTexture: {fileID: 2800000, guid: b903bcd168b6159459508c2a10f1b257, type: 3}
+  sideTexture: {fileID: 2800000, guid: b903bcd168b6159459508c2a10f1b257, type: 3}
+  topTexture: {fileID: 2800000, guid: b903bcd168b6159459508c2a10f1b257, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4287268480
+  drawTop: 1
+--- !u!1 &1379695170
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1379695171}
+  - component: {fileID: 1379695172}
+  m_Layer: 0
+  m_Name: Box_Top
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1379695171
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1379695170}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.25, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 178259140}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1379695172
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1379695170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 1, y: 0.5}
+  elevation: 0.27037036
+  height: 0.01111111
+  frontTexture: {fileID: 2800000, guid: 43a3449138ccf41459c9d0bc2c61431f, type: 3}
+  backTexture: {fileID: 2800000, guid: 43a3449138ccf41459c9d0bc2c61431f, type: 3}
+  sideTexture: {fileID: 2800000, guid: 43a3449138ccf41459c9d0bc2c61431f, type: 3}
+  topTexture: {fileID: 2800000, guid: 3079c5d3e101b1e4dba456dbb79083c8, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4287268480
+  drawTop: 1
 --- !u!1 &1385264447
 GameObject:
   m_ObjectHideFlags: 0
@@ -8578,6 +9606,41 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1417287348}
   m_CullTransparentMesh: 1
+--- !u!1 &1434702477
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1434702478}
+  m_Layer: 0
+  m_Name: Box_GroupLeft
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1434702478
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1434702477}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0.26119897, w: 0.965285}
+  m_LocalPosition: {x: 0.2962963, y: 0.21481481, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1044964739}
+  - {fileID: 974359864}
+  - {fileID: 1575286598}
+  - {fileID: 1520840903}
+  m_Father: {fileID: 178259140}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1444009467
 GameObject:
   m_ObjectHideFlags: 0
@@ -8690,6 +9753,61 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1488088077}
   m_CullTransparentMesh: 1
+--- !u!1 &1497984158
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1497984159}
+  - component: {fileID: 1497984160}
+  m_Layer: 0
+  m_Name: Box_MonR_High
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1497984159
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1497984158}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1218025688}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1497984160
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1497984158}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.19259258, y: 0.15555555}
+  elevation: 0.43703702
+  height: 0.15555555
+  frontTexture: {fileID: 2800000, guid: 1286a276693d15a4d99fe73a73e1d328, type: 3}
+  backTexture: {fileID: 2800000, guid: d4cbd0eadc4e69946a082b46ef0f7fef, type: 3}
+  sideTexture: {fileID: 2800000, guid: d4cbd0eadc4e69946a082b46ef0f7fef, type: 3}
+  topTexture: {fileID: 2800000, guid: d0b6e3e12cc80f3469cdf5044dcc0b76, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4281216042
+  drawTop: 1
 --- !u!1 &1500261859 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1001, guid: 2c6280fdb5d24511838a858bde3e00ae, type: 3}
@@ -8767,6 +9885,61 @@ MonoBehaviour:
   <BloodSprite>k__BackingField: {fileID: -7843899350863918363, guid: 8ad4e6c1f3af1654b90e100958b23ab7, type: 3}
   _bloodCav: {fileID: 1682255686}
   _bloodCamera: {fileID: 151498767}
+--- !u!1 &1513056528
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1513056529}
+  - component: {fileID: 1513056530}
+  m_Layer: 0
+  m_Name: Box_Keyboard
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1513056529
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1513056528}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0.017452406, w: 0.9998477}
+  m_LocalPosition: {x: 0, y: 0.38888887, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 178259140}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1513056530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1513056528}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.18518518, y: 0.07037037}
+  elevation: 0.28148147
+  height: 0.0129629625
+  frontTexture: {fileID: 2800000, guid: 2166bf0d3ecf4bd418d3e347c0441365, type: 3}
+  backTexture: {fileID: 2800000, guid: 2166bf0d3ecf4bd418d3e347c0441365, type: 3}
+  sideTexture: {fileID: 2800000, guid: 2166bf0d3ecf4bd418d3e347c0441365, type: 3}
+  topTexture: {fileID: 2800000, guid: 1c3cc0f8a6499ae4c974f0c6bc42b5b1, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4281216042
+  drawTop: 1
 --- !u!1 &1513418146
 GameObject:
   m_ObjectHideFlags: 0
@@ -8807,6 +9980,116 @@ Transform:
   - {fileID: 157019164}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1520840902
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1520840903}
+  - component: {fileID: 1520840904}
+  m_Layer: 0
+  m_Name: Box_TubeL_High
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1520840903
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1520840902}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.12222222, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1434702478}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1520840904
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1520840902}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.14074074, y: 0.08888888}
+  elevation: 0.4555555
+  height: 0.11851852
+  frontTexture: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  backTexture: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  sideTexture: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  topTexture: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4281216042
+  drawTop: 1
+--- !u!1 &1575286597
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1575286598}
+  - component: {fileID: 1575286599}
+  m_Layer: 0
+  m_Name: Box_MonL_High
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1575286598
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1575286597}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1434702478}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1575286599
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1575286597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.19259258, y: 0.15555555}
+  elevation: 0.43703702
+  height: 0.15555555
+  frontTexture: {fileID: 2800000, guid: 3d0d5698dd0bb4540a2b83804037a75c, type: 3}
+  backTexture: {fileID: 2800000, guid: d4cbd0eadc4e69946a082b46ef0f7fef, type: 3}
+  sideTexture: {fileID: 2800000, guid: d4cbd0eadc4e69946a082b46ef0f7fef, type: 3}
+  topTexture: {fileID: 2800000, guid: d0b6e3e12cc80f3469cdf5044dcc0b76, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4281216042
+  drawTop: 1
 --- !u!1 &1576862362
 GameObject:
   m_ObjectHideFlags: 0
@@ -9742,6 +11025,61 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1876378842}
   m_CullTransparentMesh: 1
+--- !u!1 &1894155033
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1894155034}
+  - component: {fileID: 1894155035}
+  m_Layer: 0
+  m_Name: Box_MainStand
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1894155034
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1894155033}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1002053683}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1894155035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1894155033}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.13333334, y: 0.1037037}
+  elevation: 0.28148147
+  height: 0.018518519
+  frontTexture: {fileID: 2800000, guid: 6b68a8568fdbf4649906063d6958f06e, type: 3}
+  backTexture: {fileID: 2800000, guid: 6b68a8568fdbf4649906063d6958f06e, type: 3}
+  sideTexture: {fileID: 2800000, guid: 6b68a8568fdbf4649906063d6958f06e, type: 3}
+  topTexture: {fileID: 2800000, guid: 6b68a8568fdbf4649906063d6958f06e, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4281216042
+  drawTop: 1
 --- !u!1 &1903432344
 GameObject:
   m_ObjectHideFlags: 0
@@ -10071,6 +11409,7 @@ MonoBehaviour:
   playerMove: {fileID: 4000000010}
   sprintSpeedMultiplier: 1.7
   sprintDrainMultiplier: 2
+  emptyTurnMultiplier: 0.45
 --- !u!1 &1980975344
 GameObject:
   m_ObjectHideFlags: 0
@@ -10166,6 +11505,61 @@ MonoBehaviour:
   m_Area: 1
   m_IgnoreFromBuild: 0
   m_AffectedAgents: ffffffff
+--- !u!1 &2014308686
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2014308687}
+  - component: {fileID: 2014308688}
+  m_Layer: 0
+  m_Name: Box_TubeR_Low
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2014308687
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2014308686}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.12222222, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1218025688}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2014308688
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2014308686}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.14074074, y: 0.08888888}
+  elevation: 0.29999998
+  height: 0.11851852
+  frontTexture: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  backTexture: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  sideTexture: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  topTexture: {fileID: 2800000, guid: 7e5960093f8c3ee4f98dd24624bd46ab, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4281216042
+  drawTop: 1
 --- !u!1 &2060295430
 GameObject:
   m_ObjectHideFlags: 0
@@ -10363,6 +11757,116 @@ MonoBehaviour:
   fallbackColor:
     serializedVersion: 2
     rgba: 4283054638
+  drawTop: 1
+--- !u!1 &2146770590
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2146770591}
+  - component: {fileID: 2146770592}
+  m_Layer: 0
+  m_Name: Box_VCR
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2146770591
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2146770590}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0.05233596, w: 0.9986295}
+  m_LocalPosition: {x: 0.3037037, y: 0.4, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 178259140}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2146770592
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2146770590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.17037037, y: 0.11851852}
+  elevation: 0.28148147
+  height: 0.04074074
+  frontTexture: {fileID: 2800000, guid: a4da614ba7514764b82ac70eb3093e69, type: 3}
+  backTexture: {fileID: 2800000, guid: f9bb5c6842dcbdd43bca34da1a813f05, type: 3}
+  sideTexture: {fileID: 2800000, guid: f9bb5c6842dcbdd43bca34da1a813f05, type: 3}
+  topTexture: {fileID: 2800000, guid: f9bb5c6842dcbdd43bca34da1a813f05, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4281216042
+  drawTop: 1
+--- !u!1 &2146816785
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2146816786}
+  - component: {fileID: 2146816787}
+  m_Layer: 0
+  m_Name: Box_BackPanel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2146816786
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2146816785}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.014814815, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 178259140}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2146816787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2146816785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.9925926, y: 0.0074074073}
+  elevation: 0.04444444
+  height: 0.22592592
+  frontTexture: {fileID: 2800000, guid: 0b61b513a8a600a4ea4844ae6a1be194, type: 3}
+  backTexture: {fileID: 2800000, guid: 0b61b513a8a600a4ea4844ae6a1be194, type: 3}
+  sideTexture: {fileID: 2800000, guid: 43a3449138ccf41459c9d0bc2c61431f, type: 3}
+  topTexture: {fileID: 2800000, guid: 43a3449138ccf41459c9d0bc2c61431f, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4284768348
   drawTop: 1
 --- !u!1 &4000000000
 GameObject:
@@ -11708,6 +13212,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.RaycastPlayer2D
   MoveSpeed: 3
   turnSpeed: 120
+  backwardSpeedMultiplier: 0.7
   Walk: {fileID: 157019165}
 --- !u!58 &4000000011
 CircleCollider2D:
@@ -13997,3 +15502,4 @@ SceneRoots:
   - {fileID: 1772490870}
   - {fileID: 1032912545}
   - {fileID: 1307203223}
+  - {fileID: 178259140}
