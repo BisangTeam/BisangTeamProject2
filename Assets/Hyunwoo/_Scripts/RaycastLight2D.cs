@@ -31,6 +31,14 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 float falloff = Mathf.Max(0f, 1f - (point - _center).sqrMagnitude * _inverseRadiusSquared);
                 return _brightness * falloff * falloff;
             }
+
+            internal bool ReachesCell(Vector2Int cell)
+            {
+                var nearest = new Vector2(
+                    Mathf.Clamp(_center.x, cell.x, cell.x + 1f),
+                    Mathf.Clamp(_center.y, cell.y, cell.y + 1f));
+                return (nearest - _center).sqrMagnitude * _inverseRadiusSquared <= 1f;
+            }
         }
 
         private void OnEnable() => Active.Add(this);

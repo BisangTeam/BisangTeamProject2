@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 namespace Hyunwoo.ClaudeGame
 {
-    // 정면의 물건을 고르고 F/E로 사용한다. 발소리와 숨는 동안의 충돌체도 여기서 처리한다.
+    // 정면의 물건을 고르고 상호작용한다. 발소리와 숨는 동안의 충돌체도 여기서 처리한다.
     [DefaultExecutionOrder(-20)]
     [RequireComponent(typeof(Rigidbody2D))]
     public sealed class PlayerInteractor : MonoBehaviour
@@ -22,52 +22,97 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField, Min(0f)] private float sprintNoise = 6.5f;
 
         private Rigidbody2D _body;
-        private FacingInteractable _target;
+        private RaycastDoorInteractor2D _doors;
+        private string _doorPrompt;
         private float _stride;
         private bool _wasHidden;
         private float _nextLockedToast;
+        private KeyRing _keyRing;
+        private float _holdUntil;
+        private bool _holding;
 
         public bool Locked { get; set; }
         public Rigidbody2D Body => _body;
         public HidingController2D Hiding => hiding;
+        public PlayerMove Move => move;
 
         private void Awake()
         {
             _body = GetComponent<Rigidbody2D>();
+            _doors = GetComponent<RaycastDoorInteractor2D>();
             if (move == null) move = GetComponent<PlayerMove>();
             if (hiding == null) hiding = GetComponent<HidingController2D>();
             if (bodyCollider == null) bodyCollider = GetComponent<Collider2D>();
+            _keyRing = GetComponent<KeyRing>();
+        }
+
+        // 기름을 붓거나 밸브를 돌리는 동안 잠깐 발을 묶는다.
+        public void HoldStill(float seconds)
+        {
+            _holdUntil = Mathf.Max(_holdUntil, Time.time + seconds);
+            _holding = true;
+            if (move != null) move.CanMove = false;
+        }
+
+        private void UpdateHold()
+        {
+            if (!_holding || Time.time < _holdUntil) return;
+            _holding = false;
+            if (!Locked && move != null) move.CanMove = true;
         }
 
         // 숨는 순간 같은 프레임 안에서 충돌체를 꺼야 다음 물리 단계에서 사물함 밖으로 밀려나지 않는다.
-        private void LateUpdate() => UpdateHiddenCollider();
+        private void LateUpdate()
+        {
+            UpdateHiddenCollider();
+            if (_doorPrompt != null && hud != null) hud.OfferPrompt(_doorPrompt);
+        }
 
         private void Update()
         {
+            UpdateHold();
             UpdateFootsteps();
 
             bool hidden = hiding != null && hiding.IsHidden;
+            _doorPrompt = null;
             if (hidden && !Locked && hud != null && !RaycastPaperView.IsReading) hud.OfferPrompt("F  나가기");
-            if (Locked || hidden || RaycastPaperView.IsReading || Time.timeScale <= 0f)
+            if (Locked || _holding || hidden || RaycastPaperView.IsReading || Time.timeScale <= 0f)
             {
-                _target = null;
+                if ((Locked || _holding) && _doors != null) _doors.ConsumeInputThisFrame();
                 return;
             }
-
-            _target = FindTarget();
-            if (_target != null && hud != null) hud.OfferPrompt("F  " + _target.Prompt);
 
             Keyboard keys = Keyboard.current;
-            if (keys == null) return;
-            bool use = keys.fKey.wasPressedThisFrame || keys.eKey.wasPressedThisFrame;
-            if (use && _target != null)
+            bool pressedF = keys != null && keys.fKey.wasPressedThisFrame;
+            FacingInteractable target = FindTarget();
+            if (target != null)
             {
-                _target.Interact(this);
+                if (hud != null) hud.OfferPrompt("F  " + target.Prompt);
+                if (pressedF || (!target.OpensDoor && keys != null && keys.eKey.wasPressedThisFrame))
+                {
+                    if (_doors != null) _doors.ConsumeInputThisFrame();
+                    target.Interact(this);
+                }
                 return;
             }
 
-            if (use) CheckLockedGate(1.3f);
-            else if (keys.wKey.isPressed && move != null && move.CanMove) CheckLockedGate(0.45f);
+            if (_doors == null || !_doors.isActiveAndEnabled || (move != null && !move.CanMove)) return;
+            RaycastDoor2D door = _doors.FindInteractionDoor();
+            if (door == null) return;
+
+            if (door.isActiveAndEnabled)
+            {
+                _doorPrompt = door.InteractionPrompt;
+                return;
+            }
+
+            if (!door.TryGetComponent(out StoryGate gate) || !gate.Locked) return;
+            if (hud != null) hud.OfferPrompt("F  잠긴 문 확인");
+            if (pressedF)
+            {
+                _doors.ConsumeInputThisFrame();
+                if (!gate.TryUnlockWith(_keyRing)) RattleLockedGate(gate);
+            }
         }
 
         private FacingInteractable FindTarget()
@@ -96,18 +141,14 @@ namespace Hyunwoo.ClaudeGame
             return best;
         }
 
-        private void CheckLockedGate(float range)
+        private void RattleLockedGate(StoryGate gate)
         {
             if (Time.time < _nextLockedToast) return;
-            RaycastHit2D hit = Physics2D.Raycast(_body.position, transform.up, range, wallMask);
-            if (hit.collider == null) return;
-            StoryGate gate = hit.collider.GetComponentInParent<StoryGate>();
-            if (gate == null || !gate.Locked) return;
-
             _nextLockedToast = Time.time + 2.2f;
-            if (hud != null) hud.Toast(gate.LockedMessage);
-            if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Rattle, hit.point, 0.8f, Random.Range(0.92f, 1.06f));
-            NoiseBus.Emit(hit.point, 3.5f);
+            if (hud != null && !string.IsNullOrEmpty(gate.LockedMessage)) hud.Toast(gate.LockedMessage);
+            Vector2 at = gate.transform.position;
+            if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Rattle, at, 0.8f, Random.Range(0.92f, 1.06f));
+            NoiseBus.Emit(at, 3.5f);
         }
 
         private void UpdateHiddenCollider()
@@ -135,8 +176,10 @@ namespace Hyunwoo.ClaudeGame
             if (_stride < length) return;
             _stride -= length;
 
-            if (AudioHub.Instance != null)
-                AudioHub.Instance.Play2D(ProcAudio.Footstep, sprinting ? 0.5f : 0.26f, Random.Range(0.88f, 1.12f));
+            // 뛸 때는 PlayerSounds가 달리기 소리를 이어서 낸다.
+            bool runLoop = sprinting && SoundBank.Active != null && SoundBank.Active.Run != null;
+            if (AudioHub.Instance != null && !runLoop)
+                AudioHub.Instance.Play2D(ProcAudio.Footstep, sprinting ? 0.5f : 0.32f, Random.Range(0.94f, 1.06f));
             NoiseBus.Emit(_body.position, sprinting ? sprintNoise : walkNoise);
         }
 

@@ -29,6 +29,7 @@ namespace Hyunwoo.BloodPack
         private float _blood;
         private bool _dragging;
         private bool _busy;
+        private bool _hasInjected;
 
         public float Capacity => capacity;
         public float BloodGauge
@@ -102,6 +103,11 @@ namespace Hyunwoo.BloodPack
                 yield return Slide(start + needleDirection * 12f, 0.13f);
                 yield return Transfer(target, draw);
                 yield return Slide(start, 0.15f);
+                if (_hasInjected)
+                {
+                    gameObject.SetActive(false);
+                    yield break;
+                }
             }
             yield return Slide(_home, 0.20f, returnHome: true);
             _busy = false;
@@ -118,7 +124,11 @@ namespace Hyunwoo.BloodPack
                 t = Mathf.Min(1f, t + Time.deltaTime / TransferSeconds);
                 float due = budget * Mathf.SmoothStep(0f, 1f, t) - moved;
                 moved += BloodTransfer.Move(from, to, due);
-                if (draw && moved > 0f) _source = target;
+                if (moved > 0f)
+                {
+                    if (draw) _source = target;
+                    else _hasInjected = true;
+                }
                 yield return null;
             }
             if (_blood <= EmptyTolerance)
@@ -145,6 +155,11 @@ namespace Hyunwoo.BloodPack
         private void OnDisable()
         {
             StopAllCoroutines();
+            if (_hasInjected)
+            {
+                Destroy(gameObject);
+                return;
+            }
             _busy = _dragging = false;
             if (_rect != null)
             {

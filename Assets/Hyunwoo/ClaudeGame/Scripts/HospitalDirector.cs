@@ -12,7 +12,7 @@ namespace Hyunwoo.ClaudeGame
 {
     // 이야기 흐름을 묶는다. 시작 → 병동에서 07 목격 → 기계실 장치 해제 → 탐색 → 관제실 설비 → 엔딩.
     // 임무 목록·괴물 등장 연출은 PSW의 MissionManager/MonsterDirector2D가, 장기·혈관은 기존 신체 시스템이 맡는다.
-    public sealed class HospitalDirector : MonoBehaviour
+    public sealed class HospitalDirector : StoryDirectorBase
     {
         public static HospitalDirector Instance { get; private set; }
 
@@ -80,11 +80,11 @@ namespace Hyunwoo.ClaudeGame
         private bool _ending;
         private bool _dying;
 
-        public bool PowerOn { get; private set; }
         public bool LinkCut { get; private set; }
 
-        private void Awake()
+        protected override void Awake()
         {
+            base.Awake();
             Instance = this;
             RecordLog.Clear();
             foreach (institution socket in sockets)
@@ -106,13 +106,14 @@ namespace Hyunwoo.ClaudeGame
             StartCoroutine(Intro());
         }
 
-        private void OnDestroy()
+        protected override void OnDestroy()
         {
+            base.OnDestroy();
             if (Instance == this) Instance = null;
             if (missions != null) missions.MissionChanged -= OnMissionChanged;
         }
 
-        public void SetCheckpoint(Transform point)
+        public override void SetCheckpoint(Transform point)
         {
             if (point != null) _checkpoint = point;
         }
@@ -144,11 +145,6 @@ namespace Hyunwoo.ClaudeGame
             Connect<LegModule>();
             yield return new WaitForSeconds(0.5f);
             Connect<EyeModule>();
-            hud.Hint("W S 이동 · A D 회전 · Shift 달리기 · F 조사/문 · J 읽은 기록", 16f);
-            yield return new WaitForSeconds(18f);
-            hud.Hint("장기를 클릭해 혈관을 잇거나 끊는다", 12f);
-            yield return new WaitForSeconds(30f);
-            hud.Hint("손에 피가 돌면 M으로 벽에 손자국을 남긴다", 10f);
         }
 
         private void OnMissionChanged(MissionDataSO mission)

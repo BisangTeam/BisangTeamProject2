@@ -6210,6 +6210,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   interactionDistance: 1.6
+  doorPromptLabel: {fileID: 4000000033}
   raycastRenderer: {fileID: 4000000017}
   playerMove: {fileID: 4000000010}
   holdToPeekTime: 0.2
@@ -9795,7 +9796,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'WASD: Move     Q / E or Left / Right: Turn     F: Door'
+  m_Text: ''
 --- !u!222 &4000000034
 CanvasRenderer:
   m_ObjectHideFlags: 0

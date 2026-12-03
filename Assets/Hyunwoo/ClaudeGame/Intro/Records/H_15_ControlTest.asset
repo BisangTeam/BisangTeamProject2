@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: H_15_ControlTest
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "\uC6D0\uACA9 \uC81C\uC5B4 \uC2DC\uD5D8 \uBCF4\uACE0"
+  <Writing>k__BackingField: "\uBAA9\uC801. \uD53C\uD5D8\uCCB4\uAC00 \uC2A4\uC2A4\uB85C
+    \uD558\uB294 \uD608\uC561 \uBC30\uBD84\uC744 \uBC14\uAE65\uC5D0\uC11C \uB300\uC2E0
+    \uC815\uD55C\uB2E4. \uC81C\uC5B4 \uC2E0\uD638\uB97C \uBC1B\uC73C\uBA74 \uD53C\uD5D8\uCCB4\uB294
+    \uC6B0\uB9AC\uAC00 \uC815\uD55C \uAE30\uAD00\uC5D0 \uD53C\uB97C \uBCF4\uB0B8\uB2E4.\n\n\uACB0\uACFC.
+    \uC2E0\uD638\uB97C \uBC1B\uB294 \uB3D9\uC548 \uD53C\uD5D8\uCCB4 A-07\uC740 \uC9C0\uC2DC\uD55C
+    \uBB38 \uC55E\uAE4C\uC9C0 \uAC78\uC5B4\uAC00 \uBA48\uCDC4\uB2E4. \uC2E0\uD638\uAC00
+    \uB04A\uAE30\uC790 \uADF8 \uC790\uB9AC\uC5D0\uC11C \uBB38\uC744 \uBD80\uC218\uC5C8\uB2E4.\n\n\uD310\uB2E8.
+    \uC2E0\uD638\uAC00 \uB04A\uAE34 \uD53C\uD5D8\uCCB4\uB294 \uD1B5\uC81C\uD560 \uC218
+    \uC5C6\uB2E4. \uB0B4\uBD80 \uC870\uC885\uC2E4 \uD68C\uC218 \uC7A5\uCE58\uB85C
+    \uD68C\uC218 \uD1B5\uB85C \uCABD\uC5D0 \uBD88\uB7EC\uB4E4\uC77C \uC218\uB294
+    \uC788\uC73C\uB098, \uADF8\uAC83\uC740 \uADFC\uCC98\uC5D0 \uC788\uC744 \uB54C\uB9CC
+    \uB41C\uB2E4.\n\n\uC2E0\uD638\uB294 \uC911\uC559 \uC81C\uC5B4 \uC124\uBE44\uC5D0\uC11C
+    \uB098\uAC04\uB2E4. \uC124\uBE44\uB97C \uB2E4\uC2DC \uCF1C\uBA74 \uBAA8\uB4E0
+    \uD53C\uD5D8\uCCB4\uAC00 \uB2E4\uC2DC \uC2E0\uD638\uB97C \uBC1B\uB294\uB2E4."
+  <Paper>k__BackingField: {fileID: 21300000, guid: 5926e2ff78f25c04ca01e8a055b91f30, type: 3}
+  <Image>k__BackingField: []
+  links:
+  - term: A-07
+    gloss: "\uC218\uC6A9 \uAD6C\uC5ED\uC5D0 \uC788\uB358 \uD53C\uD5D8\uCCB4 \uBC88\uD638\uB2E4."
+    related: {fileID: 0}
+    excerpt: 

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Hyunwoo.CoreLib.ModuleSystem;
 using UnityEngine;
 
@@ -16,7 +15,6 @@ namespace Hyunwoo.HumanBodySystem
         private Heartbeat _heartbeat;
         internal double ElapsedBeats { get; private set; }
         public event Action Beat;
-        public bool CanReceiveBloodPack => _organs.Any(organ => organ.BloodGauge < organ.Capacity);
 
         internal bool IsConnected(AbstractViscera organ) => _organs.Contains(organ);
         internal void Connect(AbstractViscera organ) => _organs.Add(organ);

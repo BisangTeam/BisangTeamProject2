@@ -4,32 +4,59 @@ using UnityEngine;
 
 namespace Hyunwoo.ClaudeGame
 {
-    // 소리 에셋이 거의 없어서 효과음을 코드로 합성한다. 처음 요청할 때 한 번만 만든다.
+    // 팀이 모은 소리가 없는 효과음은 코드로 합성한다. 처음 요청할 때 한 번만 만든다.
     public static class ProcAudio
     {
         private const int Rate = 22050;
         private static readonly Dictionary<string, AudioClip> Cache = new();
 
-        public static AudioClip RoomTone => Get("RoomTone", MakeRoomTone);
-        public static AudioClip PowerHum => Get("PowerHum", MakePowerHum);
+        public static AudioClip RoomTone => Team(b => b.Ambience, "RoomTone", MakeRoomTone);
+        public static AudioClip PowerHum => Team(b => b.PowerBuzz, "PowerHum", MakePowerHum);
         public static AudioClip PowerUp => Get("PowerUp", MakePowerUp);
         public static AudioClip PowerDown => Get("PowerDown", MakePowerDown);
-        public static AudioClip Clunk => Get("Clunk", MakeClunk);
+        public static AudioClip Clunk => Team(b => b.LightSwitch, "Clunk", MakeClunk);
         public static AudioClip Alarm => Get("Alarm", MakeAlarm);
-        public static AudioClip DoorBang => Get("DoorBang", MakeDoorBang);
+        public static AudioClip DoorBang => Team(b => b.DoorOpen, "DoorBang", MakeDoorBang);
+        public static AudioClip Slam => Team(b => b.Slam, "DoorBang", MakeDoorBang);
         public static AudioClip Rattle => Get("Rattle", MakeRattle);
-        public static AudioClip MonsterBreath => Get("MonsterBreath", MakeBreath);
-        public static AudioClip MonsterStep => Get("MonsterStep", MakeMonsterStep);
-        public static AudioClip Roar => Get("Roar", MakeRoar);
-        public static AudioClip Sting => Get("Sting", MakeSting);
+        public static AudioClip MonsterBreath => Team(b => b.MonsterBreath, "MonsterBreath", MakeBreath);
+        public static AudioClip MonsterStep => Team(b => b.MonsterStep, "MonsterStep", MakeMonsterStep);
+        public static AudioClip Growl => Team(b => b.MonsterGrowl, "Roar", MakeRoar);
+        public static AudioClip Spotted => Team(b => b.MonsterSpotted, "Sting", MakeSting);
+        public static AudioClip Roar => Team(b => b.MonsterRoar, "Roar", MakeRoar);
+        public static AudioClip Sting => Team(b => b.MonsterAppear, "Sting", MakeSting);
         public static AudioClip Swell => Get("Swell", MakeSwell);
-        public static AudioClip Footstep => Get("Footstep", MakeFootstep);
+        public static AudioClip Footstep => Team(b => b.Step, "Footstep", MakeFootstep);
         public static AudioClip Creak => Get("Creak", MakeCreak);
-        public static AudioClip Knock => Get("Knock", MakeKnock);
+        public static AudioClip Knock => Team(b => b.WallHit, "Knock", MakeKnock);
         public static AudioClip LightPop => Get("LightPop", MakeLightPop);
-        public static AudioClip HeartThump => Get("HeartThump", MakeHeartThump);
-        public static AudioClip Rumble => Get("Rumble", MakeRumble);
+        public static AudioClip HeartThump => Team(b => b.Heartbeat, "HeartThump", MakeHeartThump);
+        public static AudioClip Rumble => Team(b => b.GateOpen, "Rumble", MakeRumble);
         public static AudioClip Beep => Get("Beep", MakeBeep);
+        public static AudioClip Pickup => Team(b => b.Pickup, "Pickup", MakePickup);
+        public static AudioClip Buzz => Get("Buzz", MakeBuzz);
+        public static AudioClip Accept => Get("Accept", MakeAccept);
+        public static AudioClip KeyPress => Team(b => b.Click, "KeyPress", MakeKeyPress);
+        public static AudioClip FuelPour => Get("FuelPour", MakeFuelPour);
+        public static AudioClip GeneratorStart => Get("GeneratorStart", MakeGeneratorStart);
+        public static AudioClip GeneratorRun => Team(b => b.Machine, "GeneratorRun", MakeGeneratorRun);
+        public static AudioClip Pump => Get("Pump", MakePump);
+        public static AudioClip ValveSqueal => Get("ValveSqueal", MakeValveSqueal);
+        public static AudioClip DrawerSlide => Get("DrawerSlide", MakeDrawerSlide);
+        public static AudioClip PhoneRing => Get("PhoneRing", MakePhoneRing);
+        public static AudioClip Drip => Team(b => b.WaterDrip, "Drip", MakeDrip);
+        public static AudioClip EngineAway => Get("EngineAway", MakeEngineAway);
+        public static AudioClip ShutterSlam => Team(b => b.Clangs, "ShutterSlam", MakeShutterSlam);
+        public static AudioClip VentCrawl => Get("VentCrawl", MakeVentCrawl);
+        public static AudioClip MonitorBeep => Get("MonitorBeep", MakeMonitorBeep);
+
+        // 팀이 모은 소리(SoundBank)가 있으면 그것을, 없으면 합성음을 쓴다.
+        private static AudioClip Team(Func<SoundBank, AudioClip> pick, string name, Func<float[]> make)
+        {
+            SoundBank bank = SoundBank.Active;
+            AudioClip clip = bank != null ? pick(bank) : null;
+            return clip != null ? clip : Get(name, make);
+        }
 
         private static AudioClip Get(string name, Func<float[]> make)
         {
@@ -481,6 +508,286 @@ namespace Hyunwoo.ClaudeGame
             }
             LowPass(d, 3000f);
             return Finish(d, 0.5f);
+        }
+
+        private static float[] MakePickup()
+        {
+            // 천 주머니를 뒤지는 소리와 작은 쇳소리
+            float[] d = Buffer(0.45f);
+            Burst(d, 0f, 0.3f, 12f, 0.5f, 200, 900f, 4000f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                if (t < 0.12f) continue;
+                float k = t - 0.12f;
+                d[i] += (Mathf.Sin(2f * Mathf.PI * 2400f * k) + 0.6f * Mathf.Sin(2f * Mathf.PI * 3560f * k)) * Mathf.Exp(-k * 28f) * 0.25f;
+            }
+            return Finish(d, 0.6f);
+        }
+
+        private static float[] MakeBuzz()
+        {
+            float[] d = Buffer(0.4f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                float on = t < 0.34f ? 1f : 0f;
+                d[i] = Saw(t * 140f) * on * 0.6f + Saw(t * 141.5f) * on * 0.3f;
+            }
+            LowPass(d, 1800f);
+            return Finish(d, 0.5f);
+        }
+
+        private static float[] MakeAccept()
+        {
+            float[] d = Buffer(0.4f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                float freq = t < 0.12f ? 1046f : 1568f;
+                float on = t < 0.1f || (t > 0.13f && t < 0.33f) ? 1f : 0f;
+                d[i] = Mathf.Sin(2f * Mathf.PI * freq * t) * on * 0.5f;
+            }
+            LowPass(d, 4000f);
+            return Finish(d, 0.5f);
+        }
+
+        private static float[] MakeKeyPress()
+        {
+            float[] d = Buffer(0.12f);
+            Burst(d, 0f, 0.03f, 200f, 0.8f, 210, 1500f, 6000f);
+            Thump(d, 0f, 180f, 60f, 0.3f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                if (t > 0.015f && t < 0.075f) d[i] += Mathf.Sin(2f * Mathf.PI * 1760f * t) * 0.2f;
+            }
+            return Finish(d, 0.45f);
+        }
+
+        private static float[] MakeFuelPour()
+        {
+            // 통에서 꿀럭이며 쏟아지는 기름
+            float[] d = Buffer(1.6f);
+            float[] flow = BandNoise(d.Length, 220, 180f, 1400f);
+            var random = new System.Random(221);
+            float next = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                float env = Mathf.SmoothStep(0f, 1f, t / 0.15f) * (t > 1.4f ? Mathf.Exp(-(t - 1.4f) * 12f) : 1f);
+                d[i] += flow[i] * 0.35f * env;
+                if (t < next) continue;
+                next = t + 0.09f + (float)random.NextDouble() * 0.12f;
+                Thump(d, t, 110f + (float)random.NextDouble() * 90f, 30f, 0.45f * env);
+            }
+            LowPass(d, 1600f);
+            return Finish(d, 0.7f);
+        }
+
+        private static float[] MakeGeneratorStart()
+        {
+            // 시동 모터가 두 번 헛돌고 세 번째에 붙는다
+            float[] d = Buffer(3.2f);
+            float[] starts = { 0f, 0.75f, 1.45f };
+            for (int s = 0; s < starts.Length; s++)
+            {
+                float length = s < 2 ? 0.5f : 0.6f;
+                int from = (int)(starts[s] * Rate);
+                for (int i = 0; i < length * Rate && from + i < d.Length; i++)
+                {
+                    float t = T(i);
+                    float rate = 11f + t * 6f;
+                    float chug = Mathf.Pow(Mathf.Abs(Mathf.Sin(Mathf.PI * rate * t)), 6f);
+                    d[from + i] += (Saw(t * 90f) * 0.3f + chug * 0.8f) * Mathf.Min(1f, (length - t) * 8f);
+                }
+            }
+            int catchAt = (int)(2.05f * Rate);
+            float phase = 0f;
+            for (int i = catchAt; i < d.Length; i++)
+            {
+                float t = T(i - catchAt);
+                phase += Mathf.Lerp(9f, 24f, Mathf.Clamp01(t / 0.6f)) / Rate;
+                float pulse = Mathf.Pow(Mathf.Abs(Mathf.Sin(Mathf.PI * phase)), 5f);
+                d[i] += pulse * Mathf.SmoothStep(0f, 1f, t / 0.15f) * 0.9f;
+            }
+            Burst(d, 2.05f, 0.5f, 6f, 0.6f, 230, 60f, 600f);
+            LowPass(d, 900f);
+            return Finish(d, 0.9f);
+        }
+
+        private static float[] MakeGeneratorRun()
+        {
+            float[] d = Buffer(2.4f);
+            float[] n = BandNoise(d.Length, 240, 50f, 700f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                // 디젤 엔진: 초당 25번 툭툭, 사이사이 기계 소음
+                float pulse = Mathf.Pow(Mathf.Abs(Mathf.Sin(Mathf.PI * 25f * t)), 4f);
+                float wobble = 1f + 0.12f * Mathf.Sin(2f * Mathf.PI * 0.833f * t);
+                d[i] = (pulse * 0.7f + n[i] * 0.45f + Mathf.Sin(2f * Mathf.PI * 50f * t) * 0.25f) * wobble;
+            }
+            LowPass(d, 1100f);
+            return Finish(d, 0.6f, true);
+        }
+
+        private static float[] MakePump()
+        {
+            // 손펌프 한 번: 쇠가 끼익하고 기름이 꿀럭
+            float[] d = Buffer(0.55f);
+            float phase = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                phase += Mathf.Lerp(620f, 480f, Mathf.Clamp01(t / 0.3f)) / Rate;
+                float env = t < 0.3f ? Mathf.Sin(Mathf.PI * t / 0.3f) : 0f;
+                d[i] = Saw(phase) * env * 0.25f;
+            }
+            Burst(d, 0.3f, 0.2f, 18f, 0.6f, 250, 150f, 1200f);
+            Thump(d, 0.3f, 95f, 22f, 0.6f);
+            Reverb(d, 0.3f, 0.4f);
+            return Finish(d, 0.8f);
+        }
+
+        private static float[] MakeValveSqueal()
+        {
+            float[] d = Buffer(2.6f);
+            float[] grit = BandNoise(d.Length, 260, 1500f, 5000f);
+            var random = new System.Random(261);
+            float phase = 0f, jitter = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                if (i % 180 == 0) jitter = (float)(random.NextDouble() - 0.5) * 40f;
+                // 돌릴 때마다 걸렸다가 풀리는 쇠 비명
+                float stick = 0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * 1.3f * t);
+                phase += (Mathf.Lerp(720f, 980f, stick) + jitter) / Rate;
+                float env = Mathf.SmoothStep(0f, 1f, t / 0.1f) * (t > 2.4f ? Mathf.Exp(-(t - 2.4f) * 20f) : 1f);
+                d[i] = (Saw(phase) * 0.35f + Mathf.Sin(2f * Mathf.PI * phase * 2.01f) * 0.2f + grit[i] * 0.15f * stick) * env;
+            }
+            Reverb(d, 0.45f, 0.55f);
+            return Finish(d, 0.7f);
+        }
+
+        private static float[] MakeDrawerSlide()
+        {
+            float[] d = Buffer(1.1f);
+            float[] roll = BandNoise(d.Length, 270, 300f, 2600f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                float env = t < 0.8f ? Mathf.Sin(Mathf.PI * t / 0.8f) : 0f;
+                float rumble = 0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * 38f * t);
+                d[i] = roll[i] * env * rumble * 0.6f;
+            }
+            Thump(d, 0.82f, 120f, 25f, 0.8f);
+            Burst(d, 0.82f, 0.08f, 60f, 0.6f, 271, 1200f, 4000f);
+            Reverb(d, 0.4f, 0.5f);
+            return Finish(d, 0.8f);
+        }
+
+        private static float[] MakePhoneRing()
+        {
+            // 옛날 내선 전화. 벨 두 번.
+            float[] d = Buffer(2.4f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                bool on = t < 0.4f || (t > 0.6f && t < 1.0f);
+                if (!on) continue;
+                float bell = Mathf.Sin(2f * Mathf.PI * 1180f * t) + 0.6f * Mathf.Sin(2f * Mathf.PI * 1420f * t);
+                float hammer = 0.6f + 0.4f * Mathf.Sign(Mathf.Sin(2f * Mathf.PI * 20f * t));
+                d[i] = bell * hammer * 0.3f;
+            }
+            LowPass(d, 3500f);
+            Reverb(d, 0.35f, 0.5f);
+            return Finish(d, 0.6f);
+        }
+
+        private static float[] MakeDrip()
+        {
+            float[] d = Buffer(0.5f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                float freq = 900f + 1400f * Mathf.Exp(-t * 40f);
+                d[i] = Mathf.Sin(2f * Mathf.PI * freq * t) * Mathf.Exp(-t * 30f) * 0.6f;
+            }
+            Reverb(d, 0.6f, 0.6f);
+            return Finish(d, 0.5f);
+        }
+
+        private static float[] MakeEngineAway()
+        {
+            // 차가 출발해 멀어진다
+            float[] d = Buffer(7f);
+            float phase = 0f;
+            float[] n = BandNoise(d.Length, 280, 40f, 500f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                float rpm = t < 1.2f ? 28f : Mathf.Lerp(34f, 22f, Mathf.Clamp01((t - 1.2f) / 5f));
+                phase += rpm / Rate;
+                float pulse = Mathf.Pow(Mathf.Abs(Mathf.Sin(Mathf.PI * phase)), 3f);
+                float away = t < 1.2f ? 1f : Mathf.Exp(-(t - 1.2f) * 0.75f);
+                d[i] = (pulse * 0.7f + n[i] * 0.5f) * away;
+            }
+            LowPass(d, 700f);
+            Reverb(d, 0.4f, 0.5f);
+            return Finish(d, 0.8f);
+        }
+
+        private static float[] MakeShutterSlam()
+        {
+            float[] d = Buffer(2.6f);
+            float[] rattle = BandNoise(d.Length, 290, 400f, 3000f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                float down = t < 1.4f ? 1f : 0f;
+                float am = 0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * 24f * t);
+                d[i] = rattle[i] * am * down * 0.35f * Mathf.SmoothStep(0f, 1f, t / 0.2f);
+            }
+            Thump(d, 1.4f, 48f, 5f, 1.4f);
+            Burst(d, 1.4f, 0.9f, 5f, 0.9f, 291, 50f, 1500f);
+            Reverb(d, 0.55f, 0.65f);
+            return Finish(d, 1f);
+        }
+
+        private static float[] MakeVentCrawl()
+        {
+            // 벽 속 환기 덕트를 무언가가 기어간다. 철판이 우그러지고 긁힌다.
+            float[] d = Buffer(3.4f);
+            var random = new System.Random(300);
+            float[] scrape = BandNoise(d.Length, 301, 700f, 3200f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                float env = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / 3.3f));
+                d[i] = scrape[i] * (0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * 2.1f * t)) * env * 0.25f;
+            }
+            for (float t = 0.05f; t < 3.2f; t += 0.25f + (float)random.NextDouble() * 0.35f)
+            {
+                float env = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / 3.3f));
+                Thump(d, t, 70f + (float)random.NextDouble() * 50f, 18f, 0.7f * env);
+                Burst(d, t, 0.06f, 70f, 0.5f * env, 302 + (int)(t * 10f), 600f, 2500f);
+            }
+            LowPass(d, 2200f);
+            Reverb(d, 0.6f, 0.62f);
+            return Finish(d, 0.8f);
+        }
+
+        private static float[] MakeMonitorBeep()
+        {
+            // 배터리로 아직 켜져 있는 환자 감시 장치. 1.5초마다 한 번.
+            float[] d = Buffer(1.5f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                if (t < 0.11f) d[i] = Mathf.Sin(2f * Mathf.PI * 960f * t) * 0.5f;
+            }
+            return Finish(d, 0.4f, true);
         }
 
         #endregion

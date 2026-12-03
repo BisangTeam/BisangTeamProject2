@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: C2_18_Script
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "\uC6D0\uBB34\uACFC \uBB38\uC758 \uC751\uB300 \uC9C0\uCE68"
+  <Writing>k__BackingField: "11\uC6D4 4\uC77C\uBD80 \uC6D0\uBB34\uACFC \uBB38\uC758
+    \uC751\uB300 \uC9C0\uCE68\n\n1. \"\uACA9\uB9AC\uBCD1\uB3D9 \uBBF8\uC0DD\uBB3C
+    \uC720\uCD9C \uC0AC\uACE0\"\uB85C \uC548\uB0B4\uD55C\uB2E4.\n2. \uC785\uC6D0
+    \uD658\uC790\uB294 \"\uC804\uC6D0 \uD0C0 \uAE30\uAD00 \uC774\uC1A1\"\uC73C\uB85C
+    \uC548\uB0B4\uD55C\uB2E4.\n   \uC774\uC1A1 \uAE30\uAD00\uBA85\uC740 \uB2F5\uD558\uC9C0
+    \uC54A\uB294\uB2E4.\n3. \uC9C1\uC6D0 \uC720\uC871\uC774 \uC2DC\uC2E0 \uD655\uC778\uC744
+    \uC694\uAD6C\uD558\uBA74\n   \"\uBC29\uC5ED \uC808\uCC28 \uC644\uB8CC \uD6C4
+    \uAC1C\uBCC4 \uC5F0\uB77D\"\uC73C\uB85C \uC548\uB0B4\uD55C\uB2E4.\n4. \uAD00\uB9AC\uBC88\uD638\uAC00
+    \uBD99\uC740 \uD658\uC790\uC5D0 \uB300\uD574\uC11C\uB294\n   \uC874\uC7AC \uC790\uCCB4\uB97C
+    \uD655\uC778\uD574 \uC8FC\uC9C0 \uC54A\uB294\uB2E4.\n\n                    \u2014
+    \uD2B9\uC218\uC758\uB8CC\uC0AC\uC5C5\uB2E8 \uD611\uC870 \uC694\uCCAD"
+  <Paper>k__BackingField: {fileID: 21300000, guid: 2fc6bbfe2b530ad48ba5e7f1eeca5384, type: 3}
+  <Image>k__BackingField: []
+  links:
+  - term: "\uBBF8\uC0DD\uBB3C \uC720\uCD9C \uC0AC\uACE0"
+    gloss: "\uAD00\uB828 \uAE30\uB85D\uC744 \uC544\uC9C1 \uC77D\uC9C0 \uC54A\uC558\uB2E4."
+    related: {fileID: 11400000, guid: ec9e1f253204ee04486e3dd10f5cb37d, type: 2}
+    excerpt: "\uAC80\uC548\uC758 \uC758\uACAC: \uC678\uC0C1. \"\uC720\uCD9C \uC0AC\uACE0\"\uC640
+      \uB9DE\uC9C0 \uC54A\uC74C."
