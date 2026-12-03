@@ -15,7 +15,8 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private Vector2 focusOffset;
 
         public float Reach => reach;
-        public Vector2 FocusPoint => transform.TransformPoint(focusOffset);
+        // 밀 수 있는 카트처럼 손잡이 자리가 바뀌는 물건은 덮어쓴다.
+        public virtual Vector2 FocusPoint => transform.TransformPoint(focusOffset);
         public virtual string Prompt => prompt;
         public virtual bool OpensDoor => false;
         public virtual bool CanInteract => isActiveAndEnabled;

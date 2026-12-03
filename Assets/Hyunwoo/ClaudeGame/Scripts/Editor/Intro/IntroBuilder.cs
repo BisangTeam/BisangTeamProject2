@@ -316,6 +316,12 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(hiding, "playerMove", c.Player.GetComponent<PlayerMove>());
             S(hiding, "raycastRenderer", c.View);
             S(hiding, "monster", null);
+            // 사물함은 문을 열고 돌아서 들어가 당겨 닫는다. 안에서는 문 안쪽만 보인다.
+            var cabinet = Add<CabinetHideMotion>(c.Player);
+            S(cabinet, "view", c.View);
+            S(cabinet, "doorInside", PropTex("locker_door_inner"));
+            S(cabinet, "wallInside", PropTex("locker_inner_wall"));
+            S(hiding, "cabinetMotion", cabinet);
 
             var interactor = Add<PlayerInteractor>(c.Player);
             S(interactor, "wallMask", 1 << WallLayer);

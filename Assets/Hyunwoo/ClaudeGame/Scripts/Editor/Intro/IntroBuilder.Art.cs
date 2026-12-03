@@ -33,6 +33,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             PlanBoard(c.Grid);
             ShiftBoard();
             BuildHospitalArt(c);
+            GimmickArt();
         }
 
         private static void Save(PixelCanvas p, string name, bool repeat = false) => p.Save(Tex + name + ".png", repeat);

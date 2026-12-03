@@ -28,7 +28,7 @@ namespace Hyunwoo.ClaudeGame
         private void Update()
         {
             if (_inside == null || _hud == null || _inside.Locked || RaycastPaperView.IsReading) return;
-            if (_inside.Hiding != null && _inside.Hiding.IsHidden) return;
+            if (_inside.Hiding != null && (_inside.Hiding.IsHidden || _inside.Hiding.IsBusy)) return;
             _hud.OfferPrompt("F  " + prompt);
         }
     }

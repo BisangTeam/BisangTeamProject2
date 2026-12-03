@@ -10,7 +10,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private sealed class HospitalRecordSet
         {
             public RecordLinkSO Reception, Guard;
-            public RecordLinkSO NurseLog, PatientNote, TransferBook, DutyNote;
+            public RecordLinkSO NurseLog, PatientNote, TransferBook, DutyNote, Slip;
             public RecordLinkSO TransferRule, Specimen, ClinicMemo, ControlRule, Imaging;
             public RecordLinkSO B2Log, BloodStudy, Agreement, ControlTest, StopReport, SubjectTable, Accident, BreachRule;
         }
@@ -36,6 +36,18 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 전용 엘리베이터는 우리 순찰 대상이 아니다. 어디에 서는지 묻지 말라고 들었다.");
             AddLink(h.Guard, Link("진료동 지름길 문", "메인 홀 동쪽 벽의 문이다. 빗장이 진료동 쪽에 걸려 있어 그쪽에서만 풀 수 있다."));
             AddLink(h.Guard, Link("이송 대기실", "병동 북동쪽 끝 복도에서 이어지는 작은 방이다. 환자를 진료동으로 옮길 때 거쳐 간다."));
+
+            // 접수대 프린터가 혼자 뽑아내는 종이 (IntroBuilder.Gimmicks.cs)
+            h.Slip = Rec(r, "H_20_TransferSlip", "이송 요청서", "cover_dotmatrix",
+@"등록번호    0412
+환자명
+출발        후문 반입실
+도착        진료동 특수 검사
+이송 방법   침상, 보호대
+인계        병동 간호사실 → 이송팀
+
+환자명은 비워 둔다. 특수 검사 대상은 번호로만 부른다.
+출발지에서 한 번 놓쳤다. 이번에는 보호대를 채워서 옮긴다.");
 
             // ── 병동 ──
             h.NurseLog = Rec(r, "H_03_NurseLog", "간호 기록지", "cover_nurselog",

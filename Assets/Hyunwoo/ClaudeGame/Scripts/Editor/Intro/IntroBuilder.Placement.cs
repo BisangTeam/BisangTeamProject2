@@ -31,6 +31,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             public readonly HashSet<string> Removed = new();
             public readonly HashSet<string> Adopted = new();
             public int Kept;
+            // 빌더가 건 액자에 팀이 인스펙터에서 넣은 그림 (빌더 그림 pic_*이 아닌 것)
+            public readonly Dictionary<string, Texture2D> Pictures = new();
         }
 
         private static Transform UserObjects(Scene scene)
@@ -75,6 +77,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                         continue;
                     }
                     if (placed.Edited) edits.Moved[placed.Key] = (child.localPosition, child.localEulerAngles.z, child.localScale);
+                    if (child.TryGetComponent(out PictureFrame frame) && frame.Picture != null && !IsBuilderPicture(frame.Picture))
+                        edits.Pictures[placed.Key] = frame.Picture;
                 }
             }
 
@@ -87,7 +91,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         {
             var keys = new List<string>();
             var counts = new Dictionary<string, int>();
-            int moved = 0, removed = 0, adopted = 0;
+            int moved = 0, removed = 0, adopted = 0, pictures = 0;
             foreach (string path in PlacementGroups)
             {
                 Transform group = c.Level.Find(path);
@@ -124,10 +128,24 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                         child.localScale = edit.scale;
                         moved++;
                     }
+
+                    if (child != null && edits.Pictures.TryGetValue(key, out Texture2D picture) && child.TryGetComponent(out PictureFrame frame))
+                    {
+                        frame.SetPicture(picture);
+                        pictures++;
+                    }
                 }
             }
             c.Level.gameObject.AddComponent<PlacedObjectRegistry>().SetKeys(keys);
-            Report.AppendLine($"손으로 고친 배치: 옮김 {moved}, 지움 {removed}, 직접 놓은 오브젝트로 넘어간 것 {adopted}, 새로 옮겨 둔 것 {edits.Kept} (전체 {keys.Count})");
+            Report.AppendLine($"손으로 고친 배치: 옮김 {moved}, 지움 {removed}, 직접 놓은 오브젝트로 넘어간 것 {adopted}, 새로 옮겨 둔 것 {edits.Kept}, " +
+                              $"액자 그림 {pictures} (전체 {keys.Count})");
+        }
+
+        // 빌더가 그린 액자 그림(Intro/Textures/pic_*)이면 다시 지을 때 코드 값을 따른다. 그 밖의 그림은 팀이 넣은 것이라 남긴다.
+        private static bool IsBuilderPicture(Texture2D picture)
+        {
+            string path = UnityEditor.AssetDatabase.GetAssetPath(picture);
+            return string.IsNullOrEmpty(path) || path.StartsWith(Tex + "pic_");
         }
     }
 }
