@@ -1,0 +1,199 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca8de12a0a005dc41b01b818b1041171, type: 3}
+  m_Name: EventTuning
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.EventTuning
+  monster:
+    wanderSpeed: 0.95
+    investigateSpeed: 1.5
+    chaseSpeed: 1.95
+    sightRange: 6.5
+    sightAngle: 130
+    closeSense: 1.2
+    hearing: 1
+    catchDistance: 0.42
+    loseSightTime: 3.2
+    searchTime: 10
+    chaseGiveUp: 30
+    stalkEvery: {x: 45, y: 80}
+    pauseChance: 0.4
+    growlEvery: {x: 16, y: 32}
+    spotted:
+      clip: {fileID: 0}
+      volume: 1
+      pitch: 0.97
+      range: 30
+  chaseMusic:
+    chase: 1
+    search: 0.35
+  wakeShutter:
+    clip: {fileID: 0}
+    volume: 0.55
+    pitch: 0.9
+  heavyDoorAnswer:
+    delay: 2.6
+    knock:
+      clip: {fileID: 0}
+      volume: 0.55
+      pitch: 0.8
+      range: 26
+  hallDoorStep:
+    delay: 3.5
+    step:
+      clip: {fileID: 0}
+      volume: 0.35
+      pitch: 0.9
+      range: 14
+  cameraRip:
+    pump:
+      clip: {fileID: 0}
+      volume: 0.45
+      pitch: 1.5
+      range: 8
+    unlockAfter: 0.5
+    doorClunk:
+      clip: {fileID: 0}
+      volume: 1
+      pitch: 0.8
+      range: 24
+    doorAccept:
+      clip: {fileID: 0}
+      volume: 1
+      pitch: 1
+      range: 24
+    monitorBeep:
+      clip: {fileID: 0}
+      volume: 0.35
+      pitch: 1.3
+      range: 6
+    crawlAfter: 1
+    ventCrawl:
+      clip: {fileID: 0}
+      volume: 0.9
+      pitch: 1.2
+      range: 24
+    ripAfter: 0.45
+    slam:
+      clip: {fileID: 0}
+      volume: 1
+      pitch: 0.8
+      range: 26
+    roar:
+      clip: {fileID: 0}
+      volume: 0.85
+      pitch: 1.05
+      range: 26
+    lightPop:
+      clip: {fileID: 0}
+      volume: 0.9
+      pitch: 0.9
+      range: 22
+    monitorBuzz:
+      clip: {fileID: 0}
+      volume: 0.45
+      pitch: 0.7
+      range: 6
+  enterHall:
+    swell:
+      clip: {fileID: 0}
+      volume: 0.45
+      pitch: 1
+    doorCloseAfter: 2.8
+    doorSlam:
+      clip: {fileID: 0}
+      volume: 0.6
+      pitch: 1.1
+      range: 18
+  wardWake:
+    grace: 6
+    doorBang:
+      clip: {fileID: 0}
+      volume: 0.75
+      pitch: 0.9
+      range: 22
+    rewakeAfter: 1.5
+    rewakeDistance: 7
+    rewakeGrace: 4
+  elevator:
+    accepted:
+      clip: {fileID: 0}
+      volume: 0.8
+      pitch: 1
+      range: 14
+    travelSeconds: 26
+    arriveBeep:
+      clip: {fileID: 0}
+      volume: 0.9
+      pitch: 1.25
+      range: 16
+    arriveRumble:
+      clip: {fileID: 0}
+      volume: 0.5
+      pitch: 1.5
+      range: 12
+  prepBurst:
+    delay: 3.5
+    slam:
+      clip: {fileID: 0}
+      volume: 1
+      pitch: 0.8
+      range: 24
+    roar:
+      clip: {fileID: 0}
+      volume: 1
+      pitch: 0.95
+      range: 26
+    grace: 0.5
+    headToPlayer: 1
+  breach:
+    slam:
+      clip: {fileID: 0}
+      volume: 1
+      pitch: 0.7
+      range: 26
+    roar:
+      clip: {fileID: 0}
+      volume: 1
+      pitch: 0.9
+      range: 30
+    grace: 1.1
+    headToPlayer: 1
+    sirenAfter: 1.2
+    sirenVolume: 0.85
+    gateClunk:
+      clip: {fileID: 0}
+      volume: 1
+      pitch: 0.7
+      range: 20
+  recovery:
+    blastSlam:
+      clip: {fileID: 0}
+      volume: 1
+      pitch: 0.8
+      range: 26
+    powerDown:
+      clip: {fileID: 0}
+      volume: 0.6
+      pitch: 0.9
+    exitAfter: 1.4
+    exitClunk:
+      clip: {fileID: 0}
+      volume: 0.9
+      pitch: 0.9
+      range: 12
+  caught:
+    roar:
+      clip: {fileID: 0}
+      volume: 1
+      pitch: 1.05
+    respawnDistance: 8
+    respawnGrace: 5

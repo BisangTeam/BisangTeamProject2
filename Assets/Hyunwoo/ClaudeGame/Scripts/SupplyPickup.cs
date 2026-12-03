@@ -25,7 +25,7 @@ namespace Hyunwoo.ClaudeGame
                 if (target != null) target.SetActive(false);
             if (AudioHub.Instance != null) AudioHub.Instance.Play2D(ProcAudio.Clunk, 0.35f, 1.6f);
             HudOverlay hud = FindAnyObjectByType<HudOverlay>();
-            if (hud != null) hud.Toast(takenMessage);
+            if (hud != null && !string.IsNullOrEmpty(takenMessage)) hud.Toast(takenMessage);
         }
     }
 }

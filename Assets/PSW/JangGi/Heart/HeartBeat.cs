@@ -27,11 +27,19 @@ public class Heartbeat : MonoBehaviour
     public int StrongBeatsThisFrame { get; private set; }
     public float MonsterDistance => monster != null ? monster.DistanceToPlayer : float.PositiveInfinity;
 
+    private static readonly int HeartPulseState = Animator.StringToHash("Base Layer.HeartPulse");
+    // 큰 박동을 Heart_02 프레임의 가운데에 맞춘다.
+    private const float SpritePeakTime = 2.5f / 7f;
+    private Animator _spriteAnimator;
     private Vector3 _baseScale;
     private float _bpm;
     private float _phase;
 
-    private void Awake() => _baseScale = transform.localScale;
+    private void Awake()
+    {
+        _baseScale = transform.localScale;
+        _spriteAnimator = GetComponentInChildren<Animator>(true);
+    }
 
     private void OnEnable()
     {
@@ -57,6 +65,11 @@ public class Heartbeat : MonoBehaviour
         StrongBeatsThisFrame = Mathf.FloorToInt(nextPhase - peakPhase) - Mathf.FloorToInt(_phase - peakPhase);
         _phase = Mathf.Repeat(nextPhase, 1f);
         PhaseSinceStrongBeat = Mathf.Repeat(_phase - peakPhase, 1f);
+        if (_spriteAnimator != null && _spriteAnimator.isInitialized && _spriteAnimator.HasState(0, HeartPulseState))
+        {
+            _spriteAnimator.speed = 0f;
+            _spriteAnimator.Play(HeartPulseState, 0, Mathf.Repeat(PhaseSinceStrongBeat + SpritePeakTime, 1f));
+        }
 
         float time = _phase * patternDuration;
         float smallPulse = Pulse(time, firstDuration, firstDuration);

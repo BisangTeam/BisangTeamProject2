@@ -3086,6 +3086,7 @@ MonoBehaviour:
   missingFlagMessage: "\uC544\uC9C1\uC740 \uC544\uBB34 \uBC18\uC751\uC774 \uC5C6\uB2E4."
   doneFlag: control_open
   oneShot: 1
+  opensDoor: 1
   doneMessage: 
   noise: 2
   onUsed:
@@ -3509,6 +3510,7 @@ MonoBehaviour:
   missingFlagMessage: "\uC544\uC9C1\uC740 \uC544\uBB34 \uBC18\uC751\uC774 \uC5C6\uB2E4."
   doneFlag: 
   oneShot: 1
+  opensDoor: 1
   doneMessage: 
   noise: 4
   onUsed:
@@ -140172,7 +140174,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'WASD: Move     Q / E or Left / Right: Turn     F: Door'
+  m_Text: ''
 --- !u!222 &4000000034
 CanvasRenderer:
   m_ObjectHideFlags: 0

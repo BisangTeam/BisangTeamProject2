@@ -31,7 +31,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Things();
             AccessPanel();
             PlanBoard(c.Grid);
-            ZoneBoard();
+            ShiftBoard();
+            BuildHospitalArt(c);
         }
 
         private static void Save(PixelCanvas p, string name, bool repeat = false) => p.Save(Tex + name + ".png", repeat);
@@ -73,7 +74,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             p.Frame(30, 31, 4, 3, new Color32(120, 110, 90, 255));
             p.Rect(0, 0, 64, 4, new Color32(60, 60, 56, 255));
             for (int x = 0; x < 64; x += 8) p.Rect(x, 0, 4, 4, Amber);
-            HangulText.Draw(p, 6, 47, "외부 반입구", new Color32(230, 226, 212, 255), 0.75f);
             for (int i = 0; i < 6; i++) p.Drip(p.Rand(3, 61), p.Rand(40, 60), p.Rand(6, 18), RustC, 0.35f);
             p.Noise(0.04f);
             Save(p, "door_back");
@@ -101,15 +101,12 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             p.Rect(0, 0, 64, 7, Ink);
             for (int x = -6; x < 64; x += 8)
                 for (int k = 0; k < 4; k++) p.Line(x + k, 0, x + k + 6, 6, new Color32(210, 170, 50, 255));
-            p.Rect(12, 44, 30, 12, White);
-            p.Frame(12, 44, 30, 12, SignRed);
-            HangulText.Draw(p, 15, 46, "방화문", SignRed);
             for (int i = 0; i < 10; i++) p.Drip(p.Rand(3, 61), p.Rand(20, 60), p.Rand(6, 20), RustC, 0.45f);
             p.Scratches(18, 0.25f);
             p.Noise(0.05f);
             Save(p, "door_heavy");
 
-            // H-1: 베이지 철제 양문, 철망 유리창 둘, 위에 문 번호
+            // 메인 홀 출입문: 베이지 철제 양문, 철망 유리창 둘. 글자는 문이 아니라 옆 번호판에 쓴다
             p = new PixelCanvas(64, 64, 4411);
             p.Fill(new Color32(176, 168, 146, 255));
             p.Mottle(0.06f, 9);
@@ -128,8 +125,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 p.Rect(x0, 3, 20, 7, new Color32(140, 140, 132, 255));
                 p.Rect(leaf == 0 ? 27 : 34, 20, 2, 8, SteelD);
             }
-            p.Rect(23, 54, 18, 8, Ink);
-            p.TextCentered(32, 56, "H-1", White);
             p.Noise(0.03f);
             Save(p, "door_h1");
         }
@@ -141,24 +136,24 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private static void Signs()
         {
             Color32 plate = new(222, 220, 210, 255), dark = new(36, 40, 42, 255);
-            Plate("sign_bay", "물품 반입실", dark, Amber, 1);
+            Plate("sign_bay", "후문 반입실", dark, Amber, 1);
             Plate("sign_ante", "반입 전실 · 검수", dark, Amber, 1);
-            Plate("sign_storage", "의료용품 창고", dark, Amber, 1);
-            Plate("sign_aux", "보조 창고", dark, Amber, 1);
-            Plate("sign_fire_door", "방화문 · 병원 내부", SignRed, White, 1);
+            Plate("sign_storage", "물품·린넨 창고", dark, Amber, 1);
+            
+            Plate("sign_fire_door", "직원 구역 · 병원 내부", SignRed, White, 1);
             Plate("sign_staff", "직원 전용 구역", SignGreen, White, 1);
-            Plate("sign_locker", "직원 탈의실", plate, Ink, 1);
+            Plate("sign_locker", "탈의·세면실", plate, Ink, 1);
             Plate("sign_office", "직원 사무실", plate, Ink, 1);
-            Plate("sign_janitor", "청소도구실", plate, Ink, 1);
+            Plate("sign_rest", "직원 휴게실", plate, Ink, 1);
             Plate("sign_control", "관리실 · 출입 통제", dark, White, 1);
             Plate("sign_control_inside", "관리실", dark, White, 1);
-            Plate("sign_hall_left", "← 중앙홀", plate, SignBlue, 1);
-            Plate("sign_hall_right", "중앙홀 →", plate, SignBlue, 1);
-            Plate("sign_h1", "H-1 중앙홀 출입문", dark, White, 1);
+            Plate("sign_hall_left", "← 메인 홀", plate, SignBlue, 1);
+            Plate("sign_hall_right", "메인 홀 →", plate, SignBlue, 1);
+            Plate("sign_h1", "메인 홀 출입문  472", dark, White, 1);
             Plate("sign_reception", "안내", SignBlue, White, 1);
             Plate("sign_west", "서관 ←", plate, SignBlue, 1);
             Plate("sign_east", "동관 →", plate, SignBlue, 1);
-            Plate("sign_south", "남관 ↓", plate, SignBlue, 1);
+            Plate("sign_north", "북관 ↑", plate, SignBlue, 1);
         }
 
         private static void Plate(string name, string text, Color32 background, Color32 foreground, int scale)
@@ -204,13 +199,13 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             }, 104, 136, false);
             Paper("notice_h1", "출입 통제 구역", new[]
             {
-                "H-1 중앙홀 출입문은",
-                "원격으로 잠겨 있음",
+                "메인 홀 472번 문은",
+                "원격으로 잠겨 있다",
                 "",
-                "해제: 관리실",
-                "출입 통제반",
+                "해제는 관리실",
+                "출입 통제반에서",
                 "",
-                "해제 후 즉시",
+                "해제 후에는",
                 "통로를 비울 것"
             }, 128, 152, true);
         }
@@ -269,7 +264,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             p.Rect(0, 30, 48, 3, new Color32(150, 150, 144, 255));
             p.Rect(20, 10, 8, 16, SignRed);
             p.Rect(16, 14, 16, 8, SignRed);
-            HangulText.Draw(p, 13, 34, "혈액", new Color32(150, 30, 28, 255));
             p.Frame(0, 0, 48, 40, new Color32(120, 120, 114, 255));
             Save(p, "cooler_front");
             p = new PixelCanvas(40, 40, 5104);
@@ -381,38 +375,190 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         #region 장치 면
 
-        // 원격 출입 통제반: 문 번호별 토글 스위치와 표시등. H-1만 붉게(잠김)/초록(해제).
+        // 상자 면에 그리는 것들. 상자·문에 그린 글자는 저해상도에서 깨지므로 글자는 하나도 넣지 않는다.
         private static void AccessPanel()
         {
+            // 출입 통제반 숫자판: 번호 입력 창과 같은 모양. 밝은 회색 판에 흰 네모 키 아홉 개, 맨 위에 상태 표시등
+            // (잠김 빨강 / 해제 초록). 글자는 없다 — 상자 면의 글자는 저해상도에서 깨진다.
             foreach (bool open in new[] { false, true })
             {
-                var p = new PixelCanvas(64, 52, open ? 7702 : 7701);
-                p.Fill(new Color32(40, 44, 46, 255));
-                p.Bevel(0, 0, 64, 52, 1.12f, 0.7f);
-                p.Rect(3, 40, 58, 10, new Color32(24, 26, 28, 255));
-                HangulText.Draw(p, 6, 42, "출입 통제", new Color32(200, 196, 180, 255));
-                string[] doors = { "A-1", "A-2", "B-1", "B-2", "C-1", "C-3", "S-1", "H-1" };
-                for (int i = 0; i < doors.Length; i++)
+                var p = new PixelCanvas(40, 48, open ? 7702 : 7701);
+                p.Fill(new Color32(150, 152, 148, 255));
+                p.Mottle(0.04f, 8);
+                p.Frame(0, 0, 40, 48, new Color32(70, 72, 70, 255));
+                p.Bevel(1, 1, 38, 46, 1.1f, 0.76f);
+                for (int row = 0; row < 3; row++)
+                for (int col = 0; col < 3; col++)
                 {
-                    int col = i % 4, row = i / 4;
-                    int x = 4 + col * 15, y = 22 - row * 18;
-                    bool hall = doors[i] == "H-1";
-                    p.Rect(x, y, 13, 15, new Color32(30, 32, 34, 255));
-                    p.Text(x + 1, y + 9, doors[i], new Color32(180, 176, 160, 255));
-                    bool up = hall ? open : i % 3 != 0;
-                    p.Rect(x + 5, up ? y + 4 : y + 1, 3, 4, SteelL);
-                    Color32 led = hall ? (open ? LedGreen : LedRed) : i == 2 ? new Color32(80, 60, 30, 255) : new Color32(150, 110, 40, 255);
-                    p.Rect(x + 10, y + 2, 2, 2, led);
-                    if (hall)
-                    {
-                        p.Frame(x - 1, y - 1, 15, 17, open ? LedGreen : LedRed);
-                        p.Blend(x + 9, y + 1, led, 0.6f);
-                        p.Blend(x + 12, y + 4, led, 0.6f);
-                    }
+                    int x = 6 + col * 10, y = 26 - row * 10;
+                    p.Rect(x - 1, y - 1, 10, 10, new Color32(60, 62, 62, 255));
+                    p.Rect(x, y, 8, 8, new Color32(236, 234, 226, 255));
+                    p.Rect(x, y, 8, 1, new Color32(196, 194, 186, 255));
+                    p.Rect(x + 3, y + 3, 2, 2, new Color32(120, 120, 116, 255));
                 }
+                Color32 led = open ? LedGreen : LedRed;
+                p.Rect(14, 39, 12, 5, new Color32(36, 38, 40, 255));
+                p.Rect(15, 40, 10, 3, led);
+                p.Blend(14, 41, led, 0.4f);
+                p.Blend(25, 41, led, 0.4f);
                 p.Noise(0.03f);
                 Save(p, open ? "access_open" : "access_locked");
             }
+
+            // 심전도 모니터: 검은 화면에 초록 파형 한 줄
+            var m = new PixelCanvas(48, 36, 7703);
+            m.Fill(new Color32(54, 58, 60, 255));
+            m.Bevel(0, 0, 48, 36, 1.12f, 0.72f);
+            m.Rect(4, 8, 40, 24, new Color32(8, 16, 12, 255));
+            int[] wave = { 0, 0, 0, 1, 0, 0, -1, 8, -6, 0, 0, 1, 2, 1, 0, 0, 0, 0, 0, 0 };
+            for (int x = 0; x < 38; x++)
+            {
+                int y = 18 + wave[x % wave.Length];
+                m.Set(5 + x, y, new Color32(90, 240, 130, 255));
+                m.Blend(5 + x, y + 1, new Color32(90, 240, 130, 255), 0.35f);
+            }
+            m.Disc(40f, 4f, 1.5f, new Color32(90, 240, 130, 255));
+            Save(m, "monitor_ecg");
+
+            // 비품함: 회색 철제 양문, 손잡이, 아래 통풍구
+            var cab = new PixelCanvas(40, 64, 7704);
+            cab.Fill(new Color32(128, 134, 132, 255));
+            cab.Mottle(0.06f, 8);
+            cab.Frame(0, 0, 40, 64, SteelD);
+            cab.Rect(19, 2, 2, 60, SteelD);
+            cab.Rect(15, 30, 2, 8, SteelL);
+            cab.Rect(23, 30, 2, 8, SteelL);
+            for (int y = 6; y < 14; y += 2) cab.Rect(5, y, 10, 1, SteelD);
+            cab.Bevel(2, 2, 17, 60, 1.08f, 0.8f);
+            cab.Bevel(21, 2, 17, 60, 1.08f, 0.8f);
+            cab.Noise(0.03f);
+            Save(cab, "cabinet_supply");
+            var cabSide = new PixelCanvas(32, 64, 7705);
+            cabSide.Fill(new Color32(112, 118, 116, 255));
+            cabSide.Mottle(0.06f, 8);
+            cabSide.Frame(0, 0, 32, 64, SteelD);
+            Save(cabSide, "cabinet_supply_side");
+            // 찌그러진 비품함 (쓰러진 뒤 위를 보는 면)
+            cab.Line(4, 50, 30, 20, Ink, 0.6f);
+            cab.Line(6, 52, 33, 22, SteelL, 0.5f);
+            cab.Scratches(30, 0.4f);
+            Save(cab, "cabinet_supply_dented");
+
+            // 종이상자: 테이프 한 줄, 글자 없음
+            var box = new PixelCanvas(48, 40, 7706);
+            box.Fill(new Color32(168, 132, 86, 255));
+            box.Mottle(0.08f, 6);
+            box.Rect(0, 18, 48, 4, new Color32(190, 168, 120, 255));
+            box.Frame(0, 0, 48, 40, new Color32(120, 92, 58, 255));
+            box.Noise(0.03f);
+            Save(box, "carton");
+            var boxTop = new PixelCanvas(48, 40, 7707);
+            boxTop.Fill(new Color32(176, 140, 92, 255));
+            boxTop.Mottle(0.06f, 6);
+            boxTop.Rect(21, 0, 6, 40, new Color32(196, 176, 128, 255));
+            boxTop.Frame(0, 0, 48, 40, new Color32(120, 92, 58, 255));
+            Save(boxTop, "carton_top");
+
+            // 나무 운반 상자 (팔레트 짐): 널빤지 결
+            var crate = new PixelCanvas(64, 48, 7708);
+            crate.Fill(new Color32(150, 116, 72, 255));
+            for (int y = 0; y < 48; y += 8)
+            {
+                crate.Rect(0, y, 64, 1, new Color32(96, 72, 44, 255));
+                crate.Mottle(0.03f, 5);
+            }
+            crate.Rect(0, 0, 4, 48, new Color32(118, 90, 54, 255));
+            crate.Rect(60, 0, 4, 48, new Color32(118, 90, 54, 255));
+            crate.Line(4, 2, 59, 45, new Color32(118, 90, 54, 255));
+            crate.Line(4, 3, 59, 46, new Color32(118, 90, 54, 255));
+            crate.Noise(0.04f);
+            Save(crate, "crate_wood");
+
+            // 배전 릴레이 함: 회색 함, 레버 셋, 표시등
+            var relay = new PixelCanvas(32, 40, 7709);
+            relay.Fill(new Color32(110, 116, 114, 255));
+            relay.Bevel(0, 0, 32, 40, 1.12f, 0.72f);
+            for (int i = 0; i < 3; i++)
+            {
+                relay.Rect(5 + i * 9, 14, 5, 14, new Color32(40, 44, 46, 255));
+                relay.Rect(6 + i * 9, i == 1 ? 15 : 22, 3, 5, new Color32(170, 60, 50, 255));
+            }
+            relay.Disc(26f, 34f, 1.6f, new Color32(220, 170, 60, 255));
+            Save(relay, "relay_box");
+
+            // 자판기: 음료 칸과 동전 투입구. 상표 글자 없음
+            var vend = new PixelCanvas(48, 96, 7710);
+            vend.Fill(new Color32(150, 40, 34, 255));
+            vend.Rect(5, 30, 38, 60, new Color32(24, 28, 30, 255));
+            Color32[] cans = { new(200, 60, 50, 255), new(60, 110, 170, 255), new(220, 190, 70, 255), new(70, 150, 90, 255) };
+            for (int row = 0; row < 5; row++)
+            for (int col = 0; col < 5; col++)
+                vend.Rect(8 + col * 7, 34 + row * 11, 5, 8, cans[(row + col) % cans.Length]);
+            vend.Rect(6, 8, 36, 12, new Color32(30, 32, 34, 255));
+            vend.Rect(38, 22, 3, 6, new Color32(160, 160, 150, 255));
+            vend.Bevel(0, 0, 48, 96, 1.1f, 0.75f);
+            Save(vend, "vending_plain");
+
+            // 화분 (빌보드): 투명 바탕에 큰 잎 몇 장, 아래 흙
+            var plant = new PixelCanvas(40, 56, 7711);
+            plant.Fill(Clear);
+            Color32 leafDark = new(40, 78, 46, 255), leaf = new(64, 112, 62, 255), leafLight = new(98, 146, 84, 255);
+            (int x, int y, int len, int dir)[] leaves = { (20, 6, 40, 0), (19, 8, 30, -1), (21, 8, 30, 1), (18, 10, 22, -2), (22, 10, 22, 2), (20, 10, 26, -1) };
+            foreach (var (x0, y0, len, dir) in leaves)
+            {
+                for (int i = 0; i < len; i++)
+                {
+                    float t = i / (float)len;
+                    int x = x0 + Mathf.RoundToInt(dir * len * 0.4f * t * t * 1.4f);
+                    int y = y0 + i;
+                    int half = Mathf.RoundToInt(Mathf.Sin(t * Mathf.PI) * 3.5f);
+                    for (int dx = -half; dx <= half; dx++)
+                        plant.Set(x + dx, y, dx < 0 ? leafDark : dx == 0 ? leafLight : leaf);
+                }
+            }
+            plant.Rect(14, 0, 12, 6, new Color32(70, 50, 36, 255));
+            Save(plant, "plant");
+            var pot = new PixelCanvas(32, 32, 7712);
+            pot.Fill(new Color32(160, 86, 56, 255));
+            pot.Mottle(0.08f, 5);
+            pot.Rect(0, 26, 32, 6, new Color32(176, 98, 64, 255));
+            pot.Rect(0, 25, 32, 1, new Color32(110, 58, 38, 255));
+            Save(pot, "pot");
+            var soil = new PixelCanvas(16, 16, 7713);
+            soil.Fill(new Color32(64, 46, 32, 255));
+            soil.Noise(0.2f);
+            Save(soil, "soil");
+
+            // 깨진 천장등 (빌보드): 전선에 매달린 갓, 깨진 유리
+            var lamp = new PixelCanvas(24, 40, 7714);
+            lamp.Fill(Clear);
+            lamp.Line(12, 39, 12, 22, Ink);
+            lamp.Line(11, 22, 7, 14, new Color32(70, 80, 78, 255));
+            lamp.Line(12, 22, 17, 12, new Color32(70, 80, 78, 255));
+            lamp.Rect(6, 10, 12, 3, new Color32(70, 80, 78, 255));
+            lamp.Set(9, 8, new Color32(200, 210, 210, 255));
+            lamp.Set(14, 7, new Color32(200, 210, 210, 255));
+            lamp.Set(18, 30, new Color32(255, 220, 140, 255));
+            lamp.Set(19, 31, new Color32(255, 240, 180, 255));
+            Save(lamp, "lamp_broken");
+
+            // 바닥에 흩어진 유리 조각
+            var glass = new PixelCanvas(40, 32, 7715);
+            glass.Fill(Clear);
+            for (int i = 0; i < 60; i++)
+            {
+                int x = glass.Rand(2, 38), y = glass.Rand(2, 30);
+                glass.Set(x, y, new Color32(210, 220, 220, 255));
+                if (glass.Rand() < 0.4f) glass.Set(x + 1, y, new Color32(160, 176, 176, 255));
+            }
+            Save(glass, "glass");
+
+            // 바닥에 고인 물
+            var puddle = new PixelCanvas(40, 32, 7716);
+            puddle.Fill(Clear);
+            puddle.Stain(20f, 16f, 13f, new Color32(40, 52, 56, 255), 0.6f);
+            puddle.Stain(26f, 12f, 7f, new Color32(70, 86, 90, 255), 0.4f);
+            Save(puddle, "puddle");
         }
 
         #endregion
@@ -422,38 +568,92 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         // 관리실 벽의 병원 내부 구역 안내도. 실제 격자를 그대로 줄여 그리므로 맵과 어긋나지 않는다.
         private static void PlanBoard(int[,] grid)
         {
-            const int cell = 3, pad = 6, header = 18;
-            int w = MapW * cell + pad * 2, h = MapH * cell + pad * 2 + header;
+            // 제목이 잘리지 않게 판 너비는 제목과 평면 중 넓은 쪽에 맞추고, 평면은 가운데에 둔다.
+            // 도입부와 메인 홀만 그린다 (설계 x 0~32, y -1~20). 병원 나머지는 관리실 안내도에 없다.
+            const int cell = 4, pad = 6, header = 18;
+            const string title = "내부 구역 안내도";
+            const int areaW = 33, areaH = 22;
+            int mapW = areaW * cell, titleW = HangulText.Width(title);
+            int w = Mathf.Max(mapW, titleW) + pad * 2, h = areaH * cell + pad * 2 + header;
+            int ox = (w - mapW) / 2;
             var p = new PixelCanvas(w, h, 6601);
             p.Fill(new Color32(206, 202, 186, 255));
             p.Mottle(0.04f, 12);
-            HangulText.Draw(p, pad, h - 14, "내부 구역 안내도", Ink);
-            var zoneColor = new[]
+            HangulText.Draw(p, (w - titleW) / 2, h - 14, title, Ink);
+            static Color32 ZoneColor(IntroZone zone) => zone switch
             {
-                new Color32(190, 172, 128, 255), new Color32(176, 160, 120, 255), new Color32(150, 184, 150, 255),
-                new Color32(120, 150, 196, 255), new Color32(150, 184, 150, 255), new Color32(224, 220, 206, 255)
+                IntroZone.Bay => new Color32(190, 172, 128, 255),
+                IntroZone.Logistics => new Color32(176, 160, 120, 255),
+                IntroZone.Staff => new Color32(150, 184, 150, 255),
+                IntroZone.Control => new Color32(120, 150, 196, 255),
+                IntroZone.Passage => new Color32(150, 184, 150, 255),
+                IntroZone.Hall => new Color32(224, 220, 206, 255),
+                _ => new Color32(176, 178, 170, 255)
             };
-            for (int x = 0; x < MapW; x++)
-            for (int y = 0; y < MapH; y++)
+            for (int x = 0; x < areaW && x < _gridW; x++)
+            for (int y = 0; y < areaH && y < _gridH; y++)
             {
                 int v = grid[x, y];
                 if (v == Void) continue;
-                Color32 col = v >= WallBase ? new Color32(60, 60, 58, 255) : zoneColor[v];
-                p.Rect(pad + x * cell, pad + y * cell, cell, cell, col);
+                Color32 col = v >= WallBase ? new Color32(60, 60, 58, 255) : ZoneColor((IntroZone)v);
+                p.Rect(ox + x * cell, pad + y * cell, cell, cell, col);
             }
             foreach (DoorSpec door in Doors)
             {
                 Vector2Int u = Cell(door.Cell.x, door.Cell.y);
+                if (u.x < 0 || u.x >= areaW || u.y < 0 || u.y >= areaH) continue;
                 Color32 col = door.Look == IntroDoor.Hall ? SignRed : door.Look == IntroDoor.Heavy ? Amber : White;
                 if (door.Temp) col = new Color32(120, 120, 116, 255);
-                p.Rect(pad + u.x * cell, pad + u.y * cell, cell, cell, col);
+                p.Rect(ox + u.x * cell, pad + u.y * cell, cell, cell, col);
             }
             // 현 위치 (관리실)
-            Vector2Int here = Cell(3, 13);
-            p.Disc(pad + here.x * cell + 1.5f, pad + here.y * cell + 1.5f, 2.2f, SignRed);
+            Vector2Int here = Cell(14, 16);
+            p.Disc(ox + here.x * cell + cell * 0.5f, pad + here.y * cell + cell * 0.5f, 2.6f, SignRed);
             p.Frame(0, 0, w, h, new Color32(90, 86, 76, 255));
             p.Noise(0.02f);
             Save(p, "board_plan");
+        }
+
+        // 직원 사무실 화이트보드: 교대 시간표만 적혀 있다. 판 크기는 글줄에 맞춘다.
+        private static void ShiftBoard()
+        {
+            const int pad = 9, line = 15;
+            string title = "교대 시간";
+            (string label, string time)[] rows =
+            {
+                ("주간", "07:00 ~ 15:00"),
+                ("저녁", "15:00 ~ 23:00"),
+                ("야간", "23:00 ~ 07:00")
+            };
+            int labelW = HangulText.Width("저녁") + 8;
+            int textW = HangulText.Width(title);
+            foreach (var (_, time) in rows) textW = Mathf.Max(textW, labelW + HangulText.Width(time));
+            int w = textW + pad * 2, h = line * (rows.Length + 1) + pad * 2 + 6;
+
+            var p = new PixelCanvas(w, h, 6603);
+            p.Fill(new Color32(228, 228, 222, 255));
+            p.Mottle(0.025f, 10);
+            // 덜 지운 마커 자국
+            p.Stain(w * 0.7f, h * 0.35f, 9f, new Color32(150, 160, 176, 255), 0.12f);
+            p.Stain(w * 0.25f, h * 0.2f, 7f, new Color32(170, 150, 150, 255), 0.1f);
+            p.Frame(0, 0, w, h, new Color32(150, 154, 156, 255));
+            p.Frame(1, 1, w - 2, h - 2, new Color32(190, 194, 196, 255));
+            p.Rect(4, 2, w - 8, 2, new Color32(120, 124, 126, 255));
+
+            Color32 blue = new(40, 64, 140, 255), red = new(168, 40, 40, 255);
+            int y = h - pad - 11;
+            HangulText.Draw(p, pad, y, title, red, 1f, 1, 1);
+            p.Line(pad, y - 3, pad + HangulText.Width(title), y - 3, red, 0.7f);
+            foreach (var (label, time) in rows)
+            {
+                y -= line;
+                HangulText.Draw(p, pad, y, label, blue, 1f, 1, 1);
+                HangulText.Draw(p, pad + labelW, y, time, blue, 1f, 1, 1);
+            }
+            // 모서리 자석 두 개
+            p.Disc(5f, h - 5f, 2f, new Color32(200, 60, 50, 255));
+            p.Disc(w - 6f, h - 5f, 2f, new Color32(60, 110, 190, 255));
+            Save(p, "board_shift");
         }
 
         private static void ZoneBoard()
@@ -467,7 +667,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             {
                 ("← 서관", new Color32(170, 120, 60, 255)),
                 ("→ 동관", new Color32(70, 130, 90, 255)),
-                ("↓ 남관 · 정문", new Color32(150, 70, 70, 255))
+                ("↑ 북관 · 정문", new Color32(150, 70, 70, 255))
             };
             for (int i = 0; i < rows.Length; i++)
             {
