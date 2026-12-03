@@ -25,6 +25,10 @@ namespace Hyunwoo.ClaudeGame
 
         public const string HallDoorSeenFlag = "hall_door_seen";
 
+        [Header("이벤트 조절")]
+        [Tooltip("큰 소리, 07이 나오는 때, 07의 추격 값을 모아 둔 에셋. HospitalFlow도 이것을 읽는다. 비어 있으면 코드 기본값으로 움직인다.\n메뉴 Tools/Claude Game/이벤트 조절 (Main)으로도 연다.")]
+        [SerializeField] private EventTuning tuning;
+
         [Header("플레이어")]
         [SerializeField] private Rigidbody2D playerBody;
         [SerializeField] private PlayerMove playerMove;
@@ -91,6 +95,7 @@ namespace Hyunwoo.ClaudeGame
         private bool _ending;
 
         public Stage CurrentStage { get; private set; }
+        public EventTuning Tuning => tuning != null ? tuning : EventTuning.Fallback;
         // 마지막 체크포인트. 메인 홀 이후 진행(HospitalFlow)이 잡혔을 때 여기로 되돌린다.
         public Transform Checkpoint => _checkpoint;
 
@@ -192,7 +197,7 @@ namespace Hyunwoo.ClaudeGame
             SetBlood<BrainModule>(startBrain);
 
             // 셔터가 잠기는 소리 뒤에 검은 화면이 서서히 밝아진다.
-            if (AudioHub.Instance != null) AudioHub.Instance.Play2D(ProcAudio.ShutterSlam, 0.55f, 0.9f);
+            Tuning.wakeShutter.Play(ProcAudio.ShutterSlam);
             yield return new WaitForSeconds(1.2f);
             yield return hud.FadeTo(0f, 3f);
             hud.Suppressed = false;
@@ -228,10 +233,10 @@ namespace Hyunwoo.ClaudeGame
 
         private IEnumerator AfterHeavyDoor()
         {
-            yield return new WaitForSeconds(2.6f);
+            HeavyDoorAnswer answer = Tuning.heavyDoorAnswer;
+            yield return new WaitForSeconds(answer.delay);
             // 철문 소리에 안쪽 어딘가에서 무언가 대답한다.
-            if (AudioHub.Instance != null && ventPoint != null)
-                AudioHub.Instance.PlayAt(ProcAudio.Knock, ventPoint.position, 0.55f, 0.8f, 26f);
+            if (ventPoint != null) answer.knock.PlayAt(ProcAudio.Knock, ventPoint.position);
         }
 
         // 관리실로 내려가는 통로 입구. 기계음은 관리실 장비에서 나고, 따로 글로 알려 주지 않는다.
@@ -250,9 +255,9 @@ namespace Hyunwoo.ClaudeGame
 
         private IEnumerator BehindTheDoor()
         {
-            yield return new WaitForSeconds(3.5f);
-            if (AudioHub.Instance != null && hallBeyond != null)
-                AudioHub.Instance.PlayAt(ProcAudio.MonsterStep, hallBeyond.position, 0.35f, 0.9f, 14f);
+            HallDoorStep step = Tuning.hallDoorStep;
+            yield return new WaitForSeconds(step.delay);
+            if (hallBeyond != null) step.step.PlayAt(ProcAudio.MonsterStep, hallBeyond.position);
         }
 
         // 관리실 출입 통제반에 메인 홀 출입문 번호를 넣었을 때 (NumberPadSpot.onSolved)
@@ -266,46 +271,40 @@ namespace Hyunwoo.ClaudeGame
         private IEnumerator UnlockEvent()
         {
             CurrentStage = Stage.Unlocked;
-            AudioHub audio = AudioHub.Instance;
+            CameraRip rip = Tuning.cameraRip;
             Vector2 panel = accessPad != null ? (Vector2)accessPad.transform.position : playerBody.position;
 
             // 1. 장치가 짧게 돈다.
-            if (audio != null) audio.PlayAt(ProcAudio.Pump, panel, 0.45f, 1.5f, 8f);
+            rip.pump.PlayAt(ProcAudio.Pump, panel);
             if (monitorGlow != null) monitorGlow.SetActive(true);
-            yield return new WaitForSeconds(0.5f);
+            yield return new WaitForSeconds(rip.unlockAfter);
 
             // 3. 문 쪽에서 잠금이 풀린다. 표시등이 바뀐다.
             if (hallGate != null) hallGate.Unlock(false);
             if (lampLocked != null) lampLocked.SetActive(false);
             if (lampOpen != null) lampOpen.SetActive(true);
             ShowFeed(1);
-            if (audio != null && hallDoorPoint != null)
+            if (hallDoorPoint != null)
             {
-                audio.PlayAt(ProcAudio.Clunk, hallDoorPoint.position, 1f, 0.8f, 24f);
-                audio.PlayAt(ProcAudio.Accept, hallDoorPoint.position, 1f, 1f, 24f);
+                rip.doorClunk.PlayAt(ProcAudio.Clunk, hallDoorPoint.position);
+                rip.doorAccept.PlayAt(ProcAudio.Accept, hallDoorPoint.position);
             }
-            if (audio != null) audio.PlayAt(ProcAudio.MonitorBeep, panel, 0.35f, 1.3f, 6f);
-            yield return new WaitForSeconds(1.0f);
+            rip.monitorBeep.PlayAt(ProcAudio.MonitorBeep, panel);
+            yield return new WaitForSeconds(rip.crawlAfter);
 
             // 4. 해제음과 불빛에 무언가 반응한다. 환기구 속을 기어 오는 소리, 그리고 카메라가 뜯겨 나간다.
-            if (audio != null && ventPoint != null) audio.PlayAt(ProcAudio.VentCrawl, ventPoint.position, 0.9f, 1.2f, 24f);
-            yield return new WaitForSeconds(0.45f);
+            if (ventPoint != null) rip.ventCrawl.PlayAt(ProcAudio.VentCrawl, ventPoint.position);
+            yield return new WaitForSeconds(rip.ripAfter);
             Vector2 cam = cameraPoint != null ? (Vector2)cameraPoint.position : panel;
-            if (audio != null)
-            {
-                audio.PlayAt(ProcAudio.Slam, cam, 1f, 0.8f, 26f);
-                audio.PlayAt(ProcAudio.Roar, cam, 0.85f, 1.05f, 26f);
-            }
+            rip.slam.PlayAt(ProcAudio.Slam, cam);
+            rip.roar.PlayAt(ProcAudio.Roar, cam);
             for (int i = 0; i < 4; i++)
             {
                 ShowFeed(2 + i % 2);
                 yield return new WaitForSeconds(Random.Range(0.05f, 0.09f));
             }
-            if (audio != null)
-            {
-                audio.PlayAt(ProcAudio.LightPop, cam, 0.9f, 0.9f, 22f);
-                audio.PlayAt(ProcAudio.Buzz, panel, 0.45f, 0.7f, 6f);
-            }
+            rip.lightPop.PlayAt(ProcAudio.LightPop, cam);
+            rip.monitorBuzz.PlayAt(ProcAudio.Buzz, panel);
             SetActive(cameraIntact, false);
             SetActive(cameraBroken, true);
             for (float t = 0f; t < 0.6f; t += 0.06f)
@@ -333,15 +332,16 @@ namespace Hyunwoo.ClaudeGame
         private IEnumerator EnterHall()
         {
             CurrentStage = Stage.Hall;
+            EnterHall enter = Tuning.enterHall;
             SetActive(hallLights, true);
             StartCoroutine(AmbientTo(hallAmbient, 2.5f));
-            if (AudioHub.Instance != null) AudioHub.Instance.Play2D(ProcAudio.Swell, 0.45f);
+            enter.swell.Play(ProcAudio.Swell);
             // 도입부는 여기서 끝난다. 제목 화면 없이 그대로 이어서 논다.
-            yield return new WaitForSeconds(2.8f);
+            yield return new WaitForSeconds(enter.doorCloseAfter);
             if (hallGate != null && hallGate.Door != null)
             {
                 hallGate.Door.SetOpen(false);
-                if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Slam, hallGate.transform.position, 0.6f, 1.1f);
+                enter.doorSlam.PlayAt(ProcAudio.Slam, hallGate.transform.position);
             }
         }
 

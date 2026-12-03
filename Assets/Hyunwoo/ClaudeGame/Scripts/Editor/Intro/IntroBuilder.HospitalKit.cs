@@ -230,6 +230,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             BuildWard(c);
             BuildClinic(c);
             BuildBasement(c);
+            DressRooms(c);
 
             SetupMonster(c);
             WireHospital(c);
@@ -266,10 +267,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(c.H.Monster, "legacyChase", chase);
             S(c.H.Monster, "wallMask", 1 << WallLayer);
             S(c.H.Monster, "waypointRoot", c.H.Waypoints);
-            // 2.1m 벽 기준으로 맵이 작아 보폭을 조금 줄인다.
-            S(c.H.Monster, "wanderSpeed", 0.95f);
-            S(c.H.Monster, "investigateSpeed", 1.5f);
-            S(c.H.Monster, "chaseSpeed", 1.95f);
+            // 속도·시야·청력 같은 값은 여기서 넣지 않는다. HospitalFlow가 플레이 때 EventTuning 에셋의 값을 넣어 준다.
 
             Transform loudGo = watcher.transform.Find("LoudPlace");
             if (loudGo != null)
@@ -383,7 +381,15 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 var so = new SerializedObject(modifier);
                 SerializedProperty list = so.FindProperty("m_TileModifiers");
                 var present = new HashSet<Object>();
-                for (int i = 0; i < list.arraySize; i++) present.Add(list.GetArrayElementAtIndex(i).FindPropertyRelative("tile").objectReferenceValue);
+                Tile garden = c.Tiles.Floor[IntroZone.Garden];
+                for (int i = 0; i < list.arraySize; i++)
+                {
+                    SerializedProperty e = list.GetArrayElementAtIndex(i);
+                    Object tile = e.FindPropertyRelative("tile").objectReferenceValue;
+                    present.Add(tile);
+                    // 중앙 정원은 유리벽 너머 바깥이다. 07이 그리로 길을 잡지 않게 걸을 수 없는 곳(1)으로 둔다.
+                    if (tile == garden) e.FindPropertyRelative("area").intValue = 1;
+                }
                 foreach (Tile tile in c.Tiles.Floor.Values)
                 {
                     if (present.Contains(tile)) continue;
@@ -391,7 +397,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                     SerializedProperty e = list.GetArrayElementAtIndex(list.arraySize - 1);
                     e.FindPropertyRelative("tile").objectReferenceValue = tile;
                     e.FindPropertyRelative("overrideArea").boolValue = true;
-                    e.FindPropertyRelative("area").intValue = 0;
+                    e.FindPropertyRelative("area").intValue = tile == garden ? 1 : 0;
                 }
                 so.ApplyModifiedPropertiesWithoutUndo();
                 modifier.CacheModifiers();

@@ -34,6 +34,10 @@ namespace Hyunwoo.Raycasting2D.Scripts
         [SerializeField] private Tilemap floorTilemap;
         [SerializeField] private WallTexture[] floorTextures;
 
+        [Tooltip("비워 두면 어디나 천장을 그린다. Floor Tilemap에서 여기 적은 바닥 타일 위는 천장 대신 하늘 텍스처를 그리고, " +
+                 "벽 높이보다 키 큰 물체(나무 따위)가 잘리지 않게 그 자리의 깊이를 비워 둔다.")]
+        [SerializeField] private WallTexture[] skyTextures;
+
         [Header("Settings")]
         [SerializeField, Range(10f, 150f)] private float fieldOfView = 80f;
         [SerializeField, Min(0.01f)] private float wallHeight = 1f;
@@ -74,12 +78,14 @@ namespace Hyunwoo.Raycasting2D.Scripts
         
         private readonly RaycastBoxRenderer2D _boxes = new(); 
         private readonly RaycastSurfaceMap _floorMap = new();
+        private readonly RaycastSurfaceMap _skyMap = new();
 
 
         private void Awake()
         {
             _walls.SetTileTextures(wallTextures);
             _floorMap.Build(floorTilemap, floorTextures);
+            _skyMap.Build(floorTilemap, skyTextures);
             _resources.Resize(rawImage, ScreenWidth);
 
             _activeFieldOfView = fieldOfView;
@@ -102,7 +108,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 shadowEndDistance, sideWallBrightness, ambientBrightness, _lights, EyeVisibility, _lightGrid);
 
             _floorMap.Resolve(_resources);
-            RaycastFloorRenderer2D.Draw(_resources, view, lighting, floorTexture, ceilingTexture, surfaceTileSize, _floorMap);
+            _skyMap.Resolve(_resources);
+            RaycastFloorRenderer2D.Draw(_resources, view, lighting, floorTexture, ceilingTexture, surfaceTileSize, _floorMap, _skyMap);
             _walls.Draw(_resources, view, lighting, wallMask, wallTilemap, defaultWallTexture, _peekingDoor, peekSlitWidth);
             _boxes.Draw(_resources, view, lighting);
             _objects.Draw(_resources, view, lighting);

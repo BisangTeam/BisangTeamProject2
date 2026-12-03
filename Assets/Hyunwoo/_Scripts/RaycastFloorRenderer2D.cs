@@ -5,7 +5,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
     public static class RaycastFloorRenderer2D
     {
         public static void Draw(RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting,
-            Texture2D floorTexture, Texture2D ceilingTexture, float surfaceTileSize, RaycastSurfaceMap floorMap = null)
+            Texture2D floorTexture, Texture2D ceilingTexture, float surfaceTileSize, RaycastSurfaceMap floorMap = null,
+            RaycastSurfaceMap skyMap = null)
         {
             resources.Clear();
 
@@ -14,6 +15,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
             float tileSize = Mathf.Max(0.01f, surfaceTileSize);
             bool tiledFloor = floorMap != null && !floorMap.IsEmpty;
+            bool openSky = skyMap != null && !skyMap.IsEmpty;
             var sampler = new TextureSampler();
 
             Vector2 leftRay = view.Forward - view.Right * view.HalfPlaneWidth;
@@ -27,6 +29,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 Texture2D source = isFloor ? floorTexture : ceilingTexture;
                 Color32[] colors = isFloor ? floorPixels : ceilingPixels;
                 RaycastSurfaceMap rowMap = isFloor && tiledFloor ? floorMap : null;
+                bool skyRow = !isFloor && openSky;
 
                 Vector2 ray = leftRay + rayStep * 0.5f;
                 float brightness = lighting.DistanceShade(depth);
@@ -51,8 +54,16 @@ namespace Hyunwoo.Raycasting2D.Scripts
                     // 조명은 두 픽셀마다 한 번 계산해 옆 픽셀과 나눠 쓴다.
                     Vector2 worldPoint = view.Origin + ray * depth;
                     if ((x & 1) == 0) place = lighting.PlaceBrightness(worldPoint);
-                    Color32 color = sampler.Sample(worldPoint, tileSize, source, colors, rowMap);
                     int index = y * view.Width + x;
+                    if (skyRow && skyMap.TryGet(worldPoint, out Texture2D skyTexture, out Color32[] skyPixels))
+                    {
+                        // 하늘: 전등에 밝아지지 않고 거리로만 어두워진다. 깊이를 비워 두어 벽보다 키 큰 물체도 잘리지 않는다.
+                        Color32 sky = sampler.Sample(worldPoint, tileSize * 4f, skyTexture, skyPixels, null);
+                        resources.Depths[index] = float.MaxValue;
+                        resources.Pixels[index] = RaycastLighting2D.Shade(sky, brightness);
+                        continue;
+                    }
+                    Color32 color = sampler.Sample(worldPoint, tileSize, source, colors, rowMap);
                     resources.Depths[index] = depth;
                     resources.Pixels[index] = RaycastLighting2D.Shade(color, brightness * place);
                 }

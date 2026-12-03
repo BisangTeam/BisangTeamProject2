@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using Hyunwoo.ClaudeGame;
 using Seonho._09.SO.Scripts;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace Hyunwoo.Raycasting2D.Scripts
@@ -14,8 +16,15 @@ namespace Hyunwoo.Raycasting2D.Scripts
         [SerializeField] private TMP_FontAsset font;
         private readonly List<DocumentWritingDataSO> _documents = new();
         private readonly List<GameObject> _rows = new();
+        private readonly List<(Image background, TextMeshProUGUI label)> _labels = new();
+        private readonly Vector3[] _corners = new Vector3[4];
         private const int PageSize = 5;
+        private const float LabelPadding = 6f;
         private RaycastDocumentReader _reader;
+        private Canvas _mapCanvas;
+        private CanvasRenderer _mapGraphic;
+        private Canvas _textCanvas;
+        private CanvasGroup _textOpacity;
         private RectTransform _list;
         private int _page;
         private bool _returnToList;
@@ -31,6 +40,20 @@ namespace Hyunwoo.Raycasting2D.Scripts
             Place(_list, 12f, 55f, 350f, 66f);
             _list.GetComponent<Image>().color = new Color32(22, 26, 26, 247);
             _list.gameObject.SetActive(false);
+        }
+
+        private void CreateTextCanvas()
+        {
+            _mapCanvas = GetComponentInParent<Canvas>().rootCanvas;
+            _mapGraphic = GetComponent<CanvasRenderer>();
+            var textLayer = new GameObject("Record archive text", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup));
+            if (textLayer.scene != gameObject.scene)
+                SceneManager.MoveGameObjectToScene(textLayer, gameObject.scene);
+            _textCanvas = textLayer.GetComponent<Canvas>();
+            _textCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            _textCanvas.targetDisplay = _mapCanvas.targetDisplay;
+            _textCanvas.sortingOrder = _mapCanvas.sortingOrder;
+            _textOpacity = textLayer.GetComponent<CanvasGroup>();
         }
 
         public void Remember(DocumentWritingDataSO document)
@@ -99,6 +122,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
         private GameObject Row(RectTransform parent, string title, float x, float y, float width, Action click)
         {
+            if (_textCanvas == null) CreateTextCanvas();
             var row = new GameObject(title, typeof(RectTransform), typeof(Image));
             RectTransform rect = (RectTransform)row.transform;
             rect.SetParent(parent, false);
@@ -119,11 +143,10 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 button.onClick.AddListener(() => click());
             }
             var label = new GameObject("Title", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-            label.rectTransform.SetParent(rect, false);
-            label.rectTransform.anchorMin = Vector2.zero;
-            label.rectTransform.anchorMax = Vector2.one;
-            label.rectTransform.offsetMin = new Vector2(6f, 0f);
-            label.rectTransform.offsetMax = new Vector2(-6f, 0f);
+            label.rectTransform.SetParent(_textCanvas.transform, false);
+            label.rectTransform.anchorMin = label.rectTransform.anchorMax = Vector2.zero;
+            label.rectTransform.pivot = Vector2.up;
+            label.rectTransform.sizeDelta = new Vector2(width - 2f * LabelPadding, rect.rect.height);
             label.font = font;
             label.fontSize = 18f;
             label.color = new Color32(232, 233, 216, 255);
@@ -132,7 +155,49 @@ namespace Hyunwoo.Raycasting2D.Scripts
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.raycastTarget = false;
             label.text = title;
+            _labels.Add((background, label));
             return row;
+        }
+
+        private void LateUpdate()
+        {
+            if (_textCanvas == null) return;
+            // 버튼은 맵 카메라에 두고, 글자만 같은 화면 위치에 원래 해상도로 그린다.
+            Camera camera = _mapCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _mapCanvas.worldCamera;
+            var hud = HudOverlay.Instance;
+            float opacity = _mapGraphic.GetInheritedAlpha();
+            if (hud != null && hud.gameObject.scene == gameObject.scene) opacity *= 1f - hud.FadeOpacity;
+            if (_textOpacity.alpha != opacity) _textOpacity.alpha = opacity;
+            if (_textCanvas.enabled != _mapCanvas.isActiveAndEnabled) _textCanvas.enabled = _mapCanvas.isActiveAndEnabled;
+
+            for (int i = _labels.Count - 1; i >= 0; i--)
+            {
+                var (background, label) = _labels[i];
+                if (background == null)
+                {
+                    Destroy(label.gameObject);
+                    _labels.RemoveAt(i);
+                    continue;
+                }
+
+                if (label.enabled != background.isActiveAndEnabled) label.enabled = background.isActiveAndEnabled;
+                if (!label.enabled) continue;
+                AlignLabel(label.rectTransform, background.rectTransform, camera);
+            }
+        }
+
+        private void AlignLabel(RectTransform label, RectTransform row, Camera camera)
+        {
+            row.GetWorldCorners(_corners);
+            Vector2 topLeft = RectTransformUtility.WorldToScreenPoint(camera, _corners[1]);
+            Vector2 right = (RectTransformUtility.WorldToScreenPoint(camera, _corners[2]) - topLeft) / row.rect.width;
+            Vector2 up = (topLeft - RectTransformUtility.WorldToScreenPoint(camera, _corners[0])) / row.rect.height;
+            Vector2 position = topLeft + right * LabelPadding;
+            Vector3 scale = new(right.magnitude, up.magnitude, 1f);
+            Quaternion rotation = Quaternion.Euler(0f, 0f, Vector2.SignedAngle(Vector2.right, right));
+            if (label.anchoredPosition != position) label.anchoredPosition = position;
+            if (label.localScale != scale) label.localScale = scale;
+            if (label.localRotation != rotation) label.localRotation = rotation;
         }
 
         private static void Place(RectTransform rect, float x, float y, float width, float height)
@@ -152,6 +217,12 @@ namespace Hyunwoo.Raycasting2D.Scripts
         {
             _returnToList = false;
             Close();
+            if (_textCanvas != null) _textCanvas.enabled = false;
+        }
+
+        private void OnDestroy()
+        {
+            if (_textCanvas != null) Destroy(_textCanvas.gameObject);
         }
     }
 }

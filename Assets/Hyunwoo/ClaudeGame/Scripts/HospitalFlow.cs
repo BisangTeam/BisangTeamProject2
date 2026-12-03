@@ -65,8 +65,6 @@ namespace Hyunwoo.ClaudeGame
         [Tooltip("엘리베이터 문 위 층 표시. 아래층부터 (B2, B1, 1)")]
         [SerializeField] private GameObject[] indicator;
         [SerializeField] private AudioSource shaft;
-        [SerializeField, Min(1f)] private float travelSeconds = 26f;
-        [SerializeField, Min(0f)] private float burstDelay = 3.5f;
 
         [Header("엘리베이터")]
         [SerializeField] private StoryGate carGateUp;
@@ -107,6 +105,14 @@ namespace Hyunwoo.ClaudeGame
 
         public Stage Current { get; private set; } = Stage.Hall;
         public bool CarReady => Current == Stage.ElevatorReady;
+
+        // 소리 크기, 07이 나오는 때, 07의 추격 값은 IntroDirector에 연결된 EventTuning 에셋에서 읽는다.
+        private EventTuning T => director != null ? director.Tuning : EventTuning.Fallback;
+
+        private void Awake()
+        {
+            if (monster != null) monster.Tuning = T.monster;
+        }
 
         private void Start()
         {
@@ -158,9 +164,10 @@ namespace Hyunwoo.ClaudeGame
             bool inWard = Inside(wardArea, player);
             _inWardFor = inWard ? _inWardFor + Time.deltaTime : 0f;
             bool awake = monster.gameObject.activeSelf;
-            if (!awake && _inWardFor > 1.5f)
+            WardWake wake = T.wardWake;
+            if (!awake && _inWardFor > wake.rewakeAfter)
             {
-                monster.Activate(FarPoint(wardArea, player, 7f), 4f);
+                monster.Activate(FarPoint(wardArea, player, wake.rewakeDistance), wake.rewakeGrace);
                 return;
             }
             if (!awake || Current != Stage.Clinic || !Inside(clinicArea, player)) return;
@@ -176,10 +183,10 @@ namespace Hyunwoo.ClaudeGame
             if (Current != Stage.Hall) return;
             Current = Stage.Ward;
             if (monster == null) return;
-            monster.Activate(wardWake != null ? (Vector2)wardWake.position : FarPoint(wardArea, playerBody.position, 8f), 6f);
+            WardWake wake = T.wardWake;
+            monster.Activate(wardWake != null ? (Vector2)wardWake.position : FarPoint(wardArea, playerBody.position, 8f), wake.grace);
             // 멀리서 문이 한 번 부딪히는 소리. 이 층에 무언가 있다는 것만 알린다.
-            if (AudioHub.Instance != null && wardWake != null)
-                AudioHub.Instance.PlayAt(ProcAudio.DoorBang, wardWake.position, 0.75f, 0.9f, 22f);
+            if (wardWake != null) wake.doorBang.PlayAt(ProcAudio.DoorBang, wardWake.position);
         }
 
         public void EnterClinic()
@@ -204,8 +211,7 @@ namespace Hyunwoo.ClaudeGame
             if (elevatorHallGate != null) elevatorHallGate.Unlock(false);
             SetAll(securityLocked, false);
             SetAll(securityOpen, true);
-            if (AudioHub.Instance != null && elevatorHallGate != null)
-                AudioHub.Instance.PlayAt(ProcAudio.Accept, elevatorHallGate.transform.position, 0.8f, 1f, 14f);
+            if (elevatorHallGate != null) T.elevator.accepted.PlayAt(ProcAudio.Accept, elevatorHallGate.transform.position);
             StartCoroutine(ElevatorRises());
             StartCoroutine(PrepBurst());
         }
@@ -218,18 +224,19 @@ namespace Hyunwoo.ClaudeGame
                 shaft.loop = true;
                 shaft.Play();
             }
+            ElevatorCall call = T.elevator;
             int floors = indicator != null ? indicator.Length : 0;
             for (int i = 0; i < floors; i++)
             {
                 ShowFloor(i);
-                if (i < floors - 1) yield return new WaitForSeconds(travelSeconds / Mathf.Max(1, floors - 1));
+                if (i < floors - 1) yield return new WaitForSeconds(call.travelSeconds / Mathf.Max(1, floors - 1));
             }
-            if (floors == 0) yield return new WaitForSeconds(travelSeconds);
+            if (floors == 0) yield return new WaitForSeconds(call.travelSeconds);
             if (shaft != null) shaft.Stop();
-            if (AudioHub.Instance != null && carGateUp != null)
+            if (carGateUp != null)
             {
-                AudioHub.Instance.PlayAt(ProcAudio.Beep, carGateUp.transform.position, 0.9f, 1.25f, 16f);
-                AudioHub.Instance.PlayAt(ProcAudio.Rumble, carGateUp.transform.position, 0.5f, 1.5f, 12f);
+                call.arriveBeep.PlayAt(ProcAudio.Beep, carGateUp.transform.position);
+                call.arriveRumble.PlayAt(ProcAudio.Rumble, carGateUp.transform.position);
             }
             yield return new WaitForSeconds(0.6f);
             if (carGateUp != null) carGateUp.Unlock(true);
@@ -239,16 +246,14 @@ namespace Hyunwoo.ClaudeGame
         // 관리실 바로 옆 준비실 문이 안에서 부서지듯 열리고 07이 나온다.
         private IEnumerator PrepBurst()
         {
-            yield return new WaitForSeconds(burstDelay);
+            PrepBurst burst = T.prepBurst;
+            yield return new WaitForSeconds(burst.delay);
             if (monster == null || prepBurst == null) yield break;
-            if (AudioHub.Instance != null)
-            {
-                AudioHub.Instance.PlayAt(ProcAudio.Slam, prepBurst.position, 1f, 0.8f, 24f);
-                AudioHub.Instance.PlayAt(ProcAudio.Roar, prepBurst.position, 1f, 0.95f, 26f);
-            }
+            burst.slam.PlayAt(ProcAudio.Slam, prepBurst.position);
+            burst.roar.PlayAt(ProcAudio.Roar, prepBurst.position);
             if (prepGate != null) prepGate.Unlock(true);
-            monster.Activate(prepBurst.position, 0.5f);
-            monster.Investigate(playerBody.position);
+            monster.Activate(prepBurst.position, burst.grace);
+            if (burst.headToPlayer) monster.Investigate(playerBody.position);
         }
 
         #endregion
@@ -303,36 +308,39 @@ namespace Hyunwoo.ClaudeGame
         {
             if (Current != Stage.Basement) return;
             Current = Stage.Breach;
-            if (AudioHub.Instance != null && darkGate != null)
+            Breach breach = T.breach;
+            if (darkGate != null)
             {
-                AudioHub.Instance.PlayAt(ProcAudio.Slam, darkGate.transform.position, 1f, 0.7f, 26f);
-                AudioHub.Instance.PlayAt(ProcAudio.Roar, darkGate.transform.position, 1f, 0.9f, 30f);
+                breach.slam.PlayAt(ProcAudio.Slam, darkGate.transform.position);
+                breach.roar.PlayAt(ProcAudio.Roar, darkGate.transform.position);
+                darkGate.Unlock(true);
             }
-            if (darkGate != null) darkGate.Unlock(true);
             if (monster != null && darkBurst != null)
             {
                 // 문이 열리는 소리를 듣고 돌아설 틈은 준다.
-                monster.Activate(darkBurst.position, 1.1f);
-                monster.Investigate(playerBody.position);
+                monster.Activate(darkBurst.position, breach.grace);
+                if (breach.headToPlayer) monster.Investigate(playerBody.position);
             }
-            StartCoroutine(SirenLater(1.2f));
+            StartCoroutine(SirenLater(breach.sirenAfter));
         }
 
         private IEnumerator SirenLater(float seconds)
         {
             yield return new WaitForSeconds(seconds);
             if (Current != Stage.Breach) yield break;
+            Breach breach = T.breach;
             if (siren != null)
             {
                 siren.clip = ProcAudio.Alarm;
                 siren.loop = true;
+                siren.volume = breach.sirenVolume;
                 siren.Play();
             }
             SetAll(sirenLights, true);
             if (recoveryGate != null)
             {
                 recoveryGate.Unlock(true);
-                if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Clunk, recoveryGate.transform.position, 1f, 0.7f, 20f);
+                breach.gateClunk.PlayAt(ProcAudio.Clunk, recoveryGate.transform.position);
             }
         }
 
@@ -346,19 +354,17 @@ namespace Hyunwoo.ClaudeGame
         private IEnumerator Recovery()
         {
             Current = Stage.Recovered;
+            Recovery recovery = T.recovery;
             bool monsterInside = monster != null && monster.gameObject.activeSelf && controlRoom.Contains(monster.transform.position);
             if (blastGate != null)
             {
                 blastGate.Lock("");
-                if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.ShutterSlam, blastGate.transform.position, 1f, 0.8f, 26f);
+                recovery.blastSlam.PlayAt(ProcAudio.ShutterSlam, blastGate.transform.position);
             }
             if (siren != null) siren.Stop();
             SetAll(sirenLights, false);
-            if (AudioHub.Instance != null)
-            {
-                AudioHub.Instance.SetChase(0f);
-                AudioHub.Instance.Play2D(ProcAudio.PowerDown, 0.6f, 0.9f);
-            }
+            if (AudioHub.Instance != null) AudioHub.Instance.SetChase(0f);
+            recovery.powerDown.Play(ProcAudio.PowerDown);
             if (recoveryScreen != null) recoveryScreen.Show(1);
             if (monster != null && monster.gameObject.activeSelf)
             {
@@ -374,11 +380,11 @@ namespace Hyunwoo.ClaudeGame
                 }
             }
             if (director != null && recoveryCheckpoint != null) director.SetCheckpoint(recoveryCheckpoint);
-            yield return new WaitForSeconds(1.4f);
+            yield return new WaitForSeconds(recovery.exitAfter);
             if (controlExitGate != null)
             {
                 controlExitGate.Unlock(false);
-                if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Clunk, controlExitGate.transform.position, 0.9f, 0.9f, 12f);
+                recovery.exitClunk.PlayAt(ProcAudio.Clunk, controlExitGate.transform.position);
             }
             if (finalWestGate != null) finalWestGate.Unlock(false);
         }
@@ -471,11 +477,9 @@ namespace Hyunwoo.ClaudeGame
         {
             _catching = true;
             Lock(true);
-            if (AudioHub.Instance != null)
-            {
-                AudioHub.Instance.Play2D(ProcAudio.Roar, 1f, 1.05f);
-                AudioHub.Instance.SetChase(0f);
-            }
+            Caught caught = T.caught;
+            caught.roar.Play(ProcAudio.Roar);
+            if (AudioHub.Instance != null) AudioHub.Instance.SetChase(0f);
             StartCoroutine(hud.Flash(new Color32(120, 0, 0, 255), 0.8f, 0.5f));
             yield return hud.FadeTo(1f, 0.7f);
             if (hiding != null && hiding.IsHidden) hiding.TryHandleInteraction();
@@ -490,14 +494,16 @@ namespace Hyunwoo.ClaudeGame
             {
                 case Stage.Ward:
                 case Stage.Clinic:
-                    if (Inside(wardArea, player) || Current == Stage.Ward) monster.Activate(FarPoint(wardArea, player, 8f), 5f);
+                    if (Inside(wardArea, player) || Current == Stage.Ward)
+                        monster.Activate(FarPoint(wardArea, player, caught.respawnDistance), caught.respawnGrace);
                     break;
                 case Stage.ElevatorCalled:
                 case Stage.ElevatorReady:
-                    monster.Activate(FarPoint(clinicArea, player, 8f), 5f);
+                    monster.Activate(FarPoint(clinicArea, player, caught.respawnDistance), caught.respawnGrace);
                     break;
                 case Stage.Breach:
-                    monster.Activate(darkBurst != null ? (Vector2)darkBurst.position : FarPoint(basementArea, player, 8f), 5f);
+                    monster.Activate(darkBurst != null ? (Vector2)darkBurst.position : FarPoint(basementArea, player, caught.respawnDistance),
+                        caught.respawnGrace);
                     break;
             }
             yield return hud.FadeTo(0f, 1.2f);
@@ -512,7 +518,8 @@ namespace Hyunwoo.ClaudeGame
         private void OnMonsterMode(StalkerAI.Mode mode)
         {
             if (AudioHub.Instance == null) return;
-            AudioHub.Instance.SetChase(mode == StalkerAI.Mode.Chase ? 1f : mode == StalkerAI.Mode.Search ? 0.35f : 0f);
+            ChaseMusic music = T.chaseMusic;
+            AudioHub.Instance.SetChase(mode == StalkerAI.Mode.Chase ? music.chase : mode == StalkerAI.Mode.Search ? music.search : 0f);
         }
 
         private bool Allowed(Vector2 point)

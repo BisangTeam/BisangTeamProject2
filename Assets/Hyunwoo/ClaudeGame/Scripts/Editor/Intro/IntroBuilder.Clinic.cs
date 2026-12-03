@@ -156,7 +156,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Box(bench, "Box_Analyzer", 0.45f, -0.05f, 0.5f, 0.42f, 0.9f, 0.36f, MetalC, PropTex("console_on"), machine, machine, PropTex("metal_top"));
             Chair(c, 37.5f, -8.65f, FaceS);
             Paper(c, c.Records.Hospital.Specimen, 37.65f, -8.2f, 0.91f, "paper_sheet", Sheet, -20f);
-            BloodPack(c, 36.95f, -8.25f, 0.91f, 70f);
+            BloodPack(c, 37.15f, -8.25f, 0.91f, 70f);
             Block(c, "Specimen Fridge", 38.8f, -12.86f, FaceS, 0.6f, 0.58f, 1.5f, T("cooler_front"), T("cooler_side"), T("cooler_top"));
             F(c, RaycastPropKind.Shelf, 36.1f, -12.4f, FaceE, "Reagent Shelf");
             HideLocker(c, 36.12f, -9.0f, FaceE, "Lab Locker");

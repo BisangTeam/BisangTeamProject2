@@ -20,12 +20,12 @@
 -19 #wwwww#wwww#wwww#w#ppp###########mm######n#
 -18 #####D##D####D###w#####xxxxxx#xx#mm#mmmm#n#
 -17 #www#wwwwwwwwwwwww#www#xxxxxxDxxDmm#mmmmDn#             ########################
--16 #www#w##D#####D##w#www#xxxxxx#xx#mmDmmmm#n#       #######aaaaaaaaaaaaaaaaaaaaaa#
--15 #wwwDw#nnnn#nnnn#wDwww#xxxxxx####mm#mmmm#n#       #ooooo#aa#######u###########u#
--14 #www#w#nnnn#nnnn#w#www#xxxxxxDxx#mm######n#       #ooooo#aa#aaaaa#u#uuuu#uuuu#u#
--13 #####w#nnnn#nnnnDw#####xxxxxx#xxDmm#xxxx#n#       #oooooDaa#aaaaa#uDuuuu#uuuu#u#
--12 #www#w#nnnn#nnnn#w#www###########mm#xxxxDn#       #ooooo#aaDaaaaa#u#uuuu#uuuuDu#
--11 #www#w##D########w#www####eeeeee#mmDxxxx#n#       #ooooo#aa#aaaaa#u#uuuu#uuuu#u#   #######
+-16 #www#wgggggggggggw#www#xxxxxx#xx#mmDmmmm#n#       #######aaaaaaaaaaaaaaaaaaaaaa#
+-15 #wwwDwgggggggggggwDwww#xxxxxx####mm#mmmm#n#       #ooooo#aa#######u###########u#
+-14 #www#wgggggggggggw#www#xxxxxxDxx#mm######n#       #ooooo#aa#aaaaa#u#uuuu#uuuu#u#
+-13 #####wgggggggggggw#####xxxxxx#xxDmm#xxxx#n#       #oooooDaa#aaaaa#uDuuuu#uuuu#u#
+-12 #www#wgggggggggggw#www###########mm#xxxxDn#       #ooooo#aaDaaaaa#u#uuuu#uuuuDu#
+-11 #www#wgggggggggggw#www####eeeeee#mmDxxxx#n#       #ooooo#aa#aaaaa#u#uuuu#uuuu#u#   #######
 -10 #www#w#nnnnnn#nn#w#www#ee#eeeeee#mm#xxxx#n#       #######aa#aaaaa#u###########u#####KKKKK#
  -9 #wwwDwDnnnnnnDnnDwDwww#eeEeeeeeeSmm#xxxx#n#       #ooooo#aa#######u#uuuu#uuuu#u#uuu#KKKKK#
  -8 #www#w#nnnnnn#nn#w#www####eeeeee#mm######n#       #ooooo#aa#aaaaa#u#uuuu#uuuuDu#uuu#KKKKK#
@@ -61,7 +61,7 @@
 
 구역 글자: b 후문 반입실 · l 물류 · s 직원/약국/경비 · c 관리실 · k 출입 전실 · h 메인 홀 · w 병동 · n 간호·직원 공간 ·
 p 환자 이송 통로 · m 외래 진료 · x 검사·촬영 · e 엘리베이터 · r 화장실·샤워실 · a 지하 연구동 · o 지하 사무 · u 수용 구역 ·
-K 내부 조종실·중앙 제어 설비실 · v 설비 통로.
+K 내부 조종실·중앙 제어 설비실 · v 설비 통로 · g 중앙 정원.
 문 글자: D 문 · G 이야기 진행 전까지 잠긴 문 · L 472번 문 · H 무거운 문 · X 후문 · B 지름길 빗장 문 · S 출입 통제문 · E 엘리베이터 · Z 회수 통로 차단문.
 
 방 이름과 칸 범위는 `Scripts/Editor/Intro/IntroBuilder.HospitalMap.cs`의 `HospitalRooms`, 문은 `HospitalDoors`에 있다.
@@ -94,10 +94,40 @@ K 내부 조종실·중앙 제어 설비실 · v 설비 통로.
 ## 이어지는 길
 
 - 병동은 고리 복도라서 07을 피해 돌아 나갈 수 있다. 출입구도 둘(유리문, 환자 휴게실)이다.
+  고리 안쪽은 중앙 정원이라 들어갈 수 없다. 예전에 고리 가운데를 가로지르던 처치실·린넨실 샛길은 정원이 되면서 없어졌다.
 - 진료동 복도는 외래 진료 복도와 직원 통로가 양쪽에서 이어져, 관리실을 두 문으로 드나들 수 있다.
 - 지름길 빗장을 풀면 메인 홀 ↔ 진료동이 짧게 이어진다. 진료동 쪽에서만 풀 수 있다.
 - 지하 수용 구역은 관찰실·수용실을 둘러싼 고리다. 연구실 문과 북쪽 복도 두 곳으로 들어간다.
 - 회수 뒤에는 중앙 제어 설비실 서쪽 문이 풀려 수용 구역 남쪽과 이어진다. 설비 통로로 내부 조종실에도 돌아갈 수 있다.
+
+## 중앙 정원
+
+병동 고리 복도 안쪽(설계 x 6~16, y -16~-11)은 처치실과 린넨실이 있던 자리인데, 지금은 천장이 없는 정원이다 (`IntroBuilder.Garden.cs`).
+북쪽·서쪽·동쪽 복도와 간호사실·투약 준비실 쪽 경계가 모두 유리창이라 병동 고리를 돌면서 정원이 계속 들여다보인다. 들어가는 문은 없고, NavMesh도 정원 바닥은 걸을 수 없는 곳으로 굽는다.
+
+- 가운데 돌 화단에 5m쯤 되는 나무 한 그루가 있고, 둘레에 디딤돌을 깔았다. 그 바깥은 오래 깎지 않은 풀 48포기와 덤불 6개, 벤치 둘, 정원등 둘이다.
+- 유리창은 창턱 상자와 창 머리 상자 사이에 가는 창살을 세우고, 세 칸에 한 번 옅은 반사 줄을 얹은 것이다. 유리 칸 전체를 반투명하게 칠했더니 창 가까이에서 에디터 프레임이 24까지 떨어져서(진료동 복도는 36쯤) 유리면은 비워 두었다. 지금은 창 앞에서 27~30쯤 나온다.
+- 창턱과 창 머리는 플레이어 몸만 막는 충돌체이고 벽 레이어가 아니다. 그래서 07도 유리 너머를 본다. 정원 건너편 복도에 있는 플레이어를 07이 보고 쫓아올 수 있다.
+- 정원 바닥 칸 위에는 천장 대신 밤하늘(`sky_night`)을 그린다. 렌더러에 하늘 칸(`skyTextures`)을 하나 늘려서 한 일이고, 아래 "공용 코드에서 바꾼 것"에 적어 두었다.
+- 나무 자리에 그림 없는 달빛 조명(밝기 0.5, 반경 4.2)이 있다. 그래도 눈 혈액이 적으면 4칸쯤 너머가 검게 보이는 팀 설계는 그대로라서, 서쪽·동쪽 창에서는 나무가 하늘 앞의 검은 윤곽으로 보인다. 북쪽 복도 창이나 간호사실 창에 붙어 서야 잎 색이 보인다.
+
+## 방 꾸미기
+
+메인 홀 이후의 방과 복도에 가구와 작은 물건을 더 놓았다 (`IntroBuilder.Dressing.cs`, 가구 만드는 도우미는 `IntroBuilder.Furniture.cs`). 도입부 방은 건드리지 않았다.
+
+- 책장은 아홉 가지다. 짙은 나무 책장, 밝은 나무 책장, 낮은 책장, 유리 장식장, 기록 보관 선반, 바인더 선반, 의약품 선반, 시약 선반, 표본 병 선반을 방 성격에 맞춰 골랐다. 연구원 사무실에는 짙은 나무, 휴게실에는 밝은 책장과 낮은 책장, 연구실에는 시약과 유리 장식장이 있는 식이다.
+- 책상 위에는 서류 더미, 바인더, 머그컵, 스탠드, 작은 화분, 모니터, 전화기, 꽃병을 놓았다. 실험대 위에는 현미경, 유리 기구, 시험관 꽂이가 있다.
+- 병원 쪽 물건은 정수기, 휴지통과 의료 폐기물 통, 주사침 통, 미끄럼 주의 표지판, 응급 카트, 칸막이 병풍, 옷걸이, 산소통, 세탁물 수거함, 서랍장, 옷장, TV, 키 재는 저울, 잡지꽂이, 병동 복도 벽 손잡이다.
+- 실험실 쪽 물건은 흄 후드, 냉동고, 서버 랙, 가스통, 사육장 선반이다.
+- 화분은 고무나무, 야자, 작은 화분, 말라 죽은 화분 네 가지다. 죽은 화분은 오래 손이 안 간 자리(진료실 3, 엘리베이터 홀, 병실 하나, B2 홀)에 두었다.
+- 복도와 방 벽에는 포스터(낙상 주의, 금연, 독감 예방, 헌혈, 정숙, 화재 대피, 손 씻기, 실험실 안전, 보호구, 폐기물 분리, 직원 공지)와 게시판, 액자, 손 소독제, 벽 전화기, 소화기함, AED함, 구급함, 당직 근무표를 붙였다.
+
+가구와 포스터 그림은 모두 `IntroBuilder.FurnishArt.cs`가 코드로 그려 `Intro/Textures`에 저장한다. 새로 놓은 소품도 다른 소품처럼 씬에서 옮기거나 지우면 다시 지어도 남는다.
+
+## 지하 핏자국
+
+B2 엘리베이터 홀에서 연구동 복도를 따라 피 묻은 발자국과 핏방울이 올라가고, 북쪽 복도에서 수용 구역 쪽으로 끌린 자국이 이어진다.
+수용 구역 고리, 수용실, 처리실, 회수 통로에는 고인 피와 끌린 자국이 더 짙고, 연구동 방 몇 곳에도 핏방울이 떨어져 있다. 바닥에 25군데, 벽 낮은 곳에 튄 피와 문지른 자국 16군데다 (`IntroBuilder.Dressing.cs`의 `BasementBlood`).
 
 ## 07 (괴물)
 
@@ -115,6 +145,19 @@ K 내부 조종실·중앙 제어 설비실 · v 설비 통로.
 NavMesh는 `Intro/NavMesh/NavMesh-Hospital.asset`에 굽는다 (`Rebuild`할 때마다). 다른 씬이 쓰는 `HyunwooTestScene2/NavMesh-NavMesh.asset`은 건드리지 않는다.
 이야기 진행 전까지 잠긴 문에는 NavMesh를 막는 장애물이 붙어 있어서, 07도 그 문을 지나가지 못한다.
 
+## 이벤트 조절
+
+큰 소리 연출과 07이 튀어나오는 때, 07이 쫓아오는 방식은 `Intro/EventTuning.asset` 한 곳에서 바꾼다. 메뉴 `Tools/Claude Game/이벤트 조절 (Main)`을 누르면 이 에셋이 선택된다. 씬의 `Director` 오브젝트에 있는 IntroDirector의 '이벤트 조절' 칸에도 연결돼 있다.
+
+- 맨 위 '07 움직임과 감각'에는 속도, 시야, 청력, 잡히는 거리, 놓친 뒤 포기하는 시간이 있고, '추격 음악 크기'가 그 아래에 있다.
+- '도입부' 묶음에는 철문 뒤 노크, 472번 문 너머 발소리, 카메라가 뜯기는 장면, 메인 홀 진입이 있다.
+- '메인 홀 이후' 묶음에는 병동에서 07이 깨어나는 것, 엘리베이터 호출, 준비실 등장, 수용실 C 탈출, 회수 장치, 잡혔을 때가 있다.
+- 소리마다 볼륨, 높낮이, 들리는 거리를 바꿀 수 있다. '소리 파일' 칸에 파일을 넣으면 그 장면에서만 그 소리로 바뀌고, 비워 두면 사운드 뱅크 소리나 합성음이 그대로 난다. 볼륨을 0으로 두면 그 소리는 나지 않는다.
+- '봐주는 시간'은 07이 나온 직후 플레이어를 봐도 쫓지 않고, 소리도 듣지 않고, 잡지도 않는 시간이다.
+
+에셋이라서 플레이 중에 바꾼 값이 바로 반영되고, 플레이를 멈춰도 남는다. `Rebuild Intro (Main)`은 이 에셋을 새로 만들지 않고 있던 것을 다시 연결하기만 하므로, 다시 빌드해도 조절한 값은 지워지지 않는다. 07의 StalkerAI 인스펙터에 보이는 속도·감각 값은 이 씬에서는 쓰이지 않는다.
+버튼음, 엘리베이터를 탈 때 나는 소리, 차단기 소리, 엔딩 소리 같은 작은 소리는 여기에 넣지 않았고 `HospitalFlow.cs` 코드에 그대로 있다. 장치를 쓸 때 07에게 들리는 소리 반경은 장치마다 UseSpot의 `noise` 칸에서 바꾼다.
+
 ## 체크포인트
 
 병동 진입(유리문, 환자 휴게실) · 진료동 진입 · 진료동 관리실(복도 문, 직원 통로 문) · B2 엘리베이터 홀 · 수용 구역(북쪽 복도, 연구실 문) · 내부 조종실 · 중앙 제어 설비실(설비 통로, 수용 구역 쪽).
@@ -122,8 +165,10 @@ NavMesh는 `Intro/NavMesh/NavMesh-Hospital.asset`에 굽는다 (`Rebuild`할 때
 
 ## 숨을 곳과 혈액팩
 
-숨을 곳은 사물함뿐이다 (`HideLocker`). 메인 홀 1 (경비실), 병동 4, 진료동 9, 지하 12.
-혈액팩은 사람이 피를 다루거나 보관할 만한 자리에만 두었다: 병동 2 (처치실, 투약 준비실), 진료동 2 (채혈실, 검체 검사실 냉장고 옆), 지하 2 (B2 경비 책상, 실험 준비실). 도입부에 있던 것은 그대로다.
+숨을 곳은 사물함뿐이다 (`HideLocker`). 메인 홀 1 (경비실), 병동 4 (106호, 당직실, 103호, 투약 준비실), 진료동 9, 지하 12.
+병동의 처치실·린넨실 사물함은 정원이 생기면서 103호와 투약 준비실로 옮겼다.
+혈액팩은 사람이 피를 다루거나 보관할 만한 자리에만 두었다: 병동 2 (간호사실 응급 카트 위, 투약 준비실), 진료동 2 (채혈실, 검체 검사실 검사대), 지하 2 (B2 경비 책상, 실험 준비실 준비대). 도입부에 있던 것은 그대로다.
+검사대와 준비대의 혈액팩은 대 모서리 바깥 허공에 떠 있어서 대 위로 조금 옮겼다.
 
 ## 신체기관
 
@@ -207,6 +252,9 @@ NavMesh는 `Intro/NavMesh/NavMesh-Hospital.asset`에 굽는다 (`Rebuild`할 때
 | 메인 홀 이후 평면 | `IntroBuilder.HospitalMap.cs` (`HospitalRooms`, `HospitalDoors`, 지하는 `B(u, v)` 좌표) |
 | 구역별 소품·장치 | `IntroBuilder.Rooms.cs` (도입부), `.Hall.cs`, `.Ward.cs`, `.Clinic.cs`, `.Basement.cs` |
 | 간판·안내판·화면 그림 | `IntroBuilder.HospitalArt.cs` (코드로 그려 `Intro/Textures`에 저장) |
+| 방 꾸미기·지하 핏자국 | `IntroBuilder.Dressing.cs`, 가구 도우미 `IntroBuilder.Furniture.cs` |
+| 중앙 정원 | `IntroBuilder.Garden.cs` |
+| 가구·포스터·정원·핏자국 그림 | `IntroBuilder.FurnishArt.cs` |
 | 기록물 글 | `IntroBuilder.Records.cs` (도입부), `IntroBuilder.HospitalRecords.cs` |
 | 진행 | `Scripts/IntroDirector.cs` (도입부), `Scripts/HospitalFlow.cs` (메인 홀 이후), `Scripts/ElevatorButton.cs` |
 
@@ -294,8 +342,9 @@ NavMesh는 `Intro/NavMesh/NavMesh-Hospital.asset`에 굽는다 (`Rebuild`할 때
 | `Hyunwoo/ClaudeGame/Scripts/HudOverlay.cs` | `crtOverlays`: 암전 중에는 CRT 격자를 끈다. 상호작용 안내 띠를 글자 길이에 맞춘다 |
 | `Hyunwoo/ClaudeGame/Scripts/PlayerInteractor.cs`, `SupplyPickup.cs`, `UseSpot.cs` | 잠긴 문·혈액팩·장치 메시지가 비어 있으면 띄우지 않는다 |
 | `Hyunwoo/_Scripts/RaycastObjectRenderer2D.cs` | 벽 장식이 좌우로 뒤집혀 그려지던 것을 바로잡음 (모든 씬) |
+| `Hyunwoo/_Scripts/RaycastRenderer2D.cs`, `RaycastFloorRenderer2D.cs` | `skyTextures`: 바닥 타일과 하늘 그림을 짝지어 두면 그 타일 위 천장 자리에 하늘을 그린다. 하늘 깊이는 가장 멀게 적어서 키 큰 나무가 천장 높이에서 잘리지 않는다. 비워 두면 전과 같다 (이 씬은 중앙 정원 한 칸만 쓴다) |
 
-새로 만든 런타임 스크립트: `HospitalFlow.cs` (메인 홀 이후 진행), `ElevatorButton.cs` (엘리베이터 안 조작반), `PlacedObject.cs`·`PlacedObjectRegistry.cs` (손으로 고친 배치 표시, 게임 중에는 하는 일이 없다).
+새로 만든 런타임 스크립트: `HospitalFlow.cs` (메인 홀 이후 진행), `EventTuning.cs` (이벤트 조절 에셋), `ElevatorButton.cs` (엘리베이터 안 조작반), `PlacedObject.cs`·`PlacedObjectRegistry.cs` (손으로 고친 배치 표시, 게임 중에는 하는 일이 없다).
 이 씬 값만 바꾼 것: 최고 회전 속도 120 → 170, 눈 혈액이 낮을 때 어둠 세기 3 → 3.7.
 눈 혈액이 낮으면 넓은 방(메인 홀 등)은 4칸 너머가 거의 검게 보인다. 팀의 눈 설계 그대로다.
 
@@ -304,5 +353,8 @@ NavMesh는 `Intro/NavMesh/NavMesh-Hospital.asset`에 굽는다 (`Rebuild`할 때
 - 무거운 문(손 혈액)은 도입부에만 있다. 지하에는 쓰지 않았다 (회수 뒤 갇힐 수 있는 자리라서).
 - 주사기를 줍는 장치는 없다. 혈액은 혈액팩으로만 얻는다.
 - 진료동 방들과 지하 방들은 하나씩 화면으로 다 보지는 못했다 (주요 자리만 찍어 봤다).
+  꾸민 방도 정원, 간호사실, 휴게실, 진료동 복도, 지하 사무실·수용 구역·연구동 복도만 화면으로 확인했다. 겹침 검사(벽, 소품끼리, 문 앞)는 전체를 돌렸고 새로 놓은 물건은 걸리지 않았다.
+- 겹침 검사에 전부터 있던 것 넷이 걸린다. 진료실 3 진찰대가 벽에 조금 박혀 있고, 이송 대기실 대장 받침대가 환자 이송 통로(병동 쪽) 문 앞을 반쯤 막는다. 도입부 물류 창고 선반 둘이 살짝 겹치고, 관리실 계전함 문 앞에 열쇠함·일지함이 있다. 도입부 것은 건드리지 않았고 나머지 둘도 그대로 두었다.
+- `RealHyunzun_Main_IronGrate.unity` 사본에는 이번 꾸미기와 정원이 들어가 있지 않다. 빌더는 `RealHyunzun_Main.unity`만 다시 짓는다.
 - 07이 실제로 쫓아오는 상황에서 사물함에 숨어 따돌리는 것은 손으로 해 보지 않았다.
 - 이 씬은 `CheckpointSave`를 뺐다. 다른 씬의 저장 혈액량·위치가 섞이지 않게 하기 위해서다. 게임을 껐다 켜면 처음부터다.

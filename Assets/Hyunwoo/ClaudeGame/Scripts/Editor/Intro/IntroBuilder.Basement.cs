@@ -92,7 +92,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Block(c, "Prep Bench (준비대)", BU(14.84f), BV(18.0f), FaceW, 2.4f, 0.65f, 0.9f, PropTex("desk_drawers"), PropTex("desk_side"),
                 PropTex("metal_top"));
             Paper(c, c.Records.Hospital.BloodStudy, BU(14.82f), BV(17.4f), 0.91f, "paper_sheet", Sheet, 75f);
-            BloodPack(c, BU(14.85f), BV(18.7f), 0.91f, 95f);
+            BloodPack(c, BU(14.85f), BV(18.45f), 0.91f, 95f);
             F(c, RaycastPropKind.Sink, BU(12.2f), BV(16.1f), FaceS, "Prep Sink");
             Block(c, "Prep Fridge", BU(11.0f), BV(16.16f), FaceS, 0.6f, 0.6f, 1.5f, T("cooler_front"), T("cooler_side"), T("cooler_top"));
             Block(c, "Prep Trolley", BU(12.0f), BV(19.6f), FaceN, 0.6f, 0.45f, 0.9f,
