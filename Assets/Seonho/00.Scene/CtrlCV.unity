@@ -379,7 +379,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f78a563669c53547a94434eab4a9df6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.RaycastWallSurface2D
-  image: {fileID: 2800000, guid: a51278d488a4b2e4e9043d8906709398, type: 3}
+  image: {fileID: 2800000, guid: 350ddb7741cdac84e93d5991cf6dca83, type: 3}
 --- !u!61 &27817460
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -7673,7 +7673,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13d86deeb2e01464ca283e3c99563f14, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.RaycastWallDecoration2D
-  image: {fileID: 2800000, guid: 878c413b1575e2a40b5a2405f178d3c3, type: 3}
+  image: {fileID: 2800000, guid: 718ef45aaeba9ab409fb2697dbaf1bd4, type: 3}
   width: 0.5
   height: 0.5
   elevation: 0.3
@@ -10608,7 +10608,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   wallTilemap: {fileID: 4000000007}
-  defaultWallTexture: {fileID: 2800000, guid: d0da86e11e50e6d4ebb5da6175e4313e, type: 3}
+  defaultWallTexture: {fileID: 2800000, guid: bee2e6e7dc9f58e4bb1d3be669f6e7f3, type: 3}
   wallTextures:
   - tile: {fileID: 11400000, guid: 9b3022ac15401a1499d9b9c2421a874d, type: 2}
     texture: {fileID: 2800000, guid: edb3e06ad4610714895500d5062dfecb, type: 3}
@@ -10618,8 +10618,8 @@ MonoBehaviour:
     texture: {fileID: 2800000, guid: 75b23e3ca75644242939bb7b4946a10b, type: 3}
   - tile: {fileID: 11400000, guid: 75018df8568d14d4faa5d3ad6f55286e, type: 2}
     texture: {fileID: 2800000, guid: cdf9d138d6802674f86c70102ac4602f, type: 3}
-  floorTexture: {fileID: 2800000, guid: 9a69fa89b66904848a18c9147a824712, type: 3}
-  ceilingTexture: {fileID: 2800000, guid: d0da86e11e50e6d4ebb5da6175e4313e, type: 3}
+  floorTexture: {fileID: 2800000, guid: 6c359b1b8ab564946b65f18dba9fe494, type: 3}
+  ceilingTexture: {fileID: 2800000, guid: bcbc2fcf101209243b084025caffd924, type: 3}
   surfaceTileSize: 1
   floorTilemap: {fileID: 0}
   floorTextures: []
@@ -10700,7 +10700,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &4000000022
 Transform:
   m_ObjectHideFlags: 0
