@@ -127,7 +127,6 @@ Shader "Hidden/Retro Shaders Pro/Terrain/Lit (Add Pass)"
 			#pragma shader_feature_local_fragment _FILTERMODE_BILINEAR _FILTERMODE_POINT _FILTERMODE_N64
 			#pragma shader_feature_local_fragment _DITHERMODE_SCREEN _DITHERMODE_TEXTURE _DITHERMODE_OFF
 			#pragma shader_feature_local_vertex _SNAPMODE_OBJECT _SNAPMODE_WORLD _SNAPMODE_VIEW _SNAPMODE_OFF
-			#pragma shader_feature_local_fragment _ALPHATEST_ON
 			#pragma shader_feature_local _USE_AMBIENT_OVERRIDE
 			#pragma shader_feature_local_fragment _USE_VERTEX_COLORS
 			#pragma shader_feature_local _USE_SPECULAR_LIGHT
