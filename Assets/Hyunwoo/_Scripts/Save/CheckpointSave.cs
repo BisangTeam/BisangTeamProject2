@@ -105,7 +105,7 @@ namespace Hyunwoo.Save
                 {
                     id = id,
                     blood = organ.BloodGauge,
-                    connected = organ.TryGetComponent(out institution socket) && socket.Connected
+                    connected = organ.TryGetComponent(out institution socket) && socket.HasVessel
                 });
             }
             _data.items = _inventory.Capture();

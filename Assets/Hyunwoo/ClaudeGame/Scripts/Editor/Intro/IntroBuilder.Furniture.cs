@@ -290,48 +290,5 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Block(c, name, x, y, face, w, 0.65f, 0.9f, PropTex("desk_drawers"), PropTex("desk_side"), PropTex("metal_top"));
 
         #endregion
-
-        #region 중앙 정원
-
-        // 설계 좌표 from→to 직선을 따라 한 칸(2.1m)씩 유리창을 세운다. toGarden은 정원 쪽 방향(설계).
-        // 창턱·창틀·문설주는 상자, 유리는 양면 장식(반투명)이다. 벽 레이어가 아니라 시선과 검사선이 지나간다.
-        private static void GlassRun(Ctx c, string name, Vector2 from, Vector2 to, Vector2 toGarden)
-        {
-            Vector2 dir = (to - from).normalized;
-            int count = Mathf.RoundToInt((to - from).magnitude);
-            float angle = Mathf.Atan2(-dir.y, dir.x) * Mathf.Rad2Deg;
-            Vector2 mid = (from + to) * 0.5f + toGarden.normalized * 0.035f;
-            Transform run = Go(name, c.Props, P(mid.x, mid.y), angle).transform;
-            Texture2D sill = T("sill_ward"), frame = T("window_frame"), glare = T("glass_glare"), post = T("glass_post");
-            Color32 frameC = new(186, 184, 172, 255);
-            // 창 위 띠는 한 줄로 길게 (민무늬라 늘여도 티가 안 난다)
-            Box(run, "Box_Head", 0f, 0f, count * Mpu, 0.12f, 1.95f, Mpu - 1.95f, frameC, frame, frame, frame, frame);
-            for (int i = 0; i < count; i++)
-            {
-                float along = (i + 0.5f - count * 0.5f) * Mpu;
-                // 창턱은 칸마다 따로 (그림이 늘어지지 않게)
-                Box(run, "Box_Sill " + (i + 1), along, 0f, Mpu, 0.14f, 0f, 0.7f, frameC, sill, sill, frame, frame);
-                // 유리 반사는 세 칸에 한 번, 칸 안에서 조금씩 비켜서
-                if (i % 3 == 1) GlassPlane(run, "Glass Glare " + (i + 1), along / Mpu + (i % 2 == 0 ? -0.12f : 0.14f), 0.5f, glare);
-            }
-            for (int i = 0; i <= count; i++) GlassPlane(run, "Glass Post " + i, (i - count * 0.5f), 0.05f, post);
-            Solid(run, count * Mpu, 0.14f);
-        }
-
-        // 창턱 위에서 창 머리까지 서는 양면 평면 (창살, 유리 반사)
-        private static void GlassPlane(Transform run, string name, float alongUnits, float widthUnits, Texture2D image)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(run, false);
-            go.transform.localPosition = new Vector3(alongUnits, 0f, 0f);
-            var decor = go.AddComponent<RaycastWallDecoration2D>();
-            S(decor, "image", image);
-            S(decor, "width", widthUnits);
-            S(decor, "height", (1.95f - 0.7f) / Mpu);
-            S(decor, "elevation", 0.7f / Mpu);
-            S(decor, "twoSided", true);
-        }
-
-        #endregion
     }
 }

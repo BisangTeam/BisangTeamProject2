@@ -26,12 +26,14 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
         public void Draw(RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting,
             LayerMask wallMask, Tilemap wallTilemap, Texture2D defaultWallTexture,
-            RaycastDoor2D peekDoor = null, float slitWidth = 0.08f)
+            RaycastDoor2D peekDoor = null, float slitWidth = 0.08f, RaycastMirrorPass2D mirrors = null)
         {
             Physics2D.SyncTransforms();
 
             _filter.SetLayerMask(wallMask);
             _filter.useTriggers = false;
+            // 씬에 거울(RaycastMirror2D)이 없으면 아래 거울 검사는 모두 건너뛴다.
+            bool anyMirror = mirrors != null && RaycastMirror2D.Active.Count > 0;
 
             for (int x = 0; x < view.Width; x++)
             {
@@ -57,6 +59,10 @@ namespace Hyunwoo.Raycasting2D.Scripts
                         hitCollider.GetComponentInParent<RaycastDoor2D>() == peekDoor)
                         continue;
 
+                    // 거울 유리를 뒤에서 보면 맑은 유리다. 그 너머를 그린다.
+                    if (anyMirror && RaycastMirror2D.SeeThrough(hitCollider, direction))
+                        continue;
+
                     if (_hits[i].distance < nearestDistance)
                     {
                         nearestDistance = _hits[i].distance;
@@ -66,9 +72,40 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
                 RaycastHit2D visibleHit = nearestIndex >= 0 ? _hits[nearestIndex] : default;
                 resources.WallHits[x] = visibleHit;
-                if (nearestIndex >= 0)
-                    DrawColumn(x, visibleHit, resources, view, lighting, wallTilemap, defaultWallTexture);
+                if (nearestIndex < 0) continue;
+                // 거울 앞면: 자리만 잡아 두고, 비친 장면은 RaycastMirrorPass2D가 나중에 채운다.
+                if (anyMirror && mirrors.TryRecord(x, visibleHit, direction, view, resources)) continue;
+                DrawColumn(x, visibleHit, resources, view, lighting, wallTilemap, defaultWallTexture);
             }
+        }
+
+        // 거울에서 꺾인 광선 한 열. start(거울 위의 점)에서 view(거울에 비춘 가상 카메라)의 열 방향으로 쏜다.
+        // 깊이는 가상 카메라 기준이라 거울까지 온 거리와 이어진다. 다른 거울은 비치지 않는다 (겹친 반사는 그리지 않는다).
+        public void DrawReflected(RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting,
+            LayerMask wallMask, Tilemap wallTilemap, Texture2D defaultWallTexture, int x, Vector2 start)
+        {
+            _filter.SetLayerMask(wallMask);
+            _filter.useTriggers = false;
+            Vector2 direction = view.GetDirection(x);
+            int hitCount = Physics2D.Raycast(start + direction * 0.002f, direction, _filter, _hits, view.MaxDistance);
+
+            int nearestIndex = -1;
+            float nearestDistance = float.MaxValue;
+            for (int i = 0; i < hitCount; i++)
+            {
+                Collider2D hitCollider = _hits[i].collider;
+                if (hitCollider == null || RaycastMirror2D.TryGet(hitCollider, out _)) continue;
+                if (_hits[i].distance < nearestDistance)
+                {
+                    nearestDistance = _hits[i].distance;
+                    nearestIndex = i;
+                }
+            }
+
+            RaycastHit2D visibleHit = nearestIndex >= 0 ? _hits[nearestIndex] : default;
+            resources.WallHits[x] = visibleHit;
+            if (nearestIndex >= 0)
+                DrawColumn(x, visibleHit, resources, view, lighting, wallTilemap, defaultWallTexture);
         }
 
         private void DrawColumn(int x, RaycastHit2D hit, RaycastRenderResources resources, RaycastView2D view,

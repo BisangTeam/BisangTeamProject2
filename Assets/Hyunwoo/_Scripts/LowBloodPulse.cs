@@ -1,5 +1,3 @@
-// #define ENABLE_LOW_BLOOD_PULSE
-// 저혈액 화면 흔들림은 임시 중지. 다시 쓸 때 위 주석을 풀고 기준 장기를 지정한다.
 using Hyunwoo.HumanBodySystem;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -24,11 +22,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
         private void OnEnable()
         {
-#if ENABLE_LOW_BLOOD_PULSE
-            if (heartbeat != null) heartbeat.StrongBeat += OnBeat;
-#else
             enabled = false;
-#endif
         }
 
         private void OnDisable()

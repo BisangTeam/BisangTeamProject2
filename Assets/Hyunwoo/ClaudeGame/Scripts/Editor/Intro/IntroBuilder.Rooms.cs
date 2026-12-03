@@ -145,15 +145,15 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         // 위쪽 (14,5)이 메인 홀로 들어가는 472번 문. CCTV(CAM 04)는 왼쪽 위 벽에서 문과 표시등을 내려다본다.
         private static void BuildEntry(Ctx c)
         {
-            // 472번 문 옆 전자 잠금 장치와 표시등, 문 번호판, 출입 통제 안내
-            c.LampLocked = Decor(c, T("lock_red"), 13, 5, 'S', 0.28f, 0.42f, 0.13f, 0.2f, name: "Hall Door Lock (잠김)");
-            c.LampOpen = Decor(c, T("lock_green"), 13, 5, 'S', 0.28f, 0.42f, 0.13f, 0.2f, name: "Hall Door Lock (해제)");
+            // 472번 문(동쪽 벽 16,9) 옆 전자 잠금 장치와 표시등, 문 번호판, 출입 통제 안내
+            c.LampLocked = Decor(c, T("lock_red"), 16, 10, 'W', -0.28f, 0.42f, 0.13f, 0.2f, name: "Hall Door Lock (잠김)");
+            c.LampOpen = Decor(c, T("lock_green"), 16, 10, 'W', -0.28f, 0.42f, 0.13f, 0.2f, name: "Hall Door Lock (해제)");
             c.LampOpen.SetActive(false);
-            Decor(c, T("sign_h1"), 15, 5, 'S', 0f, 0.8f, 0.5f, 0.12f, name: "Door Plate 472");
+            Decor(c, T("sign_h1"), 16, 8, 'W', 0f, 0.8f, 0.5f, 0.12f, name: "Door Plate 472");
             Decor(c, T("notice_h1"), 16, 7, 'W', 0f, 0.36f, 0.3f, 0.4f);
             Decor(c, T("sign_control"), 12, 11, 'N', 0f, 0.7f, 0.48f, 0.12f);
-            c.HallDoorPoint = Point(c.Points, "Hall Door 472", 14.5f, 5.5f);
-            c.HallBeyond = Point(c.Points, "Behind Hall Door", 14.5f, 2.6f);
+            c.HallDoorPoint = Point(c.Points, "Hall Door 472", 16.5f, 9.5f);
+            c.HallBeyond = Point(c.Points, "Behind Hall Door", 18.6f, 9.5f);
 
             // 벽 위쪽 환기구. 사건 뒤에는 덮개가 떨어져 있다.
             GameObject vent = Decor(c, TeamWall("13_vent"), 11, 5, 'S', 0f, 0.76f, 0.3f, 0.18f, name: "Vent (닫힘)");
@@ -185,14 +185,14 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             foreach (GameObject go in c.CameraBroken) go.SetActive(false);
 
             Plant(c, 15.6f, 6.4f);
-            Prop(c, RaycastPropKind.Bench, 15.88f, 9.3f, FaceW, "Entry Bench");
+            Prop(c, RaycastPropKind.Bench, 15.88f, 7.55f, FaceW, "Entry Bench");
             // 카메라 아래 비상등. 사건 뒤에도 켜져 있어 쓰러진 비품함이 보인다.
             Lamp(c.Lights, 11.9f, 9.3f, 0.4f, 1.7f, false, false, name: "Emergency Light (카메라 아래)");
 
             Lamp(c.Lights, 14.3f, 6.7f, 0.4f, 2.2f, false);
             Lamp(c.Lights, 11.5f, 14.0f, 0.38f, 2.2f, true, speed: 4f, name: "Corridor Lamp");
 
-            Cue(c, "Cue · 472번 문 앞", 14.5f, 6.45f, 2.2f, 0.8f, c.Director.OnHallDoorSeen);
+            Cue(c, "Cue · 472번 문 앞", 15.35f, 9.5f, 1.1f, 1.8f, c.Director.OnHallDoorSeen);
             Cue(c, "Cue · 관리실 기계음", 11.5f, 11.4f, 0.9f, 0.4f, c.Director.OnHearMachines);
         }
 
