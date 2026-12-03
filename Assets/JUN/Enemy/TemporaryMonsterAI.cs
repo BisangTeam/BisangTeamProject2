@@ -22,7 +22,7 @@ namespace Jun.Enemies
         private int chaseChance = 20;
         [SerializeField, Min(.25f)] private float chaseSeconds = 2f;
 
-        private const float RollInterval = 4f, ChaseCooldown = 6f;
+        private const float RollInterval = 4f, ChaseCooldown = 6f, NoticeSeconds = .35f;
         private static readonly Vector3Int[] Neighbors =
             { Vector3Int.right, Vector3Int.up, Vector3Int.left, Vector3Int.down };
         private readonly List<Vector3Int> reachable = new();
@@ -33,6 +33,7 @@ namespace Jun.Enemies
         private EnemyVisual visual;
         private Vector2 lastSeen;
         private float nextLook, nextRoll, chaseUntil, chaseAllowedAt;
+        private bool noticing;
 
         private void Start()
         {
@@ -47,6 +48,7 @@ namespace Jun.Enemies
         {
             if (!player || !floor || player.Locked || deltaTime <= 0f)
             {
+                if (noticing && (!player || !floor || player.Locked)) SetNoticing(false);
                 if (CurrentState == State.Chase) EndChase(now);
                 nextRoll = now + RollInterval;
                 if (visual) visual.SetWalking(false);
@@ -73,11 +75,23 @@ namespace Jun.Enemies
             bool roll = now >= nextRoll;
             if (roll) nextRoll = now + RollInterval;
 
-            if (CurrentState == State.Wander && visible && now >= chaseAllowedAt &&
-                (distanceSq <= closeRange * closeRange || (roll && Random.Range(0, 100) < chaseChance)))
+            if (noticing || (CurrentState == State.Wander && visible && now >= chaseAllowedAt &&
+                (distanceSq <= closeRange * closeRange || (roll && Random.Range(0, 100) < chaseChance))))
             {
-                CurrentState = State.Chase;
-                chaseUntil = now + chaseSeconds;
+                if (!noticing && visual && visual.isActiveAndEnabled)
+                {
+                    lastSeen = target;
+                    route.Clear();
+                    SetNoticing(true);
+                    nextLook = now + NoticeSeconds;
+                    return;
+                }
+                SetNoticing(false);
+                if (!hidden)
+                {
+                    CurrentState = State.Chase;
+                    chaseUntil = now + chaseSeconds;
+                }
             }
             if (CurrentState == State.Chase)
             {
@@ -87,6 +101,12 @@ namespace Jun.Enemies
                 EndChase(now);
             }
             if (route.Count == 0) FindRoute(position);
+        }
+
+        private void SetNoticing(bool active)
+        {
+            noticing = active;
+            if (visual) visual.SetNoticing(active);
         }
 
         private void EndChase(float now)
@@ -188,6 +208,7 @@ namespace Jun.Enemies
 
         private void OnDisable()
         {
+            if (noticing) SetNoticing(false);
             CurrentState = State.Wander;
             route.Clear();
             nextLook = chaseAllowedAt = 0f;

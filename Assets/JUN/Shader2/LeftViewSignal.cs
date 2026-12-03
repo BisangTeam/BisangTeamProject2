@@ -24,7 +24,11 @@ namespace Jun.Display
 
         private static readonly int Signal = Shader.PropertyToID("_Signal");
         private static readonly int Previous = Shader.PropertyToID("_PreviousField");
-        private RawImage overlay;
+        private static readonly int CaptureRect = Shader.PropertyToID("_CaptureRect");
+        private static readonly int CapturePhase = Shader.PropertyToID("_CapturePhase");
+        private static readonly int CaptureCopy = Shader.PropertyToID("_JunCaptureCopy");
+        private RawImage overlay, display;
+        private Animator face;
         private Material effect, original;
         private Texture2D history, source;
         private Camera sourceCamera;
@@ -37,10 +41,21 @@ namespace Jun.Display
         private void OnEnable()
         {
             overlay = GetComponent<RawImage>();
+            display = transform.parent ? transform.parent.GetComponentInParent<RawImage>() : null;
             lowVision = vision && vision.EyeVisibility < .46f;
             gripWasActive = captureHand && captureHand.activeInHierarchy;
             trackingUntil = wearUntil = float.NegativeInfinity;
+            RenderPipelineManager.beginCameraRendering += RenderCapture;
             RenderPipelineManager.endCameraRendering += RecordField;
+        }
+
+        public void TrackFace(Animator animation) => face = animation;
+
+        private void EnsureMaterial()
+        {
+            if (effect) return;
+            effect = new Material(signalShader) { name = "Left View Signal (Runtime)", hideFlags = HideFlags.HideAndDontSave };
+            effect.SetTexture("_TrackingRamp", trackingRamp);
         }
 
         private void LateUpdate()
@@ -72,11 +87,7 @@ namespace Jun.Display
                 RestoreView();
                 return;
             }
-            if (!effect)
-            {
-                effect = new Material(signalShader) { name = "Left View Signal (Runtime)", hideFlags = HideFlags.HideAndDontSave };
-                effect.SetTexture("_TrackingRamp", trackingRamp);
-            }
+            EnsureMaterial();
             if (worldView.material != effect)
             {
                 original = worldView.material;
@@ -109,6 +120,42 @@ namespace Jun.Display
             parity ^= 1;
         }
 
+        // The output camera dithers the finished UI. At this point the face and torso are in the same texture.
+        private void RenderCapture(ScriptableRenderContext context, Camera camera)
+        {
+            if (!face || !face.isActiveAndEnabled || !signalShader || !display || !display.canvas ||
+                camera != display.canvas.worldCamera || display.texture is not RenderTexture frame) return;
+            float phase = face.GetCurrentAnimatorStateInfo(0).normalizedTime;
+            if (phase >= 1f) return;
+
+            Vector2Int PixelAt(Vector2 corner)
+            {
+                var local = display.rectTransform.InverseTransformPoint(overlay.rectTransform.TransformPoint(corner));
+                var uv = Rect.PointToNormalized(display.rectTransform.rect, local);
+                uv = display.uvRect.position + Vector2.Scale(uv, display.uvRect.size);
+                return Vector2Int.RoundToInt(new Vector2(Mathf.Clamp01(uv.x) * frame.width, Mathf.Clamp01(uv.y) * frame.height));
+            }
+            var lo = PixelAt(overlay.rectTransform.rect.min);
+            var hi = PixelAt(overlay.rectTransform.rect.max);
+            if (hi.x <= lo.x || hi.y <= lo.y) return;
+            EnsureMaterial();
+            effect.SetVector(CaptureRect, new Vector4((float)lo.x/frame.width, (float)lo.y/frame.height,
+                                                      (float)hi.x/frame.width, (float)hi.y/frame.height));
+            effect.SetFloat(CapturePhase, Mathf.Clamp01(phase));
+            var descriptor = frame.descriptor;
+            descriptor.depthBufferBits = 0;
+            var cmd = CommandBufferPool.Get("Capture CRT tracking");
+            cmd.GetTemporaryRT(CaptureCopy, descriptor, FilterMode.Point);
+            cmd.Blit(frame, CaptureCopy, effect, 1);
+            if ((SystemInfo.copyTextureSupport & CopyTextureSupport.Basic) != 0)
+                cmd.CopyTexture(CaptureCopy, 0, 0, lo.x, lo.y, hi.x-lo.x, hi.y-lo.y, frame, 0, 0, lo.x, lo.y);
+            else
+                cmd.Blit(CaptureCopy, frame);
+            cmd.ReleaseTemporaryRT(CaptureCopy);
+            context.ExecuteCommandBuffer(cmd);
+            CommandBufferPool.Release(cmd);
+        }
+
         private void RestoreView()
         {
             if (effect && worldView && worldView.material == effect) worldView.material = original;
@@ -125,7 +172,9 @@ namespace Jun.Display
 
         private void OnDisable()
         {
+            RenderPipelineManager.beginCameraRendering -= RenderCapture;
             RenderPipelineManager.endCameraRendering -= RecordField;
+            face = null;
             RestoreView();
             ReleaseHistory();
             if (effect) Destroy(effect);
