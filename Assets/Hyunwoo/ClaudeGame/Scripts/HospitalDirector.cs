@@ -145,11 +145,6 @@ namespace Hyunwoo.ClaudeGame
             Connect<LegModule>();
             yield return new WaitForSeconds(0.5f);
             Connect<EyeModule>();
-            hud.Hint("W S 이동 · A D 회전 · Shift 달리기 · F 조사/문 · J 읽은 기록", 16f);
-            yield return new WaitForSeconds(18f);
-            hud.Hint("장기를 클릭해 혈관을 잇거나 끊는다", 12f);
-            yield return new WaitForSeconds(30f);
-            hud.Hint("손에 피가 돌면 M으로 벽에 손자국을 남긴다", 10f);
         }
 
         private void OnMissionChanged(MissionDataSO mission)

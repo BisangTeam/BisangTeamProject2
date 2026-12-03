@@ -2,12 +2,11 @@ using System.Collections;
 using System.Collections.Generic;
 using Hyunwoo.HumanBodySystem;
 using Hyunwoo.Raycasting2D.Scripts;
-using Hyunwoo.Save;
 using UnityEngine;
 
 namespace Hyunwoo.ClaudeGame
 {
-    // RealHyunzun_Main 도입부: 후문 물품 반입실에서 눈을 떠 중앙 홀에 들어서기까지.
+    // RealHyunzun_Main 도입부: 후문 물품 반입실에서 눈을 떠 메인 홀에 들어서기까지.
     // 괴물은 한 번도 화면에 나오지 않는다. 소리와 흔적, 그리고 관리실 CCTV가 끊기는 것으로만 있다는 걸 안다.
     // 맵과 오브젝트 배치는 Editor/Intro/IntroBuilder가 만든다 (메뉴 Tools/Claude Game/Rebuild Intro (Main)).
     public sealed class IntroDirector : StoryDirectorBase
@@ -26,6 +25,10 @@ namespace Hyunwoo.ClaudeGame
 
         public const string HallDoorSeenFlag = "hall_door_seen";
 
+        [Header("이벤트 조절")]
+        [Tooltip("큰 소리, 07이 나오는 때, 07의 추격 값을 모아 둔 에셋. HospitalFlow도 이것을 읽는다. 비어 있으면 코드 기본값으로 움직인다.\n메뉴 Tools/Claude Game/이벤트 조절 (Main)으로도 연다.")]
+        [SerializeField] private EventTuning tuning;
+
         [Header("플레이어")]
         [SerializeField] private Rigidbody2D playerBody;
         [SerializeField] private PlayerMove playerMove;
@@ -36,7 +39,6 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private RaycastDocumentReader reader;
         [SerializeField] private HudOverlay hud;
         [SerializeField] private RaycastRenderer2D view;
-        [SerializeField] private PlayerInventory inventory;
         [SerializeField] private Transform startPoint;
 
         [Header("처음 혈액 (눈은 0에서 시작한다)")]
@@ -46,10 +48,21 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private float startEar = 25f;
         [SerializeField] private float startBrain;
 
+        [Header("안내")]
+        [Tooltip("처음 눈을 떴을 때 한 번 띄우는 말")]
+        [SerializeField] private string startMessage = "기관을 눌러 혈액을 공급할 수 있다.";
+
+        [Header("귀")]
+        [Tooltip("귀에 피가 하나도 없을 때 전체 소리 크기 (아주 먹먹하게는 들린다)")]
+        [SerializeField, Range(0f, 1f)] private float deafVolume = 0.3f;
+        [Tooltip("귀 피가 이 비율까지 차면 완전히 또렷하다")]
+        [SerializeField, Range(0.1f, 1f)] private float clearAt = 0.7f;
+
         [Header("문")]
         [SerializeField] private HeavyDoor heavyDoor;
         [SerializeField] private StoryGate hallGate;
-        [SerializeField] private UseSpot accessPanel;
+        [Tooltip("관리실 출입 통제반 (메인 홀 출입문 번호를 넣는 숫자판)")]
+        [SerializeField] private NumberPadSpot accessPad;
 
         [Header("관리실 CCTV")]
         [Tooltip("CAM 04 모니터 화면 상자")]
@@ -57,13 +70,11 @@ namespace Hyunwoo.ClaudeGame
         [Tooltip("0 잠김, 1 해제, 2·3 충격, 4·5 지직, 6 신호 없음")]
         [SerializeField] private Texture2D[] hallFeed;
         [SerializeField] private GameObject monitorGlow;
-        [Tooltip("모니터를 들여다볼 때 서는 자리")]
-        [SerializeField] private Transform monitorStand;
-        [SerializeField] private Transform monitorFocus;
-        [SerializeField, Min(0.05f)] private float monitorWidth = 0.3f;
 
-        [Header("중앙홀 출입구")]
+        [Header("메인 홀 출입구")]
         [SerializeField] private Transform hallDoorPoint;
+        [Tooltip("472번 문 너머 메인 홀 안쪽. 문을 처음 봤을 때 여기서 발소리가 난다")]
+        [SerializeField] private Transform hallBeyond;
         [SerializeField] private GameObject lampLocked;
         [SerializeField] private GameObject lampOpen;
         [SerializeField] private Transform cameraPoint;
@@ -78,17 +89,15 @@ namespace Hyunwoo.ClaudeGame
 
         private readonly Dictionary<System.Type, institution> _socketByOrgan = new();
         private AbstractViscera _ear;
-        private float? _volumeBeforeEarMute;
+        private float? _baseVolume;
         private Transform _checkpoint;
         private bool _pausedForReading;
-        private bool _inEvent;
         private bool _ending;
-        private int _lastPacks;
-        private float _nextStatus;
-        private bool _heavyHintShown;
-        private bool _packHintShown;
 
         public Stage CurrentStage { get; private set; }
+        public EventTuning Tuning => tuning != null ? tuning : EventTuning.Fallback;
+        // 마지막 체크포인트. 메인 홀 이후 진행(HospitalFlow)이 잡혔을 때 여기로 되돌린다.
+        public Transform Checkpoint => _checkpoint;
 
         protected override void Awake()
         {
@@ -101,18 +110,7 @@ namespace Hyunwoo.ClaudeGame
             _ear = Organ<EarModule>();
         }
 
-        private void OnEnable()
-        {
-            if (_ear == null) return;
-            _ear.OnBloodGaugeChanged += UpdateEarMute;
-            UpdateEarMute();
-        }
-
-        private void OnDisable()
-        {
-            if (_ear != null) _ear.OnBloodGaugeChanged -= UpdateEarMute;
-            RestoreHearingVolume();
-        }
+        private void OnDisable() => RestoreHearingVolume();
 
         private void Start()
         {
@@ -126,10 +124,9 @@ namespace Hyunwoo.ClaudeGame
             ShowFeed(0);
             if (heavyDoor != null)
             {
-                heavyDoor.Failed += OnHeavyDoorFailed;
+                heavyDoor.Failed += OnNearHeavyDoor;
                 heavyDoor.Opening += OnHeavyDoorOpening;
             }
-            _lastPacks = inventory != null ? inventory.Count("blood-pack") : 0;
             StartCoroutine(Prologue());
         }
 
@@ -138,7 +135,7 @@ namespace Hyunwoo.ClaudeGame
             base.OnDestroy();
             if (heavyDoor != null)
             {
-                heavyDoor.Failed -= OnHeavyDoorFailed;
+                heavyDoor.Failed -= OnNearHeavyDoor;
                 heavyDoor.Opening -= OnHeavyDoorOpening;
             }
             if (_pausedForReading) Time.timeScale = 1f;
@@ -162,66 +159,23 @@ namespace Hyunwoo.ClaudeGame
             }
 
             UpdateHearing();
-            UpdatePacks();
-            if (Time.unscaledTime >= _nextStatus)
-            {
-                _nextStatus = Time.unscaledTime + 0.2f;
-                UpdateStatus();
-            }
         }
 
-        private void UpdateEarMute()
+        // 귀에 피가 없으면 아주 작고 먹먹하게만 들리고, 피가 찰수록 크고 또렷해진다. 끊기지 않고 이어서 바뀐다.
+        private void UpdateHearing()
         {
-            if (_ear.BloodGauge > 0f)
-            {
-                RestoreHearingVolume();
-                return;
-            }
-
-            _volumeBeforeEarMute ??= AudioListener.volume;
-            AudioListener.volume = 0f;
+            if (_ear == null) return;
+            float clarity = Mathf.Sqrt(Mathf.Clamp01(_ear.BloodGaugeRatio / clearAt));
+            _baseVolume ??= AudioListener.volume;
+            AudioListener.volume = _baseVolume.Value * Mathf.Lerp(deafVolume, 1f, clarity);
+            if (AudioHub.Instance != null) AudioHub.Instance.Muffle = 1f - clarity;
         }
 
         private void RestoreHearingVolume()
         {
-            if (!_volumeBeforeEarMute.HasValue) return;
-            AudioListener.volume = _volumeBeforeEarMute.Value;
-            _volumeBeforeEarMute = null;
-        }
-
-        // 귀에 피가 모자라면 세상 소리가 먹먹하다. 관리실 기계음 같은 작은 소리는 귀가 있어야 또렷하다.
-        private void UpdateHearing()
-        {
-            if (AudioHub.Instance == null || _inEvent) return;
-            float ratio = _ear != null ? _ear.BloodGaugeRatio : 1f;
-            AudioHub.Instance.Muffle = (1f - Mathf.SmoothStep(0f, 1f, ratio / 0.35f)) * 0.6f;
-        }
-
-        private void UpdatePacks()
-        {
-            if (inventory == null) return;
-            int packs = inventory.Count("blood-pack");
-            if (packs > _lastPacks && !_packHintShown)
-            {
-                _packHintShown = true;
-                hud.Hint("혈액팩: 오른쪽 아래 팩을 마우스로 끌어 장기 위에 놓으면 그 장기에 피가 찬다", 12f);
-            }
-            _lastPacks = packs;
-        }
-
-        // 방화문 앞에서는 손에 모인 피를 오른쪽 위에 보여 준다.
-        private void UpdateStatus()
-        {
-            if (hud == null) return;
-            if (CurrentStage != Stage.HeavyDoor || heavyDoor == null || heavyDoor.Opened || heavyDoor.Hand == null)
-            {
-                hud.SetStatus(string.Empty);
-                return;
-            }
-            float blood = heavyDoor.Hand.BloodGauge;
-            bool enough = blood >= heavyDoor.RequiredBlood;
-            string color = enough ? "#9FD08A" : "#C0473C";
-            hud.SetStatus($"손 혈액 <color={color}>{blood:0}</color> / {heavyDoor.RequiredBlood:0}");
+            if (!_baseVolume.HasValue) return;
+            AudioListener.volume = _baseVolume.Value;
+            _baseVolume = null;
         }
 
         #endregion
@@ -242,14 +196,16 @@ namespace Hyunwoo.ClaudeGame
             SetBlood<EarModule>(startEar);
             SetBlood<BrainModule>(startBrain);
 
-            // 글자 없이 검은 화면에서 서서히 밝아지며 시작한다. 바깥에서 셔터 빗장이 걸리는 소리만 난다.
-            if (AudioHub.Instance != null) AudioHub.Instance.Play2D(ProcAudio.ShutterSlam, 0.55f, 0.9f);
+            // 셔터가 잠기는 소리 뒤에 검은 화면이 서서히 밝아진다.
+            Tuning.wakeShutter.Play(ProcAudio.ShutterSlam);
             yield return new WaitForSeconds(1.2f);
             yield return hud.FadeTo(0f, 3f);
             hud.Suppressed = false;
             LockPlayer(false);
 
             CurrentStage = Stage.Waking;
+            // 이 씬에서 띄우는 안내는 이것과 무거운 문 실패, 후문, 구역 이름뿐이다.
+            hud.Toast(startMessage, 6f);
 
             AbstractViscera eye = Organ<EyeModule>();
             yield return new WaitUntil(() => eye == null || eye.BloodGauge >= 30f || Connected<EyeModule>() && eye.BloodGauge >= 12f);
@@ -263,51 +219,32 @@ namespace Hyunwoo.ClaudeGame
             CurrentStage = Stage.Storage;
         }
 
-        // 창고 끝 방화문 앞. 오른쪽 위에 손 혈액이 뜨기 시작한다.
         public void OnNearHeavyDoor()
         {
             if (heavyDoor == null || heavyDoor.Opened || CurrentStage >= Stage.HeavyDoor) return;
             CurrentStage = Stage.HeavyDoor;
         }
 
-        private void OnHeavyDoorFailed()
-        {
-            OnNearHeavyDoor();
-            if (_heavyHintShown) return;
-            _heavyHintShown = true;
-            StartCoroutine(HeavyDoorHint());
-        }
-
-        private IEnumerator HeavyDoorHint()
-        {
-            yield return new WaitForSeconds(1.2f);
-            hud.Hint("손을 클릭해 혈관을 잇고, 다른 장기의 혈관은 잠시 끊어라. 심장이 보내는 피가 손으로만 간다", 14f);
-        }
-
         private void OnHeavyDoorOpening()
         {
             CurrentStage = Stage.StaffZone;
-            hud.Hint("일반 문은 그냥 열린다. 이 문만 손의 힘이 필요했다", 6f);
             StartCoroutine(AfterHeavyDoor());
         }
 
         private IEnumerator AfterHeavyDoor()
         {
-            yield return new WaitForSeconds(2.6f);
+            HeavyDoorAnswer answer = Tuning.heavyDoorAnswer;
+            yield return new WaitForSeconds(answer.delay);
             // 철문 소리에 안쪽 어딘가에서 무언가 대답한다.
-            if (AudioHub.Instance != null && ventPoint != null)
-                AudioHub.Instance.PlayAt(ProcAudio.Knock, ventPoint.position, 0.55f, 0.8f, 26f);
-            yield return new WaitForSeconds(5f);
-            hud.Hint("뇌에 피가 돌면 왼쪽 위 미니맵이 켜지고, 기록물의 파란 밑줄 풀이가 보인다", 12f);
+            if (ventPoint != null) answer.knock.PlayAt(ProcAudio.Knock, ventPoint.position);
         }
 
-        // 관리실 앞 복도: 기계음
+        // 관리실로 내려가는 통로 입구. 기계음은 관리실 장비에서 나고, 따로 글로 알려 주지 않는다.
         public void OnHearMachines()
         {
-            hud.Hint("어디선가 기계가 웅웅거린다. 귀에 피가 돌면 작은 소리도 또렷해진다", 10f);
         }
 
-        // 연결 통로 C 끝, 잠긴 H-1 앞
+        // 출입 전실, 잠긴 472번 문 앞
         public void OnHallDoorSeen()
         {
             if (CurrentStage >= Stage.HallDoorFound) return;
@@ -318,98 +255,73 @@ namespace Hyunwoo.ClaudeGame
 
         private IEnumerator BehindTheDoor()
         {
-            yield return new WaitForSeconds(3.5f);
-            if (AudioHub.Instance != null && hallDoorPoint != null)
-                AudioHub.Instance.PlayAt(ProcAudio.MonsterStep, (Vector2)hallDoorPoint.position + Vector2.down * 3f, 0.35f, 0.9f, 14f);
+            HallDoorStep step = Tuning.hallDoorStep;
+            yield return new WaitForSeconds(step.delay);
+            if (hallBeyond != null) step.step.PlayAt(ProcAudio.MonsterStep, hallBeyond.position);
         }
 
-        // 관리실 출입 통제반 (UseSpot.onUsed)
+        // 관리실 출입 통제반에 메인 홀 출입문 번호를 넣었을 때 (NumberPadSpot.onSolved)
         public void OnRemoteUnlock()
         {
             if (CurrentStage >= Stage.Unlocked) return;
             StartCoroutine(UnlockEvent());
         }
 
+        // 숫자판 바로 옆이 CAM 04 모니터다. 고개만 조금 돌리면 화면이 보인다. 시점은 붙잡지 않는다.
         private IEnumerator UnlockEvent()
         {
-            _inEvent = true;
             CurrentStage = Stage.Unlocked;
-            LockPlayer(true);
-            hud.Suppressed = true;
-            AudioHub audio = AudioHub.Instance;
-            Vector2 panel = accessPanel != null ? (Vector2)accessPanel.transform.position : playerBody.position;
+            CameraRip rip = Tuning.cameraRip;
+            Vector2 panel = accessPad != null ? (Vector2)accessPad.transform.position : playerBody.position;
 
             // 1. 장치가 짧게 돈다.
-            if (audio != null)
-            {
-                audio.PlayAt(ProcAudio.KeyPress, panel, 0.6f, 0.9f);
-                audio.PlayAt(ProcAudio.Pump, panel, 0.45f, 1.5f, 8f);
-            }
-            yield return new WaitForSeconds(0.5f);
-
-            // 2. CAM 04 화면을 들여다본다.
-            yield return LookAtMonitor(0.9f);
+            rip.pump.PlayAt(ProcAudio.Pump, panel);
             if (monitorGlow != null) monitorGlow.SetActive(true);
-            yield return new WaitForSeconds(1.2f);
+            yield return new WaitForSeconds(rip.unlockAfter);
 
             // 3. 문 쪽에서 잠금이 풀린다. 표시등이 바뀐다.
             if (hallGate != null) hallGate.Unlock(false);
             if (lampLocked != null) lampLocked.SetActive(false);
             if (lampOpen != null) lampOpen.SetActive(true);
             ShowFeed(1);
-            if (audio != null && hallDoorPoint != null)
+            if (hallDoorPoint != null)
             {
-                audio.PlayAt(ProcAudio.Clunk, hallDoorPoint.position, 1f, 0.8f, 24f);
-                audio.PlayAt(ProcAudio.Accept, hallDoorPoint.position, 1f, 1f, 24f);
+                rip.doorClunk.PlayAt(ProcAudio.Clunk, hallDoorPoint.position);
+                rip.doorAccept.PlayAt(ProcAudio.Accept, hallDoorPoint.position);
             }
-            if (audio != null) audio.PlayAt(ProcAudio.MonitorBeep, panel, 0.35f, 1.3f, 6f);
-            yield return new WaitForSeconds(2.4f);
+            rip.monitorBeep.PlayAt(ProcAudio.MonitorBeep, panel);
+            yield return new WaitForSeconds(rip.crawlAfter);
 
             // 4. 해제음과 불빛에 무언가 반응한다. 환기구 속을 기어 오는 소리, 그리고 카메라가 뜯겨 나간다.
-            if (audio != null && ventPoint != null) audio.PlayAt(ProcAudio.VentCrawl, ventPoint.position, 0.9f, 1f, 24f);
-            yield return new WaitForSeconds(1.1f);
+            if (ventPoint != null) rip.ventCrawl.PlayAt(ProcAudio.VentCrawl, ventPoint.position);
+            yield return new WaitForSeconds(rip.ripAfter);
             Vector2 cam = cameraPoint != null ? (Vector2)cameraPoint.position : panel;
-            if (audio != null)
-            {
-                audio.PlayAt(ProcAudio.Slam, cam, 1f, 0.8f, 26f);
-                audio.PlayAt(ProcAudio.Roar, cam, 0.85f, 1.05f, 26f);
-            }
-            for (int i = 0; i < 5; i++)
+            rip.slam.PlayAt(ProcAudio.Slam, cam);
+            rip.roar.PlayAt(ProcAudio.Roar, cam);
+            for (int i = 0; i < 4; i++)
             {
                 ShowFeed(2 + i % 2);
-                yield return new WaitForSeconds(Random.Range(0.06f, 0.12f));
+                yield return new WaitForSeconds(Random.Range(0.05f, 0.09f));
             }
-            if (audio != null)
-            {
-                audio.PlayAt(ProcAudio.LightPop, cam, 0.9f, 0.9f, 22f);
-                audio.PlayAt(ProcAudio.Buzz, panel, 0.45f, 0.7f, 6f);
-            }
+            rip.lightPop.PlayAt(ProcAudio.LightPop, cam);
+            rip.monitorBuzz.PlayAt(ProcAudio.Buzz, panel);
             SetActive(cameraIntact, false);
             SetActive(cameraBroken, true);
-            for (float t = 0f; t < 1.1f; t += 0.07f)
+            for (float t = 0f; t < 0.6f; t += 0.06f)
             {
                 ShowFeed(Random.value < 0.5f ? 4 : 5);
-                yield return new WaitForSeconds(0.07f);
+                yield return new WaitForSeconds(0.06f);
             }
             ShowFeed(6);
-            yield return new WaitForSeconds(1.6f);
-
-            // 5. 고개를 든다. 잠금은 풀린 채다.
-            yield return ZoomTo(80f, 0.6f, true);
-            hud.Suppressed = false;
-            LockPlayer(false);
-            _inEvent = false;
-            hud.Hint("CAM 04가 끊겼다. 잠금은 풀린 채다", 7f);
+            // 5. 잠금은 풀린 채다. 화면이 끊긴 것만으로 알게 한다.
         }
 
-        // 연결 통로 B, 뜯긴 카메라 아래
+        // 출입 전실, 뜯긴 카메라 아래. 쓰러진 비품함과 깨진 등으로 보여 주고 글은 띄우지 않는다.
         public void OnBrokenCamera()
         {
-            if (CurrentStage != Stage.Unlocked) return;
-            hud.Toast("천장 카메라가 받침째 뜯겨 나갔다. 환기구 덮개가 바닥에 떨어져 있다.", 4.5f);
         }
 
-        // H-1을 지나 중앙 홀로
+        // 472번 문을 지나 메인 홀로
         public void OnEnterHall()
         {
             if (_ending || CurrentStage < Stage.Unlocked) return;
@@ -420,15 +332,16 @@ namespace Hyunwoo.ClaudeGame
         private IEnumerator EnterHall()
         {
             CurrentStage = Stage.Hall;
+            EnterHall enter = Tuning.enterHall;
             SetActive(hallLights, true);
             StartCoroutine(AmbientTo(hallAmbient, 2.5f));
-            if (AudioHub.Instance != null) AudioHub.Instance.Play2D(ProcAudio.Swell, 0.45f);
+            enter.swell.Play(ProcAudio.Swell);
             // 도입부는 여기서 끝난다. 제목 화면 없이 그대로 이어서 논다.
-            yield return new WaitForSeconds(2.8f);
+            yield return new WaitForSeconds(enter.doorCloseAfter);
             if (hallGate != null && hallGate.Door != null)
             {
                 hallGate.Door.SetOpen(false);
-                if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Slam, hallGate.transform.position, 0.6f, 1.1f);
+                enter.doorSlam.PlayAt(ProcAudio.Slam, hallGate.transform.position);
             }
         }
 
@@ -441,45 +354,6 @@ namespace Hyunwoo.ClaudeGame
             if (hallMonitor == null || hallFeed == null || index < 0 || index >= hallFeed.Length || hallFeed[index] == null) return;
             BoxSkin.SetFront(hallMonitor, hallFeed[index]);
         }
-
-        private IEnumerator LookAtMonitor(float seconds)
-        {
-            if (monitorFocus == null) yield break;
-            Vector2 from = playerBody.position;
-            Vector2 to = monitorStand != null ? (Vector2)monitorStand.position : from;
-            float startAngle = playerBody.rotation;
-            for (float t = 0f; t < 1f; t += Time.fixedDeltaTime / seconds)
-            {
-                float k = Mathf.SmoothStep(0f, 1f, t);
-                Vector2 position = Vector2.Lerp(from, to, k);
-                playerBody.MovePosition(position);
-                Vector2 look = (Vector2)monitorFocus.position - position;
-                float target = Mathf.Atan2(look.y, look.x) * Mathf.Rad2Deg - 90f;
-                playerBody.rotation = Mathf.LerpAngle(startAngle, target, k);
-                yield return new WaitForFixedUpdate();
-            }
-            float distance = Vector2.Distance(to, monitorFocus.position);
-            // 화면이 시야의 80%쯤 차게 시야각을 좁힌다.
-            float fov = 2f * Mathf.Atan(monitorWidth / 0.8f * 0.5f / Mathf.Max(0.1f, distance)) * Mathf.Rad2Deg;
-            yield return ZoomTo(Mathf.Clamp(fov, 12f, 60f), 0.8f, false);
-        }
-
-        private IEnumerator ZoomTo(float fov, float seconds, bool reset)
-        {
-            if (view == null) yield break;
-            float from = _zoom;
-            for (float t = 0f; t < 1f; t += Time.deltaTime / seconds)
-            {
-                _zoom = Mathf.Lerp(from, fov, Mathf.SmoothStep(0f, 1f, t));
-                view.SetHideView(_zoom, 0f);
-                yield return null;
-            }
-            _zoom = fov;
-            if (reset) view.ResetHideView();
-            else view.SetHideView(fov, 0f);
-        }
-
-        private float _zoom = 80f;
 
         #endregion
 

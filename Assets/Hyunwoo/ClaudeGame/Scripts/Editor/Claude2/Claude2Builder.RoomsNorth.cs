@@ -145,6 +145,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             // 서관 뒷문: 북쪽에서만 빗장을 뽑을 수 있다.
             UseSpot bar = Use(c, "Ward Back Door Bar (빗장)", 12.5f, 35.25f, "빗장 뽑기", 1.0f);
+            S(bar, "opensDoor", true);
             S(bar, "noise", 4f);
             OnUse(bar, "onUsed", c.Director.OnWardBackDoor);
 
@@ -152,6 +153,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Sign(c, "sign_control", 19, 36, Down, 0f, 0.75f, 0.5f, 0.12f);
             Sign(c, "card_reader", 21, 36, Down, -0.2f, 0.4f, 0.09f, 0.13f);
             UseSpot reader = Use(c, "Card Reader (관제동)", 20.6f, 35.45f, "출입 카드 대기", 1.0f);
+            S(reader, "opensDoor", true);
             S(reader, "needsPower", true);
             S(reader, "noPowerMessage", "카드 리더가 꺼져 있다.");
             S(reader, "requiredItem", "pi_card");

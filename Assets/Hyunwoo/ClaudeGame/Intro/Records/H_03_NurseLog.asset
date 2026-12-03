@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: H_03_NurseLog
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "\uAC04\uD638 \uAE30\uB85D\uC9C0"
+  <Writing>k__BackingField: "106\uD638. \uBC24\uC0C8 \uC7A0\uB4E4\uC9C0 \uBABB\uD588\uB2E4.
+    \uBCF5\uB3C4 \uB05D\uC5D0\uC11C \uBC14\uD034 \uAD6C\uB974\uB294 \uC18C\uB9AC\uAC00
+    \uB09C\uB2E4\uACE0 \uD588\uB2E4. \uC774\uC1A1 \uCE74\uD2B8\uB294 \uC624\uB298
+    \uD55C \uB300\uB3C4 \uB098\uAC00\uC9C0 \uC54A\uC558\uB2E4.\n\n104\uD638. \uD608\uC561
+    \uC218\uCE58\uAC00 \uB610 \uB9DE\uC9C0 \uC54A\uB294\uB2E4. \uC624\uC804\uC5D0
+    \uBF51\uC740 \uAC83\uACFC \uC624\uD6C4\uC5D0 \uBF51\uC740 \uAC83\uC774 \uAC19\uC740
+    \uC0AC\uB78C \uD53C \uAC19\uC9C0\uAC00 \uC54A\uB2E4. \uAC80\uC0AC\uC2E4\uC5D0
+    \uB2E4\uC2DC \uBCF4\uB0C8\uB2E4.\n\n\uBCF5\uB3C4\uB97C \uD55C \uBC14\uD034 \uB3C4\uB294
+    \uC18C\uB9AC\uAC00 \uB4E4\uB9AC\uBA74 \uAC04\uD638\uC0AC\uC2E4 \uBD88\uC744 \uB044\uACE0
+    \uAE30\uB2E4\uB9AC\uB77C\uB294 \uC9C0\uC2DC\uAC00 \uB0B4\uB824\uC654\uB2E4. \uC774\uC720\uB294
+    \uC801\uD600 \uC788\uC9C0 \uC54A\uB2E4."
+  <Paper>k__BackingField: {fileID: 21300000, guid: 87c9357b855eac0479e6c3d71ec18166, type: 3}
+  <Image>k__BackingField: []
+  links: []

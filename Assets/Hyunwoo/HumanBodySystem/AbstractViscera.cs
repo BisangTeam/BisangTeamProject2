@@ -39,6 +39,7 @@ namespace Hyunwoo.HumanBodySystem
         public bool ConnectedToHeart => _heartModule != null && _heartModule.IsConnected(this);
         public event Action BloodSupplied;
         protected virtual float DrainRateMultiplier => 1f;
+        protected virtual float GetAbilityGauge() => BloodGauge;
 
         public void InsertBlood(float value)
         {
@@ -89,9 +90,10 @@ namespace Hyunwoo.HumanBodySystem
         public void Work()
         {
             if (wantGaugeList == null || wantGaugeList.Count == 0) return;
+            float gauge = GetAbilityGauge();
             for (int i = 0; i < wantGaugeList.Count; i++)
             {
-                if (BloodGauge <= wantGaugeList[i].needBloodGauge)
+                if (gauge <= wantGaugeList[i].needBloodGauge)
                 {
                     WorkFunction(i, wantGaugeList[i].abillityValue);
                     return;

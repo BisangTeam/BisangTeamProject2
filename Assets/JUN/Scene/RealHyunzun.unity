@@ -6154,6 +6154,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   interactionDistance: 1.6
+  doorPromptLabel: {fileID: 4000000033}
 --- !u!1 &1287336103
 GameObject:
   m_ObjectHideFlags: 0
@@ -9719,7 +9720,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'WASD: Move     Q / E or Left / Right: Turn     F: Door'
+  m_Text: ''
 --- !u!222 &4000000034
 CanvasRenderer:
   m_ObjectHideFlags: 0

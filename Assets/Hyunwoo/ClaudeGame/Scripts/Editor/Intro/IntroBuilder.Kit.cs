@@ -77,10 +77,66 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 Box(g, "Box_Wheel" + i, i % 2 == 0 ? -0.24f : 0.24f, i < 2 ? -0.38f : 0.38f, 0.05f, 0.11f, 0f, 0.14f, DarkC, dark, dark, dark, null);
             if (load)
             {
-                Box(g, "Box_Load", 0.02f, 0.1f, 0.5f, 0.56f, 0.25f, 0.42f, TileC, PropTex("crate_transport"), PropTex("crate"), PropTex("crate_side"), PropTex("crate_top"));
-                Box(g, "Box_Load2", -0.04f, 0.12f, 0.38f, 0.4f, 0.67f, 0.26f, TileC, PropTex("crate"), PropTex("crate"), PropTex("crate_side"), PropTex("crate_top"));
+                Box(g, "Box_Load", 0.02f, 0.1f, 0.5f, 0.56f, 0.25f, 0.42f, TileC, T("crate_wood"), T("crate_wood"), T("crate_wood"), T("carton_top"));
+                Box(g, "Box_Load2", -0.04f, 0.12f, 0.38f, 0.4f, 0.67f, 0.26f, TileC, T("carton"), T("carton"), T("carton"), T("carton_top"));
             }
             Solid(g, 0.62f, 1.04f);
+            return g;
+        }
+
+        // 글자 없는 상자. big이면 나무 운반 상자(팔레트 짐), 아니면 종이상자 두 개를 쌓는다.
+        private static Transform CrateBox(Ctx c, float x, float y, float face, string name, bool big)
+        {
+            Transform g = Group(c, name, x, y, face);
+            if (big)
+            {
+                Texture2D wood = T("crate_wood");
+                Box(g, "Box_Crate", 0f, 0f, 1.2f, 0.9f, 0f, 0.92f, TileC, wood, wood, wood, T("carton_top"));
+                Solid(g, 1.22f, 0.92f);
+                return g;
+            }
+            Box(g, "Box_Carton", 0f, 0f, 0.52f, 0.46f, 0f, 0.42f, TileC, T("carton"), T("carton"), T("carton"), T("carton_top"));
+            var top = Box(g, "Box_Carton2", 0.06f, -0.02f, 0.4f, 0.36f, 0.42f, 0.32f, TileC, T("carton"), T("carton"), T("carton"), T("carton_top"));
+            top.transform.localRotation = Quaternion.Euler(0f, 0f, 11f);
+            Solid(g, 0.54f, 0.5f);
+            return g;
+        }
+
+        // 테라코타 화분과 잎 (잎은 늘 플레이어를 보는 그림)
+        private static Transform Plant(Ctx c, float x, float y)
+        {
+            Transform g = Group(c, "Potted Plant (화분)", x, y, 0f);
+            Box(g, "Box_Pot", 0f, 0f, 0.34f, 0.34f, 0f, 0.36f, new Color32(160, 86, 56, 255), T("pot"), T("pot"), T("pot"), T("soil"));
+            var leaves = Go("Leaves", g, P(x, y));
+            var sprite = leaves.AddComponent<RaycastSprite2D>();
+            S(sprite, "image", T("plant"));
+            S(sprite, "height", 0.95f / Mpu);
+            S(sprite, "elevation", 0.3f / Mpu);
+            Solid(g, 0.36f, 0.36f);
+            return g;
+        }
+
+        // 상표 없는 자판기
+        private static Transform Vending(Ctx c, float x, float y, float face)
+        {
+            Transform g = Group(c, "Vending Machine", x, y, face);
+            Texture2D side = PropTex("vending_side");
+            Box(g, "Box_Body", 0f, 0f, 0.92f, 0.8f, 0f, 1.85f, new Color32(150, 40, 34, 255), T("vending_plain"), side, side, PropTex("metal_dark"));
+            Solid(g, 0.92f, 0.8f);
+            return g;
+        }
+
+        // 세워 둔 철제 비품함. 쓰러진 모양은 standing=false
+        private static Transform SupplyCabinet(Ctx c, float x, float y, float face, bool standing, string name)
+        {
+            Transform g = Group(c, name, x, y, face);
+            Texture2D side = T("cabinet_supply_side");
+            if (standing)
+                Box(g, "Box_Cabinet", 0f, 0f, 0.5f, 0.4f, 0f, 1.25f, MetalC, T("cabinet_supply"), side, side, PropTex("metal_top"));
+            else
+                Box(g, "Box_Cabinet", 0f, 0f, 0.5f, 1.25f, 0f, 0.4f, MetalC, side, side, side, T("cabinet_supply_dented"));
+            if (standing) Solid(g, 0.5f, 0.4f);
+            else Solid(g, 0.5f, 1.25f);
             return g;
         }
 
@@ -146,14 +202,14 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         }
 
         // 평평하게 놓인 혈액팩. 집으면 사라지고 오른쪽 패널의 혈액팩이 하나 는다.
-        private static void BloodPack(Ctx c, float x, float y, float elevation, float angle, string message)
+        private static void BloodPack(Ctx c, float x, float y, float elevation, float angle)
         {
             GameObject look = Prop(c, RaycastPropKind.Paper, x, y, angle, "Blood Pack (혈액팩)", new Vector2(0.24f, 0.34f), elevation,
                 T("item_bloodpack"), false, c.Items);
             var supply = look.AddComponent<SupplyPickup>();
             S(supply, "inventory", c.Inventory);
             S(supply, "prompt", "혈액팩 챙기기");
-            S(supply, "takenMessage", message);
+            S(supply, "takenMessage", "");
             S(supply, "reach", 1.3f);
             SArray(supply, "hideWhenTaken", new List<Object> { look });
         }
@@ -189,6 +245,14 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(decor, "elevation", elevation);
             S(decor, "twoSided", false);
             return go;
+        }
+
+        // 그림 비율대로 붙인다. 높이만 정하면 너비는 텍스처 비율을 따른다 (글자가 눌리거나 늘어나지 않게).
+        private static GameObject DecorFit(Ctx c, Texture2D tex, int wx, int wy, char face, float along, float elevation,
+            float height, string name = null)
+        {
+            float width = tex != null && tex.height > 0 ? height * tex.width / tex.height : height;
+            return Decor(c, tex, wx, wy, face, along, elevation, width, height, null, name);
         }
 
         #endregion
@@ -245,6 +309,14 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             FieldInfo field = target.GetType().GetField(eventField, BindingFlags.NonPublic | BindingFlags.Instance);
             var unityEvent = (UnityEvent)field!.GetValue(target);
             UnityEventTools.AddIntPersistentListener(unityEvent, action, argument);
+            EditorUtility.SetDirty(target);
+        }
+
+        private static void OnUseBool(Object target, string eventField, UnityAction<bool> action, bool argument)
+        {
+            FieldInfo field = target.GetType().GetField(eventField, BindingFlags.NonPublic | BindingFlags.Instance);
+            var unityEvent = (UnityEvent)field!.GetValue(target);
+            UnityEventTools.AddBoolPersistentListener(unityEvent, action, argument);
             EditorUtility.SetDirty(target);
         }
 

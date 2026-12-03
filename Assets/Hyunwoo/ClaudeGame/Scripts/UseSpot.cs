@@ -19,6 +19,8 @@ namespace Hyunwoo.ClaudeGame
         [Tooltip("쓰고 나면 올릴 진행 표시")]
         [SerializeField] private string doneFlag;
         [SerializeField] private bool oneShot = true;
+        [Tooltip("빗장이나 출입 리더처럼 직접 문을 여는 장치")]
+        [SerializeField] private bool opensDoor;
         [SerializeField] private string doneMessage;
         [SerializeField, Min(0f)] private float noise = 2f;
         [SerializeField] private UnityEvent onUsed = new();
@@ -27,6 +29,7 @@ namespace Hyunwoo.ClaudeGame
         private float _nextRefusal;
 
         public bool Used => _used;
+        public override bool OpensDoor => opensDoor;
         public override bool CanInteract => base.CanInteract && !(oneShot && _used);
 
         public override void Interact(PlayerInteractor interactor)
@@ -37,7 +40,7 @@ namespace Hyunwoo.ClaudeGame
             {
                 if (Time.time < _nextRefusal) return;
                 _nextRefusal = Time.time + 0.6f;
-                if (HudOverlay.Instance != null) HudOverlay.Instance.Toast(refusal, 3.2f);
+                if (refusal.Length > 0 && HudOverlay.Instance != null) HudOverlay.Instance.Toast(refusal, 3.2f);
                 if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Buzz, transform.position, 0.5f);
                 return;
             }

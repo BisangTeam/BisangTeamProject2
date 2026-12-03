@@ -32,8 +32,6 @@ namespace Hyunwoo.ClaudeGame
         private TextMeshProUGUI _objectiveTitle;
         private TextMeshProUGUI _objectiveBody;
         private CanvasGroup _objectiveGroup;
-        private TextMeshProUGUI _hint;
-        private CanvasGroup _hintGroup;
         private TextMeshProUGUI _status;
         private CanvasGroup _statusGroup;
         private TextMeshProUGUI _panelTitle;
@@ -51,7 +49,6 @@ namespace Hyunwoo.ClaudeGame
         private string _offered;
         private float _toastUntil;
         private float _objectiveShownAt = -100f;
-        private float _hintUntil;
         private MissionManager _missions;
         private GameObject _screenLayer;
         private GameObject _textLayer;
@@ -60,6 +57,7 @@ namespace Hyunwoo.ClaudeGame
 
         public static HudOverlay Instance { get; private set; }
         public bool FadeBusy { get; private set; }
+        public float FadeOpacity => _fade != null ? _fade.color.a : 0f;
         // 엔딩처럼 조작이 끝난 장면에서는 안내와 명령을 숨긴다.
         public bool Suppressed { get; set; }
 
@@ -96,12 +94,6 @@ namespace Hyunwoo.ClaudeGame
         {
             _toast.text = text;
             _toastUntil = Time.unscaledTime + seconds;
-        }
-
-        public void Hint(string text, float seconds)
-        {
-            _hint.text = text;
-            _hintUntil = Time.unscaledTime + seconds;
         }
 
         public void ShowObjective(string title, string body)
@@ -248,6 +240,14 @@ namespace Hyunwoo.ClaudeGame
             ShowObjective(mission.missionTitle, body.ToString());
         }
 
+        // 상호작용 안내의 어두운 띠를 글자 길이에 맞춘다. 양옆에 글자 하나 남짓 여유를 둔다.
+        private void FitPromptBox()
+        {
+            Vector2 size = _prompt.GetPreferredValues(_prompt.text);
+            var box = (RectTransform)_promptGroup.transform;
+            box.sizeDelta = new Vector2(size.x + PixelText * 1.4f, Mathf.Max(64f, size.y + 18f));
+        }
+
         private void LateUpdate()
         {
             SyncMapText();
@@ -255,17 +255,20 @@ namespace Hyunwoo.ClaudeGame
             if (Suppressed)
             {
                 _offered = null;
-                _promptGroup.alpha = _toastGroup.alpha = _hintGroup.alpha = _statusGroup.alpha = _areaGroup.alpha = 0f;
+                _promptGroup.alpha = _toastGroup.alpha = _statusGroup.alpha = _areaGroup.alpha = 0f;
                 _objectiveGroup.alpha = Mathf.MoveTowards(_objectiveGroup.alpha, 0f, dt / 0.5f);
                 return;
             }
             bool hasPrompt = !string.IsNullOrEmpty(_offered);
-            if (hasPrompt) _prompt.text = _offered;
+            if (hasPrompt && _prompt.text != _offered)
+            {
+                _prompt.text = _offered;
+                FitPromptBox();
+            }
             _promptGroup.alpha = Mathf.MoveTowards(_promptGroup.alpha, hasPrompt ? 1f : 0f, dt / 0.12f);
             _offered = null;
 
             _toastGroup.alpha = Mathf.MoveTowards(_toastGroup.alpha, Time.unscaledTime < _toastUntil ? 1f : 0f, dt / 0.25f);
-            _hintGroup.alpha = Mathf.MoveTowards(_hintGroup.alpha, Time.unscaledTime < _hintUntil ? 0.85f : 0f, dt / 0.6f);
             _statusGroup.alpha = Mathf.MoveTowards(_statusGroup.alpha, string.IsNullOrEmpty(_status.text) ? 0f : 0.8f, dt / 0.5f);
             _areaGroup.alpha = Mathf.MoveTowards(_areaGroup.alpha, Time.unscaledTime < _areaUntil ? 1f : 0f, dt / 0.7f);
 
@@ -327,12 +330,6 @@ namespace Hyunwoo.ClaudeGame
             _toastGroup = Group("Toast", layer, new Vector2(0.5f, 0f), new Vector2(0f, 200f), new Vector2(1100f, 64f));
             _toast = Label("Text", _toastGroup.transform, PixelText, HospitalPalette.Tile, TextAlignmentOptions.Center);
 
-            _hintGroup = Group("Hint", layer, new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(1240f, 56f));
-            _hint = Label("Text", _hintGroup.transform, PixelText, HospitalPalette.TileDark, TextAlignmentOptions.Center);
-            _hint.enableAutoSizing = true;
-            _hint.fontSizeMin = 22f;
-            _hint.fontSizeMax = PixelText;
-
             _objectiveGroup = Group("Objective", layer, new Vector2(0f, 1f), new Vector2(40f, -40f), new Vector2(760f, 112f));
             ((RectTransform)_objectiveGroup.transform).pivot = new Vector2(0f, 1f);
             _objectiveTitle = Label("Title", _objectiveGroup.transform, PixelText, HospitalPalette.Amber, TextAlignmentOptions.TopLeft);
@@ -360,7 +357,6 @@ namespace Hyunwoo.ClaudeGame
             _panelGroup.alpha = 0f;
             _promptGroup.alpha = 0f;
             _toastGroup.alpha = 0f;
-            _hintGroup.alpha = 0f;
         }
 
         private void BuildScreenLayer()

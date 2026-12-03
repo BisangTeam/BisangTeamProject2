@@ -42,9 +42,6 @@ namespace Hyunwoo.HumanBodySystem.Motion
         private Material _material;
         private Material _originalMaterial;
         private Camera _canvasCamera;
-        // 쉬는 자세의 눈알 중심과 오른쪽 끝. 장기 루트 기준이라 그림이 흔들려도 기준점은 그대로다.
-        private Vector3 _centerLocal;
-        private Vector3 _edgeLocal;
         private Vector2 _gaze;
         private Vector2 _saccade;
         private Vector2 _wander;
@@ -57,12 +54,6 @@ namespace Hyunwoo.HumanBodySystem.Motion
             if (canvas != null && canvas.rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
                 _canvasCamera = canvas.rootCanvas.worldCamera;
             if (eyeball == null) return;
-
-            RectTransform eye = eyeball.rectTransform;
-            Rect rect = eye.rect;
-            Vector2 center = rect.min + Vector2.Scale(sphereCenter, rect.size);
-            _centerLocal = transform.InverseTransformPoint(eye.TransformPoint(center));
-            _edgeLocal = transform.InverseTransformPoint(eye.TransformPoint(center + Vector2.right * (sphereRadius * rect.width)));
 
             _originalMaterial = eyeball.material == eyeball.defaultMaterial ? null : eyeball.material;
             if (gazeShader != null && gazeShader.isSupported)
@@ -130,12 +121,17 @@ namespace Hyunwoo.HumanBodySystem.Motion
             Mouse mouse = Mouse.current;
             if (mouse == null || eyeball == null) return false;
 
-            Vector2 center = RectTransformUtility.WorldToScreenPoint(_canvasCamera, transform.TransformPoint(_centerLocal));
-            Vector2 edge = RectTransformUtility.WorldToScreenPoint(_canvasCamera, transform.TransformPoint(_edgeLocal));
+            RectTransform eye = eyeball.rectTransform;
+            Rect rect = eye.rect;
+            Vector2 localCenter = rect.min + Vector2.Scale(sphereCenter, rect.size);
+            Vector2 localEdge = localCenter + Vector2.right * (sphereRadius * rect.width);
+            Vector2 center = RectTransformUtility.WorldToScreenPoint(_canvasCamera, eye.TransformPoint(localCenter));
+            Vector2 edge = RectTransformUtility.WorldToScreenPoint(_canvasCamera, eye.TransformPoint(localEdge));
             float radius = Vector2.Distance(center, edge);
-            if (radius < 0.5f) return false;
+            if (!float.IsFinite(radius) || radius < 0.5f) return false;
 
             Vector2 offset = (mouse.position.ReadValue() - center) / radius;
+            if (!float.IsFinite(offset.x) || !float.IsFinite(offset.y)) return false;
             float vertical = offset.y > 0f ? upFollowDistance : followDistance;
             direction = new Vector2(Mathf.Clamp(offset.x / followDistance, -1f, 1f), Mathf.Clamp(offset.y / vertical, -1f, 1f));
             // 대각선으로 둘 다 끝까지 가면 원 밖으로 나가므로 최대 각도 안으로 되돌린다.

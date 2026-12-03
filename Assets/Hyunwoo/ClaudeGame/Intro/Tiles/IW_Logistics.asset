@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 13312, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: IW_Logistics
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.Tilemaps.Tile
-  m_Sprite: {fileID: 21300000, guid: 21f991fcb86a31a49ad0e312b2c63d2a, type: 3}
-  m_Color: {r: 0.38, g: 0.45, b: 0.45, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 7107ddd324f5efd4388e932e7131824f, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Transform:
     e00: 1
     e01: 0

@@ -21,7 +21,19 @@ namespace Hyunwoo
             RenderPipelineManager.endCameraRendering += CopyToLowRes;
         }
 
+        private static readonly int PixelGridId = Shader.PropertyToID("_LowResPixelGrid");
+
+        // 화면 크기로 그린 UI가 저해상도 텍스처의 한 픽셀에 몇 픽셀씩 들어가는지. 선처럼 가는 그림이 축소 때 끊기지 않게
+        // 이 격자에 맞춰 그리는 셰이더(HoverOutline)가 읽는다. 저해상도에 바로 그리면 1이다.
+        public static float PixelGrid { get; private set; } = 1f;
+
         private void Update() => UpdateTarget();
+
+        private void SetPixelGrid(float grid)
+        {
+            PixelGrid = Mathf.Max(1f, grid);
+            Shader.SetGlobalFloat(PixelGridId, PixelGrid);
+        }
 
         private void UpdateTarget()
         {
@@ -29,8 +41,10 @@ namespace Hyunwoo
             {
                 _source.targetTexture = null;
                 ReleaseDisplayTexture();
+                SetPixelGrid(1f);
                 return;
             }
+            SetPixelGrid((float)Mathf.Max(1, outputCamera.pixelHeight) / _lowRes.height);
 
             // uGUI and the organ hit tests use this camera's pixel coordinates.
             int width = Mathf.Max(1, outputCamera.pixelWidth);
@@ -67,6 +81,7 @@ namespace Hyunwoo
             RenderPipelineManager.endCameraRendering -= CopyToLowRes;
             _source.targetTexture = _lowRes;
             ReleaseDisplayTexture();
+            SetPixelGrid(1f);
         }
 
         private void ReleaseDisplayTexture()

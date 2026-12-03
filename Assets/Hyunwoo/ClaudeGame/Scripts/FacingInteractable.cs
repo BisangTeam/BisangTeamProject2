@@ -17,6 +17,7 @@ namespace Hyunwoo.ClaudeGame
         public float Reach => reach;
         public Vector2 FocusPoint => transform.TransformPoint(focusOffset);
         public virtual string Prompt => prompt;
+        public virtual bool OpensDoor => false;
         public virtual bool CanInteract => isActiveAndEnabled;
 
         public abstract void Interact(PlayerInteractor interactor);
