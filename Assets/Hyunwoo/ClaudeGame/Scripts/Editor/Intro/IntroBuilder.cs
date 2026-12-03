@@ -81,6 +81,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             c.Tiles = BuildTiles();
             BuildPalette(c.Tiles);
             bool painted = !repaintTiles && HasPaintedMap(scene, c.Tiles);
+            if (painted && MoveHallDoorTiles(scene))
+                Report.AppendLine("472번 문 칸을 새 자리(16,9)로 고쳤다. 옛 자리(14,5)는 벽으로 막았다.");
             if (painted && (repaintHospital || !HasHospitalTiles(scene, c.Tiles)))
             {
                 c.Grid = MergeHospitalGrid(scene, c.Tiles, out c.PaintKeep);

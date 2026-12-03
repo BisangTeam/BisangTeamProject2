@@ -242,11 +242,36 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 if (cell.x < 0 || cell.y < 0 || cell.x >= _gridW || cell.y >= _gridH) continue;
                 grid[cell.x, cell.y] = cell.x < pw && cell.y < ph ? painted[cell.x, cell.y] : Void;
             }
-            // 472번 문을 출입 전실 북쪽 벽(14,5)에서 동쪽 벽(16,9)으로 옮겼다. 칠해진 맵에 옛 자리가 남아 있어도 새 자리로 고친다.
-            Vector2Int oldDoor = Cell(14, 5), newDoor = Cell(16, 9);
-            grid[oldDoor.x, oldDoor.y] = WallBase + (int)IntroZone.Passage;
-            grid[newDoor.x, newDoor.y] = (int)IntroZone.Passage;
             return grid;
+        }
+
+        // 472번 문을 출입 전실 북쪽 벽(14,5)에서 동쪽 벽(16,9)으로 옮겼다. 두 칸 다 도입부(손으로 칠한 맵) 안이라
+        // 다시 칠할 때 빠진다. 그래서 칠해진 맵에 옛 자리가 남아 있으면 이 두 칸만 직접 고친다. 다른 도입부 칸은 건드리지 않는다.
+        // 그대로 두면 새 자리는 벽에 묻혀 지나갈 수 없고, 옛 자리는 뚫린 채로 출입 전실과 1구역 아래 복도가 바로 이어진다.
+        private static bool MoveHallDoorTiles(Scene scene)
+        {
+            var walls = Find(scene, "Left/Raycast Map/Walls").GetComponent<Tilemap>();
+            var bottom = Find(scene, "Left/Raycast Map/Bottom").GetComponent<Tilemap>();
+            Vector2Int o = Cell(14, 5), n = Cell(16, 9);
+            var oldDoor = new Vector3Int(o.x, o.y, 0);
+            var newDoor = new Vector3Int(n.x, n.y, 0);
+            bool changed = false;
+            if (walls.GetTile(oldDoor) == null)
+            {
+                // 같은 벽줄의 이웃 벽 그림을 그대로 쓴다.
+                TileBase wall = walls.GetTile(oldDoor + Vector3Int.left) ?? walls.GetTile(oldDoor + Vector3Int.right);
+                bottom.SetTile(oldDoor, null);
+                walls.SetTile(oldDoor, wall);
+                changed = true;
+            }
+            if (walls.GetTile(newDoor) != null || bottom.GetTile(newDoor) == null)
+            {
+                // 출입 전실 쪽(서쪽) 바닥 그림을 문 칸까지 깐다.
+                walls.SetTile(newDoor, null);
+                bottom.SetTile(newDoor, bottom.GetTile(newDoor + Vector3Int.left));
+                changed = true;
+            }
+            return changed;
         }
 
         // keep 칸(도입부)은 건드리지 않고, 나머지 칸의 타일을 지우고 격자대로 다시 칠한다.
