@@ -185,11 +185,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             WireDirector(c);
             ApplyPlacementEdits(c, edits);
 
-            // 07(Watcher)은 병동에 들어서야 HospitalFlow가 깨운다. 굽는 동안만 켜 둔다.
-            GameObject watcher = Find(c.Scene, "Left/Watcher");
-            if (watcher != null) watcher.SetActive(true);
+            // 07(JUN의 Enemy)은 타일을 따라 다녀서 NavMesh를 쓰지 않는다. 잠긴 문의 NavMesh 장애물과 다른 도구를 위해 굽기는 그대로 한다.
             BakeHospitalNavMesh(c);
-            if (watcher != null) watcher.SetActive(false);
         }
 
         #region 타일
@@ -362,9 +359,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(c.Hud, "font", Font());
             S(c.Hud, "screenCamera", Find(c.Scene, "Camera/Main Camera").GetComponent<Camera>());
             S(c.Hud, "bloodOverlay", Find(c.Scene, "Right/PlayerUI/BloodCanvas").GetComponent<RawImage>());
-            // 시작 암전 동안 CRT 격자도 끈다.
+            // 시작 암전 동안 CRT 격자도 끈다. Left View CRT는 JUN이 왼쪽 화면에 얹은 브라운관 질감이다.
             var grids = new List<Object>();
-            foreach (string path in new[] { "Camera/OutputCamera/Canvas/RawImage/CRT Grid Overlay", "Right/PlayerUI/Item/CRT Grid Overlay" })
+            foreach (string path in new[] { "Camera/OutputCamera/Canvas/RawImage/CRT Grid Overlay", "Right/PlayerUI/Item/CRT Grid Overlay",
+                         "Camera/OutputCamera/Canvas/RawImage/Left View CRT" })
             {
                 GameObject go = Find(c.Scene, path);
                 if (go != null) grids.Add(go.GetComponent<Graphic>());

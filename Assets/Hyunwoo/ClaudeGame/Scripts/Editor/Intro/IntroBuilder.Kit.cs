@@ -28,6 +28,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private static Texture2D TeamWall(string file) => AssetDatabase.LoadAssetAtPath<Texture2D>(PropsTex + file + ".png");
         private static Texture2D Decor2(string file) => AssetDatabase.LoadAssetAtPath<Texture2D>(TexRoot + "Decor/" + file + ".png");
 
+        // 원선호가 디스코드 '선호-만든거'에 올린 그림을 벽 장식 크기로 잘라 줄인 것 (원본은 Assets/Seonho/04.Sprite/Tile/Decoration).
+        private static Texture2D SeonhoArt(string file) => AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "Seonho/" + file + ".png");
+
         #endregion
 
         #region 소품

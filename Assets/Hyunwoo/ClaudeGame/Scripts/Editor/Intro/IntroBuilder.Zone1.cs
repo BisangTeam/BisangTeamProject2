@@ -61,12 +61,25 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private static void Drip(Ctx c, int x0, float row, bool west) =>
             Prop(c, RaycastPropKind.IVStand, west ? x0 + 0.2f : x0 + 2.8f, row + 0.36f, 0f, "IV Stand");
 
+        // 북쪽 바깥벽 창 두 짝 (설계 벽 칸 wx, wy의 남쪽 면). broken이면 오른쪽 짝 유리가 깨져 있고 위험 테이프를 둘러 놓았다.
+        private static void OuterWindows(Ctx c, int wx, int wy, bool broken = false)
+        {
+            Decor(c, SeonhoArt("window"), wx, wy, 'S', -0.21f, 0.36f, 0.4f, 0.4f, null, "Window");
+            Decor(c, SeonhoArt(broken ? "window_broken" : "window"), wx, wy, 'S', 0.21f, 0.36f, 0.4f, 0.4f, null,
+                broken ? "Window (깨짐)" : "Window");
+            if (!broken) return;
+            // 창보다 살짝 앞에 띄워 창 그림에 가려지지 않게 한다.
+            GameObject tape = Decor(c, SeonhoArt("caution_tape"), wx, wy, 'S', 0.21f, 0.47f, 0.56f, 0.16f, null, "Caution Tape (깨진 창)");
+            if (tape != null) tape.transform.position += tape.transform.up * 0.01f;
+        }
+
         // 6인실 (x0 ~ x0+2, y -16 ~ -13). 문은 남쪽 가운데 (x0+1, -12), 북쪽은 바깥벽 창.
         private static void BuildSixBedWards(Ctx c)
         {
             foreach (int x0 in new[] { 5, 9, 13 })
             {
-                Decor(c, TeamWall("01_window_normal"), x0 + 1, -17, 'S', 0f, 0.36f, 0.8f, 0.42f);
+                // 102호(넘어진 의자·핏자국)만 창 한 짝이 깨져 있다
+                OuterWindows(c, x0 + 1, -17, broken: x0 == 9);
                 F(c, RaycastPropKind.Sink, x0 + 2.62f, -12.125f, FaceN, "Ward Sink");
                 Bin(c, x0 + 2.2f, -12.11f, 0f, true);
             }
@@ -182,7 +195,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             WallPoster(c, "poster_fall", 4, -12, 'S');
             WallPoster(c, "bulletin", 20, -12, 'S', 0.34f);
             WallPoster(c, "poster_waste", 24, -12, 'S');
-            Decor(c, Decor2("hydrant"), 25, -12, 'S', 0f, 0.2f, 0.26f, 0.42f);
+            Decor(c, SeonhoArt("hydrant"), 25, -12, 'S', 0f, 0.2f, 0.29f, 0.42f);
             WallPoster(c, "extinguisher_box", 28, -12, 'S', 0.4f, 0.25f);
             Decor(c, TeamWall("18_exit_sign"), 28, -12, 'S', 0.3f, 0.88f, 0.22f, 0.1f);
             WallPoster(c, "sanitizer", 2, -10, 'N', 0.2f, 0.48f);
@@ -236,7 +249,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private static void BuildNorthRooms(Ctx c)
         {
             // ── 환자 휴게실 (x 1~3, y -16~-13) ──
-            Decor(c, TeamWall("01_window_normal"), 2, -17, 'S', 0f, 0.36f, 0.8f, 0.42f);
+            OuterWindows(c, 2, -17);
             F(c, RaycastPropKind.Bench, 1.13f, -14.3f, FaceE, "Dayroom Sofa (소파)");
             LowTable(c, 1.75f, -14.3f, FaceE);
             DeskThings(c, 1.75f, -14.3f, FaceE, 0.42f, (Thing.Papers, -0.15f), (Thing.Mug, 0.2f));
@@ -270,7 +283,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Bin(c, 23.8f, -14.15f, FaceW, true);
             Bin(c, 23.8f, -13.7f, FaceW, true);
             Block(c, "Waste Cart (폐기물 운반 카트)", 21.35f, -12.6f, FaceE, 0.7f, 0.6f, 1.0f, T("bin_med"), T("bin_med"), PropTex("metal_dark"));
-            Decor(c, TeamWall("21_warning_biohazard"), 22, -17, 'S', 0.3f, 0.5f, 0.2f, 0.2f);
+            Decor(c, SeonhoArt("biohazard"), 22, -17, 'S', 0.3f, 0.48f, 0.17f, 0.22f);
             WallPoster(c, "poster_waste", 24, -14, 'W');
             FloorDecal(c, T("puddle"), 21.9f, -15.2f, 20f, 0.8f, 0.6f);
             Ambient(c, "Drip (오물처리실 싱크)", 21.6f, -15.6f, ProcLoopClip.WaterDrip, 0.3f, 3.5f);
@@ -304,7 +317,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Block(c, "Shower Chair (목욕 의자)", 15.35f, -6.45f, FaceE, 0.45f, 0.45f, 0.48f, PropTex("metal_dark"), PropTex("metal_dark"), T("stool_top"));
             Prop(c, RaycastPropKind.Curtain, 15.5f, -7.05f, FaceN, "Shower Curtain", new Vector2(2.0f, 0.1f));
             Hamper(c, 15.25f, -8.85f, FaceS);
-            Decor(c, TeamWall("20_nurse_call_button"), 19, -8, 'W', 0.1f, 0.42f, 0.08f, 0.1f);
+            Decor(c, SeonhoArt("nurse_call"), 19, -8, 'W', 0.1f, 0.4f, 0.07f, 0.11f);
             FloorDecal(c, T("puddle"), 16.4f, -6.6f, 0f, 0.8f, 0.6f);
             FloorDecal(c, T("puddle"), 18.1f, -7.2f, 80f, 0.6f, 0.5f);
             Ambient(c, "Drip (샤워·목욕실)", 15.6f, -6.4f, ProcLoopClip.WaterDrip, 0.4f, 4f);
@@ -314,7 +327,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             CrateBox(c, 20.86f, -8.4f, FaceW, "Boxes (통로)", false);
             Block(c, "Cleaning Cart (청소 카트)", 20.84f, -6.75f, FaceW, 0.5f, 0.6f, 0.95f, T("bin_gray"), PropTex("metal_dark"), PropTex("metal_top"));
             Prop(c, RaycastPropKind.Pipe, 20.12f, -8.85f, 0f, "Pipe");
-            Decor(c, TeamWall("13_vent"), 19, -7, 'E', 0f, 0.7f, 0.3f, 0.2f);
+            Decor(c, SeonhoArt("vent"), 19, -7, 'E', 0f, 0.7f, 0.32f, 0.16f);
             Lamp(c.Lights, 20.5f, -7.6f, 0.2f, 1.5f, true, speed: 2f, name: "Staff Passage Lamp");
 
             // ── 배선실 (x 22~24) ──
@@ -355,7 +368,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             WallPoster(c, "bulletin", 8, -6, 'S', 0.34f);
             WallPoster(c, "poster_smoke", 16, -6, 'S');
             WallPoster(c, "extinguisher_box", 17, -6, 'S', 0.4f, 0.25f);
-            Decor(c, Decor2("hydrant"), 4, -4, 'N', 0f, 0.2f, 0.26f, 0.42f);
+            Decor(c, SeonhoArt("hydrant"), 4, -4, 'N', 0f, 0.2f, 0.29f, 0.42f);
             SupplyCabinet(c, 3.35f, -4.885f, FaceS, true, "Supply Cabinet (비품함)");
             SupplyCabinet(c, 3.61f, -4.885f, FaceS, true, "Supply Cabinet (비품함)");
             F(c, RaycastPropKind.Stretcher, 5.5f, -4.82f, FaceE, "Stretcher (정원 복도)");
@@ -480,7 +493,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Decor(c, PropTex("mirror"), 0, 2, 'E', 0f, 0.05f, 0.9f, 0.85f, null, "Gait Mirror (보행 거울)");
             Decor(c, PropTex("mirror"), 0, 3, 'E', 0f, 0.05f, 0.9f, 0.85f, null, "Gait Mirror (보행 거울)");
             WallPoster(c, "poster_fall", 3, 0, 'S');
-            Decor(c, TeamWall("14_wall_clock"), 5, 0, 'S', 0f, 0.78f, 0.15f, 0.15f);
+            Decor(c, SeonhoArt("clock"), 5, 0, 'S', 0f, 0.78f, 0.15f, 0.15f);
             Lamp(c.Lights, 2.6f, 2.5f, 0.3f, 2.4f, false, name: "Rehab Lamp");
             Lamp(c.Lights, 5.2f, 2.8f, 0.26f, 2.2f, true, speed: 3f, name: "Rehab Lamp");
         }
@@ -565,7 +578,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Bookcase(c, Case.Binders, 24.3f, 1.11f, FaceS);
             DecorFit(c, T("board_ward"), 23, 0, 'S', 0f, 0.42f, 0.34f, "Ward Board (병동 현황)");
             DecorFit(c, T("sign_nurse2"), 24, 0, 'S', 0f, 0.8f, 0.13f);
-            Decor(c, TeamWall("14_wall_clock"), 20, 0, 'S', 0f, 0.78f, 0.15f, 0.15f);
+            Decor(c, SeonhoArt("clock"), 20, 0, 'S', 0f, 0.78f, 0.15f, 0.15f);
             CrashCart(c, 20.14f, 3.4f, FaceE);
             BloodPack(c, 20.14f, 3.4f, 0.99f, 35f);
 

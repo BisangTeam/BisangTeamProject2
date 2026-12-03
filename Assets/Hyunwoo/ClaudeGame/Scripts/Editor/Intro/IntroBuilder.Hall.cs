@@ -36,7 +36,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Bookcase(c, Case.Binders, 27.35f, 6.22f, FaceS);
             DecorFit(c, T("sign_reception2"), 24, 5, 'S', 0.5f, 0.8f, 0.13f);
             DecorFit(c, T("queue_board"), 23, 5, 'S', 0f, 0.6f, 0.14f);
-            Decor(c, TeamWall("14_wall_clock"), 26, 5, 'S', 0f, 0.78f, 0.15f, 0.15f);
+            Decor(c, SeonhoArt("clock"), 26, 5, 'S', 0f, 0.78f, 0.15f, 0.15f);
             // 번호표 발급기 (접수대 서쪽 앞)
             Transform kiosk = Block(c, "Ticket Kiosk (번호표)", 21.95f, 7.85f, FaceS, 0.42f, 0.36f, 1.18f, PropTex("machine_released"));
             Box(kiosk, "Box_Slot", 0f, 0.16f, 0.2f, 0.06f, 0.92f, 0.05f, DarkC, dark, dark, dark, dark);
@@ -64,6 +64,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Decor(c, TeamWall("09_poster_medical_guide"), 18, 5, 'S', 0f, 0.34f, 0.34f, 0.44f);
             Decor(c, TeamWall("12_poster_circulation"), 28, 5, 'S', 0f, 0.34f, 0.34f, 0.44f);
             DecorFit(c, T("sign_staff_only"), 32, 5, 'S', 0f, 0.74f, 0.11f);
+            // 2구역 문 옆 인터폰: 저쪽에서 열어 줘야 들어가는 문
+            Decor(c, SeonhoArt("intercom"), 32, 5, 'S', -0.3f, 0.52f, 0.12f, 0.14f, name: "Intercom (2구역 문 옆)");
             Decor(c, TeamWall("22_warning_no_entry"), 30, 5, 'S', 0.1f, 0.5f, 0.2f, 0.2f);
             Decor(c, TeamWall("18_exit_sign"), 33, 5, 'S', 0f, 0.86f, 0.22f, 0.1f);
             Plant(c, 29.6f, 6.35f);
@@ -77,8 +79,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Decor(c, T("door_front"), 24, 14, 'N', 0f, 0f, 1.0f, 0.84f, name: "Front Door (정문, 밖에서 잠김)");
             DecorFit(c, T("sign_front"), 23, 14, 'N', 0.5f, 0.88f, 0.1f);
             Decor(c, T("bolt_bar"), 23, 14, 'N', 0.5f, 0.36f, 0.9f, 0.08f, name: "Front Door Chain (사슬)");
-            Decor(c, TeamWall("01_window_normal"), 21, 14, 'N', 0f, 0.3f, 0.5f, 0.5f);
-            Decor(c, TeamWall("01_window_normal"), 26, 14, 'N', 0f, 0.3f, 0.5f, 0.5f);
+            Decor(c, SeonhoArt("window"), 21, 14, 'N', 0f, 0.3f, 0.5f, 0.5f);
+            Decor(c, SeonhoArt("window"), 26, 14, 'N', 0f, 0.3f, 0.5f, 0.5f);
             FloorDecal(c, T("mat_disinfect"), 24.0f, 13.45f, 0f, 1.7f, 0.9f);
             F(c, RaycastPropKind.Wheelchair, 26.9f, 13.4f, FaceW + 20f, "Wheelchair (정문)");
             FloorDecal(c, PropTex("decal_papers"), 22.4f, 12.9f, 15f, 0.8f, 0.6f);
@@ -95,8 +97,12 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 Block(c, "Toilet (" + tag + ")", x0 + 0.5f, 13.6f, FaceN, 0.42f, 0.6f, 0.42f, PropTex("sink_front"), PropTex("sink_front"),
                     PropTex("sink_top"));
                 Bin(c, x0 + 1.75f, 13.75f, 0f, false);
+                // 변기 옆 벽 비상 호출 버튼
+                Decor(c, SeonhoArt("nurse_call"), (int)x0 - 1, 13, 'E', -0.25f, 0.42f, 0.07f, 0.11f, null, "Nurse Call (" + tag + " 화장실)");
                 Lamp(c.Lights, x0 + 1.0f, 11.9f, 0.3f, 1.5f, true, speed: 6f, name: "Restroom Lamp (" + tag + ")");
             }
+            // 여자 화장실 세면대 위 거울은 깨져 있다
+            Decor(c, SeonhoArt("mirror_broken"), 34, 11, 'W', -0.05f, 0.5f, 0.2f, 0.4f, name: "Broken Mirror (여자 화장실)");
             WetFloorSign(c, 30.6f, 12.9f);
             FloorDecal(c, T("puddle"), 32.6f, 12.4f, 0f, 0.8f, 0.6f);
             Ambient(c, "Drip (메인 홀 화장실)", 32.6f, 12.4f, ProcLoopClip.WaterDrip, 0.32f, 3.5f);

@@ -32,6 +32,11 @@ namespace Jun.Enemies
         private float heading, timeScale;
         private double snowStarts;
 
+        // 선택 사항. 잡힌 장면이 도는 중인지, 그리고 화면이 검고 플레이어를 체크포인트로 옮긴 직후를 다른 스크립트가 알 수 있게 한다.
+        // RealHyunzun_Main의 HospitalFlow가 이때 괴물을 멀리 옮긴다.
+        public bool Capturing => captured;
+        public event System.Action Respawned;
+
         private void Awake()
         {
             movement = GetComponent<TemporaryMonsterAI>();
@@ -143,6 +148,7 @@ namespace Jun.Enemies
             yield return new WaitForSecondsRealtime(1f);
             yield return Fade(0f, 1f, .7f);
             MoveToCheckpoint();
+            Respawned?.Invoke();
             RestoreEffects();
             yield return Fade(1f, 0f, 3f);
             ReleasePlayer();

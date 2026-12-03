@@ -3,15 +3,18 @@ using UnityEngine;
 
 namespace Hyunwoo.ClaudeGame
 {
-    // RealHyunzun_Main의 연출 이벤트(큰 소리, 07이 튀어나오는 순간)와 07의 추격을 한곳에서 조절한다.
-    // IntroDirector와 HospitalFlow, 그리고 HospitalFlow가 깨우는 07(StalkerAI)이 이 값을 읽는다.
+    // RealHyunzun_Main의 연출 이벤트(큰 소리, 07이 튀어나오는 순간)와 07이 나오는 때를 한곳에서 조절한다.
+    // IntroDirector와 HospitalFlow, 그리고 07에 붙은 MonsterSounds가 이 값을 읽는다.
+    // 07의 움직임·시야·잡는 장면은 JUN의 Enemy 1 프리팹(TemporaryMonsterAI, MonsterCapture) 값을 쓴다. 여기서 바꾸지 않는다.
     // 에셋이라서 플레이 중에 바꿔도 바로 반영되고, 플레이를 멈춰도 바꾼 값이 남는다. 씬을 다시 빌드해도 지워지지 않는다.
     [CreateAssetMenu(fileName = "EventTuning", menuName = "Claude Game/Event Tuning")]
     public sealed class EventTuning : ScriptableObject
     {
-        [Header("07")]
-        [Tune("07 움직임과 감각")] public MonsterTuning monster = new();
+        [Header("07 (움직임·시야는 Assets/JUN/Enemy/Enemy 1 프리팹에서 조절)")]
+        [Tune("07 소리")] public EnemySoundTuning enemySounds = new();
         [Tune("추격 음악 크기")] public ChaseMusic chaseMusic = new();
+        // 예전 07(StalkerAI)의 값. Main 씬은 이제 쓰지 않지만, StalkerAI를 쓰는 다른 씬 코드가 이 형식을 참조해서 남겨 둔다.
+        [HideInInspector] public MonsterTuning monster = new();
 
         [Header("도입부 (472번 문까지)")]
         [Tune("눈 뜰 때 셔터 소리")] public FlatSound wakeShutter = new(0.55f, 0.9f);
@@ -136,11 +139,26 @@ namespace Hyunwoo.ClaudeGame
         public EventSound spotted = new(1f, 0.97f, 30f);
     }
 
+    // JUN의 07은 소리를 내지 않으므로 MonsterSounds가 대신 낸다. 귀로 07을 찾을 수 있게.
+    [Serializable]
+    public sealed class EnemySoundTuning
+    {
+        [Tune("발소리 크기", 0f, 1.5f), Tooltip("걸을 때. 쫓을 때는 이보다 커진다. 0이면 발소리를 내지 않는다")]
+        public float stepVolume = 0.5f;
+        [Tune("발소리 들리는 거리")] public float stepRange = 16f;
+        [Tune("그르렁 간격 (초)"), Tooltip("쫓지 않을 때 이 간격(최소, 최대)마다 그르렁거린다")]
+        public Vector2 growlEvery = new(16f, 32f);
+        [Tune("플레이어를 발견한 소리"), Tooltip("높낮이는 매번 ±0.05 안에서 조금씩 달라진다. 8초 안에 다시 발견하면 내지 않는다")]
+        public EventSound spotted = new(1f, 0.97f, 30f);
+        [Tune("문을 밀어 여는 소리")] public EventSound doorBang = new(0.6f, 1f, 20f);
+    }
+
     [Serializable]
     public sealed class ChaseMusic
     {
         [Tune("쫓길 때", 0f, 1f)] public float chase = 1f;
-        [Tune("놓치고 수색할 때", 0f, 1f)] public float search = 0.35f;
+        [Tune("놓치고 수색할 때", 0f, 1f), Tooltip("예전 07(StalkerAI)용. 지금 07은 수색하지 않아 쓰이지 않는다")]
+        public float search = 0.35f;
     }
 
     #endregion
@@ -193,7 +211,7 @@ namespace Hyunwoo.ClaudeGame
     [Serializable]
     public sealed class WardWake
     {
-        [Tune("깨어난 뒤 봐주는 시간 (초)"), Tooltip("이 시간 동안 07은 플레이어를 봐도 쫓지 않고, 소리를 듣지 않고, 잡지 않는다")]
+        [Tune("깨어난 뒤 봐주는 시간 (초)"), Tooltip("이 시간 동안 07은 플레이어를 봐도 쫓지 않는다. 쫓지 않으니 잡지도 않는다")]
         public float grace = 6f;
         [Tune("멀리서 문 부딪히는 소리")] public EventSound doorBang = new(0.75f, 0.9f, 22f);
         [Tune("다시 깨우기까지 (초)"), Tooltip("플레이어가 메인 홀로 물러난 사이 치워 둔 07을, 다시 1구역에 이 시간만큼 머물면 깨운다")]
@@ -206,7 +224,8 @@ namespace Hyunwoo.ClaudeGame
     [Serializable]
     public sealed class Caught
     {
-        [Tune("잡힐 때 포효")] public FlatSound roar = new(1f, 1.05f);
+        // 잡히는 장면과 그 소리는 JUN의 MonsterCapture가 낸다. 예전 값은 남겨만 둔다.
+        [HideInInspector] public FlatSound roar = new(1f, 1.05f);
         [Tune("다시 깨어날 때 최소 거리"), Tooltip("체크포인트로 돌아간 뒤 07이 플레이어에게서 이만큼 떨어진 곳에서 다시 깨어난다")]
         public float respawnDistance = 8f;
         [Tune("다시 깨어난 뒤 봐주는 시간 (초)")] public float respawnGrace = 5f;
