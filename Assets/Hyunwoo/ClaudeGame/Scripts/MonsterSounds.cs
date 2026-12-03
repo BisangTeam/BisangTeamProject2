@@ -6,9 +6,10 @@ using UnityEngine;
 namespace Hyunwoo.ClaudeGame
 {
     // JUN의 07(TemporaryMonsterAI)에 소리를 붙인다. 움직임은 건드리지 않고, 하는 짓을 보고 소리만 낸다.
-    //  · 걸으면 발소리, 쫓을 때는 더 크게.
-    //  · 쫓기 시작하면 발견 소리 (8초 안에 다시 쫓으면 내지 않는다).
-    //  · 쫓지 않을 때는 가끔 그르렁.
+    //  · 걸으면 발소리. 쫓을 때는 크고 보폭이 길고, 등 뒤로 다가올 때는 작다.
+    //  · 눈이 마주치면 발견 소리. 등 뒤에서 덮치거나 다시 찾았을 때도 내지만 6초 안에 또 내지는 않는다.
+    //  · 멈춰 서서 귀를 기울이면 냄새 맡는 소리, 숨을 곳을 들여다보면 덜컹, 숨은 플레이어를 찾으면 쾅.
+    //  · 놓치고 물러날 때 길게 울부짖는다. 그 밖에 쫓지 않을 때 가끔 그르렁.
     //  · 앞을 막은 문을 밀어 열면 문 부딪히는 소리.
     // 계속 나는 숨소리는 자식 LoudPlace(ProcLoop)가 낸다. 값은 EventTuning의 '07 소리' (HospitalFlow가 넣어 준다).
     [RequireComponent(typeof(TemporaryMonsterAI))]
@@ -25,7 +26,6 @@ namespace Hyunwoo.ClaudeGame
         private float _walked;
         private float _nextGrowl;
         private float _nextSpotted;
-        private bool _wasChasing;
 
         private EnemySoundTuning T => Tuning ?? (_fallback ??= new EnemySoundTuning());
 
@@ -35,9 +35,22 @@ namespace Hyunwoo.ClaudeGame
         {
             _last = transform.position;
             _walked = 0f;
-            _wasChasing = false;
             _closedNear.Clear();
             _nextGrowl = Time.time + Random.Range(T.growlEvery.x, T.growlEvery.y) * 0.5f;
+            _ai.StateChanged += OnStateChanged;
+            _ai.Listening += OnListening;
+            _ai.SpotChecked += OnSpotChecked;
+            _ai.Found += OnFound;
+            _ai.GaveUp += OnGaveUp;
+        }
+
+        private void OnDisable()
+        {
+            _ai.StateChanged -= OnStateChanged;
+            _ai.Listening -= OnListening;
+            _ai.SpotChecked -= OnSpotChecked;
+            _ai.Found -= OnFound;
+            _ai.GaveUp -= OnGaveUp;
         }
 
         private void Update()
@@ -47,16 +60,11 @@ namespace Hyunwoo.ClaudeGame
             AudioHub hub = AudioHub.Instance;
             if (hub == null) return;
             Vector2 at = transform.position;
-            bool chasing = _ai.CurrentState == TemporaryMonsterAI.State.Chase;
+            TemporaryMonsterAI.State state = _ai.CurrentState;
 
-            Steps(hub, at, chasing);
-            if (chasing && !_wasChasing && Time.time >= _nextSpotted)
-            {
-                _nextSpotted = Time.time + 8f;
-                T.spotted.PlayAt(ProcAudio.Spotted, at, 0.05f);
-            }
-            _wasChasing = chasing;
-            if (!chasing && Time.time >= _nextGrowl)
+            Steps(hub, at, state);
+            bool quiet = state is TemporaryMonsterAI.State.Chase or TemporaryMonsterAI.State.Notice or TemporaryMonsterAI.State.Stalk;
+            if (!quiet && Time.time >= _nextGrowl)
             {
                 _nextGrowl = Time.time + Random.Range(T.growlEvery.x, T.growlEvery.y);
                 hub.PlayAt(ProcAudio.Growl, at, Random.Range(0.55f, 0.85f), Random.Range(0.86f, 1.04f), 22f);
@@ -64,17 +72,57 @@ namespace Hyunwoo.ClaudeGame
             Doors(at);
         }
 
-        private void Steps(AudioHub hub, Vector2 at, bool chasing)
+        private void OnStateChanged(TemporaryMonsterAI.State before, TemporaryMonsterAI.State now)
+        {
+            Vector2 at = transform.position;
+            if (now == TemporaryMonsterAI.State.Notice)
+            {
+                _nextSpotted = Time.time + 6f;
+                T.spotted.PlayAt(ProcAudio.Spotted, at, 0.05f);
+            }
+            else if (now == TemporaryMonsterAI.State.Chase && before != TemporaryMonsterAI.State.Notice && Time.time >= _nextSpotted)
+            {
+                _nextSpotted = Time.time + 6f;
+                T.spotted.PlayAt(ProcAudio.Spotted, at, 0.05f);
+            }
+        }
+
+        private void OnListening()
+        {
+            T.sniff.PlayAt(ProcAudio.Sniff, transform.position, 0.06f);
+            // 냄새를 맡는 동안은 그르렁거리지 않는다.
+            _nextGrowl = Mathf.Max(_nextGrowl, Time.time + 3f);
+        }
+
+        private void OnSpotChecked(HidingSpot2D spot)
+        {
+            if (spot != null) T.spotRattle.PlayAt(ProcAudio.Rattle, spot.transform.position, 0.05f);
+        }
+
+        private void OnFound(HidingSpot2D spot)
+        {
+            Vector2 at = spot != null ? (Vector2)spot.transform.position : (Vector2)transform.position;
+            T.spotSlam.PlayAt(ProcAudio.Slam, at, 0.04f);
+        }
+
+        private void OnGaveUp()
+        {
+            T.giveUp.PlayAt(ProcAudio.Roar, transform.position, 0.04f);
+            _nextGrowl = Time.time + Random.Range(T.growlEvery.x, T.growlEvery.y);
+        }
+
+        private void Steps(AudioHub hub, Vector2 at, TemporaryMonsterAI.State state)
         {
             float moved = Vector2.Distance(at, _last);
             _last = at;
             // 다른 자리로 옮겨진 것은 걸음이 아니다.
             if (moved > 1f || moved < 0.0001f) return;
+            bool chasing = state == TemporaryMonsterAI.State.Chase;
             _walked += moved;
-            if (_walked < stride) return;
+            if (_walked < (chasing ? stride * 1.35f : stride)) return;
             _walked = 0f;
             if (T.stepVolume <= 0f) return;
-            float volume = T.stepVolume * (chasing ? 1.8f : 1f);
+            float volume = T.stepVolume * (chasing ? 1.8f : state == TemporaryMonsterAI.State.Stalk ? 0.75f : 1f);
             hub.PlayAt(ProcAudio.MonsterStep, at, volume, Random.Range(0.82f, 0.98f), Mathf.Max(1f, T.stepRange));
         }
 

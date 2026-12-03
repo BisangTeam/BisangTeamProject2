@@ -40,6 +40,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Debug.Log(Rebuild());
         }
 
+        // 에디터를 닫은 채로: Unity -batchmode -quit -executeMethod Hyunwoo.ClaudeGame.EditorTools.IntroBuilder.RebuildBatch
+        public static void RebuildBatch() => Debug.Log(Rebuild());
+
         // 타일맵을 코드에 적힌 처음 평면으로 되돌린다. 손으로 칠한 맵은 사라진다.
         [MenuItem("Tools/Claude Game/Intro/Reset Tilemap To Default Layout")]
         public static void ResetTilemapFromMenu()
@@ -183,7 +186,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             SetupSound(c);
             WireDirector(c);
+            WireMonsterSenses(c.Scene);
             ApplyPlacementEdits(c, edits);
+            // 환풍구는 손으로 옮긴 소품까지 자리 잡은 뒤에 깐다 (입구 앞이 막혔는지 그 자리로 본다).
+            BuildVents(c);
 
             // 07(JUN의 Enemy)은 타일을 따라 다녀서 NavMesh를 쓰지 않는다. 잠긴 문의 NavMesh 장애물과 다른 도구를 위해 굽기는 그대로 한다.
             BakeHospitalNavMesh(c);

@@ -1,4 +1,5 @@
 using Hyunwoo.Raycasting2D.Scripts;
+using Jun.Enemies;
 using UnityEngine;
 
 namespace Hyunwoo.ClaudeGame
@@ -11,6 +12,7 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private PlayerMove move;
         [SerializeField] private HidingController2D hiding;
         [SerializeField] private StalkerAI stalker;
+        [SerializeField, Tooltip("JUN의 07. 연결돼 있으면 stalker 대신 이것을 본다")] private TemporaryMonsterAI enemy;
 
         [Header("크기")]
         [SerializeField, Range(0f, 1f)] private float runVolume = 0.5f;
@@ -83,7 +85,15 @@ namespace Hyunwoo.ClaudeGame
             if (hidden) tired *= 0.3f;
 
             float scared = 0f;
-            if (hidden && stalker != null && stalker.isActiveAndEnabled && stalker.Current != StalkerAI.Mode.Dormant)
+            if (hidden && enemy != null && enemy.isActiveAndEnabled)
+            {
+                scared = 1f - Mathf.Clamp01(enemy.DistanceToPlayer / scaredDistance);
+                if (enemy.CurrentState is TemporaryMonsterAI.State.Chase or TemporaryMonsterAI.State.Search)
+                    scared = Mathf.Max(scared, 0.45f);
+                // 07이 바로 앞에서 들여다보면 숨을 죽인다.
+                if (enemy.Checking != null && enemy.DistanceToPlayer < 1.6f) scared = 0.15f;
+            }
+            else if (hidden && stalker != null && stalker.isActiveAndEnabled && stalker.Current != StalkerAI.Mode.Dormant)
             {
                 scared = 1f - Mathf.Clamp01(stalker.DistanceToPlayer / scaredDistance);
                 if (stalker.Current == StalkerAI.Mode.Chase || stalker.Current == StalkerAI.Mode.Search) scared = Mathf.Max(scared, 0.45f);

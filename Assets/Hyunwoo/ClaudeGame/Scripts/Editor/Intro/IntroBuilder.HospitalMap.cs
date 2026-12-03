@@ -11,13 +11,16 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     //      01234567890123456789012345678901234
     // -17  ##############################
     // -16  #ddd#www#www#www#nnn#ppp#nnnn#          환자 휴게실 · 101 102 103호(6인실) · 린넨실 · 오물처리실 · 장비 보관실
-    // -13  #ddd#www#www#www#nnn#ppp#nnnn#
-    // -12  ##D###D#a#D###D#a#D###D###D##
-    // -11  #wwwwwwwwwwwwwwwwwwwwwwwwwwwwX         병실 복도. 동쪽 끝 X가 2구역으로 가는 문 (잠김)
-    // -10  #w##D###D###D#a#D###D##D#a#D#
-    //  -9  #w#www#www#www#rrrr#n#nnn#nnn#          104 105 106호(4인실) · 샤워·목욕실 · 직원 통로 · 배선실 · 창고
-    //  -7  #w#www#www#www#rrrr#n#nnn#nnn#
-    //  -6  #H##################n#########
+    // -15  #ddd#www#www#www#nnn#ppp#nnnn#
+    // -14  #ddd#www#www#www##D#w#D##nnnn#          w(20,-14)는 사물함 벽감
+    // -13  #ddd#www#www#www#wwwwwwwDnnnn#          꺾인 복도 위 칸. 동쪽 끝 D는 장비 보관실 (길은 아래로 꺾인다)
+    // -12  ##D###D#a#D###D##w#####w######
+    // -11  #wwwwwwwwwwwwwwwww#nnn#wDnnnn#          병실 복도는 x 17에서 막히고 위로 꺾인다 · 배선실 · 병동 창고
+    // -10  #w##D###D###D#a#D##nnnDw#nnnn#
+    //  -9  #w#www#www#www#rrr#####w######          104 105 106호(4인실) · 샤워·목욕실
+    //  -8  #w#www#www#www#rrr#nnnDwwwwwwX          직원 통로 · 꺾인 복도 아래 칸. 동쪽 끝 X가 2구역으로 가는 문 (잠김)
+    //  -7  #w#www#www#www#rrr#nnn#####w##          w(27,-7)는 사물함 벽감
+    //  -6  #H##################D#########          직원 통로 → 직원 복도 문 (20,-6)
     //  -5  #wwwwwwwwwwwwwwwwwwSnnnnnnnnn#          정원 복도(위) · 철문 S1 · 직원 복도
     //  -4  ##D#####w#~~~~~~~#w#####D##D#           ~ 는 거울 유리 (위쪽 유리문은 x 12)
     //  -3  #xxx#nn#w#ggggggg#w#nnn#nn#nn#          처치실 · 상담실 | 중정 | 투약 준비실 · 당직실 · 간호사 탈의실
@@ -33,8 +36,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     //  14  [도입부]        ###################      남쪽 벽 가운데가 정문 (밖에서 잠김, 벽 장식)
     //
     // 1구역 흐름: 메인 홀 (20,5) → 간호사실 앞 → 정원 복도 아래(B) → 양옆 복도(RL·RR) → 정원 복도 위(T) →
-    //       서쪽 끝 방화문 → 병실 복도(W) → 동쪽 끝 2구역 문.
-    // 이어진 길이 둘: 중정을 도는 고리, 그리고 T → 서쪽 방화문 → 병실 복도 → 직원 통로 → 직원 복도 → 철문 S1 → T.
+    //       서쪽 끝 방화문 → 병실 복도(W) → 103호 지나 막힌 끝에서 위로 → 꺾인 복도(ㄹ자: 동 → 남 → 동) → 2구역 문 (29,-8).
+    // 병실 복도는 끝까지 한 줄로 보이지 않는다. 모퉁이 넷마다 앞이 막혀, 돌기 전에는 그 너머가 보이지 않는다.
+    // 이어진 길이 둘: 중정을 도는 고리, 그리고 T → 서쪽 방화문 → 병실 복도 → 꺾인 복도 → 직원 통로 → 직원 복도 → 철문 S1 → T.
     // 지름길: 철문 S1(19,-5)은 직원 복도 쪽, S2(7,4)는 물리치료실 쪽에 빗장이 있다. 반대쪽에서는 열리지 않는다.
     // 중정: 양옆(x 9, 17)은 막힌 벽, 위아래는 복도 쪽에서 거울로 보이는 유리 벽. 유리문은 위(12,-3)와 아래(14,3)에 하나씩.
     public static partial class IntroBuilder
@@ -52,26 +56,34 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             R(5, -16, 7, -13, IntroZone.Ward, "101호"),
             R(9, -16, 11, -13, IntroZone.Ward, "102호"),
             R(13, -16, 15, -13, IntroZone.Ward, "103호"),
-            R(17, -16, 19, -13, IntroZone.Care, "린넨실"),
-            R(21, -16, 23, -13, IntroZone.Transfer, "오물처리실"),
+            R(17, -16, 19, -15, IntroZone.Care, "린넨실"),
+            R(21, -16, 23, -15, IntroZone.Transfer, "오물처리실"),
             R(25, -16, 28, -13, IntroZone.Care, "장비 보관실"),
             R(8, -12, 8, -12, IntroZone.Ward, "병실 복도"),
-            R(16, -12, 16, -12, IntroZone.Ward, "병실 복도"),
 
             // ── 병실 복도와 서쪽 연결 복도 ──
-            R(1, -11, 28, -11, IntroZone.Ward, "병실 복도"),
+            R(1, -11, 17, -11, IntroZone.Ward, "병실 복도"),
             R(1, -10, 1, -7, IntroZone.Ward, "병실 복도"),
             R(14, -10, 14, -10, IntroZone.Ward, "병실 복도"),
-            R(25, -10, 25, -10, IntroZone.Ward, "병실 복도"),
+
+            // ── 꺾인 복도: 병실 복도 끝에서 위로 → 동쪽 → 아래로 → 동쪽 끝 2구역 문 ──
+            R(17, -12, 17, -12, IntroZone.Ward, "병실 복도"),
+            R(17, -13, 23, -13, IntroZone.Ward, "병실 복도"),
+            R(20, -14, 20, -14, IntroZone.Ward, "병실 복도"),
+            R(23, -12, 23, -9, IntroZone.Ward, "병실 복도"),
+            R(23, -8, 28, -8, IntroZone.Ward, "병실 복도"),
+            R(27, -7, 27, -7, IntroZone.Ward, "병실 복도"),
 
             // ── 병실 복도 아래 방들 ──
             R(3, -9, 5, -7, IntroZone.Ward, "104호"),
             R(7, -9, 9, -7, IntroZone.Ward, "105호"),
             R(11, -9, 13, -7, IntroZone.Ward, "106호"),
-            R(15, -9, 18, -7, IntroZone.Restroom, "샤워·목욕실"),
-            R(20, -9, 20, -6, IntroZone.Care, "직원 통로"),
-            R(22, -9, 24, -7, IntroZone.Care, "배선실"),
-            R(26, -9, 28, -7, IntroZone.Care, "병동 창고"),
+            R(15, -9, 17, -7, IntroZone.Restroom, "샤워·목욕실"),
+
+            // ── 꺾인 복도 안쪽과 바깥쪽 방들 ──
+            R(19, -11, 21, -10, IntroZone.Care, "배선실"),
+            R(19, -8, 21, -7, IntroZone.Care, "직원 통로"),
+            R(25, -11, 28, -10, IntroZone.Care, "병동 창고"),
 
             // ── 중정 둘레 복도 ──
             R(1, -5, 18, -5, IntroZone.Ward, "정원 복도"),
@@ -115,20 +127,23 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             D(6, -12, IntroDoor.Ward, "Door 101호"),
             D(10, -12, IntroDoor.Ward, "Door 102호"),
             D(14, -12, IntroDoor.Ward, "Door 103호"),
-            D(18, -12, IntroDoor.Staff, "Door 린넨실"),
-            D(22, -12, IntroDoor.Staff, "Door 오물처리실"),
-            D(26, -12, IntroDoor.Staff, "Door 장비 보관실"),
-            G(29, -11, IntroDoor.Fire, DoorZone2Ward, ""),
 
             // 병실 복도 아래
             D(4, -10, IntroDoor.Ward, "Door 104호"),
             D(8, -10, IntroDoor.Ward, "Door 105호"),
             D(12, -10, IntroDoor.Ward, "Door 106호"),
             D(16, -10, IntroDoor.Staff, "Door 샤워·목욕실"),
-            D(20, -10, IntroDoor.Staff, "Door 직원 통로 (병실 복도)"),
-            D(23, -10, IntroDoor.Staff, "Door 배선실"),
-            D(27, -10, IntroDoor.Staff, "Door 병동 창고"),
             D(1, -6, IntroDoor.Fire, "Door 병실 복도 방화문"),
+
+            // 꺾인 복도
+            D(18, -14, IntroDoor.Staff, "Door 린넨실"),
+            D(22, -14, IntroDoor.Staff, "Door 오물처리실"),
+            D(24, -13, IntroDoor.Staff, "Door 장비 보관실"),
+            D(22, -10, IntroDoor.Staff, "Door 배선실"),
+            D(24, -11, IntroDoor.Staff, "Door 병동 창고"),
+            D(22, -8, IntroDoor.Staff, "Door 직원 통로 (병동 쪽)"),
+            D(20, -6, IntroDoor.Staff, "Door 직원 통로 (직원 복도 쪽)"),
+            G(29, -8, IntroDoor.Fire, DoorZone2Ward, ""),
 
             // 중정 둘레
             G(19, -5, IntroDoor.Bolted, DoorSteelStaff, ""),

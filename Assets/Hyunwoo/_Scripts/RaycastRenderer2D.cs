@@ -76,10 +76,21 @@ namespace Hyunwoo.Raycasting2D.Scripts
         private readonly RaycastWallRenderer2D _walls = new();
         private readonly RaycastObjectRenderer2D _objects = new();
         
-        private readonly RaycastBoxRenderer2D _boxes = new(); 
+        private readonly RaycastBoxRenderer2D _boxes = new();
+        private readonly RaycastMeshRenderer2D _meshes = new();
         private readonly RaycastSurfaceMap _floorMap = new();
         private readonly RaycastSurfaceMap _skyMap = new();
         private RaycastMirrorPass2D _mirrors;
+
+        // 선택 사항. 넣어 두면 바닥·벽·물체 대신 이것이 화면을 그린다 (환풍구 안처럼 다른 공간). 비우면 예전과 같다.
+        public IRaycastSceneOverride SceneOverride { get; set; }
+        // 선택 사항. 천장 픽셀 자리에 다른 그림을 그린다 (천장의 환풍구 철망). 비우면 예전과 같다.
+        public IRaycastCeilingOverlay CeilingOverlay { get; set; }
+
+        // 다른 공간을 그리는 쪽(SceneOverride)이 이 맵의 바닥 그림을 같이 쓸 때 읽는다 (환풍구 철망 너머의 방 바닥).
+        public RaycastSurfaceMap FloorMap => _floorMap;
+        public Texture2D FloorTexture => floorTexture;
+        public float SurfaceTileSize => surfaceTileSize;
 
 
         private void Awake()
@@ -108,15 +119,24 @@ namespace Hyunwoo.Raycasting2D.Scripts
             var lighting = new RaycastLighting2D(ShadowStrength, shadowStartDistance,
                 shadowEndDistance, sideWallBrightness, ambientBrightness, _lights, EyeVisibility, _lightGrid);
 
+            if (SceneOverride != null)
+            {
+                SceneOverride.Render(_resources, view, lighting);
+                _resources.Present();
+                return;
+            }
+
             _floorMap.Resolve(_resources);
             _skyMap.Resolve(_resources);
-            RaycastFloorRenderer2D.Draw(_resources, view, lighting, floorTexture, ceilingTexture, surfaceTileSize, _floorMap, _skyMap);
+            RaycastFloorRenderer2D.Draw(_resources, view, lighting, floorTexture, ceilingTexture, surfaceTileSize, _floorMap, _skyMap,
+                ceilingOverlay: CeilingOverlay);
             _mirrors ??= new RaycastMirrorPass2D(_resources);
             _mirrors.BeginFrame(view);
             _walls.Draw(_resources, view, lighting, wallMask, wallTilemap, defaultWallTexture, _peekingDoor, peekSlitWidth, _mirrors);
             _mirrors.EndRecording(view);
             if (_mirrors.HasColumns) RenderMirrors(view, lighting);
             _boxes.Draw(_resources, view, lighting);
+            if (RaycastMesh2D.Active.Count > 0) _meshes.Draw(_resources, view, lighting);
             _objects.Draw(_resources, view, lighting);
             _resources.Present();
         }
@@ -137,6 +157,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
                     if (_mirrors.Belongs(x, g))
                         _walls.DrawReflected(target, mirrored, lighting, wallMask, wallTilemap, defaultWallTexture, x, _mirrors.StartOf(x));
                 _boxes.Draw(target, mirrored, lighting, clip);
+                if (RaycastMesh2D.Active.Count > 0) _meshes.Draw(target, mirrored, lighting, clip);
                 _objects.Draw(target, mirrored, lighting, clip);
                 _mirrors.Composite(g, _resources, view.Width);
             }
@@ -161,6 +182,22 @@ namespace Hyunwoo.Raycasting2D.Scripts
             int x = Mathf.Clamp(Mathf.FloorToInt(uv.x * texture.width), 0, texture.width - 1);
             int y = Mathf.Clamp(Mathf.FloorToInt(uv.y * texture.height), 0, texture.height - 1);
             return _resources.Sprites[y * texture.width + x];
+        }
+
+        // 마지막으로 그린 화면에서 이 물체가 minBrightness보다 밝게 보인 픽셀 수. 07과 눈이 마주쳤는지 잴 때 쓴다.
+        public int VisiblePixels(RaycastSprite2D sprite, byte minBrightness)
+        {
+            RaycastSprite2D[] sprites = _resources.Sprites;
+            Color32[] pixels = _resources.Pixels;
+            if (sprite == null || sprites == null || pixels == null) return 0;
+            int count = 0;
+            for (int i = 0; i < sprites.Length; i++)
+            {
+                if (sprites[i] != sprite) continue;
+                Color32 c = pixels[i];
+                if (c.r > minBrightness || c.g > minBrightness || c.b > minBrightness) count++;
+            }
+            return count;
         }
 
         // 지금 그리는 시야각과, 숨지 않았을 때의 시야각

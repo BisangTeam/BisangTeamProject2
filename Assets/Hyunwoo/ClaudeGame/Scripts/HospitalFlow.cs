@@ -8,11 +8,11 @@ namespace Hyunwoo.ClaudeGame
     // 메인 홀 이후의 진행 (RealHyunzun_Main). 목표 HUD는 없다. 장소·소리·장치의 상태로만 알리고, 기록을 읽는 것은 진행 조건이 아니다.
     //  · 07은 JUN의 Enemy 1 프리팹이다. 움직임(TemporaryMonsterAI)과 잡는 장면(MonsterCapture)은 JUN의 것을 그대로 쓰고,
     //    여기서는 언제 어디에 나오는지와 1구역 밖으로 나가지 않게 하는 것만 맡는다.
-    //  · 1구역(내과 병동·중정)에 들어서면 07이 병실 복도 동쪽 끝에서 깨어나 1구역을 돈다. 멀리서 문이 한 번 부딪힌다.
+    //  · 1구역(내과 병동·중정)에 들어서면 07이 꺾인 복도 끝(2구역 문 앞)에서 깨어나 1구역을 돈다. 멀리서 문이 한 번 부딪힌다.
     //  · 07은 1구역 몫이다. 플레이어가 메인 홀로 물러나 있고, 07이 쫓는 중이 아니고, 눈에 띄지 않으면 치워 둔다.
     //    다시 1구역에 들어서 잠깐 머물면 플레이어에게서 먼 배회 지점에서 다시 깨운다.
     //  · 잡히면 MonsterCapture가 마지막 체크포인트로 돌려보낸다. 화면이 검은 사이 07을 멀리 옮겨 둔다. 이미 연 문과 푼 빗장은 그대로다.
-    //  · 2구역으로 가는 문 둘(메인 홀 동쪽, 병실 복도 동쪽 끝)은 아직 저쪽에서 잠겨 있다. 2구역을 지을 때 여기에 단계를 더한다.
+    //  · 2구역으로 가는 문 둘(메인 홀 동쪽, 꺾인 복도 끝)은 아직 저쪽에서 잠겨 있다. 2구역을 지을 때 여기에 단계를 더한다.
     public sealed class HospitalFlow : MonoBehaviour
     {
         public enum Stage
@@ -43,7 +43,7 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private float[] ambientLevels;
 
         private float _inZoneFor;
-        private bool _musicOn;
+        private float _music;
 
         public Stage Current { get; private set; } = Stage.Hall;
 
@@ -51,11 +51,13 @@ namespace Hyunwoo.ClaudeGame
         private EventTuning T => director != null ? director.Tuning : EventTuning.Fallback;
 
         private bool Capturing => capture != null && capture.Capturing;
-        private bool Chasing => monster.isActiveAndEnabled && monster.CurrentState == TemporaryMonsterAI.State.Chase;
+        private bool Hunting => monster.isActiveAndEnabled &&
+                                (monster.Hunting || monster.CurrentState == TemporaryMonsterAI.State.Stalk);
 
         private void Awake()
         {
             if (sounds != null) sounds.Tuning = T.enemySounds;
+            if (monster != null && monster.TryGetComponent(out MonsterPresence presence)) presence.Tuning = T.presence;
         }
 
         private void Start()
@@ -74,6 +76,7 @@ namespace Hyunwoo.ClaudeGame
         private void Update()
         {
             UpdateAmbient();
+            EnterZone1ByVent();
             if (monster == null || Current != Stage.Zone1 || Capturing) return;
             UpdateChaseMusic();
             KeepMonsterInZone();
@@ -102,9 +105,17 @@ namespace Hyunwoo.ClaudeGame
                 if (_inZoneFor > wake.rewakeAfter) Wake(FarPoint(zone1Area, player, wake.rewakeDistance), wake.rewakeGrace);
                 return;
             }
-            if (inside || Chasing) return;
+            if (inside || Hunting) return;
             if (Vector2.Distance(monster.transform.position, player) < 6f || Visible(monster.transform.position)) return;
             Park();
+        }
+
+        // 환풍구를 타고 1구역으로 넘어와 방으로 내려오면 입구 트리거를 밟지 않는다. 내려온 자리가 1구역이면 들어온 것으로 친다.
+        private void EnterZone1ByVent()
+        {
+            if (Current != Stage.Hall || VentCrawler.Inside || playerBody == null) return;
+            if (director != null && director.CurrentStage != IntroDirector.Stage.Hall) return;
+            if (Inside(zone1Area, playerBody.position)) EnterZone1();
         }
 
         // 메인 홀에서 1구역 병동 입구를 지나 간호사실 앞에 서면 부른다.
@@ -131,20 +142,30 @@ namespace Hyunwoo.ClaudeGame
         private void OnRespawned()
         {
             _inZoneFor = 0f;
-            SetMusic(false);
+            SetMusic(0f);
             Caught caught = T.caught;
             monster.Place(FarPoint(zone1Area, playerBody.position, caught.respawnDistance), caught.respawnGrace);
         }
 
         #region 도구
 
-        private void UpdateChaseMusic() => SetMusic(Chasing);
-
-        private void SetMusic(bool on)
+        // 쫓길 때는 추격 음악, 놓친 자리를 뒤질 때는 낮게. 등 뒤로 다가오는 동안은 음악 없이 발소리만 들린다.
+        private void UpdateChaseMusic()
         {
-            if (_musicOn == on) return;
-            _musicOn = on;
-            if (AudioHub.Instance != null) AudioHub.Instance.SetChase(on ? T.chaseMusic.chase : 0f);
+            float level = 0f;
+            if (monster.isActiveAndEnabled)
+            {
+                if (monster.Hunting) level = T.chaseMusic.chase;
+                else if (monster.CurrentState == TemporaryMonsterAI.State.Search) level = T.chaseMusic.search;
+            }
+            SetMusic(level);
+        }
+
+        private void SetMusic(float level)
+        {
+            if (Mathf.Approximately(_music, level)) return;
+            _music = level;
+            if (AudioHub.Instance != null) AudioHub.Instance.SetChase(level);
         }
 
         private static bool Inside(Rect[] area, Vector2 point)
@@ -176,7 +197,7 @@ namespace Hyunwoo.ClaudeGame
         private void Park()
         {
             monster.gameObject.SetActive(false);
-            SetMusic(false);
+            SetMusic(0f);
         }
 
         #endregion

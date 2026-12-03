@@ -1,0 +1,80 @@
+using System.Linq;
+using Hyunwoo.Raycasting2D.Scripts;
+using Jun.Display;
+using Jun.Enemies;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;
+
+namespace Hyunwoo.ClaudeGame.EditorTools
+{
+    // 07(JUN의 Enemy 1)을 플레이어 화면, 심장 소리, 숨은 숨소리, 전등, 왼쪽 화면(CRT)과 잇는다.
+    //  · 07은 플레이어 화면에 자기가 보였는지로 눈이 마주쳤는지 잰다 (TemporaryMonsterAI.view).
+    //  · MonsterPresence가 07 근처 전등을 흔들고 왼쪽 화면을 지직거리게 한다.
+    //  · 심장 박동음(HeartbeatAudio)과 숨어서 참는 숨(PlayerSounds)이 07과의 거리·상태를 본다.
+    //  · 07의 입체 몸(MonsterModel3D)과 환풍구 속 플레이어를 쫓는 VentStalker도 여기서 붙인다.
+    // 씬을 다시 지을 때 소리 설정 뒤에 부른다. 메뉴로 이것만 따로 다시 할 수도 있다 (씬의 다른 것은 건드리지 않는다).
+    public static partial class IntroBuilder
+    {
+        [MenuItem("Tools/Claude Game/07 감각 연결만 다시 (Main)")]
+        public static void RewireMonsterSensesMenu()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            Debug.Log(RewireMonsterSenses());
+        }
+
+        // 에디터를 닫은 채로: Unity -batchmode -executeMethod Hyunwoo.ClaudeGame.EditorTools.IntroBuilder.RewireMonsterSensesBatch
+        public static void RewireMonsterSensesBatch() => Debug.Log(RewireMonsterSenses());
+
+        private static string RewireMonsterSenses()
+        {
+            Report.Clear();
+            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            WireMonsterSenses(scene);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Report.Insert(0, "07 감각 연결 완료\n");
+            return Report.ToString();
+        }
+
+        private static void WireMonsterSenses(Scene scene)
+        {
+            GameObject enemy = Find(scene, "Left/Enemy");
+            GameObject player = Find(scene, "Left/Map Player");
+            GameObject view = Find(scene, "Left/Raycast Renderer");
+            if (enemy == null || player == null) return;
+            var monster = enemy.GetComponent<TemporaryMonsterAI>();
+            if (monster == null)
+            {
+                Report.AppendLine("Left/Enemy에 TemporaryMonsterAI가 없다.");
+                return;
+            }
+
+            if (view != null) S(monster, "view", view.GetComponent<RaycastRenderer2D>());
+
+            // 심장 박동과 사물함이 쓰는 꺼 둔 눈(MonsterChase2D)의 거리를 07 시야에 맞춘다. 프리팹 값이 바뀌어도 따라간다.
+            var sensor = enemy.GetComponent<MonsterChase2D>();
+            if (sensor != null)
+                S(sensor, "sightDistance", new SerializedObject(monster).FindProperty("sightRange").floatValue);
+
+            var presence = Add<MonsterPresence>(enemy);
+            LeftViewSignal crt = scene.GetRootGameObjects()
+                .SelectMany(g => g.GetComponentsInChildren<LeftViewSignal>(true)).FirstOrDefault();
+            S(presence, "signal", crt);
+            if (crt == null) Report.AppendLine("LeftViewSignal(왼쪽 화면 CRT)을 못 찾아 화면 지직거림은 빠진다.");
+
+            var breath = player.GetComponent<PlayerSounds>();
+            if (breath != null) S(breath, "enemy", monster);
+
+            GameObject director = Find(scene, DirectorName);
+            var heart = director != null ? director.GetComponent<HeartbeatAudio>() : null;
+            if (heart != null) S(heart, "enemy", monster);
+
+            // 입체 몸과 환풍구 속 플레이어 쫓기 (IntroBuilder.Vents.cs)
+            WireMonsterModel(scene, enemy, player, monster);
+            WireVentStalker(scene);
+        }
+    }
+}

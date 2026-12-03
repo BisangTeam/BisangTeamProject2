@@ -171,9 +171,9 @@ MonoBehaviour:
   walls:
     serializedVersion: 2
     m_Bits: 8
-  sightRange: 4
-  wanderSpeed: 0.85
-  chaseSpeed: 1.45
+  sightRange: 5.5
+  wanderSpeed: 0.9
+  chaseSpeed: 3.4
 --- !u!1 &7901680502228406067
 GameObject:
   m_ObjectHideFlags: 0
