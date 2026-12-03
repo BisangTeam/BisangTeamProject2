@@ -252,6 +252,21 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Plate("sign_xray_warn", "촬영 중 출입 금지", SignRed, White, 1);
             Plate("sign_main_hall", "메인 홀", Cream, SignBlue, 1);
 
+            // 1구역 (내과 병동과 중정)
+            Plate("sign_court", "중정", Cream, SignGreen, 1);
+            Plate("sign_counsel", "상담실", Cream, Ink, 1);
+            Plate("sign_rehab", "물리치료실", Cream, SignBlue, 1);
+            Plate("sign_dirty", "오물처리실", Cream, Ink, 1);
+            Plate("sign_pantry", "배선실", Cream, Ink, 1);
+            Plate("sign_store_w", "병동 창고", Cream, Ink, 1);
+            Plate("sign_equip_w", "장비 보관실", Cream, Ink, 1);
+            Plate("sign_nurse_rest", "간호사 휴게실", Cream, Ink, 1);
+            Plate("sign_nurse_dress", "간호사 탈의실", Cream, Ink, 1);
+            Plate("sign_bath", "샤워·목욕실", Cream, SignBlue, 1);
+            Plate("sign_wc_m", "남자 화장실", Cream, SignBlue, 1);
+            Plate("sign_wc_w", "여자 화장실", Cream, SignRed, 1);
+            Plate("sign_ward_rooms", "101 ~ 106호", Cream, SignBlue, 1);
+
             // 지하
             Plate("sign_b2", "B2", Night, Amber, 2);
             Plate("sign_lab_office", "연구원 사무실", Night, White, 1);
@@ -301,6 +316,16 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 "",
                 "보호자 외 병실",
                 "출입을 삼가 주십시오"
+            }, 128, 152, false);
+            Paper("notice_court", "중정 이용 안내", new[]
+            {
+                "개방 10:00 ~ 17:00",
+                "",
+                "화단에 들어가지",
+                "마십시오",
+                "",
+                "유리문은 꼭",
+                "닫아 주십시오"
             }, 128, 152, false);
             Paper("notice_transfer", "이송 통로", new[]
             {
@@ -535,11 +560,11 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             (IntroZone[] zones, Color32 color, string label)[] legend =
             {
                 (new[] { IntroZone.Hall }, new Color32(222, 214, 180, 255), "메인 홀"),
-                (new[] { IntroZone.Ward, IntroZone.Care }, new Color32(150, 190, 220, 255), "내과 병동"),
-                (new[] { IntroZone.Garden }, new Color32(110, 160, 96, 255), "중앙 정원"),
-                (new[] { IntroZone.Clinic, IntroZone.Exam }, new Color32(220, 160, 150, 255), "외래 진료"),
+                (new[] { IntroZone.Ward, IntroZone.Exam }, new Color32(150, 190, 220, 255), "내과 병동"),
+                (new[] { IntroZone.Garden }, new Color32(110, 160, 96, 255), "중정"),
                 (new[] { IntroZone.Restroom }, new Color32(140, 200, 210, 255), "화장실"),
-                (new[] { IntroZone.Staff, IntroZone.Control, IntroZone.Passage, IntroZone.Bay, IntroZone.Logistics }, new Color32(130, 140, 130, 255), "직원 구역")
+                (new[] { IntroZone.Staff, IntroZone.Control, IntroZone.Passage, IntroZone.Bay, IntroZone.Logistics, IntroZone.Care, IntroZone.Transfer },
+                    new Color32(130, 140, 130, 255), "직원 구역")
             };
             for (int x = x0; x < x1 && x < _gridW; x++)
             for (int y = y0; y < y1; y++)
@@ -548,7 +573,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 if (v == Void) continue;
                 bool wall = v >= WallBase;
                 var zone = (IntroZone)(wall ? v - WallBase : v);
-                if (zone is IntroZone.Transfer or IntroZone.Restricted) continue;
                 Color32 col = new(64, 70, 76, 255);
                 if (!wall)
                     foreach (var entry in legend)
@@ -557,7 +581,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 p.Rect(pad + (x - x0) * cell, pad + (y - y0) * cell, cell, cell, col);
             }
             // 현 위치: 메인 홀 서쪽 벽 안내판 앞
-            Vector2Int here = Cell(18, 7);
+            Vector2Int here = Cell(17, 12);
             p.Disc(pad + here.x * cell + 1.5f, pad + here.y * cell + 1.5f, 2.5f, SignRed);
 
             int lx = pad * 2 + mapW, ly = h - header - 16;

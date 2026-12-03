@@ -8,7 +8,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
 {
     public sealed class RaycastRenderResources
     {
-        private readonly Dictionary<Texture2D, Color32[]> _texturePixels = new();
+        private readonly Dictionary<Texture2D, Color32[]> _texturePixels;
 
         public Texture2D Texture { get; private set; }
         public Color32[] Pixels { get; private set; }
@@ -16,6 +16,43 @@ namespace Hyunwoo.Raycasting2D.Scripts
         public RaycastSprite2D[] Sprites { get; private set; }
         public RaycastHit2D[] WallHits { get; private set; }
         public int Height { get; private set; }
+
+        public RaycastRenderResources()
+        {
+            _texturePixels = new Dictionary<Texture2D, Color32[]>();
+        }
+
+        // 화면에 내보내지 않는 보조 버퍼 (거울에 비친 장면). 텍스처 픽셀 캐시는 원래 버퍼와 나눠 쓴다.
+        public RaycastRenderResources(RaycastRenderResources shareTextureCache)
+        {
+            _texturePixels = shareTextureCache._texturePixels;
+        }
+
+        public void ResizeOffscreen(int width, int height)
+        {
+            if (Pixels != null && Height == height && WallHits.Length == width) return;
+            Height = height;
+            Pixels = new Color32[width * height];
+            Depths = new float[Pixels.Length];
+            Sprites = new RaycastSprite2D[Pixels.Length];
+            WallHits = new RaycastHit2D[width];
+        }
+
+        // 열 범위 [first, end)만 비운다.
+        public void ClearColumns(int width, int first, int end)
+        {
+            for (int y = 0; y < Height; y++)
+            {
+                int row = y * width;
+                for (int x = first; x < end; x++)
+                {
+                    Pixels[row + x] = new Color32(0, 0, 0, 255);
+                    Depths[row + x] = float.MaxValue;
+                    Sprites[row + x] = null;
+                }
+            }
+            for (int x = first; x < end; x++) WallHits[x] = default;
+        }
 
         public bool Resize(RawImage rawImage, int width)
         {

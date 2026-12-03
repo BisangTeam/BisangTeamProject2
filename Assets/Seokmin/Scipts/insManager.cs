@@ -1,14 +1,12 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class insManager : MonoBehaviour
 {
     public static insManager Instance { get; private set; }
-    //private GameObject _Canvas;
-    [field:SerializeField] 
-    public int InstCount {get; private set;}
-    public LineTest[] LineTest{get; private set;}
+    public institution SelectedOrgan { get; private set; }
     [SerializeField] private GameObject _linePrefab;
-    public LineTest _nowLine { get; private set; }
+    private LineTest _vessel;
     [field:SerializeField]
     public Heart _Heart { get; private set; }
     
@@ -20,30 +18,19 @@ public class insManager : MonoBehaviour
 
     private void Awake()
     {
-        if (Instance == null)
-            Instance = this;
-        else
-            Destroy(gameObject);
-        //_Canvas = transform.parent.gameObject;
-        LineTest = new LineTest[InstCount];
-    }
-
-    private void Start()
-    {
-        for (int i = 0; i < LineTest.Length; i++)
+        if (Instance != null && Instance != this)
         {
-            if (LineTest[i] == null) LineTest[i] = CreateLine();
+            Destroy(gameObject);
+            return;
         }
-    }
 
-    private LineTest CreateLine()
-    {
+        Instance = this;
         GameObject inst = Instantiate(_linePrefab, _bloodCav.transform);
         inst.transform.position = Vector3.zero;
         if (_bloodCamera != null)
             inst.GetComponent<LineRenderer>().useWorldSpace = true;
         inst.SetActive(false);
-        return inst.GetComponent<LineTest>();
+        _vessel = inst.GetComponent<LineTest>();
     }
 
     public Vector3 GetBloodPoint(Camera inputCamera, Vector2 screenPoint)
@@ -51,7 +38,6 @@ public class insManager : MonoBehaviour
         if (_bloodCamera == null)
             return LegacyBloodPoint(inputCamera, screenPoint);
 
-        // The mouse uses game window coordinates even when Main Camera renders to a smaller texture.
         Vector2 viewport = inputCamera.targetTexture == null
             ? (Vector2)inputCamera.ScreenToViewportPoint(screenPoint)
             : new Vector2(screenPoint.x / Screen.width, screenPoint.y / Screen.height);
@@ -79,32 +65,23 @@ public class insManager : MonoBehaviour
         return point;
     }
 
-    public LineTest GetLine()
+    internal void SelectOrgan(institution organ)
     {
-        int available = -1;
-        int inUse = 0;
-        for (int i = 0; i < LineTest.Length; i++)
-        {
-            var line = LineTest[i];
-            if (line == null || !line.gameObject.activeSelf)
-            {
-                if (available < 0) available = i;
-            }
-            else if (!line._isRest) inUse++;
-        }
+        if (SelectedOrgan == organ) return;
+        if (SelectedOrgan != null) SelectedOrgan.IsRelease();
+        SelectedOrgan = organ;
+    }
 
-        if (inUse >= InstCount) return null;
-        if (available < 0)
-        {
-            // 회수 중인 줄이 끝까지 보이도록 새 연결에는 별도 슬롯을 쓴다.
-            var pool = LineTest;
-            available = pool.Length;
-            System.Array.Resize(ref pool, available + 1);
-            LineTest = pool;
-        }
-        if (LineTest[available] == null) LineTest[available] = CreateLine();
-        _nowLine = LineTest[available];
-        _nowLine.nowCount = available;
-        return _nowLine;
+    internal void ClearSelection(institution organ)
+    {
+        if (SelectedOrgan == organ) SelectedOrgan = null;
+    }
+
+    internal LineTest TryStartVessel(Camera inputCamera, Mouse mouse = null)
+    {
+        if (_vessel.gameObject.activeSelf) return null;
+        _vessel.gameObject.SetActive(true);
+        _vessel.IsDrClick(GetBloodPoint(inputCamera, _Heart.BloodAnchor), mouse);
+        return _vessel;
     }
 }

@@ -8,7 +8,11 @@ namespace Hyunwoo.Raycasting2D.Scripts
     // 을 그린다. 깊이 버퍼(Depths)로 가림을 판단하므로 박스끼리 정렬할 필요가 없다.
     public sealed class RaycastBoxRenderer2D
     {
-        public void Draw(RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting)
+        public void Draw(RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting) =>
+            Draw(resources, view, lighting, default);
+
+        // clip: 거울에 비친 장면을 그릴 때 거울 면 앞쪽만 남기고 일부 열만 그린다 (Hyunwoo RaycastMirrorPass2D). 기본값이면 예전과 같다.
+        public void Draw(RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting, RaycastClip2D clip)
         {
             // 벽·빌보드와 같은 눈높이(심장 박동 흔들림 포함)를 쓴다.
             float eye = view.EyeHeight;
@@ -16,14 +20,15 @@ namespace Hyunwoo.Raycasting2D.Scripts
             foreach (RaycastBox2D box in RaycastBox2D.Active)
             {
                 if (box == null || !box.isActiveAndEnabled) continue;
-                DrawBox(box, resources, view, lighting, eye);
+                DrawBox(box, resources, view, lighting, eye, clip);
             }
         }
 
         private static void DrawBox(RaycastBox2D box, RaycastRenderResources resources, RaycastView2D view,
-            RaycastLighting2D lighting, float eye)
+            RaycastLighting2D lighting, float eye, RaycastClip2D clip)
         {
             Vector2 center = box.transform.position;
+            if (!clip.Keeps(center)) return;
             Vector2 axisX = ((Vector2)box.transform.right).normalized;
             Vector2 axisY = ((Vector2)box.transform.up).normalized;
             float hx = Mathf.Max(0.001f, box.Size.x * 0.5f);
@@ -47,6 +52,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 firstX = Mathf.Clamp(Mathf.FloorToInt(minX) - 1, 0, view.Width);
                 endX = Mathf.Clamp(Mathf.CeilToInt(maxX) + 1, 0, view.Width);
             }
+            firstX = Mathf.Max(firstX, clip.FirstColumn);
+            endX = Mathf.Min(endX, clip.EndColumn(view.Width));
             if (firstX >= endX) return;
 
             var faces = new BoxFaces(box, resources);
