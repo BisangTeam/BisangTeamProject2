@@ -49,6 +49,9 @@ namespace Hyunwoo.ClaudeGame
         public static AudioClip ShutterSlam => Team(b => b.Clangs, "ShutterSlam", MakeShutterSlam);
         public static AudioClip VentCrawl => Get("VentCrawl", MakeVentCrawl);
         public static AudioClip MonitorBeep => Get("MonitorBeep", MakeMonitorBeep);
+        public static AudioClip WheelRoll => Get("WheelRoll", MakeWheelRoll);
+        public static AudioClip PrinterRun => Get("PrinterRun", MakePrinterRun);
+        public static AudioClip PhoneCall => Get("PhoneCall", MakePhoneCall);
 
         // 팀이 모은 소리(SoundBank)가 있으면 그것을, 없으면 합성음을 쓴다.
         private static AudioClip Team(Func<SoundBank, AudioClip> pick, string name, Func<float[]> make)
@@ -788,6 +791,116 @@ namespace Hyunwoo.ClaudeGame
                 if (t < 0.11f) d[i] = Mathf.Sin(2f * Mathf.PI * 960f * t) * 0.5f;
             }
             return Finish(d, 0.4f, true);
+        }
+
+        private static float[] MakeWheelRoll()
+        {
+            // 바퀴 달린 철제 카트가 타일 위를 구른다. 반복 재생용. 바퀴 한 바퀴에 한 번 끼익, 타일 이음매마다 덜컥.
+            float[] d = Buffer(2.1f);
+            float[] rumble = BandNoise(d.Length, 310, 50f, 420f);
+            float[] rattle = BandNoise(d.Length, 311, 1400f, 4200f);
+            float squeak = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                float wobble = 0.75f + 0.25f * Mathf.Sin(2f * Mathf.PI * 3f * t);
+                float loose = 0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * 11f * t);
+                d[i] = rumble[i] * wobble * 0.7f + rattle[i] * loose * loose * 0.12f;
+                // 마른 바퀴 축: 한 바퀴(1초)에 한 번, 짧게 걸렸다 풀린다
+                float r = t % 1f;
+                if (r > 0.32f && r < 0.5f)
+                {
+                    float k = (r - 0.32f) / 0.18f;
+                    squeak += Mathf.Lerp(1520f, 1380f, k) / Rate;
+                    d[i] += Mathf.Sin(2f * Mathf.PI * squeak) * Mathf.Sin(Mathf.PI * k) * 0.16f;
+                }
+            }
+            foreach (float joint in new[] { 0.12f, 0.79f, 1.12f, 1.79f })
+            {
+                Thump(d, joint, 85f, 30f, 0.45f);
+                Burst(d, joint, 0.05f, 80f, 0.25f, 312 + (int)(joint * 100f), 900f, 3500f);
+            }
+            LowPass(d, 3800f);
+            return Finish(LoopCrossfade(d, 0.1f), 0.6f, true);
+        }
+
+        private static float[] MakePrinterRun()
+        {
+            // 도트 프린터가 한 줄씩 찍는다. 반복 재생용. 헤드가 지나가며 핀이 긁고, 줄 끝에서 용지 이송 모터가 짧게 돈다.
+            float[] d = Buffer(1.3f);
+            var random = new System.Random(320);
+            float[] rasp = BandNoise(d.Length, 321, 1800f, 6000f);
+            float gap = 1f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                float motor = Mathf.Sin(2f * Mathf.PI * 100f * t) * 0.08f;
+                float line = t % 0.6f;
+                if (line < 0.42f)
+                {
+                    // 글자 사이마다 핀이 잠깐 쉰다
+                    if (i % 520 == 0) gap = random.NextDouble() < 0.2 ? 0.15f : 1f;
+                    float pins = Mathf.Pow(Mathf.Abs(Mathf.Sin(Mathf.PI * 880f * t)), 12f);
+                    float env = Mathf.SmoothStep(0f, 1f, line / 0.02f) * Mathf.SmoothStep(0f, 1f, (0.42f - line) / 0.02f);
+                    d[i] = (pins * 0.5f + rasp[i] * 0.35f) * gap * env + motor;
+                }
+                else
+                {
+                    // 용지 이송: 스테핑 모터가 계단처럼 운다
+                    float k = (line - 0.42f) / 0.18f;
+                    float step = Mathf.Floor(k * 6f) / 6f;
+                    float whine = Mathf.Sin(2f * Mathf.PI * (380f + step * 90f) * t);
+                    d[i] = whine * Mathf.Sin(Mathf.PI * k) * 0.22f + motor;
+                }
+            }
+            Burst(d, 0.42f, 0.03f, 90f, 0.4f, 322, 600f, 2500f);
+            Burst(d, 1.02f, 0.03f, 90f, 0.4f, 323, 600f, 2500f);
+            LowPass(d, 5200f);
+            Reverb(d, 0.15f, 0.35f);
+            return Finish(LoopCrossfade(d, 0.1f), 0.55f, true);
+        }
+
+        private static float[] MakePhoneCall()
+        {
+            // 받은 전화 너머: 오래된 선의 잡음 속에서 누군가 두 번 숨을 쉰다. 그리고 끊긴다. 통화 중 신호가 세 번.
+            float[] d = Buffer(7.1f);
+            float[] line = BandNoise(d.Length, 330, 300f, 3200f);
+            float[] air = BandNoise(d.Length, 331, 250f, 1400f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                if (t >= 3.6f) break;
+                float hum = Mathf.Sin(2f * Mathf.PI * 60f * t) * 0.03f;
+                d[i] = line[i] * 0.07f * (0.85f + 0.15f * Mathf.Sin(2f * Mathf.PI * 0.7f * t)) + hum;
+                // 들이쉬고(짧게) 내쉰다(길게). 수화기에 입을 바짝 댄 숨이다.
+                float breath = Breath(t, 0.7f) + Breath(t, 2.15f) * 0.8f;
+                d[i] += air[i] * breath * 0.32f;
+            }
+            Burst(d, 3.2f, 0.05f, 70f, 0.25f, 332, 400f, 2400f);
+            Thump(d, 3.6f, 160f, 40f, 0.45f);
+            Burst(d, 3.6f, 0.04f, 80f, 0.5f, 333, 800f, 3000f);
+            for (int n = 0; n < 3; n++)
+            {
+                float start = 4.0f + n;
+                for (int i = (int)(start * Rate); i < (int)((start + 0.5f) * Rate) && i < d.Length; i++)
+                {
+                    float t = T(i);
+                    float k = t - start;
+                    float edge = Mathf.Clamp01(k / 0.01f) * Mathf.Clamp01((0.5f - k) / 0.01f);
+                    d[i] += (Mathf.Sin(2f * Mathf.PI * 480f * t) + Mathf.Sin(2f * Mathf.PI * 620f * t)) * 0.16f * edge;
+                }
+            }
+            return Finish(d, 0.75f);
+        }
+
+        // start초에 시작하는 숨 한 번의 세기. 0.5초 들이쉬고 0.15초 멈췄다가 0.8초 내쉰다.
+        private static float Breath(float t, float start)
+        {
+            float k = t - start;
+            if (k < 0f || k > 1.45f) return 0f;
+            if (k < 0.5f) return Mathf.Sin(Mathf.PI * k / 0.5f) * 0.6f;
+            if (k < 0.65f) return 0f;
+            return Mathf.Sin(Mathf.PI * (k - 0.65f) / 0.8f);
         }
 
         #endregion

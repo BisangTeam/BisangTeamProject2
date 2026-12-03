@@ -127,6 +127,27 @@ K 내부 조종실·중앙 제어 설비실 · v 설비 통로 · g 중앙 정�
 
 가구와 포스터 그림은 모두 `IntroBuilder.FurnishArt.cs`가 코드로 그려 `Intro/Textures`에 저장한다. 새로 놓은 소품도 다른 소품처럼 씬에서 옮기거나 지우면 다시 지어도 남는다.
 
+## 움직이는 소품 (액자·프린터·전화·들것·휠체어)
+
+배치는 `IntroBuilder.Gimmicks.cs`, 동작은 `PictureFrame`, `SelfPrinter`, `RingingPhone`, `HandPushable`이 맡는다. 계획과 완료 기준은 `Docs/HospitalPropBacklog.md`에 있다.
+
+**액자.** 인스펙터의 `Picture` 칸에 사진을 끌어 넣으면 테두리와 속지를 둘러 벽에 건다. 사진은 Read/Write를 켜지 않아도 되고, 원본 비율대로 속지 안에 다 들어간다. 테두리는 짙은 나무, 밝은 나무, 금색, 검은 테, 흰 테 다섯 가지이고, `Age`를 올리면 사진이 누렇게 바랜다. 씬 창에서는 원본 사진만 보이고, 테두리를 두른 그림은 플레이할 때 만든다.
+`Drop On Approach`를 켠 액자는 플레이어가 액자 앞쪽에서 가림 없이 가까이 오면 한 번 흔들리다 떨어져 바닥에 눕는다. 벽 뒤나 닫힌 문 너머에서는 떨어지지 않는다. 떨어지는 소리는 07도 듣는다.
+1구역에 일곱 개를 걸었다. 서쪽 방화문을 지나 병실 복도로 올라가는 벽(0,-8)과 중정 서쪽 복도(9,-1)의 직원 단체 사진, 이 두 개가 떨어진다. 나머지는 병실 복도 둘, 환자 휴게실, 상담실, 정원 복도 아래에 그대로 걸려 있다. 예전 `frame_lake`, `frame_flower` 포스터 자리다.
+새 액자는 `Prefabs/PictureFrame.prefab`을 놓고 앞쪽(+Y)이 방을 보게 돌린 뒤, 컴포넌트 메뉴의 `벽에 붙이기`를 누르면 가까운 벽에 붙는다. 빌더가 건 액자의 그림을 바꿔도 다시 지었을 때 그 그림이 남는다 (빌더 그림 `pic_*`이 아닌 것만).
+
+**프린터.** 메인 홀 접수대 서쪽 팔 옆, 바퀴 달린 받침 위에 도트 프린터가 있다. 1구역 문(20,5) 앞에 가면 0.6초 뒤 램프가 켜지고 롤러가 돌면서 종이가 한 줄씩 밀려 나온다. 다 나와야 F로 읽을 수 있고, 내용은 이송 요청서(`H_20_TransferSlip`)다. 출력은 한 번뿐이다.
+원래 창구 안쪽 선반의 프린터는 앞판에 가려 홀에서 보이지 않아서 장식으로 그대로 두고, 움직이는 프린터는 따로 놓았다.
+
+**전화.** 병실 복도 직원 통로 문 옆 벽 전화(22,-10)다. 동쪽으로 조금 지나가면(x 24.6) 등 뒤에서 울린다. 벨에 맞춰 빨간 램프가 깜빡이고, 벨마다 07이 반경 5칸 안에서 듣는다. 울리는 동안 F로 받으면 벨이 멎고 수화기 너머로 숨소리와 끊기는 소리, 통화 중 신호가 들린다. 듣는 동안은 움직이지 못하고, F로 내려놓을 수 있다. 받지 않으면 여섯 번 울리고 멎는다. 한 번 끝난 전화는 다시 울리지 않는다.
+
+**들것.** 102호 문 앞을 들것이 가로로 막고 있다. 서쪽 끝 손잡이를 보고 F를 누르고 있으면 손의 피로 동쪽 벽 옆(11.62,-10.83)까지 민다. 플레이어도 같이 따라간다. 손을 떼거나 피가 떨어지면 그 자리에 서고, 다시 누르면 남은 만큼 이어 민다. 피는 움직인 거리만큼만 든다(한 칸에 14). 102호 안 문 앞에 혈액팩이 하나 있다.
+병실 복도 린넨 카트는 들것과 마주 보지 않게 9.45로 옮겼다. 마주 보면 사람이 지나갈 틈이 없다.
+
+**휠체어.** 모든 휠체어(1구역 일곱, 정문 하나)를 손으로 밀 수 있다. 앞에서 F를 한 번 누르면 미는 쪽에 가까운 상하좌우로 한 칸 굴러간다. 들것보다 빠르고 피를 덜 쓴다(한 칸에 8). 막힌 쪽으로는 움직이지 않고 피도 쓰지 않는다. 정원 복도 아래 휠체어 뒤 낮은 벽에는 연필 낙서가 있어서 옆으로 밀어야 보인다.
+
+들것과 휠체어, 전화 받기는 F에만 반응한다 (E로는 안 된다). 손에 피가 없으면 "손에 혈액량이 부족합니다"가 뜬다.
+
 ## 지하 핏자국
 
 B2 엘리베이터 홀에서 연구동 복도를 따라 피 묻은 발자국과 핏방울이 올라가고, 북쪽 복도에서 수용 구역 쪽으로 끌린 자국이 이어진다.
@@ -312,6 +333,7 @@ NavMesh는 `Intro/NavMesh/NavMesh-Hospital.asset`에 굽는다 (`Rebuild`할 때
 | `H_17_SubjectTable` | 피험체 대조표 | 기록 보관실 |
 | `H_18_Accident` | 사고 보고 (작성 중) | 연구실 |
 | `H_19_BreachRule` | 수용 위반 대응 수칙 | 장비 보관실 |
+| `H_20_TransferSlip` | 이송 요청서 | 메인 홀 접수대 옆 프린터 (출력이 끝나야 읽힌다) |
 
 - Theme: 제목 / Writing: 본문 / Paper: 겉장 그림 / Image: 휠로 넘겨 보는 그림
 - Links: 뇌에 피가 돌 때 밑줄이 생기는 표현(term)과 풀이(gloss)
@@ -319,7 +341,7 @@ NavMesh는 `Intro/NavMesh/NavMesh-Hospital.asset`에 굽는다 (`Rebuild`할 때
 
 ## 소리
 
-새 소리 파일은 없다. 팀 소리와 원래 있던 합성음(`ProcAudio`, `ProcLoopClip`)만 쓴다.
+새 소리 파일은 없다. 팀 소리와 합성음(`ProcAudio`, `ProcLoopClip`)만 쓴다.
 
 | 소리 | 나는 곳 |
 |---|---|
@@ -330,6 +352,9 @@ NavMesh는 `Intro/NavMesh/NavMesh-Hospital.asset`에 굽는다 (`Rebuild`할 때
 | 승강로 | 엘리베이터 홀. 호출 뒤 엘리베이터가 올라오는 동안 |
 | 사이렌 | 내부 조종실. 수용실 C가 열리면 울리고 회수하면 멎는다 |
 | 발전기 | 중앙 제어 설비실 |
+| 바퀴 구르는 소리 (합성 `WheelRoll`) | 밀고 있는 들것과 휠체어 |
+| 도트 프린터 (합성 `PrinterRun`) | 메인 홀 접수대 옆 프린터. 출력하는 동안 |
+| 전화벨, 수화기 너머 소리 (합성 `PhoneRing`, `PhoneCall`) | 병실 복도 벽 전화 |
 
 귀: 피가 없으면 전체 소리가 30% 크기로 아주 먹먹하게 들리고, 피가 찰수록 크고 또렷해진다.
 
@@ -345,9 +370,12 @@ NavMesh는 `Intro/NavMesh/NavMesh-Hospital.asset`에 굽는다 (`Rebuild`할 때
 | `Hyunwoo/ClaudeGame/Scripts/HudOverlay.cs` | `crtOverlays`: 암전 중에는 CRT 격자를 끈다. 상호작용 안내 띠를 글자 길이에 맞춘다 |
 | `Hyunwoo/ClaudeGame/Scripts/PlayerInteractor.cs`, `SupplyPickup.cs`, `UseSpot.cs` | 잠긴 문·혈액팩·장치 메시지가 비어 있으면 띄우지 않는다 |
 | `Hyunwoo/_Scripts/RaycastObjectRenderer2D.cs` | 벽 장식이 좌우로 뒤집혀 그려지던 것을 바로잡음 (모든 씬) |
+| `Hyunwoo/_Scripts/RaycastWallDecoration2D.cs` | `Configure(그림, 너비, 높이, 바닥에서 높이)`, `SetSway(세기, 빠르기)`: 다른 스크립트가 벽 장식의 그림과 흔들림을 바꿀 때 쓴다 (액자, 벽 전화). 부르지 않으면 전과 같다 |
+| `Hyunwoo/ClaudeGame/Scripts/FacingInteractable.cs` | `FocusPoint`를 덮어쓸 수 있게 했다. 들것은 미는 방향 반대쪽 끝(손잡이)을 봐야 민다 |
+| `Hyunwoo/ClaudeGame/Scripts/ProcAudio.cs` | 합성음 셋: `WheelRoll`, `PrinterRun`, `PhoneCall` |
 | `Hyunwoo/_Scripts/RaycastRenderer2D.cs`, `RaycastFloorRenderer2D.cs` | `skyTextures`: 바닥 타일과 하늘 그림을 짝지어 두면 그 타일 위 천장 자리에 하늘을 그린다. 하늘 깊이는 가장 멀게 적어서 키 큰 나무가 천장 높이에서 잘리지 않는다. 비워 두면 전과 같다 (이 씬은 중앙 정원 한 칸만 쓴다) |
 
-새로 만든 런타임 스크립트: `HospitalFlow.cs` (메인 홀 이후 진행), `EventTuning.cs` (이벤트 조절 에셋), `ElevatorButton.cs` (엘리베이터 안 조작반), `PlacedObject.cs`·`PlacedObjectRegistry.cs` (손으로 고친 배치 표시, 게임 중에는 하는 일이 없다).
+새로 만든 런타임 스크립트: `HospitalFlow.cs` (메인 홀 이후 진행), `EventTuning.cs` (이벤트 조절 에셋), `ElevatorButton.cs` (엘리베이터 안 조작반), `PlacedObject.cs`·`PlacedObjectRegistry.cs` (손으로 고친 배치 표시, 게임 중에는 하는 일이 없다), `PictureFrame.cs`, `SelfPrinter.cs`, `RingingPhone.cs`, `HandPushable.cs` (움직이는 소품).
 이 씬 값만 바꾼 것: 최고 회전 속도 120 → 170, 눈 혈액이 낮을 때 어둠 세기 3 → 3.7.
 눈 혈액이 낮으면 넓은 방(메인 홀 등)은 4칸 너머가 거의 검게 보인다. 팀의 눈 설계 그대로다.
 

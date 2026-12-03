@@ -138,7 +138,9 @@ namespace Hyunwoo.ClaudeGame
             if (AudioHub.Instance != null) AudioHub.Instance.SetChase(0f);
             StartCoroutine(hud.Flash(new Color32(120, 0, 0, 255), 0.8f, 0.5f));
             yield return hud.FadeTo(1f, 0.7f);
-            if (hiding != null && hiding.IsHidden) hiding.TryHandleInteraction();
+            // 사물함에 들어가던 중에 잡혔어도 바로 꺼낸다. 꺼내면서 풀린 발은 다시 묶는다.
+            if (hiding != null) hiding.LeaveNow();
+            Lock(true);
             Transform checkpoint = director != null ? director.Checkpoint : null;
             if (checkpoint != null) Teleport(checkpoint.position, checkpoint.eulerAngles.z);
 

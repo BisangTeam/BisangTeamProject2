@@ -97,7 +97,163 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             p.Mottle(0.1f, 4);
             p.Noise(0.05f);
             p.Save(PropDir + "metal_dark.png", true);
+
+            LockerInterior();
         }
+
+        // 사물함 안에 숨었을 때 보이는 문 안쪽과 안벽 (CabinetHideMotion / LockerDoorRig).
+        // 문 안쪽은 눈앞 13cm 남짓에서 보므로 바깥 앞면(32x64)보다 촘촘하게 그린다. 128x544가 문 크기(0.42 x 1.79m)와 같은 비율이다.
+        // 왼쪽(x=0)이 안에서 봤을 때 왼쪽 = 바깥 손잡이 쪽, 오른쪽이 경첩 쪽. 눈높이는 y 300 근처이고 y 245~357 정도가 화면에 든다.
+        // 밖은 보이지 않는다. 빛은 문 가장자리 틈과 열쇠 구멍으로만 가늘게 샌다.
+        internal static void LockerInterior()
+        {
+            const int w = 128, h = 544;
+            // 바깥 앞면 텍스처 한 칸이 안쪽 몇 칸인지 (좌우는 거울처럼 뒤집힌다)
+            const float row = h / 64f;
+            // 화면에서 조명·팔레트를 거치면 한 단계 어두워진다. 바깥 칠(PaintTeal)보다 조금만 어둡게 둬야 면으로 읽힌다.
+            var inner = new Color32(72, 86, 82, 255);
+            var flange = new Color32(84, 99, 95, 255);
+            var shadow = new Color32(32, 38, 38, 255);
+            var seam = new Color32(246, 240, 214, 255);
+            var bare = new Color32(146, 154, 148, 255);
+
+            var p = new PixelCanvas(w, h, 111);
+            p.Fill(inner);
+            p.Mottle(0.12f, 18);
+            p.Mottle(0.06f, 5);
+            p.Noise(0.04f);
+            p.VGradient(0.78f, 1f);
+
+            // 문 둘레를 접어 만든 테두리
+            p.Rect(0, 0, 6, h, flange);
+            p.Rect(w - 6, 0, 6, h, flange);
+            p.Rect(0, 0, w, 6, flange);
+            p.Rect(0, h - 6, w, 6, flange);
+            p.Bevel(6, 6, w - 12, h - 12, 0.75f, 1.2f);
+            for (int y = 14; y < h - 10; y += 34)
+            {
+                p.Set(3, y, Mul(flange, 1.3f));
+                p.Set(w - 4, y, Mul(flange, 1.3f));
+            }
+
+            // 위아래 환기구 자리. 안에서는 눈높이보다 높거나 낮아 보이지 않고, 밖에서 틈으로 들여다보면 어둡게 보인다.
+            foreach (int outerY in new[] { 44, 47, 50, 53, 56, 6, 9 })
+            {
+                int y0 = Mathf.FloorToInt(outerY * row), y1 = Mathf.CeilToInt((outerY + 2) * row);
+                p.Rect(28, y0, 72, y1 - y0, new Color32(14, 16, 16, 255));
+                p.Rect(28, y1, 72, 2, Mul(inner, 1.35f));
+                p.Rect(28, y0 - 1, 72, 1, shadow);
+            }
+            for (int i = 0; i < 6; i++) p.Drip(p.Rand(30, 98), 372, p.Rand(10, 34), Rust, 0.32f);
+
+            // 가운데 세로 보강대 (환기구 사이)
+            p.Rect(58, 104, 12, 262, Mul(inner, 1.12f));
+            for (int y = 104; y < 366; y++)
+            {
+                p.Scale(58, y, 1.3f);
+                p.Scale(59, y, 1.12f);
+                p.Scale(68, y, 0.72f);
+                p.Scale(69, y, 0.55f);
+                p.Scale(63, y, 0.9f);
+            }
+            for (int y = 114; y < 366; y += 38)
+            {
+                p.Set(60, y, Mul(inner, 1.45f));
+                p.Set(67, y, Mul(inner, 1.45f));
+            }
+
+            // 손잡이를 위아래로 걸어 잠그는 막대와 고정쇠
+            p.Rect(12, 36, 4, 470, new Color32(46, 52, 52, 255));
+            for (int y = 36; y < 506; y++) p.Scale(12, y, 1.4f);
+            foreach (int y in new[] { 96, 330, 468 })
+            {
+                p.Rect(8, y, 13, 8, Mul(flange, 1.1f));
+                p.Bevel(8, y, 13, 8);
+                p.Set(10, y + 4, shadow);
+                p.Set(18, y + 4, shadow);
+            }
+
+            // 손잡이 뒤쪽 뭉치. 바깥 손잡이(x 24~27, y 25~34)의 뒷면 자리다.
+            p.Rect(17, 212, 19, 78, new Color32(44, 52, 51, 255));
+            p.Bevel(17, 212, 19, 78, 1.35f, 0.6f);
+            p.Line(20, 270, 32, 252, Mul(flange, 1.15f));
+            p.Line(20, 271, 32, 253, shadow);
+            p.Disc(26.5f, 242.5f, 4.2f, new Color32(54, 60, 60, 255));
+            p.Ring(26.5f, 242.5f, 4.2f, Mul(flange, 1.3f), 0.8f);
+            // 열쇠 구멍으로 새는 빛
+            p.Set(26, 242, seam);
+            p.Set(26, 243, Mul(seam, 0.8f));
+            p.Blend(27, 242, seam, 0.25f);
+            p.Blend(25, 243, seam, 0.2f);
+            p.Set(19, 216, Mul(flange, 1.3f));
+            p.Set(33, 216, Mul(flange, 1.3f));
+            p.Set(19, 286, Mul(flange, 1.3f));
+            p.Set(33, 286, Mul(flange, 1.3f));
+
+            // 이름표를 붙든 리벳 (바깥 이름표 x 10~21, y 36~40의 뒷면)
+            foreach (var (x, y) in new[] { (46, 312), (46, 341), (84, 312), (84, 341) })
+            {
+                p.Rect(x, y, 3, 3, Mul(flange, 1.2f));
+                p.Set(x, y + 2, Mul(flange, 1.5f));
+                p.Set(x + 2, y, shadow);
+            }
+
+            // 안에서 긁은 손톱 자국. 눈높이 오른쪽.
+            for (int k = 0; k < 4; k++)
+            {
+                int x0 = 79 + k * 4 + p.Rand(0, 2);
+                int top = 334 - p.Rand(0, 8), length = 46 + p.Rand(0, 22);
+                for (int i = 0; i < length; i++)
+                {
+                    if (p.Rand() < 0.08f) continue;
+                    int x = x0 + Mathf.RoundToInt(Mathf.Sin(i * 0.05f + k) * 1.6f + i * 0.06f);
+                    p.Blend(x, top - i, bare, 0.55f * (1f - i / (float)length * 0.5f));
+                }
+            }
+            p.Scratches(26, 0.18f);
+            Dents(p, 6);
+            for (int i = 0; i < 4; i++) p.Stain(p.Rand(10, 118), p.Rand(10, 60), p.Rand(4, 9), RustDark, 0.3f);
+
+            // 문틈으로 새는 빛. 손잡이 쪽(왼쪽)은 틈이 넓고, 경첩 쪽은 좁고 경첩마다 끊긴다.
+            for (int y = 0; y < h; y++)
+            {
+                float flicker = 0.78f + 0.22f * Mathf.PerlinNoise(0.3f, y * 0.045f);
+                bool latch = y >= 228 && y < 264;
+                bool knuckle = y is >= 64 and < 90 or >= 262 and < 288 or >= 452 and < 478;
+                if (!latch)
+                {
+                    p.Set(0, y, Mul(seam, flicker));
+                    p.Blend(1, y, seam, 0.45f * flicker);
+                    p.Blend(2, y, seam, 0.14f * flicker);
+                }
+                if (!knuckle)
+                {
+                    p.Set(w - 1, y, Mul(seam, 0.86f * flicker));
+                    p.Blend(w - 2, y, seam, 0.3f * flicker);
+                }
+                else p.Set(w - 1, y, shadow);
+            }
+            p.Save(PropDir + "locker_door_inner.png", false);
+
+            // 안벽(양옆·뒤). 빛이 들지 않아 어둡다. 위쪽에 모자 선반 단이 있다.
+            p = new PixelCanvas(32, 64, 112);
+            p.Fill(new Color32(54, 65, 62, 255));
+            p.Mottle(0.1f, 6);
+            p.Noise(0.05f);
+            p.VGradient(0.72f, 1f);
+            p.Rect(0, 55, 32, 2, new Color32(76, 88, 85, 255));
+            p.Rect(0, 54, 32, 1, shadow);
+            for (int y = 4; y < 52; y += 10)
+            {
+                p.Set(2, y, new Color32(72, 84, 80, 255));
+                p.Set(29, y, new Color32(72, 84, 80, 255));
+            }
+            for (int i = 0; i < 3; i++) p.Drip(p.Rand(3, 29), 53, p.Rand(6, 16), RustDark, 0.35f);
+            p.Save(PropDir + "locker_inner_wall.png", false);
+        }
+
+        private static Color32 Mul(Color32 c, float k) =>
+            new((byte)Mathf.Clamp(c.r * k, 0, 255), (byte)Mathf.Clamp(c.g * k, 0, 255), (byte)Mathf.Clamp(c.b * k, 0, 255), c.a);
 
         private static void Slit(PixelCanvas p, int x, int y, int width)
         {

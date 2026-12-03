@@ -36,6 +36,22 @@ namespace Hyunwoo.Raycasting2D.Scripts
         public float BottomOffset(float time) =>
             swayAmplitude * Mathf.Sin(time * swayCyclesPerSecond * 2f * Mathf.PI);
 
+        // 다른 스크립트가 그림과 크기를 바꿀 때 쓴다 (액자처럼 그림을 합쳐 만드는 장식).
+        public void Configure(Texture2D newImage, float newWidth, float newHeight, float newElevation)
+        {
+            image = newImage;
+            width = Mathf.Max(0.01f, newWidth);
+            height = Mathf.Max(0.01f, newHeight);
+            elevation = Mathf.Max(0f, newElevation);
+        }
+
+        // 흔들림을 바꾼다. 아랫단이 좌우로 밀린다 (위쪽 못에 걸린 액자가 흔들리는 모양).
+        public void SetSway(float amplitude, float cyclesPerSecond)
+        {
+            swayAmplitude = Mathf.Max(0f, amplitude);
+            swayCyclesPerSecond = Mathf.Max(0f, cyclesPerSecond);
+        }
+
         private void OnEnable()
         {
             if (!ActiveDecorations.Contains(this)) 

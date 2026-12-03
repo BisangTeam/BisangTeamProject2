@@ -27,6 +27,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             BuildNurseStation(c);
             BuildCourtyard(c);
             Zone1Flow(c);
+            // 액자·프린터·전화·들것·휠체어 (메인 홀 접수대 프린터와 정문 휠체어도 여기서 붙인다)
+            BuildGimmicks(c);
         }
 
         #region 병실
@@ -178,7 +180,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             // ── 벽 ──
             WallPoster(c, "poster_fall", 4, -12, 'S');
-            WallPoster(c, "frame_lake", 12, -12, 'S', 0.3f, 0.5f);
             WallPoster(c, "bulletin", 20, -12, 'S', 0.34f);
             WallPoster(c, "poster_waste", 24, -12, 'S');
             Decor(c, Decor2("hydrant"), 25, -12, 'S', 0f, 0.2f, 0.26f, 0.42f);
@@ -186,11 +187,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Decor(c, TeamWall("18_exit_sign"), 28, -12, 'S', 0.3f, 0.88f, 0.22f, 0.1f);
             WallPoster(c, "sanitizer", 2, -10, 'N', 0.2f, 0.48f);
             WallPoster(c, "poster_quiet", 6, -10, 'N');
-            WallPoster(c, "frame_flower", 10, -10, 'N', 0.32f, 0.5f);
             WallPoster(c, "aed_box", 15, -10, 'N', 0.3f, 0.45f);
             WallPoster(c, "poster_hands", 18, -10, 'N');
-            WallPoster(c, "phone_wall", 22, -10, 'N', 0.24f, 0.45f);
             WallPoster(c, "poster_donate", 26, -10, 'N');
+            // 액자와 벽 전화(22,-10)는 IntroBuilder.Gimmicks.cs에서 건다.
             Decor(c, TeamWall("27_decal_mold_water_damage"), 17, -12, 'S', 0f, 0.62f, 0.5f, 0.36f);
             // 서쪽 끝: 방화문으로 들어오면 정면에 보인다
             DecorFit(c, T("sign_ward_rooms"), 1, -12, 'S', 0f, 0.74f, 0.12f);
@@ -198,7 +198,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             // ── 복도 물건: 한쪽 벽에만 붙여 가운데를 비운다 ──
             WaterCooler(c, 1.2f, -10.89f);
             Bin(c, 1.6f, -10.89f, 0f, false);
-            Block(c, "Linen Cart (린넨 카트)", 10.5f, -10.15f, FaceN, 1.0f, 0.55f, 1.1f, T("crate_linen"), PropTex("metal_dark"), T("crate_linen"));
+            // 102호 문 앞 들것(IntroBuilder.Gimmicks.cs)과 엇갈리게 놓는다. 마주 보면 사람이 지나갈 틈이 없다.
+            Block(c, "Linen Cart (린넨 카트)", 9.45f, -10.15f, FaceN, 1.0f, 0.55f, 1.1f, T("crate_linen"), PropTex("metal_dark"), T("crate_linen"));
             Block(c, "Medication Cart (투약 카트)", 12.5f, -10.87f, FaceS, 0.6f, 0.45f, 0.95f, T("drawers_white"), PropTex("locker_side"),
                 PropTex("metal_top"));
             DeskThings(c, 12.5f, -10.87f, FaceS, 0.95f, (Thing.Sharps, -0.12f), (Thing.Papers, 0.12f));
@@ -225,7 +226,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Handrails(c, 'E', new(0, -10), new(0, -9), new(0, -8), new(0, -7));
             Handrails(c, 'W', new(2, -9), new(2, -7));
             WallPoster(c, "extinguisher_box", 2, -8, 'W', 0.4f, 0.25f);
-            WallPoster(c, "frame_flower", 0, -8, 'E', 0.32f, 0.5f);
             Lamp(c.Lights, 1.5f, -8.5f, 0.3f, 1.8f, false, name: "Ward Link Lamp");
         }
 
@@ -248,7 +248,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Chair(c, 2.85f, -13.15f, FaceE + 20f);
             DeskThings(c, 3.45f, -13.25f, 0f, 0.72f, (Thing.Books, -0.1f), (Thing.Vase, 0.2f));
             MagazineRack(c, 1.25f, -12.14f, FaceN);
-            WallPoster(c, "frame_lake", 0, -15, 'E', 0.3f, 0.5f);
             Lamp(c.Lights, 2.5f, -14.2f, 0.3f, 2.3f, false, name: "Dayroom Lamp");
 
             // ── 린넨실 (x 17~19): 사물함 둘. 안쪽 것만 문이 제대로 닫힌다 ──
@@ -374,7 +373,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             DoorSign(c, "sign_rehab", 7, 3, 'E', 0.3f);
             Handrails(c, 'W', new(9, -2), new(9, -1), new(9, 0), new(9, 1), new(9, 2));
             Handrails(c, 'E', new(7, 0), new(7, 1));
-            WallPoster(c, "frame_lake", 9, -1, 'W', 0.3f, 0.5f);
             WallPoster(c, "poster_hands", 7, 1, 'E');
             SupplyCabinet(c, 8.885f, -3.55f, FaceW, true, "Supply Cabinet (비품함)");
             F(c, RaycastPropKind.Stretcher, 8.18f, 0.8f, FaceN, "Stretcher (중정 서쪽 복도)");
@@ -396,7 +394,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             DecorFit(c, T("notice_court"), 13, 5, 'N', 0f, 0.38f, 0.36f);
             Handrails(c, 'N', new(8, 5), new(9, 5), new(10, 5), new(16, 5), new(17, 5), new(18, 5));
             WallPoster(c, "poster_quiet", 10, 5, 'N');
-            WallPoster(c, "frame_flower", 17, 5, 'N', 0.32f, 0.5f);
             F(c, RaycastPropKind.Bench, 11.8f, 4.875f, FaceN, "Bench (중정 앞)");
             PlantTall(c, 9.25f, 4.78f, false);
             F(c, RaycastPropKind.Wheelchair, 16.7f, 4.72f, FaceN + 30f, "Wheelchair (정원 복도)");
@@ -455,7 +452,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             DeskThings(c, 5.55f, -1.6f, FaceE, DeskTop, (Thing.PcOff, -0.3f), (Thing.Papers, 0.3f));
             Bookcase(c, Case.Dark, 5.6f, -2.89f, FaceS);
             Plant(c, 6.78f, -0.22f);
-            WallPoster(c, "frame_flower", 4, -2, 'E', 0.32f, 0.5f);
             Lamp(c.Lights, 5.9f, -1.6f, 0.26f, 1.6f, false, name: "Counsel Lamp");
 
             // ── 물리치료실 (x 1~6, y 1~4): 처치실 문과 철문 S2 ──

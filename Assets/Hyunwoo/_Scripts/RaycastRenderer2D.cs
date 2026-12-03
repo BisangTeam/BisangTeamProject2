@@ -163,6 +163,10 @@ namespace Hyunwoo.Raycasting2D.Scripts
             return _resources.Sprites[y * texture.width + x];
         }
 
+        // 지금 그리는 시야각과, 숨지 않았을 때의 시야각
+        public float FieldOfView => _activeFieldOfView;
+        public float DefaultFieldOfView => fieldOfView;
+
         public void SetHideView(float fieldOfView, float verticalOffset)
         {
             _activeFieldOfView = Mathf.Clamp(fieldOfView, 10f, 150f);
