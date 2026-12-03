@@ -17,16 +17,17 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     {
         private const string NavMeshPath = Root + "NavMesh/NavMesh-Hospital.asset";
 
+        // 시선만 가리는 층 (Ignore Raycast). 렌더러·상호작용처럼 벽 층만 보는 레이캐스트는 지나가고,
+        // 07·HospitalFlow의 "보이는가" 검사만 벽과 함께 이 층에 막힌다. 지금은 중정의 나무 밑동과 덤불 두 곳이다.
+        private const int SightLayer = 2;
+        private static int SightMask => (1 << WallLayer) | (1 << SightLayer);
+
         private sealed class HospitalCtx
         {
             public HospitalFlow Flow;
             public StalkerAI Monster;
             public Transform Waypoints;
-            public Transform WardWake, PrepBurst, DarkBurst, BasementCheckpoint, RecoveryCheckpoint;
-            public readonly List<GameObject> SecurityLocked = new(), SecurityOpen = new(), Indicator = new(), SirenLights = new();
-            public readonly GameObject[] BreakerLights = new GameObject[4];
-            public AudioSource Shaft, Siren;
-            public ConsoleScreen RecoveryScreen, FinalScreen;
+            public Transform WardWake;
         }
 
         // 소품 발자국(m). 07이 소품을 뚫고 지나가지 않게 NavMesh에 구멍을 낸다.
@@ -46,10 +47,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         };
 
         #region 좌표
-
-        // 지하 칸 좌표(u, v) → 설계 좌표
-        private static float BU(float u) => BasementX + u;
-        private static float BV(float v) => BasementY + v;
 
         // 설계 영역 [x0, x1) × [y0, y1) → 유니티 월드 사각형
         private static Rect URect(float x0, float y0, float x1, float y1) => Rect.MinMaxRect(x0, Top + 1 - y1, x1, Top + 1 - y0);
@@ -205,17 +202,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             return source;
         }
 
-        private static GameObject SirenLamp(Ctx c, float x, float y)
-        {
-            GameObject lamp = Lamp(c.Lights, x, y, 0.75f, 2.6f, true, false, 9f, "Siren Light (사이렌)");
-            var sprite = lamp.AddComponent<RaycastSprite2D>();
-            S(sprite, "image", T("siren_red"));
-            S(sprite, "height", 0.08f);
-            S(sprite, "elevation", 0.86f);
-            c.H.SirenLights.Add(lamp);
-            return lamp;
-        }
-
         #endregion
 
         #region 메인 홀 이후 전체
@@ -227,10 +213,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             c.H.Waypoints = Go("Monster Waypoints", c.Level, Vector2.zero).transform;
 
             BuildMainHall(c);
-            BuildWard(c);
-            BuildClinic(c);
-            BuildBasement(c);
-            DressRooms(c);
+            BuildZone1(c);
 
             SetupMonster(c);
             WireHospital(c);
@@ -250,7 +233,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             if (chase != null)
             {
                 S(chase, "hidingController", hiding);
-                S(chase, "wallMask", 1 << WallLayer);
+                S(chase, "wallMask", SightMask);
                 S(chase, "gameOverOnCatch", false);
                 S(hiding, "monster", chase);
             }
@@ -265,7 +248,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(c.H.Monster, "player", c.Player.transform);
             S(c.H.Monster, "hiding", hiding);
             S(c.H.Monster, "legacyChase", chase);
-            S(c.H.Monster, "wallMask", 1 << WallLayer);
+            S(c.H.Monster, "wallMask", SightMask);
             S(c.H.Monster, "waypointRoot", c.H.Waypoints);
             // 속도·시야·청력 같은 값은 여기서 넣지 않는다. HospitalFlow가 플레이 때 EventTuning 에셋의 값을 넣어 준다.
 
@@ -304,52 +287,25 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(f, "hud", c.Hud);
             S(f, "view", c.View);
             S(f, "director", c.Director);
-            S(f, "wallMask", 1 << WallLayer);
+            S(f, "wallMask", SightMask);
             S(f, "monster", c.H.Monster);
             S(f, "waypointRoot", c.H.Waypoints);
             S(f, "wardWake", c.H.WardWake);
-            S(f, "prepBurst", c.H.PrepBurst);
-            S(f, "darkBurst", c.H.DarkBurst);
 
             var so = new SerializedObject(f);
-            Rects(so, "wardArea", URect(0, -22, 23, 0), URect(0, 0, 10, 5));
-            Rects(so, "clinicArea", URect(22, -22, 43, -6), URect(32, -6, 43, 21), URect(22, -6, 32, 0));
-            Rects(so, "basementArea", URect(BU(0), BV(0), BU(40), BV(28)));
-            so.FindProperty("carUp").rectValue = URect(23, -10, 25, -8);
-            so.FindProperty("carOffset").vector2Value = P(BU(2), BV(24)) - P(23, -10);
-            so.FindProperty("controlRoom").rectValue = URect(BU(34), BV(8), BU(39), BV(15));
+            // 1구역 전체 (메인 홀로 내려가는 입구 칸은 빼고)
+            Rects(so, "zone1Area", URect(0, -17, 30, 5));
+            // 밝기: 중정 · 병실 복도 줄 · 중정 둘레와 서쪽·동쪽 방 · 메인 홀
             Rects(so, "ambientRects",
-                URect(BU(0), BV(0), BU(40), BV(28)),
-                URect(0, -22, 23, 0), URect(0, 0, 10, 5),
-                URect(22, -22, 43, 0), URect(32, 0, 43, 21),
-                URect(10, 0, 32, 21));
+                URect(10, -3, 17, 3),
+                URect(0, -17, 30, -6),
+                URect(0, -6, 30, 5),
+                URect(16, 5, 35, 15));
             SerializedProperty levels = so.FindProperty("ambientLevels");
-            float[] values = { 0.34f, 0.44f, 0.5f, 0.5f, 0.5f, 0.62f };
+            float[] values = { 0.5f, 0.42f, 0.46f, 0.6f };
             levels.arraySize = values.Length;
             for (int i = 0; i < values.Length; i++) levels.GetArrayElementAtIndex(i).floatValue = values[i];
             so.ApplyModifiedPropertiesWithoutUndo();
-
-            S(f, "shortcutGate", c.Gates[DoorShortcut]);
-            S(f, "prepGate", c.Gates[DoorPrep]);
-            S(f, "elevatorHallGate", c.Gates[DoorElevatorHall]);
-            S(f, "carGateUp", c.Gates[DoorCarUp]);
-            S(f, "carGateDown", c.Gates[DoorCarDown]);
-            S(f, "darkGate", c.Gates[DoorDarkRoom]);
-            S(f, "recoveryGate", c.Gates[DoorRecoveryOuter]);
-            S(f, "blastGate", c.Gates[DoorRecoveryBlast]);
-            S(f, "controlExitGate", c.Gates[DoorControlExit]);
-            S(f, "finalWestGate", c.Gates[DoorFinalWest]);
-            SArray(f, "securityLocked", c.H.SecurityLocked.Cast<Object>().ToList());
-            SArray(f, "securityOpen", c.H.SecurityOpen.Cast<Object>().ToList());
-            SArray(f, "indicator", c.H.Indicator.Cast<Object>().ToList());
-            SArray(f, "sirenLights", c.H.SirenLights.Cast<Object>().ToList());
-            SArray(f, "breakerLights", c.H.BreakerLights.Cast<Object>().ToList());
-            S(f, "shaft", c.H.Shaft);
-            S(f, "siren", c.H.Siren);
-            S(f, "basementCheckpoint", c.H.BasementCheckpoint);
-            S(f, "recoveryCheckpoint", c.H.RecoveryCheckpoint);
-            S(f, "recoveryScreen", c.H.RecoveryScreen);
-            S(f, "finalScreen", c.H.FinalScreen);
         }
 
         private static void Rects(SerializedObject so, string field, params Rect[] rects)
@@ -387,8 +343,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                     SerializedProperty e = list.GetArrayElementAtIndex(i);
                     Object tile = e.FindPropertyRelative("tile").objectReferenceValue;
                     present.Add(tile);
-                    // 중앙 정원은 유리벽 너머 바깥이다. 07이 그리로 길을 잡지 않게 걸을 수 없는 곳(1)으로 둔다.
-                    if (tile == garden) e.FindPropertyRelative("area").intValue = 1;
+                    // 중정은 유리문으로 드나드는 곳이라 07도 걸어 들어간다 (예전에는 들어갈 수 없는 바깥이라 1로 두었다).
+                    if (tile == garden) e.FindPropertyRelative("area").intValue = 0;
                 }
                 foreach (Tile tile in c.Tiles.Floor.Values)
                 {
@@ -397,7 +353,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                     SerializedProperty e = list.GetArrayElementAtIndex(list.arraySize - 1);
                     e.FindPropertyRelative("tile").objectReferenceValue = tile;
                     e.FindPropertyRelative("overrideArea").boolValue = true;
-                    e.FindPropertyRelative("area").intValue = tile == garden ? 1 : 0;
+                    e.FindPropertyRelative("area").intValue = 0;
                 }
                 so.ApplyModifiedPropertiesWithoutUndo();
                 modifier.CacheModifiers();

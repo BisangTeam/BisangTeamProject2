@@ -242,6 +242,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 if (cell.x < 0 || cell.y < 0 || cell.x >= _gridW || cell.y >= _gridH) continue;
                 grid[cell.x, cell.y] = cell.x < pw && cell.y < ph ? painted[cell.x, cell.y] : Void;
             }
+            // 472번 문을 출입 전실 북쪽 벽(14,5)에서 동쪽 벽(16,9)으로 옮겼다. 칠해진 맵에 옛 자리가 남아 있어도 새 자리로 고친다.
+            Vector2Int oldDoor = Cell(14, 5), newDoor = Cell(16, 9);
+            grid[oldDoor.x, oldDoor.y] = WallBase + (int)IntroZone.Passage;
+            grid[newDoor.x, newDoor.y] = (int)IntroZone.Passage;
             return grid;
         }
 

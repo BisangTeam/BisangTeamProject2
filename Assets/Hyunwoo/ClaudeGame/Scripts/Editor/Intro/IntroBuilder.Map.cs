@@ -27,7 +27,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         Holding,    // 지하 수용 구역
         Core,       // 내부 조종실·최종 설비실
         Service,    // 지하 관리 통로
-        Garden      // 병동 가운데 중앙 정원: 풀 바닥, 천장 대신 하늘. 유리벽 너머로 보기만 한다
+        Garden      // 1구역 가운데 중정: 풀 바닥, 천장 대신 하늘. 위아래 거울 유리문으로 드나든다
     }
 
     public enum IntroDoor
@@ -55,13 +55,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     // 설계 좌표(X 오른쪽, Y 아래쪽)로 적고, 유니티로 옮길 때만 뒤집는다. 한 칸 = 1유닛. 방 사이 벽은 한 칸, 문 칸만 뚫는다.
     //
     //      0123456789012345678
-    //   0             #######      메인 홀 (IntroBuilder.HospitalMap.cs에서 새로 만든다)
-    //   1             #hhhhhh#
-    //   2             hhhhhhhh
-    //   4             #hhhhhh#
-    //   5  ##########    #L###     원격 잠금 (472)
+    //   0                          위쪽(y 4 이하)은 1구역 (IntroBuilder.HospitalMap.cs)
+    //   5  ##########   #######
     //   6  #휴게실#사무실 #출입 전실#   CCTV는 출입 전실 왼쪽 위
-    //   9  #D####D###  #     #
+    //   9  #D####D###  #     L hhh   원격 잠금 (472). 동쪽 벽 너머가 메인 홀
     //  10  #직원 전실-----D     #
     //  11  #D####    #  #  ####
     //  12  #탈의·세면#   #  #
@@ -73,7 +70,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     //
     // 진행: 후문 반입실(시작) → 반입 전실(창고는 선택) → 무거운 문 → 직원 전실 → 출입 전실(472번 문 발견)
     //       → 관리실(번호 입력, CCTV) → 472번 문 → 메인 홀.
-    // 메인 홀부터 지하 최종 설비실까지의 평면과 문은 IntroBuilder.HospitalMap.cs, 진행은 Scripts/HospitalFlow.cs에 있다.
+    // 메인 홀과 1구역의 평면과 문은 IntroBuilder.HospitalMap.cs, 진행은 Scripts/HospitalFlow.cs에 있다.
+    // 472번 문은 처음에 출입 전실 북쪽 벽(14,5)에 있었다. 건물 그림에 맞춰 메인 홀 서쪽 벽과 맞닿는 동쪽 벽(16,9)으로 옮겼다.
     public static partial class IntroBuilder
     {
         private const int MapW = 18;
@@ -137,7 +135,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             D(5, 7, IntroDoor.Staff, "Door 휴게실 ↔ 사무실"),
             D(10, 10, IntroDoor.Staff, "Door 직원 전실 → 출입 전실"),
             D(12, 16, IntroDoor.Staff, "Door 관리실"),
-            G(14, 5, IntroDoor.Hall, "Door 472 (메인 홀 출입문)",
+            G(16, 9, IntroDoor.Hall, "Door 472 (메인 홀 출입문)",
                 "")
         };
 

@@ -6,9 +6,12 @@ namespace Hyunwoo.Raycasting2D.Scripts
     {
         public static void Draw(RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting,
             Texture2D floorTexture, Texture2D ceilingTexture, float surfaceTileSize, RaycastSurfaceMap floorMap = null,
-            RaycastSurfaceMap skyMap = null)
+            RaycastSurfaceMap skyMap = null, int firstColumn = 0, int endColumn = -1, bool clear = true)
         {
-            resources.Clear();
+            // 거울에 비친 장면은 화면 일부 열만, 버퍼를 비우지 않고 그린다 (RaycastMirrorPass2D).
+            if (clear) resources.Clear();
+            int first = Mathf.Clamp(firstColumn, 0, view.Width);
+            int end = endColumn < 0 ? view.Width : Mathf.Clamp(endColumn, first, view.Width);
 
             Color32[] floorPixels = resources.GetTexturePixels(floorTexture);
             Color32[] ceilingPixels = resources.GetTexturePixels(ceilingTexture);
@@ -41,19 +44,20 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 if (brightness <= 0f)
                 {
                     int rowStart = y * view.Width;
-                    for (int x = 0; x < view.Width; x++) resources.Depths[rowStart + x] = depth;
+                    for (int x = first; x < end; x++) resources.Depths[rowStart + x] = depth;
                     continue;
                 }
 
                 float place = 1f;
-                for (int x = 0; x < view.Width; x++, ray += rayStep)
+                ray += rayStep * first;
+                for (int x = first; x < end; x++, ray += rayStep)
                 {
                     if (depthSquared * ray.sqrMagnitude > maxDistanceSquared)
                         continue;
 
                     // 조명은 두 픽셀마다 한 번 계산해 옆 픽셀과 나눠 쓴다.
                     Vector2 worldPoint = view.Origin + ray * depth;
-                    if ((x & 1) == 0) place = lighting.PlaceBrightness(worldPoint);
+                    if ((x & 1) == 0 || x == first) place = lighting.PlaceBrightness(worldPoint);
                     int index = y * view.Width + x;
                     if (skyRow && skyMap.TryGet(worldPoint, out Texture2D skyTexture, out Color32[] skyPixels))
                     {

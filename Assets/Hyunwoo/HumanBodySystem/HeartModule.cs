@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using Hyunwoo.CoreLib.ModuleSystem;
 using UnityEngine;
 
@@ -11,14 +10,17 @@ namespace Hyunwoo.HumanBodySystem
         [InspectorName("박동당 총 공급량"), SerializeField, Min(0f)] private float defaultGetBloodValue = 5f;
         [InspectorName("Heartbeat가 없을 때 박동 간격 (초)"), SerializeField, Min(0.05f)] private float delaySeconds = 2f;
 
-        private readonly HashSet<AbstractViscera> _organs = new();
+        private AbstractViscera _connectedOrgan;
         private Heartbeat _heartbeat;
         internal double ElapsedBeats { get; private set; }
         public event Action Beat;
 
-        internal bool IsConnected(AbstractViscera organ) => _organs.Contains(organ);
-        internal void Connect(AbstractViscera organ) => _organs.Add(organ);
-        internal void Disconnect(AbstractViscera organ) => _organs.Remove(organ);
+        internal bool IsConnected(AbstractViscera organ) => _connectedOrgan == organ;
+        internal void Connect(AbstractViscera organ) => _connectedOrgan = organ;
+        internal void Disconnect(AbstractViscera organ)
+        {
+            if (_connectedOrgan == organ) _connectedOrgan = null;
+        }
 
         private void Awake() => _heartbeat = GetComponent<Heartbeat>();
 
@@ -63,11 +65,8 @@ namespace Hyunwoo.HumanBodySystem
 
         private void DistributeBlood(float total, double? pulseStart)
         {
-            if (total <= 0f || _organs.Count == 0) return;
-
-            float share = total / _organs.Count;
-            foreach (var organ in _organs)
-                organ.ReceiveFromHeart(share, pulseStart);
+            if (_connectedOrgan != null && total > 0f)
+                _connectedOrgan.ReceiveFromHeart(total, pulseStart);
         }
     }
 }

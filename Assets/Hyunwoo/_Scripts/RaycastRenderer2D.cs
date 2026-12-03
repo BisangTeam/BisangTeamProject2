@@ -79,6 +79,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
         private readonly RaycastBoxRenderer2D _boxes = new(); 
         private readonly RaycastSurfaceMap _floorMap = new();
         private readonly RaycastSurfaceMap _skyMap = new();
+        private RaycastMirrorPass2D _mirrors;
 
 
         private void Awake()
@@ -110,10 +111,35 @@ namespace Hyunwoo.Raycasting2D.Scripts
             _floorMap.Resolve(_resources);
             _skyMap.Resolve(_resources);
             RaycastFloorRenderer2D.Draw(_resources, view, lighting, floorTexture, ceilingTexture, surfaceTileSize, _floorMap, _skyMap);
-            _walls.Draw(_resources, view, lighting, wallMask, wallTilemap, defaultWallTexture, _peekingDoor, peekSlitWidth);
+            _mirrors ??= new RaycastMirrorPass2D(_resources);
+            _mirrors.BeginFrame(view);
+            _walls.Draw(_resources, view, lighting, wallMask, wallTilemap, defaultWallTexture, _peekingDoor, peekSlitWidth, _mirrors);
+            _mirrors.EndRecording(view);
+            if (_mirrors.HasColumns) RenderMirrors(view, lighting);
             _boxes.Draw(_resources, view, lighting);
             _objects.Draw(_resources, view, lighting);
             _resources.Present();
+        }
+
+        // 거울 유리(RaycastMirror2D)에 비친 장면. 거울이 화면에 없으면 부르지 않는다.
+        private void RenderMirrors(RaycastView2D view, RaycastLighting2D lighting)
+        {
+            RaycastRenderResources target = _mirrors.Target;
+            for (int g = 0; g < _mirrors.Groups.Count; g++)
+            {
+                RaycastMirrorPass2D.Group group = _mirrors.Groups[g];
+                RaycastView2D mirrored = view.Reflected(group.Point, group.Normal);
+                var clip = new RaycastClip2D(group.Point, group.Normal, group.First, group.End, true);
+                target.ClearColumns(view.Width, group.First, group.End);
+                RaycastFloorRenderer2D.Draw(target, mirrored, lighting, floorTexture, ceilingTexture, surfaceTileSize, _floorMap, _skyMap,
+                    group.First, group.End, false);
+                for (int x = group.First; x < group.End; x++)
+                    if (_mirrors.Belongs(x, g))
+                        _walls.DrawReflected(target, mirrored, lighting, wallMask, wallTilemap, defaultWallTexture, x, _mirrors.StartOf(x));
+                _boxes.Draw(target, mirrored, lighting, clip);
+                _objects.Draw(target, mirrored, lighting, clip);
+                _mirrors.Composite(g, _resources, view.Width);
+            }
         }
 
         private void OnDestroy()

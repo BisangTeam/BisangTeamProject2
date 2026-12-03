@@ -15,9 +15,16 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
         private readonly List<VisibleSprite> _visibleSprites = new();
 
-        public void Draw(RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting)
+        // 거울에 비친 장면을 그릴 때만 쓴다 (RaycastMirrorPass2D). 기본값이면 화면 전체, 자르지 않음.
+        private static RaycastClip2D _clip;
+
+        public void Draw(RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting) =>
+            Draw(resources, view, lighting, default);
+
+        public void Draw(RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting, RaycastClip2D clip)
         {
             _visibleSprites.Clear();
+            _clip = clip;
 
             AddRaycastSprites(view);
             DrawMarksAndCollectDecorations(resources, view, lighting);
@@ -31,6 +38,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 else
                     DrawBillboard(item, resources, view, lighting);
             }
+            _clip = default;
         }
 
         private void AddRaycastSprites(RaycastView2D view)
@@ -38,6 +46,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
             foreach (RaycastSprite2D sprite in RaycastSprite2D.Active)
             {
                 if (sprite == null || !sprite.isActiveAndEnabled || sprite.Image == null) continue;
+                if (!_clip.Keeps(sprite.transform.position)) continue;
 
                 Vector2 offset = (Vector2)sprite.transform.position - view.Origin;
 
@@ -94,8 +103,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
             float left = centerX - width * 0.5f;
             float bottom = view.Height * 0.5f + (item.sprite.Elevation - view.EyeHeight) * scale;
 
-            int firstX = Mathf.Clamp(Mathf.CeilToInt(left - 0.5f), 0, view.Width);
-            int endX = Mathf.Clamp(Mathf.CeilToInt(left + width - 0.5f), 0, view.Width);
+            int firstX = Mathf.Clamp(Mathf.CeilToInt(left - 0.5f), _clip.FirstColumn, view.Width);
+            int endX = Mathf.Clamp(Mathf.CeilToInt(left + width - 0.5f), 0, _clip.EndColumn(view.Width));
             int firstY = Mathf.Clamp(Mathf.CeilToInt(bottom - 0.5f), 0, view.Height);
             int endY = Mathf.Clamp(Mathf.CeilToInt(bottom + height - 0.5f), 0, view.Height);
             float shade = lighting.DistanceShade(item.depth) * lighting.PlaceBrightness(item.sprite.transform.position);
@@ -103,6 +112,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
             for (int x = firstX; x < endX; x++)
             {
                 int textureX = Mathf.Clamp((int)((x + 0.5f - left) / width * image.width), 0, image.width - 1);
+                // 거울에 비친 스프라이트는 좌우가 뒤집혀 보인다.
+                if (_clip.Mirrored) textureX = image.width - 1 - textureX;
 
                 for (int y = firstY; y < endY; y++)
                 {
@@ -132,8 +143,11 @@ namespace Hyunwoo.Raycasting2D.Scripts
             float width = Mathf.Max(0.01f, decoration.Width);
             float sway = decoration.BottomOffset(Time.time) / width;
             bool onWall = decoration.SupportingWall != null;
+            if (!onWall && _clip.Active && !_clip.Keeps(center) && !_clip.Keeps(center + tangent * width * 0.5f) &&
+                !_clip.Keeps(center - tangent * width * 0.5f)) return;
 
-            for (int x = 0; x < view.Width; x++)
+            int endColumn = _clip.EndColumn(view.Width);
+            for (int x = _clip.FirstColumn; x < endColumn; x++)
             {
                 float screenX = ((x + 0.5f) / view.Width * 2f - 1f) * halfPlaneWidth;
                 Vector2 direction = (view.Forward + view.Right * screenX).normalized;
@@ -146,6 +160,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 Vector2 offset = view.Origin + direction * distance - center;
                 float u = Vector2.Dot(offset, tangent) / width + 0.5f;
                 if (u < Mathf.Min(0f, sway) || u > 1f + Mathf.Max(0f, sway)) continue;
+                if (!onWall && !_clip.Keeps(center + offset)) continue;
 
                 float depth = distance * Vector2.Dot(direction, view.Forward);
                 if (onWall)

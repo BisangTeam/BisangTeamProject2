@@ -21,11 +21,7 @@ namespace Hyunwoo.ClaudeGame
         [Tune("메인 홀에 들어설 때")] public EnterHall enterHall = new();
 
         [Header("메인 홀 이후")]
-        [Tune("병동에 들어서면 07이 깨어남")] public WardWake wardWake = new();
-        [Tune("엘리베이터 호출")] public ElevatorCall elevator = new();
-        [Tune("준비실에서 07이 튀어나옴")] public PrepBurst prepBurst = new();
-        [Tune("수용실 C에서 07이 문을 부숨")] public Breach breach = new();
-        [Tune("회수 장치")] public Recovery recovery = new();
+        [Tune("1구역에 들어서면 07이 깨어남")] public WardWake wardWake = new();
         [Tune("07에게 잡혔을 때")] public Caught caught = new();
 
         private static EventTuning _fallback;
@@ -200,56 +196,11 @@ namespace Hyunwoo.ClaudeGame
         [Tune("깨어난 뒤 봐주는 시간 (초)"), Tooltip("이 시간 동안 07은 플레이어를 봐도 쫓지 않고, 소리를 듣지 않고, 잡지 않는다")]
         public float grace = 6f;
         [Tune("멀리서 문 부딪히는 소리")] public EventSound doorBang = new(0.75f, 0.9f, 22f);
-        [Tune("다시 깨우기까지 (초)"), Tooltip("진료동에 가 있는 동안 치워 둔 07을, 플레이어가 병동에 이 시간만큼 머물면 다시 깨운다")]
+        [Tune("다시 깨우기까지 (초)"), Tooltip("플레이어가 메인 홀로 물러난 사이 치워 둔 07을, 다시 1구역에 이 시간만큼 머물면 깨운다")]
         public float rewakeAfter = 1.5f;
         [Tune("다시 깨울 때 최소 거리"), Tooltip("플레이어에게서 이만큼 떨어진 배회 지점에서 깨어난다")]
         public float rewakeDistance = 7f;
         [Tune("다시 깨운 뒤 봐주는 시간 (초)")] public float rewakeGrace = 4f;
-    }
-
-    [Serializable]
-    public sealed class ElevatorCall
-    {
-        [Tune("호출 수락음")] public EventSound accepted = new(0.8f, 1f, 14f);
-        [Tune("엘리베이터가 올라오는 시간 (초)"), Tooltip("호출하고 나서 문이 열릴 때까지 버텨야 하는 시간")]
-        public float travelSeconds = 26f;
-        [Tune("도착 신호음")] public EventSound arriveBeep = new(0.9f, 1.25f, 16f);
-        [Tune("도착 덜컹")] public EventSound arriveRumble = new(0.5f, 1.5f, 12f);
-    }
-
-    [Serializable]
-    public sealed class PrepBurst
-    {
-        [Tune("호출하고 나서 (초)")] public float delay = 3.5f;
-        [Tune("문 부서지는 소리")] public EventSound slam = new(1f, 0.8f, 24f);
-        [Tune("포효")] public EventSound roar = new(1f, 0.95f, 26f);
-        [Tune("나온 뒤 봐주는 시간 (초)"), Tooltip("이 시간 동안 07은 플레이어를 봐도 쫓지 않고, 소리를 듣지 않고, 잡지 않는다")]
-        public float grace = 0.5f;
-        [Tune("곧장 플레이어 쪽으로"), Tooltip("끄면 나와서 그냥 배회한다")]
-        public bool headToPlayer = true;
-    }
-
-    [Serializable]
-    public sealed class Breach
-    {
-        [Tune("문 부서지는 소리")] public EventSound slam = new(1f, 0.7f, 26f);
-        [Tune("포효")] public EventSound roar = new(1f, 0.9f, 30f);
-        [Tune("나온 뒤 봐주는 시간 (초)"), Tooltip("문이 부서지는 소리를 듣고 돌아설 틈")]
-        public float grace = 1.1f;
-        [Tune("곧장 플레이어 쪽으로"), Tooltip("끄면 나와서 그냥 배회한다")]
-        public bool headToPlayer = true;
-        [Tune("사이렌까지 (초)")] public float sirenAfter = 1.2f;
-        [Tune("사이렌 볼륨", 0f, 1f)] public float sirenVolume = 0.85f;
-        [Tune("회수 통로 열림")] public EventSound gateClunk = new(1f, 0.7f, 20f);
-    }
-
-    [Serializable]
-    public sealed class Recovery
-    {
-        [Tune("차단문 닫힘")] public EventSound blastSlam = new(1f, 0.8f, 26f);
-        [Tune("사이렌 꺼짐")] public FlatSound powerDown = new(0.6f, 0.9f);
-        [Tune("출구가 열리기까지 (초)")] public float exitAfter = 1.4f;
-        [Tune("출구 열림")] public EventSound exitClunk = new(0.9f, 0.9f, 12f);
     }
 
     [Serializable]
