@@ -57,6 +57,7 @@ namespace Hyunwoo.ClaudeGame
 
         public static HudOverlay Instance { get; private set; }
         public bool FadeBusy { get; private set; }
+        public float FadeOpacity => _fade != null ? _fade.color.a : 0f;
         // 엔딩처럼 조작이 끝난 장면에서는 안내와 명령을 숨긴다.
         public bool Suppressed { get; set; }
 

@@ -41,7 +41,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             [IntroZone.Office] = new Color32(170, 150, 210, 255),
             [IntroZone.Holding] = new Color32(150, 40, 40, 255),
             [IntroZone.Core] = new Color32(240, 120, 30, 255),
-            [IntroZone.Service] = new Color32(80, 90, 110, 255)
+            [IntroZone.Service] = new Color32(80, 90, 110, 255),
+            [IntroZone.Garden] = new Color32(70, 150, 60, 255)
         };
 
         private sealed class IntroTiles
@@ -62,7 +63,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 [IntroZone.Ward] = "wall_ward", [IntroZone.Care] = "wall_safe", [IntroZone.Transfer] = "wall_service",
                 [IntroZone.Clinic] = "wall_er", [IntroZone.Exam] = "wall_morgue", [IntroZone.Restricted] = "wall_machine",
                 [IntroZone.Restroom] = "wall_morgue", [IntroZone.Lab] = "wall_lab", [IntroZone.Office] = "wall_control",
-                [IntroZone.Holding] = "wall_basement", [IntroZone.Core] = "wall_machine", [IntroZone.Service] = "wall_service"
+                [IntroZone.Holding] = "wall_basement", [IntroZone.Core] = "wall_machine", [IntroZone.Service] = "wall_service",
+                [IntroZone.Garden] = "wall_ward"
             };
             var floor = new Dictionary<IntroZone, string>
             {
@@ -71,12 +73,15 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 [IntroZone.Ward] = "floor_vinyl", [IntroZone.Care] = "floor_vinyl", [IntroZone.Transfer] = "floor_concrete",
                 [IntroZone.Clinic] = "floor_terrazzo", [IntroZone.Exam] = "floor_lab", [IntroZone.Restricted] = "floor_industrial",
                 [IntroZone.Restroom] = "floor_morgue", [IntroZone.Lab] = "floor_lab", [IntroZone.Office] = "floor_vinyl",
-                [IntroZone.Holding] = "floor_concrete", [IntroZone.Core] = "floor_industrial", [IntroZone.Service] = "floor_industrial"
+                [IntroZone.Holding] = "floor_concrete", [IntroZone.Core] = "floor_industrial", [IntroZone.Service] = "floor_industrial",
+                [IntroZone.Garden] = "floor_garden"
             };
+            // 정원 바닥·하늘은 Intro/Textures에 코드로 그린다. 타일 그림이 그 텍스처를 줄여 쓰므로 타일보다 먼저 만든다.
+            GardenSurfaces();
             foreach (IntroZone zone in System.Enum.GetValues(typeof(IntroZone)))
             {
                 t.WallTexture[zone] = Surface(wall[zone]);
-                t.FloorTexture[zone] = Surface(floor[zone]);
+                t.FloorTexture[zone] = Surface(floor[zone]) ?? T(floor[zone]);
                 Sprite wallSprite = TileSprite(WallPrefix + zone, t.WallTexture[zone], zone, true);
                 Sprite floorSprite = TileSprite(FloorPrefix + zone, t.FloorTexture[zone], zone, false);
                 t.Wall[zone] = MakeIntroTile(WallPrefix + zone, wallSprite, Tile.ColliderType.Grid);

@@ -14,7 +14,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     // -21  #wwwww#wwww#wwww#w#ppp#pppppp#mmmmmmmmmmmm#     101 102 103호 · 이송 대기실 · 환자 이송 통로 · 진료동 복도
     // -19  #wwwww#wwww#wwww#w#ppp#######mmm#mm#mmmm#n#
     // -17  #www#wwwwwwwwwwwww#www#xxxxxx#xx#mm#mmmm#n#     병동 복도(고리) · 방사선 촬영실 · 채혈실
-    // -15  #www#w#nnnn#nnnn#w#www#xxxxxx##########mm#n#
+    // -15  #www#wgggggggggggw#www#xxxxxx##########mm#n#     중앙 정원 (유리창 너머로만 보인다)
     // -10  #www#w#nnnnnn#nn#w#www#ee#eeeeee#mm#xxxx#n#     간호사실 · 투약 준비실 · 전용 엘리베이터
     //  -6  #www#wwwwwwwwwwwww#www#####...#mm#mmmm#n#
     //  -3  #rrr#w#wwww#wwwww#nnnn#nnnnn#nnn#mm#mmmm#n#     샤워실 · 보호자 휴게실 · 병동 입구 · 당직실 · 의무기록실
@@ -75,8 +75,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             R(19, -17, 21, -14, IntroZone.Ward, "105호"),
             R(1, -12, 3, -6, IntroZone.Ward, "106호"),
             R(19, -12, 21, -6, IntroZone.Ward, "107호"),
-            R(7, -15, 10, -12, IntroZone.Care, "처치실"),
-            R(12, -15, 15, -12, IntroZone.Care, "린넨·물품실"),
+            // 고리 복도 안쪽: 유리벽으로 둘러싼 중앙 정원(바깥), 그 남쪽에 정원을 내다보는 간호사실과 투약 준비실
+            R(6, -16, 16, -11, IntroZone.Garden, "중앙 정원"),
             R(7, -10, 12, -8, IntroZone.Care, "간호사실"),
             R(8, -7, 11, -7, IntroZone.Care, "간호사실"),
             R(14, -10, 15, -8, IntroZone.Care, "투약 준비실"),
@@ -166,10 +166,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             D(18, -15, IntroDoor.Ward, "Door 105호"),
             D(4, -9, IntroDoor.Ward, "Door 106호"),
             D(18, -9, IntroDoor.Ward, "Door 107호"),
-            D(8, -16, IntroDoor.Clinic, "Door 처치실 (복도)"),
-            D(8, -11, IntroDoor.Staff, "Door 처치실 ↔ 간호사실"),
-            D(14, -16, IntroDoor.Staff, "Door 린넨·물품실 (북)"),
-            D(16, -13, IntroDoor.Staff, "Door 린넨·물품실 (동)"),
             D(6, -9, IntroDoor.Staff, "Door 간호사실 (서)"),
             D(16, -9, IntroDoor.Staff, "Door 투약 준비실 (동)"),
             D(13, -9, IntroDoor.Staff, "Door 투약 준비실 ↔ 간호사실"),

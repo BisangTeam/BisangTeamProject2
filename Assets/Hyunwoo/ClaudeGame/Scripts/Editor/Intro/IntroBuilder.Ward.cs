@@ -4,8 +4,8 @@ using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;
 
 namespace Hyunwoo.ClaudeGame.EditorTools
 {
-    // 내과 병동 (메인 홀 북서쪽). 바깥 고리 복도(5~17 × -17~-6)를 따라 병실 일곱, 안쪽에 처치실·린넨실·간호사실·투약 준비실.
-    // 처치실과 린넨실은 문이 둘이라 고리 안쪽을 가로지르는 지름길이 된다. 숨을 곳은 사물함뿐이다.
+    // 내과 병동 (메인 홀 북서쪽). 바깥 고리 복도(5~17 × -17~-6)를 따라 병실 일곱, 안쪽에 유리벽으로 둘러싼 중앙 정원과
+    // 정원을 내다보는 간호사실·투약 준비실. 정원에는 문이 없어 고리를 가로지르는 지름길이 없다. 숨을 곳은 사물함뿐이다.
     // 고리 북동쪽 모퉁이에서 위로 난 짧은 복도 끝에 이송 대기실이 있고, 그 너머 환자 이송 통로가 진료동으로 이어진다.
     public static partial class IntroBuilder
     {
@@ -24,8 +24,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Cart(c, 11.0f, -16.84f, FaceE, "Linen Cart (복도)", false);
             F(c, RaycastPropKind.Wheelchair, 5.22f, -12.6f, FaceN, "Wheelchair (복도)");
             F(c, RaycastPropKind.Stretcher, 17.8f, -12.0f, FaceN, "Stretcher (복도)");
-            Prop(c, RaycastPropKind.IVStand, 16.7f, -6.7f, 0f, "IV Stand (복도)");
-            Decor(c, Decor2("hydrant"), 6, -14, 'W', 0f, 0.2f, 0.26f, 0.42f);
+            Prop(c, RaycastPropKind.IVStand, 17.72f, -7.3f, 0f, "IV Stand (복도)");
+            Decor(c, Decor2("hydrant"), 4, -13, 'E', 0f, 0.2f, 0.26f, 0.42f);
             Decor(c, TeamWall("26_decal_scratches"), 16, -19, 'E', 0f, 0.35f, 0.4f, 0.3f);
             Decor(c, TeamWall("18_exit_sign"), 16, -5, 'S', -0.2f, 0.86f, 0.22f, 0.1f);
             Decor(c, TeamWall("27_decal_mold_water_damage"), 11, -18, 'S', 0f, 0.55f, 0.5f, 0.4f);
@@ -56,6 +56,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 PropTex("sheet_top"));
             CrateBox(c, 14.7f, -19.3f, 25f, "Belongings Box", false);
             FloorDecal(c, PropTex("decal_papers"), 13.9f, -20.4f, 40f, 0.7f, 0.5f);
+            HideLocker(c, 13.3f, -20.87f, FaceS, "Locker 103");
             Decor(c, TeamWall("01_window_normal"), 14, -22, 'S', 0f, 0.36f, 0.5f, 0.42f);
 
             // ── 104호 ──
@@ -97,27 +98,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Decor(c, TeamWall("03_window_barred"), 22, -8, 'W', 0f, 0.36f, 0.5f, 0.42f);
             Decor(c, TeamWall("25_decal_handprint"), 22, -11, 'W', 0f, 0.3f, 0.26f, 0.3f);
 
-            // ── 처치실: 복도와 간호사실 양쪽으로 문 ──
-            DoorSign(c, "sign_treat", 9, -16, 'N');
-            F(c, RaycastPropKind.Gurney, 10.8f, -13.0f, FaceS, "Treatment Bed");
-            F(c, RaycastPropKind.Sink, 7.11f, -14.3f, FaceE, "Treatment Sink");
-            Carve(SupplyCabinet(c, 7.12f, -12.4f, FaceE, true, "Treatment Cabinet").gameObject, 0.5f, 0.4f);
-            Prop(c, RaycastPropKind.Tray, 9.3f, -13.1f, FaceN, "Instrument Tray");
-            BloodPack(c, 9.3f, -13.1f, 0.9f, 20f);
-            Prop(c, RaycastPropKind.IVStand, 10.3f, -14.4f, 0f, "IV Stand");
-            Decor(c, T("notice_wash"), 6, -13, 'E', 0f, 0.42f, 0.26f, 0.26f);
-            Lamp(c.Lights, 9.0f, -13.4f, 0.32f, 2.0f, false, name: "Treatment Lamp");
+            // ── 중앙 정원 (유리벽 너머) ──
+            BuildGarden(c);
 
-            // ── 린넨·물품실: 북쪽·동쪽 문, 사물함 둘 ──
-            DoorSign(c, "sign_linen2", 15, -16, 'N');
-            F(c, RaycastPropKind.Shelf, 12.12f, -14.3f, FaceE, "Linen Shelf");
-            F(c, RaycastPropKind.Shelf, 12.12f, -12.6f, FaceE, "Linen Shelf");
-            HideLocker(c, 13.0f, -11.13f, FaceN, "Linen Locker");
-            HideLocker(c, 13.5f, -11.13f, FaceN, "Linen Locker");
-            Cart(c, 14.7f, -14.2f, FaceS, "Linen Cart", true);
-            Lamp(c.Lights, 14.0f, -13.4f, 0.26f, 1.8f, true, speed: 2.5f, name: "Linen Lamp");
-
-            // ── 간호사실: 남쪽 복도로 열린 카운터 ──
+            // ── 간호사실: 남쪽 복도로 열린 카운터, 북쪽은 정원을 내다보는 창 ──
             DoorSign(c, "sign_nurse2", 6, -10, 'W');
             F(c, RaycastPropKind.Counter, 8.65f, -6.3f, FaceS, "Nurse Station Counter");
             F(c, RaycastPropKind.Counter, 9.95f, -6.3f, FaceS, "Nurse Station Counter");
@@ -129,13 +113,16 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Chair(c, 11.4f, -9.25f, FaceN + 20f);
             F(c, RaycastPropKind.FileCabinet, 12.84f, -9.7f, FaceW, "Chart Rack");
             Paper(c, c.Records.Hospital.NurseLog, 9.8f, -9.8f, 0.755f, "paper_clipboard", Sheet, 10f);
-            DecorFit(c, T("board_ward"), 10, -11, 'S', 0f, 0.42f, 0.34f, "Ward Board (병동 현황)");
-            Decor(c, TeamWall("14_wall_clock"), 12, -11, 'S', 0f, 0.78f, 0.15f, 0.15f);
+            DecorFit(c, T("board_ward"), 7, -7, 'N', 0f, 0.42f, 0.34f, "Ward Board (병동 현황)");
+            Decor(c, TeamWall("14_wall_clock"), 12, -7, 'N', 0f, 0.78f, 0.15f, 0.15f);
+            CrashCart(c, 12.62f, -7.4f, FaceW);
+            BloodPack(c, 12.62f, -7.4f, 0.99f, 35f);
             Lamp(c.Lights, 10.0f, -8.6f, 0.34f, 2.0f, false, name: "Nurse Station Lamp");
 
-            // ── 투약 준비실: 간호사실과 복도 사이 ──
+            // ── 투약 준비실: 간호사실과 복도 사이, 북쪽은 정원 창 ──
             DoorSign(c, "sign_med", 16, -10, 'E');
-            Block(c, "Medicine Fridge", 14.55f, -9.85f, FaceS, 0.6f, 0.6f, 1.4f, PropTex("cabinet_front"), PropTex("locker_side"), PropTex("metal_top"));
+            Block(c, "Medicine Fridge", 14.27f, -7.16f, FaceN, 0.6f, 0.6f, 1.4f, PropTex("cabinet_front"), PropTex("locker_side"), PropTex("metal_top"));
+            HideLocker(c, 15.74f, -7.13f, FaceN, "Med Prep Locker");
             Block(c, "Medicine Cabinet", 15.0f, -7.16f, FaceN, 0.9f, 0.32f, 1.8f,
                 AssetDatabase_Tex("Assets/Hyunwoo/Raycasting2D/Textures/HospitalFurniture/MedicineCabinet.png"));
             Block(c, "Prep Table", 15.6f, -9.85f, FaceS, 0.4f, 0.4f, 0.85f, PropTex("desk_side"), PropTex("desk_side"), PropTex("desk_top"));
@@ -218,8 +205,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 new Vector2(5.5f, -11.5f), new Vector2(17.4f, -11.5f), new Vector2(5.5f, -6.5f), new Vector2(11.0f, -5.5f),
                 new Vector2(16.5f, -5.5f), new Vector2(5.5f, -2.5f),
                 new Vector2(3.0f, -19.4f), new Vector2(9.2f, -19.5f), new Vector2(13.6f, -19.5f), new Vector2(2.5f, -14.0f),
-                new Vector2(20.0f, -14.4f), new Vector2(2.6f, -8.8f), new Vector2(20.0f, -8.0f), new Vector2(8.8f, -13.6f),
-                new Vector2(14.0f, -13.4f), new Vector2(10.0f, -8.6f), new Vector2(8.6f, -1.8f), new Vector2(14.5f, -2.6f),
+                new Vector2(20.0f, -14.4f), new Vector2(2.6f, -8.8f), new Vector2(20.0f, -8.0f), new Vector2(10.0f, -8.6f), new Vector2(8.6f, -1.8f), new Vector2(14.5f, -2.6f),
                 new Vector2(20.0f, -1.6f), new Vector2(20.4f, -19.6f), new Vector2(5.0f, 2.6f));
         }
     }

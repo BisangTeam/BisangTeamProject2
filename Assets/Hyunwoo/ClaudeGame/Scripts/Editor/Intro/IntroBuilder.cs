@@ -246,6 +246,11 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             var so = new SerializedObject(c.View);
             Pairs(so.FindProperty("wallTextures"), c.Tiles.Wall, c.Tiles.WallTexture);
             Pairs(so.FindProperty("floorTextures"), c.Tiles.Floor, c.Tiles.FloorTexture);
+            // 중앙 정원 위는 천장 대신 밤하늘 (RaycastRenderer2D의 skyTextures)
+            SerializedProperty sky = so.FindProperty("skyTextures");
+            sky.arraySize = 1;
+            sky.GetArrayElementAtIndex(0).FindPropertyRelative("tile").objectReferenceValue = c.Tiles.Floor[IntroZone.Garden];
+            sky.GetArrayElementAtIndex(0).FindPropertyRelative("texture").objectReferenceValue = T("sky_night");
             so.FindProperty("floorTilemap").objectReferenceValue = Find(c.Scene, "Left/Raycast Map/Bottom").GetComponent<Tilemap>();
             so.FindProperty("defaultWallTexture").objectReferenceValue = c.Tiles.WallTexture[IntroZone.Staff];
             so.FindProperty("floorTexture").objectReferenceValue = c.Tiles.FloorTexture[IntroZone.Staff];
@@ -552,6 +557,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             areas.FindProperty("player").objectReferenceValue = c.Player.transform;
             areas.ApplyModifiedPropertiesWithoutUndo();
 
+            S(d, "tuning", LoadOrCreateTuning());
             S(d, "playerBody", c.PlayerBody);
             S(d, "playerMove", c.Player.GetComponent<PlayerMove>());
             S(d, "interactor", c.Player.GetComponent<PlayerInteractor>());

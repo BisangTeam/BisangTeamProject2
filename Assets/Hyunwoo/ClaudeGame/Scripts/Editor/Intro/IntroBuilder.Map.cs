@@ -26,7 +26,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         Office,     // 지하 사무실·기록 보관실
         Holding,    // 지하 수용 구역
         Core,       // 내부 조종실·최종 설비실
-        Service     // 지하 관리 통로
+        Service,    // 지하 관리 통로
+        Garden      // 병동 가운데 중앙 정원: 풀 바닥, 천장 대신 하늘. 유리벽 너머로 보기만 한다
     }
 
     public enum IntroDoor
@@ -264,7 +265,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         // 구역 글자 (IntroZone 순서): 반입실 b, 물류 l, 직원 s, 관리실 c, 출입 전실 k, 메인 홀 h,
         // 병동 w, 간호·직원 n, 이송 통로 p, 진료 m, 검사 x, 엘리베이터 e, 화장실 r, 지하 연구 a, 지하 사무 o, 수용 u, 조종·설비 K, 관리 통로 v
-        private const string ZoneLetters = "blsckhwnpmxeraouKv";
+        private const string ZoneLetters = "blsckhwnpmxeraouKvg";
 
         // 위가 설계 y 0인 평면도. 문은 D, 방화문 H, 원격 잠금 L, 임시 출구 T.
         private static string Ascii(int[,] grid)

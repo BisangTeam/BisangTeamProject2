@@ -22,6 +22,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Indicators();
             HospitalThings();
             DirectoryBoard(c.Grid);
+            FurnishArt();
         }
 
         #region 문
@@ -535,6 +536,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             {
                 (new[] { IntroZone.Hall }, new Color32(222, 214, 180, 255), "메인 홀"),
                 (new[] { IntroZone.Ward, IntroZone.Care }, new Color32(150, 190, 220, 255), "내과 병동"),
+                (new[] { IntroZone.Garden }, new Color32(110, 160, 96, 255), "중앙 정원"),
                 (new[] { IntroZone.Clinic, IntroZone.Exam }, new Color32(220, 160, 150, 255), "외래 진료"),
                 (new[] { IntroZone.Restroom }, new Color32(140, 200, 210, 255), "화장실"),
                 (new[] { IntroZone.Staff, IntroZone.Control, IntroZone.Passage, IntroZone.Bay, IntroZone.Logistics }, new Color32(130, 140, 130, 255), "직원 구역")
