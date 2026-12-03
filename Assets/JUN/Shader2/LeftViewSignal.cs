@@ -1,0 +1,135 @@
+using Hyunwoo.Raycasting2D.Scripts;
+using UnityEngine;
+using UnityEngine.Experimental.Rendering;
+using UnityEngine.Rendering;
+using UnityEngine.UI;
+
+namespace Jun.Display
+{
+    [DisallowMultipleComponent, RequireComponent(typeof(RawImage)), DefaultExecutionOrder(100)]
+    public sealed class LeftViewSignal : MonoBehaviour
+    {
+        private enum Preview { Gameplay, Tracking, TapeWear, Interlacing, All }
+
+        [SerializeField] private bool vhsTracking = true;
+        [SerializeField] private bool tapeWear = true;
+        [SerializeField] private bool interlacing = true;
+        [SerializeField, Tooltip("Play Mode comparison. Gameplay follows capture and eye blood supply.")]
+        private Preview preview;
+        [SerializeField, HideInInspector] private RawImage worldView;
+        [SerializeField, HideInInspector] private RaycastRenderer2D vision;
+        [SerializeField, HideInInspector] private GameObject captureHand;
+        [SerializeField, HideInInspector] private Shader signalShader;
+        [SerializeField, HideInInspector] private Texture2D trackingRamp;
+
+        private static readonly int Signal = Shader.PropertyToID("_Signal");
+        private static readonly int Previous = Shader.PropertyToID("_PreviousField");
+        private RawImage overlay;
+        private Material effect, original;
+        private Texture2D history, source;
+        private Camera sourceCamera;
+        private bool gripWasActive, lowVision, fieldActive;
+        private int lastCopy = -2, parity;
+        private float trackingUntil, wearUntil;
+        private const float TrackingDuration = .32f;
+        private const float WearDuration = .4f;
+
+        private void OnEnable()
+        {
+            overlay = GetComponent<RawImage>();
+            lowVision = vision && vision.EyeVisibility < .46f;
+            gripWasActive = captureHand && captureHand.activeInHierarchy;
+            trackingUntil = wearUntil = float.NegativeInfinity;
+            RenderPipelineManager.endCameraRendering += RecordField;
+        }
+
+        private void LateUpdate()
+        {
+            if (!worldView || !vision || !signalShader) return;
+            float now = Time.unscaledTime;
+            bool grip = captureHand && captureHand.activeInHierarchy;
+            if (grip && !gripWasActive) trackingUntil = now + TrackingDuration;
+            gripWasActive = grip;
+            if (vision.EyeVisibility < .46f) lowVision = true;
+            if (lowVision && vision.EyeVisibility > .62f)
+            {
+                lowVision = false;
+                wearUntil = now + WearDuration;
+            }
+
+            bool gameplay = preview == Preview.Gameplay;
+            bool all = preview == Preview.All;
+            float band = -1f;
+            if (vhsTracking && (gameplay ? now < trackingUntil : all || preview == Preview.Tracking))
+                band = gameplay ? Mathf.Clamp01(1f - (trackingUntil - now) / TrackingDuration) : Mathf.Repeat(now, 1f);
+            float wear = tapeWear ? (gameplay ? Mathf.Clamp01((wearUntil - now) / WearDuration) :
+                (all || preview == Preview.TapeWear ? 1f : 0f)) : 0f;
+            fieldActive = interlacing && (gameplay ? lowVision : all || preview == Preview.Interlacing)
+                && (SystemInfo.copyTextureSupport & CopyTextureSupport.Basic) != 0;
+            var input = worldView.texture as Texture2D;
+            if (!overlay.enabled || !worldView.isActiveAndEnabled || !input || (!fieldActive && wear <= 0f && band < 0f))
+            {
+                RestoreView();
+                return;
+            }
+            if (!effect)
+            {
+                effect = new Material(signalShader) { name = "Left View Signal (Runtime)", hideFlags = HideFlags.HideAndDontSave };
+                effect.SetTexture("_TrackingRamp", trackingRamp);
+            }
+            if (worldView.material != effect)
+            {
+                original = worldView.material;
+                worldView.material = effect;
+            }
+            if (fieldActive)
+            {
+                if (source != input || !history)
+                {
+                    ReleaseHistory();
+                    source = input;
+                    history = new Texture2D(input.width, input.height, input.graphicsFormat, TextureCreationFlags.None)
+                    { name = "Left View Previous Field", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp,
+                      hideFlags = HideFlags.HideAndDontSave };
+                    history.Apply(false, true);
+                    effect.SetTexture(Previous, history);
+                }
+                sourceCamera = worldView.canvas.worldCamera;
+            }
+            else lastCopy = -2;
+            effect.SetVector(Signal, new Vector4(band, wear, Mathf.Floor(now * 18f) % 127f,
+                fieldActive && lastCopy == Time.frameCount - 1 ? parity : -1));
+        }
+
+        private void RecordField(ScriptableRenderContext context, Camera camera)
+        {
+            if (!fieldActive || camera != sourceCamera || !history || !source || lastCopy == Time.frameCount) return;
+            Graphics.CopyTexture(source, history);
+            lastCopy = Time.frameCount;
+            parity ^= 1;
+        }
+
+        private void RestoreView()
+        {
+            if (effect && worldView && worldView.material == effect) worldView.material = original;
+            fieldActive = false;
+            lastCopy = -2;
+        }
+
+        private void ReleaseHistory()
+        {
+            if (history) Destroy(history);
+            history = source = null;
+            lastCopy = -2;
+        }
+
+        private void OnDisable()
+        {
+            RenderPipelineManager.endCameraRendering -= RecordField;
+            RestoreView();
+            ReleaseHistory();
+            if (effect) Destroy(effect);
+            effect = null;
+        }
+    }
+}
