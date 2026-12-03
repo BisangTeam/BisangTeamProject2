@@ -1,6 +1,7 @@
 using System.Collections;
 using Hyunwoo.ClaudeGame;
 using Hyunwoo.Raycasting2D.Scripts;
+using Jun.Display;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -119,6 +120,8 @@ namespace Jun.Enemies
                 backdrop.enabled = true;
                 AudioListener.pause = true;
                 Play(face, roarSound);
+                var signal = FindFirstObjectByType<LeftViewSignal>();
+                if (signal) signal.TrackFace(face);
             }
             else if (face.gameObject.activeSelf)
             {

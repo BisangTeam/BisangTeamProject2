@@ -265,6 +265,11 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             var hiding = c.Player.GetComponent<HidingController2D>();
 
             c.H.Monster = enemy.GetComponent<TemporaryMonsterAI>();
+            S(c.H.Monster, "useHospitalSearch", true);
+            S(c.H.Monster, "wanderSpeed", 0.9f);
+            S(c.H.Monster, "chaseSpeed", 3.4f);
+            S(c.H.Monster, "sightRange", 5.5f);
+            S(c.H.Monster, "closeRange", 1.5f);
             S(c.H.Monster, "player", interactor);
             S(c.H.Monster, "floor", Find(c.Scene, "Left/Raycast Map/Bottom").GetComponent<Tilemap>());
             // 중정 나무·덤불 뒤로는 보이지 않는다 (시선 가림 층은 트리거라 다니는 길은 막지 않는다).

@@ -95352,6 +95352,26 @@ PrefabInstance:
       value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 5806844547742782827, guid: ab32ae9fe979e42499c2d6e98801bfc6, type: 3}
+      propertyPath: useHospitalSearch
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5806844547742782827, guid: ab32ae9fe979e42499c2d6e98801bfc6, type: 3}
+      propertyPath: wanderSpeed
+      value: 0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 5806844547742782827, guid: ab32ae9fe979e42499c2d6e98801bfc6, type: 3}
+      propertyPath: chaseSpeed
+      value: 3.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 5806844547742782827, guid: ab32ae9fe979e42499c2d6e98801bfc6, type: 3}
+      propertyPath: sightRange
+      value: 5.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5806844547742782827, guid: ab32ae9fe979e42499c2d6e98801bfc6, type: 3}
+      propertyPath: closeRange
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5806844547742782827, guid: ab32ae9fe979e42499c2d6e98801bfc6, type: 3}
       propertyPath: view
       value: 
       objectReference: {fileID: 4000000017}

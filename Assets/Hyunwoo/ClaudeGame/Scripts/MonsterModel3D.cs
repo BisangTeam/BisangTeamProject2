@@ -121,7 +121,7 @@ namespace Hyunwoo.ClaudeGame
 
         private void OnEnable()
         {
-            if (billboard) billboard.DrawnByMesh = true;
+            UpdateVisibility();
             if (ai)
             {
                 ai.Listening += OnListening;
@@ -135,6 +135,7 @@ namespace Hyunwoo.ClaudeGame
         private void OnDisable()
         {
             if (billboard) billboard.DrawnByMesh = false;
+            if (mesh) mesh.Visible = false;
             if (ai)
             {
                 ai.Listening -= OnListening;
@@ -283,8 +284,21 @@ namespace Hyunwoo.ClaudeGame
 
         #region 매 프레임
 
+        private bool UpdateVisibility()
+        {
+            bool useMesh = VentCrawler.Inside || !billboard;
+            mesh.Visible = useMesh;
+            if (billboard) billboard.DrawnByMesh = useMesh;
+            return useMesh;
+        }
+
         private void LateUpdate()
         {
+            if (!UpdateVisibility())
+            {
+                _placed = false;
+                return;
+            }
             float dt = Time.deltaTime;
             Vector2 position = transform.position;
             if (!_placed)
