@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Hyunwoo.ClaudeGame
 {
     // 팀이 모은 소리가 없는 효과음은 코드로 합성한다. 처음 요청할 때 한 번만 만든다.
-    public static class ProcAudio
+    public static partial class ProcAudio
     {
         private const int Rate = 22050;
         private static readonly Dictionary<string, AudioClip> Cache = new();

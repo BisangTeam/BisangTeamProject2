@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.SoundBank
   walk: {fileID: 8300000, guid: b4f9093d3e51bfd43bedf37c46220c20, type: 3}
   run: {fileID: 8300000, guid: 4295acba9517c984a8010ab40e54532d, type: 3}
-  outOfBreath: {fileID: 8300000, guid: facce3c9697c078409577d9c84acc466, type: 3}
+  outOfBreath: {fileID: 8300000, guid: df5c2a09853da7a49acde41a4284d4af, type: 3}
   breathingFast: {fileID: 8300000, guid: df5c2a09853da7a49acde41a4284d4af, type: 3}
   wallHit: {fileID: 8300000, guid: 3cbff1a81de09e64dae5f528d6937c94, type: 3}
   heartbeat: {fileID: 8300000, guid: 44a1666f7b9d2e84b9d9e4af3afcfc2a, type: 3}

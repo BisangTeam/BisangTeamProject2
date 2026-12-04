@@ -18,6 +18,20 @@ namespace Jun.Enemies
         [SerializeField] private Image monitor;
         [SerializeField] private AudioClip gripSound, roarSound;
 
+        [Header("짧은 비명 (선택)")]
+        [SerializeField, Tooltip("켜면 얼굴이 덮칠 때 길게 포효하지 않고 짧고 크게 비명을 지른 뒤, 얼굴이 닿자마자 화면이 지지직거리며 끊긴다. " +
+                                 "꺼 두면 예전과 같다. RealHyunzun_Main의 빌더가 켠다.")]
+        private bool quickScare;
+        [SerializeField, Tooltip("비우면 합성한 비명 (ProcAudio.CaptureShriek)")] private AudioClip shriekSound;
+        [SerializeField, Tooltip("비우면 합성한 지지직 소리 (ProcAudio.TvStatic)")] private AudioClip staticSound;
+        [SerializeField, Range(0f, 1f)] private float shriekVolume = 1f;
+        [SerializeField, Range(0f, 1f)] private float staticVolume = .9f;
+        [SerializeField, Min(.2f), Tooltip("화면이 지지직거린 뒤 검게 꺼지기까지 (초)")] private float staticSeconds = 1.15f;
+
+        private AudioSource staticSource;
+        private float soundVolume = 1f;
+        private double staticStarted = double.NegativeInfinity;
+
         private static readonly int Emergency = Shader.PropertyToID("_EmergencyAmount");
         private static readonly int SnowFrame = Shader.PropertyToID("_SnowFrame");
         private RawImage screen;
@@ -47,6 +61,7 @@ namespace Jun.Enemies
             billboard = GetComponentInChildren<RaycastSprite2D>(true);
             sound = GetComponent<AudioSource>();
             sound.ignoreListenerPause = true;
+            soundVolume = sound.volume;
             spawn = new Pose(interactor.transform.position, interactor.transform.rotation);
             originalScreen = screen.material;
             crt = new Material(monitor.material);
@@ -120,7 +135,8 @@ namespace Jun.Enemies
                 if (billboard) billboard.enabled = false;
                 backdrop.enabled = true;
                 AudioListener.pause = true;
-                Play(face, roarSound);
+                Play(face, quickScare ? Shriek : roarSound);
+                if (quickScare) sound.volume = soundVolume * shriekVolume;
                 var signal = FindFirstObjectByType<LeftViewSignal>();
                 if (signal) signal.TrackFace(face);
             }
@@ -129,6 +145,16 @@ namespace Jun.Enemies
                 const float impact = .47f;
                 float progress = face.GetCurrentAnimatorStateInfo(0).normalizedTime;
                 crt.SetFloat(Emergency, Mathf.Lerp(originalMonitor.GetFloat(Emergency), 1f, progress / impact));
+                if (quickScare)
+                {
+                    // 얼굴이 화면에 닿자마자 비명을 끊고 지지직거리는 화면으로 넘어간다.
+                    if (progress < 1f) return;
+                    face.gameObject.SetActive(false);
+                    backdrop.enabled = false;
+                    StartStatic();
+                    StartCoroutine(Respawn());
+                    return;
+                }
                 if (progress >= impact)
                     lastBeat.Show(1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(impact, .94f, progress)));
                 if (progress < 1f) return;
@@ -142,15 +168,49 @@ namespace Jun.Enemies
             else if (screen.enabled && Time.unscaledTimeAsDouble >= snowStarts)
             {
                 snow.SetFloat(SnowFrame, (int)((Time.unscaledTimeAsDouble - snowStarts) * 24.0));
+                // 짧은 비명: 지지직거리는 동안 마지막 심장 박동이 잦아든다.
+                if (quickScare && lastBeat)
+                    lastBeat.Show(1f - Mathf.SmoothStep(0f, 1f, (float)((Time.unscaledTimeAsDouble - staticStarted) / staticSeconds)));
             }
+        }
+
+        private AudioClip Shriek => shriekSound ? shriekSound : ProcAudio.CaptureShriek;
+
+        private void StartStatic()
+        {
+            sound.Stop();
+            sound.volume = soundVolume;
+            if (!staticSource)
+            {
+                var go = new GameObject("Capture Static");
+                go.transform.SetParent(transform, false);
+                staticSource = go.AddComponent<AudioSource>();
+                staticSource.playOnAwake = false;
+                staticSource.spatialBlend = 0f;
+                staticSource.ignoreListenerPause = true;
+            }
+            staticSource.clip = staticSound ? staticSound : ProcAudio.TvStatic;
+            staticSource.volume = staticVolume;
+            staticSource.Play();
+            staticStarted = snowStarts = Time.unscaledTimeAsDouble;
+            snow.SetFloat(SnowFrame, 0f);
+            screen.enabled = true;
         }
 
         private IEnumerator Respawn()
         {
-            yield return new WaitForSecondsRealtime(.32f);
-            snowStarts = Time.unscaledTimeAsDouble;
-            yield return new WaitForSecondsRealtime(1f);
-            yield return Fade(0f, 1f, .7f);
+            if (quickScare)
+            {
+                yield return new WaitForSecondsRealtime(staticSeconds);
+                yield return Fade(0f, 1f, .35f);
+            }
+            else
+            {
+                yield return new WaitForSecondsRealtime(.32f);
+                snowStarts = Time.unscaledTimeAsDouble;
+                yield return new WaitForSecondsRealtime(1f);
+                yield return Fade(0f, 1f, .7f);
+            }
             MoveToCheckpoint();
             Respawned?.Invoke();
             RestoreEffects();
@@ -196,6 +256,7 @@ namespace Jun.Enemies
             AudioListener.pause = wasPaused;
             if (AudioHub.Instance) AudioHub.Instance.SetAmbience(1f);
             if (sound) sound.Stop();
+            if (staticSource) staticSource.Stop();
             if (hand) hand.gameObject.SetActive(false);
             if (face) face.gameObject.SetActive(false);
             if (backdrop) backdrop.enabled = false;

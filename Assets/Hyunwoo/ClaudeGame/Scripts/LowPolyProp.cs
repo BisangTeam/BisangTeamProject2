@@ -263,6 +263,8 @@ namespace Hyunwoo.ClaudeGame
             Vector2 center = (min + max) * 0.5f;
             _mesh.BoundsCenter = new Vector3(center.x, center.y, (low + high) * 0.5f);
             _mesh.BoundsRadius = (max - min).magnitude * 0.5f + 0.02f;
+            _mesh.MinZ = low;
+            _mesh.MaxZ = high;
         }
 
         #endregion

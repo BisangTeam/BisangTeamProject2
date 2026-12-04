@@ -20,6 +20,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             // 서랍 세 칸 (책상 오른쪽 서랍 기둥), 책상 옆판 (가운데 무릎 들어가는 판)
             PhotoFront(PropDir + "desk_drawers.png", DeskPhoto, new Rect(0.736f, 0.035f, 0.217f, 0.625f), 32, 56);
             PhotoFront(PropDir + "desk_side.png", DeskPhoto, new Rect(0.30f, 0.12f, 0.40f, 0.42f), 32, 32);
+            // 만화풍이던 공용 소품 면(자판기, 밸브, 계기판, 드럼통, 기름통, 바퀴)을 사진 재질로 다시 그린다 (IntroBuilder.PhotoKit.cs)
+            PropPhotoArt();
         }
 
         // Intro/Textures 쪽 (FurnishArt 끝에서 부른다)

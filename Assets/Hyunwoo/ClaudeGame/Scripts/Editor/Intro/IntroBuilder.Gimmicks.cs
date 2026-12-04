@@ -6,7 +6,7 @@ using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;
 namespace Hyunwoo.ClaudeGame.EditorTools
 {
     // 움직이는 병원 소품: 그림을 바꿀 수 있는 액자(둘은 다가가면 떨어진다), 혼자 출력하는 접수대 프린터,
-    // 갑자기 울리는 병실 복도 벽 전화, 102호 문을 막은 들것(손으로 밀어 치운다), 손으로 한 칸씩 미는 휠체어.
+    // 갑자기 울리는 병실 복도 벽 전화, 102호 문을 막은 들것(손으로 밀어 치운다). 휠체어는 2026-12-04부터 밀 수 없다.
     // 계획과 완료 기준은 Docs/HospitalPropBacklog.md. 스크립트는 PictureFrame, SelfPrinter, RingingPhone, HandPushable.
     public static partial class IntroBuilder
     {
@@ -18,7 +18,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             ReceptionPrinter(c);
             WardPhone(c);
             StretcherBarricade(c);
-            PushableWheelchairs(c);
+            WheelchairScrawl(c);
         }
 
         #region 액자
@@ -136,6 +136,21 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             return hand != null ? hand.GetComponent<HandModule>() : null;
         }
 
+        // 문 걸쇠·빗장은 손힘으로 푼다 (2026-12-04). 손에 피가 15 이상 있어야 풀리고, 풀면 10이 빠진다.
+        // 모자라면 무거운 철문과 같은 말("손에 혈액량이 부족합니다")이 뜬다.
+        private static void NeedsHand(Ctx c, UseSpot spot)
+        {
+            HandModule hand = Hand(c);
+            if (hand == null)
+            {
+                Report.AppendLine("손(" + HandPath + ")을 못 찾아 " + spot.name + "은 손 없이 풀린다.");
+                return;
+            }
+            S(spot, "hand", hand);
+            S(spot, "needHandBlood", 15f);
+            S(spot, "handBloodCost", 10f);
+        }
+
         // 102호 문을 가로로 막은 들것. 서쪽 끝 손잡이를 잡고 F를 누르고 있으면 손의 피로 동쪽 벽 옆까지 민다.
         // 102호 안에는 혈액팩이 하나 있다.
         private static void StretcherBarricade(Ctx c)
@@ -149,25 +164,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             BloodPack(c, 10.62f, -12.62f, 0f, 20f);
         }
 
-        // 모든 휠체어: 앞에서 F를 한 번 누르면 미는 쪽으로 한 칸 굴러간다.
-        // 정원 복도 아래 휠체어 뒤 낮은 벽에는 낙서가 있다. 휠체어를 옆으로 밀어야 보인다.
-        private static void PushableWheelchairs(Ctx c)
+        // 휠체어는 2026-12-04부터 밀 수 없다 (세워 둔 소품). 정원 복도 아래 휠체어 뒤 낮은 벽의 낙서는
+        // 예전에는 휠체어를 밀어야 보였는데, 이제 휠체어를 한쪽으로 비켜 세워 처음부터 조금 보인다.
+        private static void WheelchairScrawl(Ctx c)
         {
-            HandModule hand = Hand(c);
-            int count = 0;
-            foreach (Transform t in c.Props)
-            {
-                if (!t.name.StartsWith("Wheelchair")) continue;
-                var push = t.gameObject.AddComponent<HandPushable>();
-                S(push, "style", 1);
-                S(push, "hand", hand);
-                S(push, "shoveDistance", 1f);
-                // 들것보다 가볍다: 빨리 구르고 같은 거리에 피를 덜 쓴다.
-                S(push, "speed", 0.9f);
-                S(push, "bloodPerUnit", 8f);
-                count++;
-            }
-            if (count == 0) Report.AppendLine("밀 수 있는 휠체어가 없다 (Wheelchair 이름 확인)");
             Decor(c, T("scrawl_quiet"), 16, 5, 'N', 0.2f, 0.03f, 0.27f, 0.105f, null, "Scrawl (휠체어 뒤 낙서)");
         }
 
@@ -177,74 +177,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static void GimmickArt()
         {
-            // ── 액자 그림 셋 (테두리 없이 그림만. 테두리와 속지는 PictureFrame이 두른다) ──
-            var p = new PixelCanvas(84, 60, 7801);
-            for (int y = 0; y < 60; y++)
-            {
-                float k = y / 59f;
-                p.Rect(0, y, 84, 1, y > 26 ? Color32.Lerp(Rgb(176, 196, 206), Rgb(112, 146, 176), (k - 0.45f) / 0.55f) : Rgb(60, 92, 112));
-            }
-            for (int x = 0; x < 84; x++)
-            {
-                int peak = 27 + (int)(Mathf.Abs(Mathf.Sin(x * 0.075f + 0.4f)) * 17 + Mathf.Sin(x * 0.31f) * 2.5f);
-                p.Rect(x, 26, 1, peak - 26, Rgb(78, 94, 98));
-                if (peak > 37) p.Rect(x, peak - 4, 1, 4, Rgb(224, 226, 228));
-                // 호수에 비친 산
-                int mirror = Mathf.Max(0, (peak - 26) / 2);
-                p.RectBlend(x, 26 - mirror, 1, mirror, Rgb(70, 86, 92), 0.45f);
-            }
-            for (int i = 0; i < 18; i++) p.RectBlend(p.Rand(2, 70), p.Rand(10, 24), p.Rand(4, 12), 1, Rgb(150, 176, 190), 0.5f);
-            p.Rect(0, 0, 84, 8, Rgb(66, 84, 52));
-            for (int i = 0; i < 26; i++) p.Rect(p.Rand(0, 84), p.Rand(5, 11), 1, p.Rand(2, 5), Rgb(48, 66, 40));
-            p.Noise(0.04f);
-            Save(p, "pic_lake");
-
-            p = new PixelCanvas(60, 72, 7802);
-            p.Fill(Rgb(92, 84, 70));
-            p.VGradient(0.75f, 1.05f);
-            p.Rect(0, 0, 60, 16, Rgb(120, 86, 58));
-            p.Rect(0, 15, 60, 1, Rgb(150, 112, 76));
-            p.Rect(23, 14, 14, 20, Rgb(96, 124, 134));
-            p.Rect(21, 32, 18, 3, Rgb(116, 144, 152));
-            p.Rect(25, 16, 3, 15, Rgb(140, 170, 176));
-            for (int i = 0; i < 9; i++)
-            {
-                int fx = 12 + p.Rand(0, 36), fy = 40 + p.Rand(0, 24);
-                p.Line(30, 33, fx, fy, Rgb(64, 92, 50));
-                Color32 petal = Pick(p, new[] { Rgb(196, 70, 70), Rgb(226, 196, 92), Rgb(206, 126, 150), Rgb(236, 234, 222) });
-                p.Disc(fx, fy, 3.6f, petal);
-                p.Disc(fx + 0.6f, fy + 0.6f, 1.3f, Tint(petal, 0.7f));
-            }
-            p.Disc(44, 14, 2.5f, Rgb(170, 60, 50));
-            p.Noise(0.04f);
-            Save(p, "pic_flowers");
-
-            // 직원 단체 사진: 병원 현관 앞에 흰 가운 여섯. 맨 오른쪽 얼굴만 볼펜으로 지워져 있다.
-            p = new PixelCanvas(84, 58, 7803);
-            p.Fill(Rgb(170, 172, 168));
-            p.Rect(0, 0, 84, 14, Rgb(120, 118, 112));
-            p.Rect(6, 22, 72, 36, Rgb(196, 194, 184));
-            for (int wx = 10; wx < 76; wx += 11) p.Rect(wx, 40, 7, 10, Rgb(96, 108, 116));
-            p.Rect(36, 14, 12, 18, Rgb(70, 78, 84));
-            p.Rect(4, 54, 76, 4, Rgb(150, 150, 142));
-            for (int i = 0; i < 6; i++)
-            {
-                int cx = 9 + i * 13 + p.Rand(-1, 2);
-                bool back = i % 2 == 1;
-                int baseY = back ? 12 : 6;
-                p.Rect(cx - 5, baseY, 10, 20, Rgb(226, 226, 218));
-                p.Rect(cx - 1, baseY + 12, 2, 8, Rgb(120, 130, 140));
-                p.Rect(cx - 5, baseY - 6, 4, 6, Rgb(60, 60, 64));
-                p.Rect(cx + 1, baseY - 6, 4, 6, Rgb(60, 60, 64));
-                p.Disc(cx, baseY + 25, 4.2f, Rgb(206, 180, 156));
-                p.Rect(cx - 4, baseY + 27, 8, 3, Rgb(52, 44, 40));
-                if (i < 5) continue;
-                for (int s = 0; s < 14; s++)
-                    p.Line(cx - 5 + p.Rand(0, 3), baseY + 21 + p.Rand(0, 3), cx + 3 + p.Rand(0, 3), baseY + 27 + p.Rand(0, 3), Rgb(30, 32, 70), 0.85f);
-            }
-            p.Noise(0.06f);
-            p.Scratches(5, 0.25f);
-            Save(p, "pic_staff");
+            // ── 액자 그림 셋: 바랜 인화 사진 (IntroBuilder.PhotoKit.cs). 테두리와 속지는 PictureFrame이 두른다 ──
+            PhotoPictures();
+            PixelCanvas p;
 
             // ── 접수대 프린터: 앞면(배출구, 램프 꺼짐/켜짐), 윗면 ──
             for (int busy = 0; busy < 2; busy++)

@@ -211,12 +211,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private static void OrLamp(Ctx c, string name, float x, float y, bool lit, float tilt = 0f)
         {
             Transform g = Group(c, name, x, y, 0f);
-            Texture2D metal = PropTex("metal_top");
-            Box(g, "Box_Column", 0f, 0f, 0.08f, 0.08f, 1.82f, CeilingM - 1.82f, MetalC, metal, metal, metal, metal);
-            Box(g, "Box_Arm", 0.18f, 0f, 0.42f, 0.06f, 1.78f, 0.06f, MetalC, metal, metal, metal, metal);
-            GameObject head = Child(g, "Lamp Head", 0.38f, 0f);
-            MeshProp(head, lit ? "mesh_or_lamp" : "mesh_or_lamp_off", LowPolyProp.Kind.Shade, new Vector3(0.68f, 0.3f, 0.16f), 1.6f,
-                lit ? 1.8f : 1f, 10, tilt: tilt);
+            LowPolyFixtures.SurgicalLamp(g, lit, tilt); // 옛 씬 Claude 2의 수술실도 같은 것을 쓴다
             if (lit) Lamp(c.Lights, x + 0.18f, y, 0.62f, 2.0f, false, false, name: name + " Light");
         }
 
@@ -273,7 +268,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Box(bolt.transform, "Box_KeeperR", 0.62f, -0.01f, 0.1f, 0.06f, 0.94f, 0.15f, DarkC, dark, dark, dark, dark);
             Vector2 at = (Vector2)door.position + (Vector2)door.up * (side * 0.38f);
             Vector2 design = new(at.x, Top + 1 - at.y);
-            UseSpot spot = Use(c, doorName + " 빗장", design.x, design.y, "빗장 풀기", null, 1.0f, doneFlag: flag, noise: 4f);
+            UseSpot spot = Use(c, doorName + " 빗장", design.x, design.y, "손으로 빗장 풀기", null, 1.0f, doneFlag: flag, noise: 4f);
+            NeedsHand(c, spot);
             S(spot, "opensDoor", true);
             OnUseBool(spot, "onUsed", gate.Unlock, true);
             OnUseBool(spot, "onUsed", bolt.SetActive, false);
@@ -283,19 +279,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         #region 잔 소품
 
-        // 휠체어: 앞에서 F를 한 번 누르면 미는 쪽으로 한 칸 굴러간다 (1구역 PushableWheelchairs와 같은 값).
-        // 1구역 것은 BuildGimmicks가 이름으로 찾아 붙이는데, 2구역은 그 뒤에 지으므로 여기서 바로 붙인다.
-        private static GameObject Wheelchair2(Ctx c, float x, float y, float face, string where)
-        {
-            GameObject chair = F(c, RaycastPropKind.Wheelchair, x, y, face, "Wheelchair (" + where + ")");
-            var push = chair.AddComponent<HandPushable>();
-            S(push, "style", 1);
-            S(push, "hand", Hand(c));
-            S(push, "shoveDistance", 1f);
-            S(push, "speed", 0.9f);
-            S(push, "bloodPerUnit", 8f);
-            return chair;
-        }
+        // 휠체어. 2026-12-04부터 밀 수 없다 (그냥 세워 둔 소품). 예전에는 F로 한 칸씩 밀었다.
+        private static GameObject Wheelchair2(Ctx c, float x, float y, float face, string where) =>
+            F(c, RaycastPropKind.Wheelchair, x, y, face, "Wheelchair (" + where + ")");
 
         // 바퀴 받침에 기둥을 세우고 화면을 단 환자 감시 장치. 충돌체 없음. on이면 심전도가 뛰고 주변이 살짝 밝다.
         private static void BedMonitor(Ctx c, float x, float y, float face, bool on)

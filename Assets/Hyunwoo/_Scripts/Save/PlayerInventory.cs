@@ -11,6 +11,8 @@ namespace Hyunwoo.Save
         {
             public string id;
             [Min(0)] public int quantity;
+            [Tooltip("한 번에 들 수 있는 개수. 0이면 제한 없음")]
+            [Min(0)] public int max;
             public GameObject icon;
         }
 
@@ -19,6 +21,15 @@ namespace Hyunwoo.Save
         private void Start() => RefreshIcons();
 
         public int Count(string id) => slots.Find(slot => slot.id == id)?.quantity ?? 0;
+
+        // 0이면 제한 없음
+        public int Max(string id) => slots.Find(slot => slot.id == id)?.max ?? 0;
+
+        public bool IsFull(string id)
+        {
+            Slot slot = slots.Find(entry => entry.id == id);
+            return slot != null && slot.max > 0 && slot.quantity >= slot.max;
+        }
 
         public void Add(string id, int amount = 1)
         {
@@ -30,6 +41,7 @@ namespace Hyunwoo.Save
                 slots.Add(slot);
             }
             slot.quantity += amount;
+            if (slot.max > 0) slot.quantity = Mathf.Min(slot.quantity, slot.max);
             if (slot.icon != null) slot.icon.SetActive(true);
         }
 

@@ -103,6 +103,7 @@ namespace Jun.Enemies
 
         private void ResetHospitalPosition(float calmSeconds)
         {
+            lostTrailFor = -1f;
             float now = Time.time;
             ResetErrands();
             sawHide = false;
@@ -117,6 +118,29 @@ namespace Jun.Enemies
 
         // 환풍구 소리에 귀를 기울이거나 철창을 칠 때 잠시 멈춘다. 그동안에도 생각과 듣기는 계속한다.
         public void Hold(float seconds) => holdUntil = Mathf.Max(holdUntil, Time.time + seconds);
+
+        // 플레이어가 07이 따라갈 수 없는 곳(환풍구)으로 사라졌다. 쫓거나 찾던 중이었으면 사라진 자리까지 와서
+        // 잠깐 냄새를 맡고 주변을 뒤지다가(searchFor초) 포기하고 멀리 물러난다. 그 사이 플레이어를 따라가지 않는다.
+        public void LoseTrail(Vector2 at, float searchFor)
+        {
+            if (!started || !isActiveAndEnabled) return;
+            float now = Time.time;
+            trackUntil = now;
+            sawHide = false;
+            dragAt = -1f;
+            known = at;
+            if (CurrentState == State.Wander) return;
+            ResetErrands();
+            searchCenter = at;
+            searchUntil = now + searchFor;
+            speed = investigateSpeed;
+            SetState(State.Investigate, now);
+            RouteTo(transform.position, at, true);
+            errand = Errand.Investigate;
+            lostTrailFor = searchFor;
+        }
+
+        private float lostTrailFor = -1f;
 
         private void StartHospitalSearch()
         {
@@ -379,7 +403,9 @@ namespace Jun.Enemies
                     Listening?.Invoke();
                     break;
                 case Errand.Investigate:
-                    StartSearch(searchCenter, now, searchSeconds * .5f);
+                    // 환풍구로 사라진 자리라면 정해 둔 만큼만 뒤진다.
+                    StartSearch(searchCenter, now, lostTrailFor > 0f ? lostTrailFor : searchSeconds * .5f);
+                    lostTrailFor = -1f;
                     break;
                 case Errand.Look:
                     holdUntil = now + Random.Range(.8f, 1.8f);
@@ -478,6 +504,7 @@ namespace Jun.Enemies
 
         private void Investigate(Vector2 position, Vector2 at, float now)
         {
+            lostTrailFor = -1f;
             ResetErrands();
             searchCenter = at;
             speed = investigateSpeed;

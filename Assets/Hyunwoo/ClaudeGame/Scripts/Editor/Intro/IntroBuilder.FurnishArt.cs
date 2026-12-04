@@ -42,6 +42,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             PlantArt();
             EquipmentArt();
             PosterArt();
+            PhotoEquipmentArt();
             BloodArt();
             IntroPhotoFronts();
         }
@@ -504,19 +505,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             p.Noise(0.03f);
             Save(p, "bin_gray");
 
-            // 의료폐기물 통: 주황빨강 몸통, 노란 표지
-            p = new PixelCanvas(24, 32, 7402);
-            p.Fill(Rgb(170, 60, 40));
-            p.Rect(0, 27, 24, 5, Rgb(140, 46, 32));
-            p.Rect(4, 9, 16, 12, Rgb(220, 186, 60));
-            for (int i = 0; i < 3; i++)
-            {
-                float a = i * Mathf.PI * 2f / 3f + 0.5f;
-                p.Ring(12 + Mathf.Cos(a) * 2.5f, 15 + Mathf.Sin(a) * 2.5f, 2.2f, Ink, 1f);
-            }
-            p.Disc(12, 15, 1f, Ink);
-            p.Noise(0.03f);
-            Save(p, "bin_med");
+            // 의료폐기물 통(bin_med)과 응급 카트(crash_cart)는 사진 재질로 그린다 (IntroBuilder.PhotoKit.cs)
 
             // 주삿바늘 통 (노란 몸통, 빨간 뚜껑)
             p = new PixelCanvas(20, 24, 7403);
@@ -526,21 +515,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             p.Rect(3, 5, 14, 6, Rgb(236, 230, 210));
             p.Noise(0.03f);
             Save(p, "sharps");
-
-            // 응급 카트: 빨간 서랍 다섯, 손잡이
-            p = new PixelCanvas(48, 56, 7406);
-            p.Fill(Rgb(160, 40, 36));
-            p.Rect(0, 52, 48, 4, Rgb(60, 62, 62));
-            for (int d = 0; d < 5; d++)
-            {
-                int y = 4 + d * 9;
-                p.Rect(2, y, 44, 8, Rgb(178, 52, 44));
-                p.Bevel(2, y, 44, 8, 1.15f, 0.7f);
-                p.Rect(18, y + 3, 12, 2, Rgb(200, 200, 194));
-            }
-            p.Rect(0, 0, 48, 3, Rgb(40, 40, 40));
-            p.Noise(0.03f);
-            Save(p, "crash_cart");
 
             // 접이식 칸막이 천
             p = new PixelCanvas(24, 64, 7407);
@@ -570,42 +544,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             p.Rect(22, 1, 4, 1, Rgb(140, 40, 30));
             Save(p, "tv_off");
 
-            // 현미경, 비커·플라스크, 시험관 꽂이 (책상 위 그림)
-            p = new PixelCanvas(24, 32, 7412);
-            p.Fill(Clear);
-            p.Rect(4, 0, 16, 3, Rgb(40, 42, 44));
-            p.Rect(14, 3, 4, 16, Rgb(210, 210, 204));
-            p.Rect(6, 10, 10, 2, Rgb(60, 62, 64));
-            p.Line(8, 26, 14, 18, Rgb(40, 42, 44));
-            p.Line(9, 26, 15, 18, Rgb(40, 42, 44));
-            p.Rect(6, 26, 4, 5, Rgb(40, 42, 44));
-            p.Rect(13, 16, 6, 6, Rgb(210, 210, 204));
-            Save(p, "microscope");
-            p = new PixelCanvas(40, 24, 7413);
-            p.Fill(Clear);
-            p.Rect(2, 0, 8, 12, Rgb(170, 196, 200, 200));
-            p.Rect(2, 0, 8, 5, Rgb(180, 120, 60, 230));
-            p.Rect(2, 12, 9, 1, Rgb(200, 220, 224));
-            for (int j = 0; j < 10; j++) p.Rect(14 + j / 2, j, 11 - j, 1, Rgb(170, 196, 200, 200));
-            p.Rect(18, 10, 3, 8, Rgb(170, 196, 200, 200));
-            for (int j = 0; j < 4; j++) p.Rect(14 + j / 2, j, 11 - j, 1, Rgb(90, 150, 90, 230));
-            p.Rect(29, 0, 6, 16, Rgb(170, 196, 200, 200));
-            p.Rect(29, 0, 6, 7, Rgb(150, 40, 36, 230));
-            p.Rect(28, 16, 8, 2, Rgb(200, 220, 224));
-            Save(p, "glassware");
-            p = new PixelCanvas(36, 18, 7414);
-            p.Fill(Clear);
-            p.Rect(0, 0, 36, 3, Rgb(210, 210, 204));
-            p.Rect(0, 8, 36, 2, Rgb(210, 210, 204));
-            for (int i = 0; i < 8; i++)
-            {
-                int x = 2 + i * 4;
-                Color32 cap = Pick(p, new[] { Rgb(170, 40, 40), Rgb(200, 170, 60), Rgb(110, 50, 140), Rgb(60, 110, 170) });
-                p.Rect(x, 2, 2, 12, Rgb(190, 206, 210));
-                p.Rect(x, 2, 2, i % 3 == 0 ? 7 : 4, Rgb(120, 20, 20));
-                p.Rect(x, 14, 2, 3, cap);
-            }
-            Save(p, "tube_rack");
+            // 현미경, 비커·플라스크, 시험관 꽂이, 머그잔, 꽃병은 책상 위에 빌보드로 세우던 그림이었다.
+            // 이제 상자와 저폴리 메시다 (DeskThings, 그림은 IntroBuilder.PhotoKit.cs의 SmallThingArt).
 
             // 흄후드: 철제 함, 위쪽 유리 새시 안이 어둡다
             p = new PixelCanvas(64, 104, 7415);
@@ -671,12 +611,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             p.Frame(0, 0, 48, 104, Rgb(60, 62, 66));
             Save(p, "server_rack");
 
-            // 머그잔, 서류 묶음 옆면, 전화기
-            p = new PixelCanvas(12, 12, 7421);
-            p.Fill(Rgb(206, 200, 186));
-            p.Rect(0, 10, 12, 2, Rgb(80, 52, 32));
-            p.Rect(3, 4, 6, 3, Rgb(150, 60, 50));
-            Save(p, "mug");
+            // 서류 묶음 옆면, 전화기
             p = new PixelCanvas(32, 12, 7422);
             p.Fill(Rgb(214, 208, 190));
             for (int y = 1; y < 12; y += 2) p.Rect(0, y, 32, 1, Rgb(180, 174, 156));
@@ -688,19 +623,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             p.Rect(2, 7, 20, 4, Rgb(36, 38, 40));
             for (int i = 0; i < 6; i++) p.Rect(6 + i * 2, 2, 1, 2, Rgb(150, 152, 150));
             Save(p, "phone_desk");
-
-            // 꽃병 (시든 꽃)
-            p = new PixelCanvas(16, 24, 7425);
-            p.Fill(Clear);
-            p.Rect(5, 0, 6, 9, Rgb(170, 190, 196, 210));
-            p.Rect(6, 1, 4, 4, Rgb(120, 130, 90, 220));
-            for (int i = 0; i < 4; i++)
-            {
-                int x = 4 + i * 3, top = 15 + i % 2 * 3;
-                p.Line(8, 9, x, top, Rgb(80, 96, 50));
-                p.Disc(x, top, 1.6f, Pick(p, new[] { Rgb(150, 70, 80), Rgb(170, 150, 110), Rgb(130, 90, 100) }));
-            }
-            Save(p, "vase");
 
             // 잡지꽂이 앞면
             p = new PixelCanvas(32, 24, 7426);
@@ -834,17 +756,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                     if (i >= 2) p.Line(x + 14, 60, x + 20, 68, Rgb(200, 200, 200));
                 }
             });
-            Poster("poster_hands", 96, 120, Rgb(220, 232, 236), Rgb(40, 110, 150), "손 씻기", new[] { "비누로 30초", "손톱 밑까지" }, p =>
-            {
-                for (int i = 0; i < 6; i++)
-                {
-                    int x = 10 + i % 3 * 26, y = 72 - i / 3 * 22;
-                    p.Rect(x, y, 22, 18, Rgb(250, 250, 246));
-                    p.Disc(x + 9, y + 8, 5f, Rgb(214, 170, 140));
-                    p.Disc(x + 13, y + 10, 4f, Rgb(200, 156, 128));
-                    HangulText.Draw(p, x + 1, y + 7, (i + 1).ToString(), Rgb(40, 110, 150));
-                }
-            });
+            // 손 씻기 안내(poster_hands)는 사진 포스터다 (IntroBuilder.PhotoKit.cs)
             Poster("poster_lab", 104, 136, Rgb(226, 222, 196), Rgb(200, 160, 30), "실험실 안전 수칙", new[] { "보호구를 착용한다", "음식물 반입 금지", "폐액은 나눠 버린다", "혼자 남지 않는다" },
                 p => { p.Rect(36, 74, 32, 22, Rgb(30, 30, 30)); p.Disc(52, 85, 8f, Rgb(200, 160, 30)); p.Rect(51, 80, 2, 8, Ink); p.Rect(51, 89, 2, 2, Ink); }, Ink);
             Poster("poster_ppe", 96, 120, Rgb(214, 228, 220), Rgb(46, 110, 70), "보호구 착용", new[] { "가운 · 장갑 · 보안경", "출입 전 반드시" }, p =>
@@ -891,37 +803,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             b.Frame(1, 1, 110, 70, Rgb(120, 90, 56));
             Save(b, "bulletin");
 
-            // 액자 그림 둘: 산과 호수, 꽃
-            b = new PixelCanvas(64, 48, 7502);
-            b.Fill(Rgb(120, 150, 170));
-            for (int y = 18; y < 44; y++) b.Rect(0, y, 64, 1, Tint(Rgb(150, 170, 186), 1f + (y - 18) * 0.008f));
-            for (int x = 0; x < 64; x++)
-            {
-                int m = 18 + (int)(Mathf.Abs(Mathf.Sin(x * 0.09f)) * 14 + Mathf.Sin(x * 0.3f) * 2);
-                b.Rect(x, 14, 1, m - 14, Rgb(80, 96, 100));
-                if (m > 28) b.Rect(x, m - 3, 1, 3, Rgb(220, 224, 226));
-            }
-            b.Rect(0, 4, 64, 10, Rgb(70, 100, 120));
-            b.Rect(0, 0, 64, 4, Rgb(70, 90, 56));
-            b.Frame(0, 0, 64, 48, Rgb(96, 74, 46));
-            b.Frame(1, 1, 62, 46, Rgb(140, 110, 66));
-            b.Noise(0.03f);
-            Save(b, "frame_lake");
-            b = new PixelCanvas(48, 56, 7503);
-            b.Fill(Rgb(206, 200, 180));
-            b.Rect(18, 6, 12, 16, Rgb(110, 130, 140));
-            for (int i = 0; i < 7; i++)
-            {
-                int x = 12 + b.Rand(0, 24), y = 30 + b.Rand(0, 16);
-                b.Line(24, 20, x, y, Rgb(70, 96, 54));
-                b.Disc(x, y, 3f, Pick(b, new[] { Rgb(190, 80, 80), Rgb(220, 190, 90), Rgb(200, 120, 140), Rgb(236, 236, 226) }));
-            }
-            b.Frame(0, 0, 48, 56, Rgb(60, 50, 40));
-            b.Frame(1, 1, 46, 54, Rgb(200, 190, 160));
-            b.Noise(0.03f);
-            Save(b, "frame_flower");
+            // 액자 그림은 PictureFrame이 두르는 pic_lake·pic_flowers·pic_staff (바랜 인화 사진, IntroBuilder.PhotoKit.cs)
 
-            // 손 소독제, 벽 전화, 소화기함, 자동심장충격기함, 구급함
+            // 손 소독제, 벽 전화 (소화기함·자동심장충격기함·구급함은 IntroBuilder.PhotoKit.cs)
             b = new PixelCanvas(16, 28, 7504);
             b.Fill(Clear);
             b.Rect(2, 4, 12, 22, Rgb(222, 222, 216));
@@ -935,28 +819,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             for (int i = 0; i < 9; i++) b.Rect(5 + i % 3 * 4, 6 + i / 3 * 4, 2, 2, Rgb(90, 92, 90));
             b.Line(1, 28, 0, 10, Rgb(40, 40, 40));
             Save(b, "phone_wall");
-            b = new PixelCanvas(28, 52, 7506);
-            b.Fill(Rgb(170, 40, 36));
-            b.Rect(3, 3, 22, 38, Rgb(150, 180, 190));
-            b.Rect(10, 8, 8, 26, Rgb(190, 40, 34));
-            b.Rect(12, 34, 4, 4, Ink);
-            HangulText.Centered(b, 14, 41, "소화기", White);
-            Save(b, "extinguisher_box");
-            b = new PixelCanvas(32, 36, 7507);
-            b.Fill(Rgb(40, 130, 80));
-            b.Rect(3, 3, 26, 22, Rgb(220, 226, 220));
-            b.Disc(16, 14, 7f, Rgb(190, 40, 40));
-            b.Line(13, 18, 17, 13, White);
-            b.Line(17, 13, 15, 11, White);
-            b.Line(15, 11, 19, 7, White);
-            b.Text(6, 28, "AED", White);
-            Save(b, "aed_box");
-            b = new PixelCanvas(28, 24, 7508);
-            b.Fill(Rgb(226, 224, 216));
-            b.Rect(11, 5, 6, 14, Rgb(180, 40, 36));
-            b.Rect(7, 9, 14, 6, Rgb(180, 40, 36));
-            b.Frame(0, 0, 28, 24, Rgb(150, 148, 140));
-            Save(b, "first_aid");
 
             // 흰 칠판: 지워지다 만 글씨
             b = new PixelCanvas(96, 56, 7509);

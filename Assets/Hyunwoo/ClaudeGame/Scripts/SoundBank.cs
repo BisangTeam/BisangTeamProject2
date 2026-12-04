@@ -15,7 +15,7 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private AudioClip walk;
         [Tooltip("달리기. 뛰는 동안 반복한다.")]
         [SerializeField] private AudioClip run;
-        [Tooltip("호흡 소리(달리기 이후)")]
+        [Tooltip("호흡 소리(달리기 이후). 2026-12-04부터 거친 호흡 파일(hasin2004-breathing-fast)을 쓴다. 앞은 거칠고 뒤로 갈수록 차분해진다")]
         [SerializeField] private AudioClip outOfBreath;
         [Tooltip("거친 호흡. 숨어 있는데 07이 가까울 때")]
         [SerializeField] private AudioClip breathingFast;
@@ -81,7 +81,7 @@ namespace Hyunwoo.ClaudeGame
         public AudioClip Step => PickFrom(_steps, ref _lastStep);
         public AudioClip MonsterStep => PickFrom(_monsterSteps, ref _lastMonsterStep);
         public AudioClip Run => run;
-        public AudioClip OutOfBreath => outOfBreath;
+        public AudioClip OutOfBreath => Cleaned(outOfBreath);
         public AudioClip BreathingFast => Cleaned(breathingFast);
         public AudioClip WallHit => Cleaned(wallHit);
         public AudioClip Heartbeat => Cleaned(heartbeat);
@@ -140,6 +140,7 @@ namespace Hyunwoo.ClaudeGame
             Prepare(machine, 0.2f, trim: false);
             Prepare(waterDrip, 0.18f, trim: false);
             Prepare(breathingFast, 0.16f, trim: false);
+            Prepare(outOfBreath, 0.16f, trim: false);
             Prepare(monsterBreath, 0.24f, trim: false);
             Prepare(monsterGrowl, 0.34f);
             Prepare(monsterSpotted, 0.36f);

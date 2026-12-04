@@ -14,8 +14,8 @@ namespace Hyunwoo.ClaudeGame
     //  · 철창이 박힌 구멍 앞에서는 철창에 얼굴을 대고 아래 방을 내다본다 (바닥 높이 눈, 고개만 조금 돌린다).
     //    그 앞을 07이 지나가면 보인다. 07이 철창 바로 앞에 오래 머물면 철창을 내리쳐 물러나게 된다 (VentStalker).
     //  · 덕트 바닥의 쪽지(VentNote)는 가까이 가서 읽는다.
-    //  · 손을 한 번 뻗어 끌 때마다 철판을 짚는 소리가 나고, 아래층의 07이 그 소리를 듣는다.
-    //    서두르면(달리기 키) 빠르지만 소리가 크고 피가 더 든다. 철망 위를 지나면 철망이 덜컹거려 더 크게 들린다.
+    //  · 손을 한 번 뻗어 끌 때마다 철판을 짚는 소리가 난다. 서두르면(달리기 키) 빠르지만 피가 더 든다.
+    //    덕트 안의 소리는 아래층의 07에게 들리지 않는다. 환풍구에 오르면 07은 따라오지 못한다 (2026-12-04).
     //  · 앞은 거의 보이지 않는다. 길은 뇌(VentMap)로, 07이 어디 있는지는 귀로 짐작한다.
     //  · 안에 있는 동안 걷기·문·숨기·손자국은 멈추고 몸 충돌체를 끈다. 방의 트리거도 밟지 않는다.
     [DefaultExecutionOrder(50)] // Player.cs가 입력을 PlayerMove에 적은 다음에 읽는다.
@@ -63,10 +63,7 @@ namespace Hyunwoo.ClaudeGame
         [Tooltip("창살 그림 (팀이 만든 철창 IronGrille의 창살)")]
         [SerializeField] private Texture2D barTexture;
 
-        [Header("소리 (07이 듣는 반경, 유닛)")]
-        [SerializeField, Min(0f)] private float strokeNoise = 2.4f;
-        [SerializeField, Min(0f)] private float hurryNoise = 4.6f;
-        [SerializeField, Min(0f)] private float grateNoise = 3.6f;
+        [Header("소리")]
         [SerializeField, Range(0f, 1.5f)] private float volume = 0.7f;
 
         [Header("화면")]
@@ -498,24 +495,20 @@ namespace Hyunwoo.ClaudeGame
         }
 
         // 손 하나를 뻗어 몸을 끈다.
+        // 2026-12-04부터 덕트 안의 소리는 07에게 들리지 않는다 (환풍구에 오른 플레이어를 07이 따라오지 못한다).
+        // 플레이어에게만 들리고, 07은 들어간 구멍까지 와서 냄새를 맡다가 물러난다 (VentStalker → TemporaryMonsterAI.LoseTrail).
         private void Stroke(Vector2 at, bool hurry)
         {
             Play2D(ProcAudio.DuctHand, hurry ? 0.5f : 0.34f, Random.Range(0.88f, 1.14f));
-            float radius = hurry ? hurryNoise : strokeNoise;
-            Vector2 heardAt = at;
-            if (network.At(at) == VentNetwork.Cell.Grate && network.NearestGrate(at, network.CellSize, out Vector2 grate))
+            if (network.At(at) == VentNetwork.Cell.Grate && network.NearestGrate(at, network.CellSize, out _))
             {
-                // 철망이 몸무게에 덜컹인다. 아래 방에서는 그 철망 자리에서 소리가 난다.
-                radius = Mathf.Max(radius, grateNoise);
-                heardAt = grate;
+                // 철망이 몸무게에 덜컹인다.
                 Play2D(ProcAudio.Rattle, hurry ? 0.32f : 0.2f, Random.Range(1.5f, 1.8f));
             }
-            NoiseBus.Emit(heardAt, radius);
             if (Time.time < _nextPop || Random.value > (hurry ? 0.35f : 0.14f)) return;
-            // 철판이 우그러지는 소리. 꽤 멀리까지 울린다.
+            // 철판이 우그러지는 소리
             _nextPop = Time.time + 1.2f;
             Play2D(ProcAudio.DuctPop, 0.32f, Random.Range(0.85f, 1.15f));
-            NoiseBus.Emit(heardAt, radius + 1.4f);
         }
 
         #endregion

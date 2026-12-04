@@ -247,10 +247,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(light, "flicker", flicker);
             S(light, "flickerSpeed", speed);
             if (!sprite) return go;
-            var billboard = go.AddComponent<RaycastSprite2D>();
-            S(billboard, "image", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Hyunwoo/Raycasting2D/Textures/CeilingLamp.png"));
-            S(billboard, "height", 0.13f);
-            S(billboard, "elevation", 0.85f);
+            // 천장에 붙인 저폴리 형광등 (그림 방침: 실사 로우폴리, AGENTS.md). 예전에는 늘 정면을 보는 CeilingLamp.png 빌보드였다.
+            LowPolyFixtures.CeilingLight(go, false);
             return go;
         }
 

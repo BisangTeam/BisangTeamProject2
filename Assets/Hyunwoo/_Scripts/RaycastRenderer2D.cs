@@ -53,6 +53,9 @@ namespace Hyunwoo.Raycasting2D.Scripts
         [SerializeField, Range(0.01f, 0.3f)]
         private float peekSlitWidth = 0.08f;
         
+        [Tooltip("거울에 비친 장면을 이 배수만큼 거칠게 그린다 (1 = 화면과 같게). 2면 가로세로 반이라 거울 패스가 1/4 남짓으로 준다")]
+        [SerializeField, Range(1, 4)] private int mirrorDownscale = 2;
+
         private float _activeFieldOfView;
         private float _verticalViewOffset;
         
@@ -140,7 +143,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
             _mirrors ??= new RaycastMirrorPass2D(_resources);
             _mirrors.BeginFrame(view);
             _walls.Draw(_resources, view, lighting, wallMask, wallTilemap, defaultWallTexture, _peekingDoor, peekSlitWidth, _mirrors);
-            _mirrors.EndRecording(view);
+            _mirrors.EndRecording(view, mirrorDownscale);
             if (_mirrors.HasColumns) RenderMirrors(view, lighting);
             _boxes.Draw(_resources, view, lighting);
             if (RaycastMesh2D.Active.Count > 0) _meshes.Draw(_resources, view, lighting);
@@ -150,20 +153,24 @@ namespace Hyunwoo.Raycasting2D.Scripts
         }
 
         // 거울 유리(RaycastMirror2D)에 비친 장면. 거울이 화면에 없으면 부르지 않는다.
+        // 비친 장면은 mirrorDownscale배 거친 보조 버퍼에 그리고 Composite가 늘려 덮는다 (유리 색이 덮여 거친 것이 잘 안 보인다).
         private void RenderMirrors(RaycastView2D view, RaycastLighting2D lighting)
         {
             RaycastRenderResources target = _mirrors.Target;
+            int scale = _mirrors.Downscale;
+            RaycastView2D small = view.Downscaled(scale);
             for (int g = 0; g < _mirrors.Groups.Count; g++)
             {
                 RaycastMirrorPass2D.Group group = _mirrors.Groups[g];
-                RaycastView2D mirrored = view.Reflected(group.Point, group.Normal);
-                var clip = new RaycastClip2D(group.Point, group.Normal, group.First, group.End, true);
-                target.ClearColumns(view.Width, group.First, group.End);
+                RaycastView2D mirrored = small.Reflected(group.Point, group.Normal);
+                int first = group.First / scale, end = Mathf.Min(small.Width, (group.End + scale - 1) / scale);
+                var clip = new RaycastClip2D(group.Point, group.Normal, first, end, true);
+                target.ClearColumns(small.Width, first, end);
                 RaycastFloorRenderer2D.Draw(target, mirrored, lighting, floorTexture, ceilingTexture, surfaceTileSize, _floorMap, _skyMap,
-                    group.First, group.End, false);
-                for (int x = group.First; x < group.End; x++)
-                    if (_mirrors.Belongs(x, g))
-                        _walls.DrawReflected(target, mirrored, lighting, wallMask, wallTilemap, defaultWallTexture, x, _mirrors.StartOf(x));
+                    first, end, false);
+                for (int x = first; x < end; x++)
+                    if (_mirrors.BelongsScaled(x, g, out Vector2 start))
+                        _walls.DrawReflected(target, mirrored, lighting, wallMask, wallTilemap, defaultWallTexture, x, start);
                 _boxes.Draw(target, mirrored, lighting, clip);
                 if (RaycastMesh2D.Active.Count > 0) _meshes.Draw(target, mirrored, lighting, clip);
                 _objects.Draw(target, mirrored, lighting, clip);

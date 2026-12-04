@@ -404,12 +404,15 @@ namespace Hyunwoo.ClaudeGame
             Vector3 scale = transform.lossyScale;
             float sx = Mathf.Abs(scale.x), sy = Mathf.Abs(scale.y), sz = (sx + sy) * 0.5f;
             Vector2 right = transform.right, up = transform.up, origin = transform.position;
-            float far = 0f;
+            float far = 0f, low = float.MaxValue, high = float.MinValue;
             for (int i = 0; i < count; i++)
             {
                 Vector3 p = _v[i];
                 Vector2 world = origin + right * (p.x * sx) + up * (p.y * sy);
-                _mesh.Vertices[i] = new Vector3(world.x, world.y, elevation + p.z * sz);
+                float z = elevation + p.z * sz;
+                _mesh.Vertices[i] = new Vector3(world.x, world.y, z);
+                low = Mathf.Min(low, z);
+                high = Mathf.Max(high, z);
                 Vector3 n = _n[i];
                 Vector2 nw = right * n.x + up * n.y;
                 _mesh.Normals[i] = new Vector3(nw.x, nw.y, n.z);
@@ -420,6 +423,8 @@ namespace Hyunwoo.ClaudeGame
             }
             _mesh.BoundsCenter = new Vector3(origin.x, origin.y, elevation + height * 0.5f);
             _mesh.BoundsRadius = far + 0.05f;
+            _mesh.MinZ = count > 0 ? low : float.NegativeInfinity;
+            _mesh.MaxZ = count > 0 ? high : float.PositiveInfinity;
         }
 
         #endregion

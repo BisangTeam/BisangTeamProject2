@@ -31,6 +31,9 @@ namespace Hyunwoo.Raycasting2D.Scripts
         // 렌더러가 화면에 없는 메시를 빨리 거른다. Vertices를 채운 쪽이 함께 넣는다.
         public Vector3 BoundsCenter { get; set; }
         public float BoundsRadius { get; set; } = 1f;
+        // 정점 높이(z)의 범위. 모르면 무한대 그대로 두며, 그때 렌더러는 가려졌는지 볼 때 화면 위아래 줄을 다 본다.
+        public float MinZ { get; set; } = float.NegativeInfinity;
+        public float MaxZ { get; set; } = float.PositiveInfinity;
 
         public Texture2D Texture
         {

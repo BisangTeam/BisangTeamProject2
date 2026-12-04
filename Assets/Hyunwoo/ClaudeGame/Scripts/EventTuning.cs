@@ -155,6 +155,10 @@ namespace Hyunwoo.ClaudeGame
         [Tune("가까울 때 발소리 키움", 0f, 2f), Tooltip("아래 거리 안으로 들어오면 발소리를 이만큼 더 키우고 낮고 무거운 울림을 겹친다")]
         public float stepNearBoost = 0.8f;
         [Tune("발소리가 무겁게 울리는 거리")] public float stepNearRange = 2.8f;
+        [Tune("뛰어올 때 쿵쿵 소리 크기", 0f, 1.5f), Tooltip("쫓아 뛰어오거나 소리 난 곳으로 달려갈 때 걸음마다 바닥을 세게 찍는 소리를 겹친다. 0이면 겹치지 않는다")]
+        public float runVolume = 0.9f;
+        [Tune("뛰어오는 발소리 들리는 거리"), Tooltip("쫓아 뛰어올 때는 걸을 때보다 멀리서 들리고, 거리에 따라 천천히 작아져 다가오는 것이 들린다")]
+        public float runRange = 24f;
         [Tune("그르렁 간격 (초)"), Tooltip("쫓지 않을 때 이 간격(최소, 최대)마다 그르렁거린다")]
         public Vector2 growlEvery = new(16f, 32f);
         [Tune("플레이어를 발견한 소리"), Tooltip("눈이 마주칠 때는 늘 낸다. 등 뒤에서 덮치거나 다시 찾았을 때는 6초 안에 또 내지 않는다. 높낮이는 매번 ±0.05 안에서 조금씩 달라진다")]

@@ -111,7 +111,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Ambient(c, "Reception Hum (검사 접수대)", 38.2f, -3.3f, ProcLoopClip.PowerHum, 0.12f, 4f);
 
             // ── 접수 직원실 (x 36~39, y -1~1): 접수대 뒤 문 ──
-            HideDesk(c, 37.0f, 1.83f, FaceN, "Reception Staff Desk (접수 직원 책상)");
+            Prop(c, RaycastPropKind.Desk, 37.0f, 1.83f, FaceN, "Reception Staff Desk (접수 직원 책상)");
             Chair(c, 37.0f, 1.4f, FaceS + 12f);
             DeskThings(c, 37.0f, 1.83f, FaceN, DeskTop, (Thing.PcOff, 0.15f), (Thing.Papers, -0.35f));
             F(c, RaycastPropKind.Desk, 39.0f, 1.83f, FaceN, "Reception Staff Desk (접수 직원 책상)");
@@ -215,7 +215,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Paper(c, h.Imaging, 31.2f, -20.8f, DeskTop, "paper_sheet", Sheet, 62f);
             Chair(c, 31.6f, -21.1f, FaceW + 25f);
             F(c, RaycastPropKind.Shelf, 36.0f, -21.09f, FaceN, "Film Shelf (필름 선반)", T("shelf_binders"));
-            HideDesk(c, 42.0f, -20.16f, FaceN, "CT Console Desk (CT 조종대)");
+            Prop(c, RaycastPropKind.Desk, 42.0f, -20.16f, FaceN, "CT Console Desk (CT 조종대)");
             Transform ct = Group(c, "CT Console Screens", 42.0f, -20.16f, FaceN);
             Monitor(ct, 0.3f, -0.17f, DeskTop, T("monitor_ct"), "Monitor (CT)");
             Box(ct, "Box_Keyboard", 0.18f, 0.06f, 0.42f, 0.14f, DeskTop, 0.025f, DarkC, dark, dark, dark, dark);

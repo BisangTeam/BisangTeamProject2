@@ -81,7 +81,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             F(c, RaycastPropKind.Desk, 54.15f, -10.3f, FaceE, "Office Desk (공동 사무실)");
             DeskThings(c, 54.15f, -10.3f, FaceE, DeskTop, (Thing.Pc, 0.1f), (Thing.Mug, -0.35f));
             Chair(c, 54.62f, -10.3f, FaceW + 15f);
-            HideDesk(c, 54.15f, -7.1f, FaceE, "Office Desk (공동 사무실)");
+            Prop(c, RaycastPropKind.Desk, 54.15f, -7.1f, FaceE, "Office Desk (공동 사무실)");
             DeskThings(c, 54.15f, -7.1f, FaceE, DeskTop, (Thing.PcOff, -0.1f), (Thing.Papers, 0.3f));
             Chair(c, 54.62f, -7.2f, FaceW);
             Transform partition = Group(c, "Cubicle Partition (칸막이)", 55.85f, -8.6f, FaceE);

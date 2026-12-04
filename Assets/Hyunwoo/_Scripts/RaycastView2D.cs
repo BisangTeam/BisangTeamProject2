@@ -40,6 +40,22 @@ namespace Hyunwoo.Raycasting2D.Scripts
             Right = right;
         }
 
+        // 같은 카메라를 1/factor 해상도로 (거울에 비친 장면을 거칠게 그려 아낄 때). 열 하나가 원래 열 factor개를 덮는다.
+        public RaycastView2D Downscaled(int factor)
+        {
+            if (factor <= 1) return this;
+            return new RaycastView2D(this, (Width + factor - 1) / factor, (Height + factor - 1) / factor, 1f / factor);
+        }
+
+        private RaycastView2D(RaycastView2D source, int width, int height, float scale)
+        {
+            this = source;
+            Width = width;
+            Height = height;
+            PixelLength = source.PixelLength * scale;
+            Horizon = source.Horizon * scale;
+        }
+
         // 같은 자리·방향에서 벽 높이와 눈높이만 바꾼 카메라 (환풍구 안처럼 낮은 공간에서 기어갈 때).
         public RaycastView2D WithHeights(float wallHeight, float eyeHeight) => new(this, wallHeight, eyeHeight);
 

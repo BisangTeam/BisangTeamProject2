@@ -6,7 +6,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 {
     // 중앙 정원 그림. 그림 방침(실사 로우폴리, 저장소 맨 위 AGENTS.md)에 따라 사진을 줄여서 만든다.
     // 사진 출처: 팀이 들여온 Retro Shaders Pro의 데모 텍스처 (ambientCG 사진 Bark006·Grass001·Ground067·Concrete024, 담쟁이 잎 TreeLeaves),
-    // 팀 텍스처 Hyunwoo/Raycasting2D/Textures/Metal.png. 사진이 없으면 비슷한 색의 얼룩으로 대신하고 빌드 보고에 적는다.
+    // 원선호의 금속 패널 사진(Seonho/04.Sprite/Tile/Ceil, 읽기만 한다). 사진이 없으면 비슷한 색의 얼룩으로 대신하고 빌드 보고에 적는다.
     //
     // - plant_atlas_green / plant_atlas_dry: LowPolyPlant 한 장 텍스처 (128x128, 64칸 넷)
     //     왼쪽 위 = 빽빽한 잎, 오른쪽 위 = 그늘진 잎, 왼쪽 아래 = 나무껍질, 오른쪽 아래 = 잎 가지(투명 바탕)
@@ -21,7 +21,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private const string GrassPhoto = PhotoDir + "Grass/Grass001_1K-PNG_Color.png";
         private const string SoilPhoto = PhotoDir + "Ground/Ground067_1K-PNG_Color.png";
         private const string ConcretePhoto = PhotoDir + "Concrete/Concrete024_1K-PNG_Color.png";
-        private const string MetalPhoto = "Assets/Hyunwoo/Raycasting2D/Textures/Metal.png";
+        // 쇠판 사진 (원선호의 금속 패널 사진). 예전에는 만화풍 점 그림인 Raycasting2D/Textures/Metal.png를 썼다.
+        private const string MetalPhoto = "Assets/Seonho/04.Sprite/Tile/Ceil/낡은 산업용 금속 패널 벽면.png";
 
         #region 사진 다루기
 

@@ -689,11 +689,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 p.Save(PropDir + "breaker_" + n + ".png", false);
             }
 
-            var lever = new PixelCanvas(8, 8, 710);
-            lever.Fill(new Color32(150, 40, 34, 255));
-            lever.Noise(0.06f);
-            lever.Bevel(0, 0, 8, 8, 1.3f, 0.6f);
-            lever.Save(PropDir + "lever.png", false);
+            // 차단기 손잡이(lever)는 사진 재질로 그린다 (IntroBuilder.PropPhotoArt, 이 그리기 끝의 PropPhotoFronts에서)
         }
 
         private static void SmallProps()
