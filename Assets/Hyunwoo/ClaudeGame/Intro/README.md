@@ -453,8 +453,12 @@ p 오물처리실 · x 처치실 · r 화장실·목욕실 · g 중앙 정원 ·
 - **문.** 앞을 막은 문은 밀어 연다 (잠긴 `StoryGate` 문과 무거운 문은 못 연다).
 - **잡는 장면 (`MonsterCapture`).** 쫓는 중에 0.42칸 안으로 닿으면 시간이 멈추고, 손이 어깨를 잡아 뒤로 돌려세운 뒤 얼굴이 달려든다.
   이 씬은 JUN의 `MonsterCapture`에 늘린 `quickScare`를 켠다 (빌더 `CheckJunWiring`, 기본값은 꺼져 있어 다른 씬은 그대로다).
-  얼굴이 달려드는 동안 크고 짧은 비명(합성 `CaptureShriek`)이 나고, 얼굴이 화면에 닿자마자 왼쪽 화면이 TV 지지직(합성 `TvStatic`)으로 바뀐다.
-  잡혀서 암전까지 2.4초쯤이다 (손 0.57초 → 얼굴 0.24초 → 지지직 1.15초 → 암전). 소리 파일을 바꾸려면 `MonsterCapture`의 `shriekSound`, `staticSound` 칸에 넣는다.
+  얼굴이 달려드는 동안 크고 짧은 비명이 나고, 얼굴이 화면에 닿자마자 왼쪽 화면이 TV 지지직(합성 `TvStatic`)으로 바뀐다.
+  비명은 2026-12-04 밤 사용자가 준 녹음 여섯 개 가운데 고른 `Sounds/괴물/pantoman-monster-jump-scare-487829.mp3`다 (합성 `CaptureShriek`가 이질적이라서 바꿨다).
+  원본이 작게 들려서 실제로는 키운 사본 `pantoman-monster-jump-scare-487829-loud.wav`를 쓴다: 앞 무음 0.02초를 자르고, +6 dB 키운 뒤 0.5를 넘는 봉우리만 tanh로 둥글게 눌러 0.97 안에 넣었다.
+  얼굴이 덮치는 0.24초의 RMS가 -12.4에서 -7.4 dBFS로 (예전 합성음 -8.2보다 조금 크다), 그 뒤가 -9.9에서 -5.4로 커졌고, 4 kHz 위 성분은 0.17%에서 0.19%로 거의 그대로다. 원본은 다시 만들 때 쓰려고 남겨 둔다.
+  07의 숨소리와 같은 사람이 만든 소리라 목소리 결이 맞고, 0.1초 안에 커진다. 지지직이 시작되면 끊지 않고 절반쯤으로 낮춰 잡음 밑에서 잦아들게 한다 (`shriekUnderStatic` 0.55, 0이면 예전처럼 뚝 끊긴다).
+  잡혀서 암전까지 2.4초쯤이다 (손 0.57초 → 얼굴 0.24초 → 지지직 1.15초 → 암전). 소리 파일을 바꾸려면 `MonsterCapture`의 `shriekSound`, `staticSound` 칸에 넣는다 (빌더는 빈 칸만 채운다).
   마지막 체크포인트에서 다시 시작한다. 이미 연 문과 장치는 그대로다.
 - **가까이 오면 (`MonsterPresence`, 이 폴더 쪽).** 07이 4.5칸 안에 있으면 주변 전등이 끊기듯 깜빡이며 어두워지고, 5칸 안이면 왼쪽 화면(JUN의 CRT)이 지직거린다. 벽 너머에 있어도 그렇다. 쫓는 중에는 그 거리가 더 늘어난다.
 - **소리 (`MonsterSounds`, 이 폴더 쪽).** JUN의 07은 소리를 내지 않아서 따로 붙였다. 발소리(쫓을 때는 크고 잦게, 몰래 다가올 때는 작게. 크기는 아래 '발소리 거리'), 그르렁(쫓지 않을 때만), 발견 소리, 냄새 맡는 소리, 사물함을 들여다볼 때 덜컹, 숨은 사람을 찾았을 때 쾅, 놓치고 물러날 때 울부짖음, 문 미는 소리. 계속 나는 숨소리(자식 `LoudPlace`)는 예전 07에서 옮겼다.
@@ -795,7 +799,7 @@ NavMesh(`Intro/NavMesh/NavMesh-Hospital.asset`)는 지금 07이 쓰지 않지만
 | 문 열리고 닫히는 소리 (`DoorVoice`) | 모든 병원 문 (빌더 `BuildDoors`가 붙인다, 83개). 팀의 미닫이문 소리(SoundBank `slidingDoor`)를 문이 움직이는 시간에 맞게 잘라 쓴다. 무거운 철문은 낮고 느리게 쇠 걸리는 소리를 겹치고, 유리문은 가볍게. 누가 움직였든(플레이어, 07, 장치) 열리거나 닫히기 시작할 때 난다 |
 | 숨찬 소리 (`PlayerSounds.Pant`) | 뛰고 난 뒤. 위 '07 (괴물)'의 '심장과 숨' |
 | 07이 뛰어오는 쿵쿵 (합성 `MonsterRun`) | 쫓아 뛰어올 때 걸음마다 |
-| 잡힐 때 비명, TV 지지직 (합성 `CaptureShriek`, `TvStatic`, `ProcAudio.Scare.cs`) | 잡는 장면 |
+| 잡힐 때 TV 지지직 (합성 `TvStatic`, `ProcAudio.Scare.cs`). 비명은 녹음 `pantoman-monster-jump-scare`를 키운 사본(`-loud.wav`)으로 바꿨고 합성 `CaptureShriek`는 칸이 비었을 때만 쓴다 | 잡는 장면 |
 | 도트 프린터 (합성 `PrinterRun`) | 메인 홀 접수대 옆 프린터. 출력하는 동안 |
 | 전화벨, 수화기 너머 소리 (합성 `PhoneRing`, `PhoneCall`) | 병실 복도 벽 전화 |
 
@@ -846,7 +850,7 @@ NavMesh(`Intro/NavMesh/NavMesh-Hospital.asset`)는 지금 07이 쓰지 않지만
 | `JUN/Enemy/TemporaryMonsterAI.cs` (JUN 님 파일) | 07 움직임을 다시 짠 것 말고 환풍구용으로 `Concealed`(덕트 안 플레이어는 안 보인다), `Hold(초)`(그 자리에 서 있기), `StateChanged` 이벤트, `Hunting`을 늘렸다. 부르지 않으면 하는 일이 없다 |
 | `ClaudeGame/Scripts/TemporaryMonsterAI.Hospital.cs` | `LoseTrail(자리, 초)`: 환풍구로 사라진 플레이어를 그 구멍 앞에서 잠깐 뒤지다 포기한다 (2026-12-04) |
 | `ClaudeGame/Scripts/TemporaryMonsterAI.Hospital.cs` | `ApplyPressure(세기)`: 쫓는 속도·노려보기·추적·수색·맴돌기 값을 바꾼다. `Hunt(노려보는 초)`: 그 자리에서 노려본 뒤 곧장 쫓는다 (연출 추격). 둘 다 부르지 않으면 프리팹 값 그대로라 JUN의 씬은 그대로다 (2026-12-04 밤) |
-| `JUN/Enemy/Capture/MonsterCapture.cs` (JUN 님 파일) | `quickScare`(기본 꺼짐): 켜면 얼굴이 달려들 때 짧은 비명, 닿자마자 TV 지지직 화면과 소리. 꺼 두면 원래와 똑같다 (2026-12-04, Main 씬만 켠다) |
+| `JUN/Enemy/Capture/MonsterCapture.cs` (JUN 님 파일) | `quickScare`(기본 꺼짐): 켜면 얼굴이 달려들 때 짧은 비명, 닿자마자 TV 지지직 화면과 소리. `shriekUnderStatic`: 그 비명을 지지직 밑으로 낮춰 잦아들게 한다 (`quickScare`일 때만 쓴다). 꺼 두면 원래와 똑같다 (2026-12-04, Main 씬만 켠다) |
 | `Hyunwoo/_Scripts/Save/PlayerInventory.cs` | 칸마다 `max`(0이면 끝없음), `Max(id)`, `IsFull(id)`. `Add`가 `max`를 넘지 않는다 (혈액팩 세 개) |
 | `ClaudeGame/Scripts/SupplyPickup.cs` | 칸이 가득이면 줍지 않고 "더 들 수 없다"를 띄운다 |
 | `ClaudeGame/Scripts/UseSpot.cs` | `hand`, `needHandBlood`, `handBloodCost`: 손힘으로 푸는 걸쇠·빗장. 비우면 전과 같다 |

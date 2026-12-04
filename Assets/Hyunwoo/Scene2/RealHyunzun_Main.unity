@@ -248810,8 +248810,16 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4294398232371355150, guid: ab32ae9fe979e42499c2d6e98801bfc6, type: 3}
+      propertyPath: shriekSound
+      value: 
+      objectReference: {fileID: 8300000, guid: a59f062c781867543b674acec4ef76e7, type: 3}
+    - target: {fileID: 4294398232371355150, guid: ab32ae9fe979e42499c2d6e98801bfc6, type: 3}
       propertyPath: walls.m_Bits
       value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 4294398232371355150, guid: ab32ae9fe979e42499c2d6e98801bfc6, type: 3}
+      propertyPath: shriekUnderStatic
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5806844547742782827, guid: ab32ae9fe979e42499c2d6e98801bfc6, type: 3}
       propertyPath: view
@@ -416696,7 +416704,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
