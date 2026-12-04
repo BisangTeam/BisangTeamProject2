@@ -5,6 +5,7 @@ using UnityEngine;
 public class institution : MonoBehaviour
 {
     [SerializeField] private RectTransform _pos;
+    [SerializeField] private bool _isCon;
     [SerializeField] private AbstractViscera viscera;
     private LineTest _nowLine;
     private Camera _connectCamera;
@@ -12,8 +13,8 @@ public class institution : MonoBehaviour
     private RectTransform _hitArea;
 
     public AbstractViscera Organ => viscera;
-    public bool Connected => _nowLine != null && _nowLine._isCon;
-    public bool HasVessel => insManager.Instance != null && insManager.Instance.SelectedOrgan == this;
+    public bool Connected => _isCon;
+    public bool HasVessel => _nowLine != null || _isCon;
 
     public MedicalHover Hover { get; private set; }
 
@@ -41,71 +42,66 @@ public class institution : MonoBehaviour
 
     public void Attach(LineTest line, Camera camera)
     {
-        if (line == null || line._isCon || line._isRest) return;
-        var manager = insManager.Instance;
-        manager.SelectOrgan(this);
-        _nowLine = line;
+        if (_isCon || line == null || line._isCon) return;
+        if (_nowLine != null && _nowLine != line) return;
         if (viscera != null)
         {
             viscera.ConnectionBlood();
             if (!viscera.ConnectedToHeart)
             {
-                IsRelease();
+                _nowLine = null;
+                line.Retract();
                 return;
             }
             _pulse = line.GetComponent<BloodPulse>();
             if (_pulse != null) viscera.BloodSupplied += PlayBloodPulse;
         }
-        line.AttachTo(manager.GetBloodPoint(camera, _pos));
+        _nowLine = line;
+        line.AttachTo(insManager.Instance.GetBloodPoint(camera, _pos));
+        _isCon = true;
     }
 
     private void PlayBloodPulse() => _pulse.Play(viscera);
 
-    public void ConnectToHeart(Camera camera)
-    {
-        if (!isActiveAndEnabled || HasVessel) return;
-        _connectCamera = camera;
-        insManager.Instance.SelectOrgan(this);
-    }
+    public void RestoreConnection() => BeginConnection(Camera.main, animate: false);
 
-    public void RestoreConnection()
+    public void ConnectToHeart(Camera camera) => BeginConnection(camera, animate: true);
+
+    private void BeginConnection(Camera camera, bool animate)
     {
+        if (HasVessel) return;
         var manager = insManager.Instance;
-        if (!isActiveAndEnabled || manager.SelectedOrgan != null) return;
-        ConnectToHeart(Camera.main);
-        _nowLine = manager.TryStartVessel(_connectCamera);
-        if (_nowLine == null) return;
-        _nowLine.PlaceStraight(manager.GetBloodPoint(_connectCamera, _pos));
-        Attach(_nowLine, _connectCamera);
+        var line = manager.GetLine();
+        if (line == null) return;
+        line.gameObject.SetActive(true);
+        line.IsDrClick(manager.GetBloodPoint(camera, manager._Heart.BloodAnchor));
+        _nowLine = line;
+        _connectCamera = camera;
+        if (!animate)
+        {
+            line.PlaceStraight(manager.GetBloodPoint(camera, _pos));
+            Attach(line, camera);
+        }
     }
 
     private void Update()
     {
-        if (!HasVessel || Connected || Time.deltaTime <= 0f) return;
-        var manager = insManager.Instance;
-        if (_nowLine == null)
-        {
-            _nowLine = manager.TryStartVessel(_connectCamera);
-            if (_nowLine == null) return;
-        }
-        Vector3 target = manager.GetBloodPoint(_connectCamera, _pos);
+        if (_nowLine == null || _isCon || Time.deltaTime <= 0f) return;
+        Vector3 target = insManager.Instance.GetBloodPoint(_connectCamera, _pos);
         if (_nowLine.ExtendTowards(target))
             Attach(_nowLine, _connectCamera);
     }
 
     public void IsRelease()
     {
-        if (insManager.Instance != null) insManager.Instance.ClearSelection(this);
-        if (Connected && viscera != null)
+        if (!HasVessel) return;
+        if (_isCon && viscera != null)
         {
             if (_pulse != null) viscera.BloodSupplied -= PlayBloodPulse;
             viscera.DisConnectionBlood();
         }
-        if (_nowLine != null)
-        {
-            if (_nowLine.isActiveAndEnabled) _nowLine.Retract();
-            else _nowLine.gameObject.SetActive(false);
-        }
+        if (_nowLine != null && _nowLine.isActiveAndEnabled) _nowLine.Retract();
+        _isCon = false;
         _nowLine = null;
         _pulse = null;
     }

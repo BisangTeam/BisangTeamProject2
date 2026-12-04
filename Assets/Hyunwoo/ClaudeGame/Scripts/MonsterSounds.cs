@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Hyunwoo.HumanBodySystem;
 using Hyunwoo.Raycasting2D.Scripts;
 using Jun.Enemies;
 using UnityEngine;
@@ -123,7 +124,35 @@ namespace Hyunwoo.ClaudeGame
             _walked = 0f;
             if (T.stepVolume <= 0f) return;
             float volume = T.stepVolume * (chasing ? 1.8f : state == TemporaryMonsterAI.State.Stalk ? 0.75f : 1f);
-            hub.PlayAt(ProcAudio.MonsterStep, at, volume, Random.Range(0.82f, 0.98f), Mathf.Max(1f, T.stepRange));
+
+            // 거리에 따른 크기는 여기서 직접 정한다. 멀면 세제곱으로 빠르게 작아져 겨우 들리고,
+            // 가까우면 더 크게 내고 낮은 울림을 겹쳐 '바로 옆이다'를 알게 한다. 들리는 거리는 귀의 피로 달라진다.
+            // 유니티의 거리 감쇠는 거의 끄고(아주 먼 maxDistance) 좌우 방향감만 쓴다.
+            Vector2 ear = hub.Listener != null ? (Vector2)hub.Listener.position : at;
+            float distance = Vector2.Distance(at, ear);
+            float range = Mathf.Max(1f, T.stepRange) * EarReach();
+            float far = Mathf.Pow(Mathf.Clamp01(1f - distance / range), 3f);
+            if (far <= 0.003f) return;
+            float near = T.stepNearRange > 0f ? Mathf.Clamp01(1f - distance / T.stepNearRange) : 0f;
+            float gain = far * (1f + T.stepNearBoost * near * near);
+            hub.PlayAt(ProcAudio.MonsterStep, at, Mathf.Min(1f, volume * gain), Random.Range(0.82f, 0.98f), FlatDistance);
+            if (near > 0f)
+                hub.PlayAt(ProcAudio.MonsterStep, at, Mathf.Min(1f, volume * near * near * 0.9f), Random.Range(0.5f, 0.58f), FlatDistance);
+        }
+
+        private const float FlatDistance = 400f;
+        private EarModule _ear;
+        private bool _earLooked;
+
+        // 귀의 피 0: 들리는 거리 55%, 가득: 125%
+        private float EarReach()
+        {
+            if (!_earLooked)
+            {
+                _earLooked = true;
+                _ear = FindFirstObjectByType<EarModule>(FindObjectsInactive.Include);
+            }
+            return _ear != null ? Mathf.Lerp(0.55f, 1.25f, Mathf.Clamp01(_ear.BloodGaugeRatio)) : 1f;
         }
 
         // 가까이 있던 닫힌 문이 열리기 시작하면 07이 민 것이다.

@@ -33,6 +33,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             PlanBoard(c.Grid);
             ShiftBoard();
             BuildHospitalArt(c);
+            Zone2Art();
             GimmickArt();
             VentArt();
         }
@@ -501,25 +502,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             vend.Bevel(0, 0, 48, 96, 1.1f, 0.75f);
             Save(vend, "vending_plain");
 
-            // 화분 (빌보드): 투명 바탕에 큰 잎 몇 장, 아래 흙
-            var plant = new PixelCanvas(40, 56, 7711);
-            plant.Fill(Clear);
-            Color32 leafDark = new(40, 78, 46, 255), leaf = new(64, 112, 62, 255), leafLight = new(98, 146, 84, 255);
-            (int x, int y, int len, int dir)[] leaves = { (20, 6, 40, 0), (19, 8, 30, -1), (21, 8, 30, 1), (18, 10, 22, -2), (22, 10, 22, 2), (20, 10, 26, -1) };
-            foreach (var (x0, y0, len, dir) in leaves)
-            {
-                for (int i = 0; i < len; i++)
-                {
-                    float t = i / (float)len;
-                    int x = x0 + Mathf.RoundToInt(dir * len * 0.4f * t * t * 1.4f);
-                    int y = y0 + i;
-                    int half = Mathf.RoundToInt(Mathf.Sin(t * Mathf.PI) * 3.5f);
-                    for (int dx = -half; dx <= half; dx++)
-                        plant.Set(x + dx, y, dx < 0 ? leafDark : dx == 0 ? leafLight : leaf);
-                }
-            }
-            plant.Rect(14, 0, 12, 6, new Color32(70, 50, 36, 255));
-            Save(plant, "plant");
+            // 화분 겉면과 흙 (잎은 저폴리 메시: IntroBuilder.MeshProps.cs의 PotLeaves)
             var pot = new PixelCanvas(32, 32, 7712);
             pot.Fill(new Color32(160, 86, 56, 255));
             pot.Mottle(0.08f, 5);
@@ -531,18 +514,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             soil.Noise(0.2f);
             Save(soil, "soil");
 
-            // 깨진 천장등 (빌보드): 전선에 매달린 갓, 깨진 유리
-            var lamp = new PixelCanvas(24, 40, 7714);
-            lamp.Fill(Clear);
-            lamp.Line(12, 39, 12, 22, Ink);
-            lamp.Line(11, 22, 7, 14, new Color32(70, 80, 78, 255));
-            lamp.Line(12, 22, 17, 12, new Color32(70, 80, 78, 255));
-            lamp.Rect(6, 10, 12, 3, new Color32(70, 80, 78, 255));
-            lamp.Set(9, 8, new Color32(200, 210, 210, 255));
-            lamp.Set(14, 7, new Color32(200, 210, 210, 255));
-            lamp.Set(18, 30, new Color32(255, 220, 140, 255));
-            lamp.Set(19, 31, new Color32(255, 240, 180, 255));
-            Save(lamp, "lamp_broken");
+            // 깨진 천장등은 저폴리 메시다 (mesh_ceiling_light_broken, IntroBuilder.MeshProps.cs).
 
             // 바닥에 흩어진 유리 조각
             var glass = new PixelCanvas(40, 32, 7715);

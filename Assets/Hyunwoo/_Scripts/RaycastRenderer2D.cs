@@ -86,6 +86,10 @@ namespace Hyunwoo.Raycasting2D.Scripts
         public IRaycastSceneOverride SceneOverride { get; set; }
         // 선택 사항. 천장 픽셀 자리에 다른 그림을 그린다 (천장의 환풍구 철망). 비우면 예전과 같다.
         public IRaycastCeilingOverlay CeilingOverlay { get; set; }
+        // 선택 사항. 넣어 두면 눈높이를 이 값(벽 높이 1 기준)으로 바꿔 그린다 (환풍구 철창 너머를 바닥 높이에서 볼 때). 비우면 예전과 같다.
+        public float? EyeHeightOverride { get; set; }
+        // 선택 사항. 화면을 다 그린 뒤, 내보내기 전에 픽셀 위에 덧그린다 (철창 너머로 볼 때의 창살·테두리). 비우면 예전과 같다.
+        public Action<RaycastRenderResources, RaycastView2D> AfterDraw { get; set; }
 
         // 다른 공간을 그리는 쪽(SceneOverride)이 이 맵의 바닥 그림을 같이 쓸 때 읽는다 (환풍구 철망 너머의 방 바닥).
         public RaycastSurfaceMap FloorMap => _floorMap;
@@ -115,6 +119,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
             var view = new RaycastView2D(player, ScreenWidth, _resources.Height,
                 _activeFieldOfView, wallHeight, maxDistance, lowBloodPulse != null ? lowBloodPulse.HeightOffset : 0f);
+            if (EyeHeightOverride.HasValue)
+                view = view.WithHeights(wallHeight, Mathf.Clamp(EyeHeightOverride.Value, wallHeight * 0.01f, wallHeight * 0.99f));
             RaycastLight2D.Collect(gameObject.scene, view, Time.time, _lights);
             var lighting = new RaycastLighting2D(ShadowStrength, shadowStartDistance,
                 shadowEndDistance, sideWallBrightness, ambientBrightness, _lights, EyeVisibility, _lightGrid);
@@ -122,6 +128,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
             if (SceneOverride != null)
             {
                 SceneOverride.Render(_resources, view, lighting);
+                AfterDraw?.Invoke(_resources, view);
                 _resources.Present();
                 return;
             }
@@ -138,6 +145,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
             _boxes.Draw(_resources, view, lighting);
             if (RaycastMesh2D.Active.Count > 0) _meshes.Draw(_resources, view, lighting);
             _objects.Draw(_resources, view, lighting);
+            AfterDraw?.Invoke(_resources, view);
             _resources.Present();
         }
 

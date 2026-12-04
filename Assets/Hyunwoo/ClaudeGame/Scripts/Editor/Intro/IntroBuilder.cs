@@ -94,6 +94,11 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             else
             {
                 c.KeepTiles = painted;
+                if (painted)
+                {
+                    int added = PaintAddedRooms(scene, c.Tiles);
+                    if (added > 0) Report.AppendLine($"타일맵: 나중에 더한 방({string.Join(", ", AddedRooms)})의 빈 칸 {added}개만 칠했다.");
+                }
                 c.Grid = c.KeepTiles ? ReadGrid(scene, c.Tiles) : LayoutGrid();
                 Report.AppendLine(c.KeepTiles ? "타일맵: 씬에 칠해진 맵을 그대로 썼다." : "타일맵: 코드의 처음 평면으로 칠했다.");
             }
@@ -559,12 +564,14 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             var areas = new SerializedObject(directorGo.GetComponent<AreaNames>());
             SerializedProperty list = areas.FindProperty("areas");
-            list.arraySize = Rooms.Length;
-            for (int i = 0; i < Rooms.Length; i++)
+            // 관찰창 칸(이름이 ~로 시작)은 방이 아니라 유리 자리라 이름을 띄우지 않는다.
+            Room[] named = Rooms.Where(r => !r.Name.StartsWith("~")).ToArray();
+            list.arraySize = named.Length;
+            for (int i = 0; i < named.Length; i++)
             {
                 SerializedProperty e = list.GetArrayElementAtIndex(i);
-                e.FindPropertyRelative("name").stringValue = Rooms[i].Name;
-                e.FindPropertyRelative("cells").rectIntValue = UnityRect(Rooms[i].Area);
+                e.FindPropertyRelative("name").stringValue = named[i].Name;
+                e.FindPropertyRelative("cells").rectIntValue = UnityRect(named[i].Area);
             }
             areas.FindProperty("player").objectReferenceValue = c.Player.transform;
             areas.ApplyModifiedPropertiesWithoutUndo();

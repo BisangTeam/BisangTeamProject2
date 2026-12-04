@@ -65,6 +65,7 @@ namespace Jun.Enemies
 
         public bool TryCapture()
         {
+            if (VentCrawler.Inside) return false;
             if (!isActiveAndEnabled || captured || playedForContact || !interactor.Move.isActiveAndEnabled ||
                 !interactor.Move.CanMove || interactor.Locked || interactor.Hiding.IsHidden || Time.timeScale <= 0f) return false;
 

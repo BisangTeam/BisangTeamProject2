@@ -115,7 +115,7 @@ namespace Jun.Enemies
 
         private bool Hidden => (player.Hiding && player.Hiding.IsHidden) || (Concealed != null && Concealed());
 
-        // 선택 사항. seconds 동안 그 자리에 서 있게 한다 (환풍구 철망에 팔을 뻗는 동안). 생각과 듣기는 그대로 한다.
+        // 환풍구 소리에 귀를 기울이거나 철창을 칠 때 잠시 멈춘다. 그동안에도 생각과 듣기는 계속한다.
         public void Hold(float seconds) => holdUntil = Mathf.Max(holdUntil, Time.time + seconds);
 
         private void StartHospitalSearch()

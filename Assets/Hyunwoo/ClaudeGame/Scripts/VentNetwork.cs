@@ -9,7 +9,9 @@ namespace Hyunwoo.ClaudeGame
     //  · 칸 종류: 막힘 / 덕트 / 철망(바닥에 철망이 깔려 아래 방이 내려다보인다) / 구멍(방 벽 아래 환기구로 내려가는 곳).
     //  · 플레이어가 안에 들어오면 RaycastRenderer2D.SceneOverride로 방 대신 이 공간을 그린다.
     //    덕트 안은 거의 깜깜하다. 아래 방의 전등 빛이 철망과 구멍으로 새어 들어와 그 언저리만 보인다.
-    //    철망 구멍으로는 아래 방 바닥이 보이고, 07이 그 밑을 지나가면 07도 보인다 (07의 입체는 깊이로 가려진다).
+    //    철망 구멍으로는 아래 방 바닥이 보이고, 07이 그 밑을 지나가면 07도 보인다 (JUN의 07 그림을 덕트 바닥 깊이로 가린다).
+    //  · 철창이 박힌 구멍(VentMouth.Barred)은 내려가는 통로가 없어 덕트 바닥 그대로 그리고, 그 앞에서 방을 내다본다 (VentCrawler).
+    //  · 덕트 바닥에 쪽지·핏자국(VentNote)을 그린다.
     //  · 방에서 올려다보면 철망 칸 자리의 천장에 철망이 보인다 (RaycastRenderer2D.CeilingOverlay).
     // 칸 배열과 구멍 목록은 IntroBuilder.Vents가 굽는다.
     [DefaultExecutionOrder(-30)]
@@ -31,6 +33,10 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private int width, height;
         [SerializeField, HideInInspector] private byte[] cells;
         [SerializeField] private List<VentMouth> mouths = new();
+        [Tooltip("덕트 바닥에 놓인 쪽지·핏자국")]
+        [SerializeField] private List<VentNote> notes = new();
+        [Tooltip("철망 구멍 너머로 보이는 아래 방의 빌보드 (07)")]
+        [SerializeField] private List<RaycastSprite2D> seenBelow = new();
 
         [Header("높이 (방 바닥 기준, 벽 높이 1)")]
         [SerializeField] private float floorHeight = 1.05f;
@@ -88,6 +94,7 @@ namespace Hyunwoo.ClaudeGame
         public float DuctHeight => ductHeight;
         public float EyeHeight => eyeHeight;
         public IReadOnlyList<VentMouth> Mouths => mouths;
+        public IReadOnlyList<VentNote> Notes => notes;
         public Vector2 Origin => origin;
         public int Width => width;
         public int Height => height;
@@ -116,6 +123,12 @@ namespace Hyunwoo.ClaudeGame
             grateTexture = grate;
             shaftTexture = shaft;
             grateFromBelow = below;
+        }
+
+        public void SetExtras(List<VentNote> floorItems, List<RaycastSprite2D> below)
+        {
+            notes = floorItems ?? new List<VentNote>();
+            seenBelow = below ?? new List<RaycastSprite2D>();
         }
 
         #endregion
@@ -147,6 +160,10 @@ namespace Hyunwoo.ClaudeGame
         {
             _sources.Clear();
             _grates = 0;
+            _noteCount = 0;
+            if (notes != null)
+                foreach (VentNote note in notes)
+                    if (note != null && note.Image != null) _noteCount++;
             if (!Ready) return;
             for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
@@ -156,9 +173,46 @@ namespace Hyunwoo.ClaudeGame
                 _grates++;
                 _sources.Add(new Source { At = Center(new Vector2Int(x, y)), Kind = Cell.Grate });
             }
+            _windows.Clear();
             foreach (VentMouth mouth in mouths)
-                if (mouth != null) _sources.Add(new Source { At = mouth.VentPoint, Kind = Cell.Mouth, Mouth = mouth });
+            {
+                if (mouth == null) continue;
+                _sources.Add(new Source { At = mouth.VentPoint, Kind = Cell.Mouth, Mouth = mouth });
+                // 철창 구멍: 방 쪽 덕트 끝 벽에 창살과 그 너머 방 불빛을 그린다.
+                if (mouth.Barred) _windows[CellOf(mouth.VentPoint + (Vector2)mouth.transform.up * cellSize)] = mouth;
+            }
             if (grateFromBelow != null && grateFromBelow.isReadable) _belowPixels = grateFromBelow.GetPixels32();
+        }
+
+        private readonly Dictionary<Vector2Int, VentMouth> _windows = new();
+
+        // 덕트 끝 벽에 보이는 철창. u, v는 벽면 안의 0~1. 창살 사이로 방 불빛이 보인다 (lit).
+        private static bool BarsWindow(float u, float v, out Color32 color, out bool lit)
+        {
+            lit = false;
+            color = default;
+            if (v < 0.12f || v > 0.9f || u < 0.08f || u > 0.92f)
+            {
+                // 테두리
+                if (v < 0.06f || v > 0.96f || u < 0.03f || u > 0.97f) return false;
+                color = new Color32(44, 40, 36, 255);
+                return true;
+            }
+            float k = (u - 0.08f) / 0.84f * 6f;
+            float f = k - Mathf.Floor(k);
+            if (f < 0.2f)
+            {
+                // 창살 (방 불빛을 등져 검게 보이고 한쪽 끝만 희미하게 빛난다)
+                byte rim = (byte)(f < 0.05f ? 70 : 28);
+                color = new Color32(rim, (byte)(rim - 3), (byte)(rim - 6), 255);
+                lit = f < 0.05f;
+                return true;
+            }
+            // 창살 사이: 아래 방 (멀리 바닥이 비친다)
+            float glow = Mathf.Lerp(0.55f, 1f, Mathf.Clamp01(1f - Mathf.Abs(v - 0.45f) * 1.6f));
+            color = new Color32((byte)(178 * glow), (byte)(168 * glow), (byte)(150 * glow), 255);
+            lit = true;
+            return true;
         }
 
         #region 칸 묻기
@@ -214,6 +268,30 @@ namespace Hyunwoo.ClaudeGame
                 if (d > bestDistance) continue;
                 bestDistance = d;
                 best = mouth;
+            }
+            return best;
+        }
+
+        // 이 덕트 칸에 있는 구멍 (없으면 null)
+        public VentMouth MouthAt(Vector2Int cell)
+        {
+            foreach (VentMouth mouth in mouths)
+                if (mouth != null && CellOf(mouth.VentPoint) == cell) return mouth;
+            return null;
+        }
+
+        // 기록이 있는 쪽지 중 가장 가까운 것
+        public VentNote NearestNote(Vector2 p, float within)
+        {
+            VentNote best = null;
+            float bestDistance = within;
+            foreach (VentNote note in notes)
+            {
+                if (note == null || note.Record == null) continue;
+                float d = Vector2.Distance(note.At, p);
+                if (d > bestDistance) continue;
+                bestDistance = d;
+                best = note;
             }
             return best;
         }
@@ -292,7 +370,7 @@ namespace Hyunwoo.ClaudeGame
                 Vector2 ray = view.Forward + view.Right * screenX;
 
                 // ── 벽 ──
-                bool hit = Cast(eyeAt, ray, far, out float depth, out bool sideX, out Vector2 at);
+                bool hit = Cast(eyeAt, ray, far, out float depth, out bool sideX, out Vector2 at, out Vector2Int hitCell);
                 int wallFirst = h, wallEnd = h;
                 if (hit)
                 {
@@ -305,9 +383,16 @@ namespace Hyunwoo.ClaudeGame
                     float u = along - Mathf.Floor(along);
                     if (sideX ? ray.x < 0f : ray.y > 0f) u = 1f - u;
                     float brightness = Light(at) * lighting.DistanceShade(depth) * (sideX ? 0.78f : 1f);
+                    _windows.TryGetValue(hitCell, out VentMouth window);
+                    float roomLight = window != null ? lighting.PlaceBrightness(window.RoomPoint) * lighting.DistanceShade(depth) : 0f;
                     for (int y = wallFirst; y < wallEnd; y++)
                     {
                         float v = (y + 0.5f - bottom) / (top - bottom);
+                        if (window != null && BarsWindow(u, v, out Color32 bars, out bool lit))
+                        {
+                            Put(resources, y * w + x, bars, lit ? Mathf.Max(roomLight, brightness) : brightness, depth);
+                            continue;
+                        }
                         Color32 c = Sample(wall, wallTexture, u, v, new Color32(70, 74, 74, 255));
                         Put(resources, y * w + x, c, brightness, depth);
                     }
@@ -346,9 +431,10 @@ namespace Hyunwoo.ClaudeGame
                         Put(resources, index, g, Light(p) * lighting.DistanceShade(d), d);
                         continue;
                     }
-                    Color32 c = kind == Cell.Mouth && shaft != null
+                    Color32 c = kind == Cell.Mouth && shaft != null && !Barred(cell)
                         ? Sample(shaft, shaftTexture, gu, gv, new Color32(20, 20, 20, 255))
                         : Sample(floor, floorTexture, gu, gv, new Color32(80, 82, 80, 255));
+                    if (_noteCount > 0) c = OnFloor(resources, p, c);
                     Put(resources, index, c, Light(p) * lighting.DistanceShade(d), d);
                 }
 
@@ -370,10 +456,76 @@ namespace Hyunwoo.ClaudeGame
             // 아래 방을 지나는 07: 덕트 바닥에 가려지고 철망 구멍으로만 보인다.
             if (RaycastMesh2D.Active.Count > 0)
                 _meshes.Draw(resources, view.WithHeights(view.WallHeight, roomEye), lighting);
+            DrawBelow(resources, view, lighting, roomEye);
+        }
+
+        private int _noteCount;
+
+        private bool Barred(Vector2Int cell)
+        {
+            VentMouth mouth = MouthAt(cell);
+            return mouth != null && mouth.Barred;
+        }
+
+        // 덕트 바닥에 놓인 쪽지·핏자국
+        private Color32 OnFloor(RaycastRenderResources resources, Vector2 p, Color32 floorColor)
+        {
+            foreach (VentNote note in notes)
+            {
+                if (note == null || note.Image == null) continue;
+                if ((note.At - p).sqrMagnitude > 0.09f) continue;
+                if (!note.Sample(resources.GetTexturePixels(note.Image), p, out Color32 c)) continue;
+                if (c.a >= 250) return c;
+                floorColor.r = (byte)((c.r * c.a + floorColor.r * (255 - c.a)) / 255);
+                floorColor.g = (byte)((c.g * c.a + floorColor.g * (255 - c.a)) / 255);
+                floorColor.b = (byte)((c.b * c.a + floorColor.b * (255 - c.a)) / 255);
+            }
+            return floorColor;
+        }
+
+        // 아래 방의 빌보드(JUN의 07 그림). 아래 방 눈높이(덕트 바닥 + 눈)에서 그려 덕트 바닥 깊이에 가려지고 철망 구멍으로만 보인다.
+        private void DrawBelow(RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting, float eyeZ)
+        {
+            if (seenBelow == null) return;
+            foreach (RaycastSprite2D sprite in seenBelow)
+            {
+                if (sprite == null || !sprite.isActiveAndEnabled || sprite.Image == null) continue;
+                Texture2D image = sprite.Image;
+                Color32[] colors = resources.GetTexturePixels(image);
+                if (colors == null) continue;
+                Vector2 offset = (Vector2)sprite.transform.position - view.Origin;
+                float depth = Vector2.Dot(offset, view.Forward);
+                if (depth <= 0.05f || depth > maxDistance) continue;
+                float scale = view.PixelLength / depth;
+                float height = Mathf.Max(0.01f, sprite.Height) * scale;
+                float width = height * image.width / image.height;
+                float left = view.Width * 0.5f + Vector2.Dot(offset, view.Right) * scale - width * 0.5f;
+                float bottom = view.Horizon + (sprite.Elevation - eyeZ) * scale;
+                int firstX = Mathf.Clamp(Mathf.CeilToInt(left - 0.5f), 0, view.Width);
+                int endX = Mathf.Clamp(Mathf.CeilToInt(left + width - 0.5f), 0, view.Width);
+                int firstY = Mathf.Clamp(Mathf.CeilToInt(bottom - 0.5f), 0, view.Height);
+                int endY = Mathf.Clamp(Mathf.CeilToInt(bottom + height - 0.5f), 0, view.Height);
+                float shade = lighting.DistanceShade(depth) * lighting.PlaceBrightness(sprite.transform.position) * roomBelowBrightness;
+                for (int x = firstX; x < endX; x++)
+                {
+                    int tx = Mathf.Clamp((int)((x + 0.5f - left) / width * image.width), 0, image.width - 1);
+                    for (int y = firstY; y < endY; y++)
+                    {
+                        int index = y * view.Width + x;
+                        if (depth >= resources.Depths[index]) continue;
+                        int ty = Mathf.Clamp((int)((y + 0.5f - bottom) / height * image.height), 0, image.height - 1);
+                        Color32 c = colors[ty * image.width + tx];
+                        if (c.a < 128) continue;
+                        resources.Pixels[index] = RaycastLighting2D.Shade(c, Mathf.Clamp01(shade));
+                        resources.Depths[index] = depth;
+                        resources.Sprites[index] = sprite;
+                    }
+                }
+            }
         }
 
         // 격자 DDA. ray는 앞쪽 성분이 1이라 t가 곧 앞쪽 거리(깊이)다.
-        private bool Cast(Vector2 from, Vector2 ray, float far, out float depth, out bool sideX, out Vector2 at)
+        private bool Cast(Vector2 from, Vector2 ray, float far, out float depth, out bool sideX, out Vector2 at, out Vector2Int cell)
         {
             Vector2 g = (from - origin) / cellSize;
             int mx = Mathf.FloorToInt(g.x), my = Mathf.FloorToInt(g.y);
@@ -384,6 +536,7 @@ namespace Hyunwoo.ClaudeGame
             float nextX = ax > 1e-6f ? (ray.x < 0f ? g.x - mx : mx + 1 - g.x) * stepTX : float.MaxValue;
             float nextY = ay > 1e-6f ? (ray.y < 0f ? g.y - my : my + 1 - g.y) * stepTY : float.MaxValue;
             depth = 0f;
+            cell = default;
             sideX = false;
             at = from;
             int guard = Mathf.CeilToInt(far / cellSize) * 3 + 8;
@@ -406,6 +559,7 @@ namespace Hyunwoo.ClaudeGame
                 if (depth > far) return false;
                 if (At(mx, my) != Cell.Solid) continue;
                 at = from + ray * depth;
+                cell = new Vector2Int(mx, my);
                 return depth > 0.0001f;
             }
             return false;
@@ -473,23 +627,5 @@ namespace Hyunwoo.ClaudeGame
         }
 
         #endregion
-
-        private void OnDrawGizmosSelected()
-        {
-            if (!Ready) return;
-            for (int y = 0; y < height; y++)
-            for (int x = 0; x < width; x++)
-            {
-                var kind = (Cell)cells[y * width + x];
-                if (kind == Cell.Solid) continue;
-                Gizmos.color = kind switch
-                {
-                    Cell.Grate => new Color(1f, 0.8f, 0.3f, 0.8f),
-                    Cell.Mouth => new Color(0.3f, 1f, 0.5f, 0.9f),
-                    _ => new Color(0.5f, 0.7f, 0.9f, 0.5f)
-                };
-                Gizmos.DrawCube(Center(new Vector2Int(x, y)), new Vector3(cellSize * 0.9f, cellSize * 0.9f, 0.01f));
-            }
-        }
     }
 }

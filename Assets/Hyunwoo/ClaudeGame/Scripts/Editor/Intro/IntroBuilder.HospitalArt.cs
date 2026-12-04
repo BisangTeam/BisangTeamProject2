@@ -198,6 +198,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             IntroDoor.Lab => T("door_lab"),
             IntroDoor.Cell => T("door_cell"),
             IntroDoor.Blast => T("door_blast"),
+            IntroDoor.Theatre => T("door_or"),
+            IntroDoor.Steel => T("door_steel"),
             _ => null
         };
 
@@ -274,6 +276,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Plate("sign_archive2", "기록 보관실", Night, White, 1);
             Plate("sign_prep_lab", "실험 준비실", Night, White, 1);
             Plate("sign_lab2", "연구실", Night, White, 1);
+            Plate("sign_lab_wall", "연구실", Night, White, 2); // 연구동 전실 안쪽 벽. 덕트 철창 너머로도 읽히게 크게 쓴다
             Plate("sign_equip", "장비 보관실", Night, White, 1);
             Plate("sign_observe", "관찰실", Night, White, 1);
             Plate("sign_cell_a", "수용실 A", SignRed, White, 1);

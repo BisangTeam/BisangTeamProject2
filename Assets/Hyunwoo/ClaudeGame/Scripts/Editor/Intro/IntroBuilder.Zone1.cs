@@ -30,6 +30,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Zone1Flow(c);
             // 액자·프린터·전화·들것·휠체어 (메인 홀 접수대 프린터와 정문 휠체어도 여기서 붙인다)
             BuildGimmicks(c);
+            // 2구역 문 숫자판과 그 너머 연구동 전실 (IntroBuilder.LabAnte.cs)
+            BuildLabAnte(c);
         }
 
         #region 병실

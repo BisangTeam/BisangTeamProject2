@@ -12,13 +12,17 @@ namespace Hyunwoo.ClaudeGame
     //  · 07은 1구역 몫이다. 플레이어가 메인 홀로 물러나 있고, 07이 쫓는 중이 아니고, 눈에 띄지 않으면 치워 둔다.
     //    다시 1구역에 들어서 잠깐 머물면 플레이어에게서 먼 배회 지점에서 다시 깨운다.
     //  · 잡히면 MonsterCapture가 마지막 체크포인트로 돌려보낸다. 화면이 검은 사이 07을 멀리 옮겨 둔다. 이미 연 문과 푼 빗장은 그대로다.
-    //  · 2구역으로 가는 문 둘(메인 홀 동쪽, 꺾인 복도 끝)은 아직 저쪽에서 잠겨 있다. 2구역을 지을 때 여기에 단계를 더한다.
+    //  · 2구역(검사·처치부)은 처음에는 조용하다. 중앙 수술 관제실에 처음 들어서면(WakeZone2) 07이 회복실 쪽에서 깨어나
+    //    그때부터 2구역을 돈다. 07은 플레이어가 있는 구역(1구역 또는 2구역) 하나만 돈다. 다른 구역으로 넘어가면
+    //    쫓는 중이 아니고 눈에 띄지 않을 때 치워 두었다가, 새 구역에 잠깐 머물면 그 구역의 먼 배회 지점에서 다시 깨운다.
+    //  · 증축 구역 안쪽(엘리베이터 홀)은 zone2Area에 넣지 않았다. 첫 추격은 따로 만든다.
     public sealed class HospitalFlow : MonoBehaviour
     {
         public enum Stage
         {
             Hall,
-            Zone1
+            Zone1,
+            Zone2
         }
 
         [Header("플레이어")]
@@ -36,6 +40,10 @@ namespace Hyunwoo.ClaudeGame
         [Tooltip("1구역에 처음 들어설 때 07이 깨어나는 곳 (입구에서 먼 쪽)")]
         [SerializeField] private Transform wardWake;
         [SerializeField] private Transform waypointRoot;
+        [Tooltip("07이 도는 2구역 (유니티 좌표). 엘리베이터 홀은 뺀다")]
+        [SerializeField] private Rect[] zone2Area;
+        [Tooltip("2구역에서 07이 처음 깨어나는 곳")]
+        [SerializeField] private Transform zone2Wake;
 
         [Header("밝기")]
         [Tooltip("구역마다 바라는 주변 밝기. 메인 홀에 들어선 뒤부터 플레이어가 선 구역을 따라 천천히 바꾼다.")]
@@ -44,6 +52,9 @@ namespace Hyunwoo.ClaudeGame
 
         private float _inZoneFor;
         private float _music;
+        private Rect[] _area;
+        private Rect[] _lastHere;
+        private bool _zone2Awake;
 
         public Stage Current { get; private set; } = Stage.Hall;
 
@@ -63,7 +74,8 @@ namespace Hyunwoo.ClaudeGame
         private void Start()
         {
             if (monster == null) return;
-            monster.AllowPoint = point => Inside(zone1Area, point);
+            _area = zone1Area;
+            monster.AllowPoint = point => Inside(_area, point);
             if (capture != null) capture.Respawned += OnRespawned;
             monster.gameObject.SetActive(false);
         }
@@ -77,7 +89,7 @@ namespace Hyunwoo.ClaudeGame
         {
             UpdateAmbient();
             EnterZone1ByVent();
-            if (monster == null || Current != Stage.Zone1 || Capturing) return;
+            if (monster == null || Current == Stage.Hall || Capturing) return;
             UpdateChaseMusic();
             KeepMonsterInZone();
         }
@@ -94,18 +106,29 @@ namespace Hyunwoo.ClaudeGame
             }
         }
 
+        // 07은 플레이어가 선 구역 하나만 돈다. 2구역은 관제실에서 깨어난 뒤부터 센다.
+        private Rect[] PlayerArea(Vector2 player)
+        {
+            if (Inside(zone1Area, player)) return zone1Area;
+            if (_zone2Awake && Inside(zone2Area, player)) return zone2Area;
+            return null;
+        }
+
         private void KeepMonsterInZone()
         {
             Vector2 player = playerBody.position;
-            bool inside = Inside(zone1Area, player);
-            _inZoneFor = inside ? _inZoneFor + Time.deltaTime : 0f;
+            Rect[] here = PlayerArea(player);
+            _inZoneFor = here != null && here == _lastHere ? _inZoneFor + Time.deltaTime : 0f;
+            _lastHere = here;
             WardWake wake = T.wardWake;
             if (!monster.gameObject.activeSelf)
             {
-                if (_inZoneFor > wake.rewakeAfter) Wake(FarPoint(zone1Area, player, wake.rewakeDistance), wake.rewakeGrace);
+                if (here == null || _inZoneFor <= wake.rewakeAfter) return;
+                _area = here;
+                Wake(FarPoint(_area, player, wake.rewakeDistance), wake.rewakeGrace);
                 return;
             }
-            if (inside || Hunting) return;
+            if (Inside(_area, player) || Hunting) return;
             if (Vector2.Distance(monster.transform.position, player) < 6f || Visible(monster.transform.position)) return;
             Park();
         }
@@ -125,10 +148,28 @@ namespace Hyunwoo.ClaudeGame
             Current = Stage.Zone1;
             _inZoneFor = 0f;
             if (monster == null) return;
+            _area = zone1Area;
             WardWake wake = T.wardWake;
             Wake(wardWake != null ? (Vector2)wardWake.position : FarPoint(zone1Area, playerBody.position, 8f), wake.grace);
             // 멀리서 문이 한 번 부딪히는 소리. 이 층에 무언가 있다는 것만 알린다.
             if (wardWake != null) wake.doorBang.PlayAt(ProcAudio.DoorBang, wardWake.position);
+        }
+
+        // 2구역 중앙 수술 관제실에 처음 들어서면 부른다. 회복실 너머에서 무언가 넘어지는 소리가 나고, 그때부터 07이 2구역을 돈다.
+        // 07이 1구역에서 쫓던 중이었으면 그대로 두고, 다음에 치워졌다가 2구역에서 깨어난다.
+        public void WakeZone2()
+        {
+            if (_zone2Awake) return;
+            _zone2Awake = true;
+            Current = Stage.Zone2;
+            _inZoneFor = 0f;
+            if (monster == null || Capturing) return;
+            if (monster.gameObject.activeSelf && Hunting) return;
+            _area = zone2Area;
+            WardWake wake = T.wardWake;
+            Vector2 at = zone2Wake != null ? (Vector2)zone2Wake.position : FarPoint(zone2Area, playerBody.position, 8f);
+            Wake(at, wake.grace);
+            wake.doorBang.PlayAt(ProcAudio.DoorBang, at);
         }
 
         private void Wake(Vector2 at, float grace)
@@ -144,7 +185,9 @@ namespace Hyunwoo.ClaudeGame
             _inZoneFor = 0f;
             SetMusic(0f);
             Caught caught = T.caught;
-            monster.Place(FarPoint(zone1Area, playerBody.position, caught.respawnDistance), caught.respawnGrace);
+            Rect[] here = PlayerArea(playerBody.position);
+            if (here != null) _area = here;
+            monster.Place(FarPoint(_area, playerBody.position, caught.respawnDistance), caught.respawnGrace);
         }
 
         #region 도구

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: H_24_OrSchedule
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "\uC218\uC220 \uC77C\uC815\uD45C"
+  <Writing>k__BackingField: "\uC218\uC220\uC2E4   \uC2DC\uAC04           \uB0B4\uC6A9                
+    \uBE44\uACE0\n1        08:00~11:30    \uB2F4\uB0AD \uC808\uC81C\n2        13:00~15:00   
+    \uACE8\uC808 \uC815\uBCF5\n3        22:00~         \uD2B9\uC218 \uCC98\uCE58
+    (\uBC88\uD638 \uD658\uC790)  \uC678\uBD80 \uC778\uB825\n\n3\uBC88 \uC218\uC220\uC2E4\uC740
+    \uBC24\uC5D0\uB9CC \uC4F4\uB2E4. \uD2B9\uC218 \uCC98\uCE58 \uB0A0\uC5D0\uB294
+    \uC758\uB8CC\uC9C4 \uC804\uC6A9 \uBCF5\uB3C4 \uCABD \uBB38\uC73C\uB85C\uB9CC
+    \uB4DC\uB098\uB4E0\uB2E4.\n\uCC98\uCE58\uAC00 \uB05D\uB09C \uD658\uC790\uB294
+    \uAE68\uC6B0\uC9C0 \uC54A\uC740 \uCC44 \uCE68\uB300\uC9F8 \uC62E\uAE34\uB2E4.
+    \uC758\uB8CC \uAE30\uB85D \uBCF4\uAD00\uC18C\uB97C \uC9C0\uB098 \uBB3C\uB958
+    \uC774\uC1A1 \uD1B5\uB85C\uB85C \uB098\uAC00\uACE0, \uC99D\uCD95 \uAD6C\uC5ED
+    \uB05D\uC5D0\uC11C \uC804\uC6A9 \uC5D8\uB9AC\uBCA0\uC774\uD130\uC5D0 \uD0DC\uC6B4\uB2E4."
+  <Paper>k__BackingField: {fileID: 21300000, guid: 097ca364cf12a9c469782c79ac9bc24e, type: 3}
+  <Image>k__BackingField: []
+  links:
+  - term: "3\uBC88 \uC218\uC220\uC2E4"
+    gloss: "\uD658\uC790 \uC774\uC1A1 \uBCF5\uB3C4 \uB3D9\uCABD \uB05D\uC758 \uC218\uC220\uC2E4\uC774\uB2E4.
+      \uB0A8\uCABD \uC758\uB8CC\uC9C4 \uC804\uC6A9 \uBCF5\uB3C4\uB85C\uB3C4 \uBB38\uC774
+      \uB098 \uC788\uB2E4."
+    related: {fileID: 0}
+    excerpt: 

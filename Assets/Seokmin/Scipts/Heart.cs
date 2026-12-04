@@ -11,7 +11,6 @@ public class Heart : MonoBehaviour
     [SerializeField] private institution[] organs;
     private Camera _camera;
     private LineTest _dragged;
-    private bool _isDragging;
     private Mouse _heartPressMouse;
     private Vector2 _heartPressPoint;
     private double _lastHeartClick = double.NegativeInfinity;
@@ -94,26 +93,26 @@ public class Heart : MonoBehaviour
     private void UpdateHeartPress(Vector2 point, institution organ, bool overHeart)
     {
         float dragThreshold = Mathf.Max(1f, InputSystem.settings.tapRadius);
-        if (!_isDragging && (point - _heartPressPoint).sqrMagnitude >= dragThreshold * dragThreshold)
+        if (_dragged == null && (point - _heartPressPoint).sqrMagnitude >= dragThreshold * dragThreshold)
         {
-            _isDragging = true;
             _lastHeartClick = double.NegativeInfinity;
             var manager = insManager.Instance;
-            if (manager.SelectedOrgan == null)
-                _dragged = manager.TryStartVessel(_camera, _heartPressMouse);
+            _dragged = manager.GetLine();
+            if (_dragged == null)
+            {
+                _heartPressMouse = null;
+                return;
+            }
+            _dragged.gameObject.SetActive(true);
+            _dragged.IsDrClick(manager.GetBloodPoint(_camera, _pos), _heartPressMouse);
         }
 
         if (_heartPressMouse.leftButton.isPressed) return;
         _heartPressMouse = null;
-        if (_isDragging)
+        if (_dragged != null)
         {
-            _isDragging = false;
-            if (organ != null && !organ.HasVessel)
-            {
-                if (_dragged != null) organ.Attach(_dragged, _camera);
-                else organ.ConnectToHeart(_camera);
-            }
-            else if (_dragged != null) _dragged.Retract();
+            if (organ != null && !organ.HasVessel) organ.Attach(_dragged, _camera);
+            else _dragged.Retract();
             _dragged = null;
         }
         else if (overHeart && organ == null)
@@ -121,7 +120,8 @@ public class Heart : MonoBehaviour
             double now = Time.unscaledTimeAsDouble;
             if (now - _lastHeartClick <= DoubleClickSeconds)
             {
-                insManager.Instance.SelectOrgan(null);
+                foreach (var socket in organs)
+                    if (socket != null) socket.IsRelease();
                 _lastHeartClick = double.NegativeInfinity;
             }
             else _lastHeartClick = now;
@@ -147,7 +147,6 @@ public class Heart : MonoBehaviour
     {
         _lastHeartClick = double.NegativeInfinity;
         _heartPressMouse = null;
-        _isDragging = false;
         if (_dragged != null) _dragged.Retract();
         _dragged = null;
     }

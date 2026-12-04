@@ -9,7 +9,7 @@ namespace Hyunwoo.ClaudeGame
 {
     // 환풍구 안에서 쓰는 뇌의 지도. 덕트에 들어가면 평소 미니맵(석민의 TileMiniMap) 자리에 대신 그린다.
     //  · 뇌에 피가 많을수록 넓게 보인다 (평소 미니맵과 같은 MineMap.ViewSize). 피가 없으면 BrainModule이 미니맵째 끈다.
-    //  · 아래층 방 벽은 흐리게, 덕트는 밝게, 철망은 노랗게, 방으로 내려가는 구멍은 초록 점으로.
+    //  · 아래층 방 벽은 흐리게, 덕트는 밝게, 철망은 노랗게, 방으로 내려가는 구멍은 초록 점, 내다보기만 하는 철창은 주황 점으로.
     //  · 귀: 07이 걷거나 으르렁대면 그 자리에서 붉은 고리가 퍼진다. 귀에 피가 적으면 들리는 거리가 줄고 자리가 흐트러진다.
     public sealed class VentMap : MaskableGraphic
     {
@@ -40,6 +40,8 @@ namespace Hyunwoo.ClaudeGame
         private static readonly Color32 DuctC = new(185, 199, 196, 235);
         private static readonly Color32 GrateC = new(226, 205, 130, 240);
         private static readonly Color32 MouthC = new(105, 255, 157, 255);
+        // 철창 (내려가지 못하고 내다보기만 하는 구멍)
+        private static readonly Color32 BarsC = new(255, 150, 92, 255);
         private static readonly Color32 MeC = new(22, 62, 45, 255);
         private static readonly Color32 PingC = new(255, 72, 60, 255);
 
@@ -164,7 +166,9 @@ namespace Hyunwoo.ClaudeGame
                 Vector2 at = network.Center(cell);
                 if (Mathf.Abs(at.x - me.x) > reach || Mathf.Abs(at.y - me.y) > reach) continue;
                 Quad(mesh, rect, scale, me, at, size * 0.5f, kind == VentNetwork.Cell.Grate ? GrateC : DuctC);
-                if (kind == VentNetwork.Cell.Mouth) Quad(mesh, rect, scale, me, at, size * 0.26f, MouthC);
+                if (kind != VentNetwork.Cell.Mouth) continue;
+                VentMouth mouth = network.MouthAt(cell);
+                Quad(mesh, rect, scale, me, at, size * 0.26f, mouth != null && mouth.Barred ? BarsC : MouthC);
             }
 
             // 들린 07

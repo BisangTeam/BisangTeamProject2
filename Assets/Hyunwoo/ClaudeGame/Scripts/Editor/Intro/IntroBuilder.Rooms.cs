@@ -174,10 +174,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             GameObject cabinetFallen = SupplyCabinet(c, 11.55f, 9.6f, FaceE + 80f, false, "Supply Cabinet (쓰러짐)").gameObject;
             GameObject lamp = Lamp(c.Lights, 13.2f, 8.3f, 0.5f, 2.4f, false, name: "Entry Lamp");
             GameObject lampBroken = Lamp(c.Lights, 13.2f, 8.3f, 0.45f, 2.2f, true, false, 11f, "Entry Lamp (깨짐)");
-            var dangling = lampBroken.AddComponent<RaycastSprite2D>();
-            S(dangling, "image", T("lamp_broken"));
-            S(dangling, "height", 0.2f);
-            S(dangling, "elevation", 0.76f);
+            CeilingFixture(lampBroken, true);
             GameObject glass = FloorDecal(c, T("glass"), 13.2f, 8.5f, 20f, 0.8f, 0.64f);
 
             c.CameraIntact.AddRange(new[] { vent, cam, cabinet, lamp });
@@ -238,6 +235,12 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Prop(c, RaycastPropKind.Breaker, 14.5f, 17.95f, FaceN, "Door Relay Box", custom: T("relay_box"));
             Prop(c, RaycastPropKind.FileCabinet, 13.25f, 17.84f, FaceN, "Key Cabinet");
             Prop(c, RaycastPropKind.FileCabinet, 13.73f, 17.84f, FaceN, "Log Cabinet");
+
+            // 관리실 문은 안에서 잠겨 있다. 통로 벽 아래 환기구로 기어 들어와(환풍구 튜토리얼) 문 안쪽 걸쇠를 푼다.
+            UseSpot latch = Use(c, "관리실 문 걸쇠 (안쪽)", 13.3f, 16.5f, "문 걸쇠 풀기", null, 0.9f, doneFlag: "control_door_unlatched", noise: 1f);
+            S(latch, "opensDoor", true);
+            if (c.Gates.TryGetValue(DoorControl, out StoryGate controlDoor)) OnUseBool(latch, "onUsed", controlDoor.Unlock, true);
+            else Report.AppendLine("관리실 문(" + DoorControl + ")을 못 찾아 안쪽 걸쇠를 잇지 못했다.");
 
             Lamp(c.Lights, 14.3f, 16.2f, 0.5f, 2.4f, false);
             Lamp(c.Lights, 15.45f, 16.6f, 0.6f, 1.5f, false, false, name: "Monitor Light");

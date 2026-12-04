@@ -16,6 +16,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     // - 상자(RaycastBox2D): 윗면 텍스처(없으면 앞면, 그것도 없으면 대체 색)를 상자 바닥 크기대로 깐다. 높은 상자가 위에 온다.
     // - 벽 장식: 벽에서 방 쪽으로 눕힌 그림. 그림 위쪽이 벽에 닿고, 폭은 실제 폭, 깊이는 실제 높이(최대 0.45).
     // - 빌보드(RaycastSprite2D): 늘 똑바로 선 그림. 너무 작으면 0.25 크기까지 키워 보여 준다.
+    // - 저폴리 식물(LowPolyPlant): 몸이 들어가는 바닥 상자만큼 잎 그림을 깐다.
     // - 그림 없는 조명: 작은 노란 점.
     [InitializeOnLoad]
     internal static class ScenePreviewSprites
@@ -32,6 +33,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private static readonly string[] Scenes = { "Assets/Hyunwoo/Scene2/RealHyunzun_Main.unity" };
 
         private static readonly Dictionary<Texture2D, Sprite> Sprites = new();
+        private static readonly Dictionary<Texture2D, Sprite> LeafSprites = new();
         private static readonly List<GameObject> Live = new();
         private static Sprite _white, _dot;
         private static Material _material;
@@ -94,6 +96,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                         foreach (RaycastBox2D box in root.GetComponentsInChildren<RaycastBox2D>()) Keep(keep, BoxPreview(box));
                         foreach (RaycastWallDecoration2D decor in root.GetComponentsInChildren<RaycastWallDecoration2D>()) Keep(keep, DecorPreview(decor));
                         foreach (RaycastSprite2D sprite in root.GetComponentsInChildren<RaycastSprite2D>()) Keep(keep, BillboardPreview(sprite));
+                        foreach (LowPolyPlant plant in root.GetComponentsInChildren<LowPolyPlant>()) Keep(keep, PlantPreview(plant));
+                        foreach (LowPolyProp prop in root.GetComponentsInChildren<LowPolyProp>()) Keep(keep, PropPreview(prop));
                         foreach (RaycastLight2D light in root.GetComponentsInChildren<RaycastLight2D>())
                             if (light.GetComponent<RaycastSprite2D>() == null) Keep(keep, LightPreview(light));
                     }
@@ -120,6 +124,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             foreach (Sprite sprite in Sprites.Values)
                 if (sprite != null) Object.DestroyImmediate(sprite);
             Sprites.Clear();
+            foreach (Sprite sprite in LeafSprites.Values)
+                if (sprite != null) Object.DestroyImmediate(sprite);
+            LeafSprites.Clear();
             _dirty = true;
         }
 
@@ -162,6 +169,53 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             if (largest < BillboardMin) size *= BillboardMin / Mathf.Max(largest, 0.0001f);
             Place(r, sprite.transform.position, 0f, size, 950);
             return r;
+        }
+
+        // 저폴리 식물: 몸이 들어가는 바닥 상자만큼 잎 그림(아틀라스 왼쪽 위 칸, 풀은 그림 전체)을 깐다.
+        private static SpriteRenderer PlantPreview(LowPolyPlant plant)
+        {
+            var mesh = plant.GetComponent<RaycastMesh2D>();
+            Texture2D image = mesh != null ? mesh.Texture : null;
+            SpriteRenderer r = Ensure(plant, "plant");
+            bool grass = plant.Shape == LowPolyPlant.Kind.Grass;
+            r.sprite = image == null ? White() : grass ? SpriteFor(image) : LeafSprite(image);
+            r.color = image != null ? Color.white : new Color(0.3f, 0.45f, 0.25f);
+            Transform t = plant.transform;
+            Vector3 scale = t.lossyScale;
+            var size = new Vector2(plant.Radius.x * 2f * Mathf.Abs(scale.x), plant.Radius.y * 2f * Mathf.Abs(scale.y));
+            float largest = Mathf.Max(size.x, size.y);
+            if (largest < BillboardMin) size *= BillboardMin / Mathf.Max(largest, 0.0001f);
+            Place(r, t.position, t.eulerAngles.z, size, 10 + Mathf.RoundToInt(plant.Height * 200f));
+            return r;
+        }
+
+        // 저폴리 소품(형광등, 통, 표지판): 바닥 넓이만큼 앞 그림 칸(아틀라스 왼쪽 위)을 깐다.
+        private static SpriteRenderer PropPreview(LowPolyProp prop)
+        {
+            var mesh = prop.GetComponent<RaycastMesh2D>();
+            Texture2D image = mesh != null ? mesh.Texture : null;
+            SpriteRenderer r = Ensure(prop, "prop");
+            r.sprite = image == null ? White() : LeafSprite(image);
+            r.color = image != null ? Color.white : new Color(0.7f, 0.7f, 0.66f);
+            Transform t = prop.transform;
+            Vector3 scale = t.lossyScale;
+            float depth = prop.Shape == LowPolyProp.Kind.Cylinder || prop.Shape == LowPolyProp.Kind.Shade ? prop.Size.x : prop.Size.y;
+            var size = new Vector2(prop.Size.x * Mathf.Abs(scale.x), depth * Mathf.Abs(scale.y)) / 2.1f;
+            float largest = Mathf.Max(size.x, size.y);
+            if (largest < BillboardMin) size *= BillboardMin / Mathf.Max(largest, 0.0001f);
+            Place(r, t.position, t.eulerAngles.z, size, 10 + Mathf.RoundToInt(prop.Elevation * 100f));
+            return r;
+        }
+
+        private static Sprite LeafSprite(Texture2D atlas)
+        {
+            if (LeafSprites.TryGetValue(atlas, out Sprite sprite) && sprite != null) return sprite;
+            int half = atlas.width / 2;
+            sprite = Sprite.Create(atlas, new Rect(0f, atlas.height - half, half, half), new Vector2(0.5f, 0.5f), half, 0, SpriteMeshType.FullRect);
+            sprite.name = atlas.name + " leaves (scene preview)";
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            LeafSprites[atlas] = sprite;
+            return sprite;
         }
 
         private static SpriteRenderer LightPreview(RaycastLight2D light)

@@ -1,9 +1,11 @@
 using UnityEngine;
+using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;
 
 namespace Hyunwoo.ClaudeGame.EditorTools
 {
     // 메인 홀 이후 기록물. 어느 것도 진행 조건이 아니다. 읽으면 길과 장치, 이 병원에서 있었던 일을 짐작할 수 있다.
-    // 지상층 기록은 지하를 직접 말하지 않는다 ("아래층", "B2", "전용 엘리베이터" 정도까지만).
+    // 1구역까지의 기록은 지하를 직접 말하지 않는다 ("아래층", "B2", "전용 엘리베이터" 정도까지만).
+    // 2구역(검사·처치부) 기록부터 지하 연구 시설을 말한다: 과장 지시서(H_25)가 처음이고, 증축 인수 기록(H_27)이 엘리베이터 자리를 알려 준다.
     // 문체: 사람이 쓴 평서문 "~했다 / ~있다". 개조식 "~함, ~음"은 쓰지 않는다.
     public static partial class IntroBuilder
     {
@@ -13,6 +15,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             public RecordLinkSO NurseLog, PatientNote, TransferBook, DutyNote, Slip;
             public RecordLinkSO TransferRule, Specimen, ClinicMemo, ControlRule, Imaging;
             public RecordLinkSO B2Log, BloodStudy, Agreement, ControlTest, StopReport, SubjectTable, Accident, BreachRule;
+            public RecordLinkSO DuctNote;
+            public RecordLinkSO ExamDesk, RecoveryNote, OrSchedule, ChiefOrder, OfficeCircular, AnnexHandover, DutyLog, AnnexRule;
         }
 
         private static HospitalRecordSet BuildHospitalRecords(IntroRecords r)
@@ -201,7 +205,118 @@ A-07이 수용실 C에서 나왔다. 처리실 앞에 있던 연구원 둘이 �
 
 회수가 끝나면 설비 통로 문이 열린다. 중앙 제어 설비실은 그 뒤에 있다.");
 
+            // ── 덕트 (배선실 위 막다른 곳) ──
+            // 2구역 문 번호(Zone2DoorCode)가 들어 있다. 번호를 바꾸면 여기와 숫자판이 같이 바뀌도록, 에셋이 없을 때만 이 글로 만든다.
+            h.DuctNote = Rec(r, "H_21_DuctNote", "덕트 속 쪽지", "cover_torn",
+$@"여기까지 기어 왔다. 아래에서 그것이 천장을 긁는다. 숨을 쉴 때마다 철판이 운다.
+
+복도 끝 방화문 번호는 {Zone2DoorCode}이다. 이송팀이 누르는 것을 어깨 너머로 봤다. 문 옆 숫자판에 넣으면 열린다.
+그 문 너머 방에서 사람들을 침대에 묶어 안쪽 문으로 데려갔다. 103호 할아버지도 거기로 갔다.
+덕트를 따라 문 쪽으로 가면 철창 너머로 그 방이 보인다.
+
+손이 말을 듣지 않는다. 피가 다 빠졌다. 이것을 읽는 사람은 손에 피를 넣고 기어라. 서두르면 그것이 듣는다.");
+            AddLink(h.DuctNote, Link("복도 끝 방화문", "꺾인 복도 맨 끝 동쪽 벽의 2구역 문이다. 문 바로 옆 벽에 숫자판이 있다."));
+            AddLink(h.DuctNote, Link("그 방", "2구역 문 너머의 환자 이송 통로다. 안쪽 벽의 문이 검사·처치부로 이어진다."));
+            UpdateGloss(h.DuctNote, "그 방", "2구역 문 너머의 연구동 전실이다. 안쪽 벽에 연구실 문이 있다.",
+                "2구역 문 너머의 환자 이송 통로다. 안쪽 벽의 문이 검사·처치부로 이어진다.");
+
+            // ── 2구역 검사·처치부 (IntroBuilder.Zone2*.cs) ──
+            h.ExamDesk = Rec(r, "H_22_ExamDesk", "검사 접수 대장", "cover_ledger",
+@"시각    접수 번호   검사            다음
+08:40   일반 31     흉부 X선        귀가
+09:15   일반 34     복부 CT         귀가
+22:10   0398        MRI · CT        회복실 → 수술부
+22:45   0405        MRI             회복실 → 수술부
+--:--   0412        MRI · CT        (도착하지 않음)
+
+번호로 접수한 사람은 대기실에 앉히지 않는다. 이송 통로에서 곧장 영상 검사 준비실로 들인다.
+검사가 끝나면 회복실을 거쳐 수술부로 넘긴다. 결과지는 접수대에 두지 않고 관제실로 올린다.");
+            AddLink(h.ExamDesk, Link("영상 검사 준비실", "검사 대기실 북쪽 문 너머의 긴 방이다. MRI·X선·CT 검사실로 이어진다."));
+
+            h.RecoveryNote = Rec(r, "H_23_RecoveryNote", "회복실 인계 메모", "cover_nurselog",
+@"회복실 커튼은 밤새 쳐 둔다. 깨어난 환자가 옆 침대를 보면 소란이 난다.
+
+커튼은 눈만 가린다. 소리는 그대로 넘어간다. 커튼 뒤에서 움직일 때는 바퀴 달린 것을 끌지 말고, 침대 난간도 건드리지 않는다.
+
+북쪽 줄 네 번째 침대는 아직 깨어나지 않았다. 감시 장치가 혼자 울려도 끄지 말고 관제실에 알린다.
+반쯤 걷힌 커튼은 레일이 휘어서 그렇다. 억지로 당기지 않는다.");
+
+            h.OrSchedule = Rec(r, "H_24_OrSchedule", "수술 일정표", "cover_schedule",
+@"수술실   시간           내용                 비고
+1        08:00~11:30    담낭 절제
+2        13:00~15:00    골절 정복
+3        22:00~         특수 처치 (번호 환자)  외부 인력
+
+3번 수술실은 밤에만 쓴다. 특수 처치 날에는 의료진 전용 복도 쪽 문으로만 드나든다.
+처치가 끝난 환자는 깨우지 않은 채 침대째 옮긴다. 의료 기록 보관소를 지나 물류 이송 통로로 나가고, 증축 구역 끝에서 전용 엘리베이터에 태운다.");
+            AddLink(h.OrSchedule, Link("3번 수술실", "환자 이송 복도 동쪽 끝의 수술실이다. 남쪽 의료진 전용 복도로도 문이 나 있다."));
+
+            h.ChiefOrder = Rec(r, "H_25_ChiefOrder", "외과 과장 지시서", "cover_letter",
+@"수신  수술부 야간 근무자
+
+지하 2층 연구 시설과 관련된 처치는 이 지시서를 따른다. 연구 시설이 있다는 것은 이 층에서 서명한 사람만 안다.
+
+번호 환자의 기록은 의무기록실에 두지 않는다. 의료 기록 보관소 안쪽 서가에 따로 꽂는다.
+보관소 문은 전자식으로 잠가 둔다. 문은 내 방 벽의 출입 통제반에서만 연다. 열쇠나 출입 카드는 만들지 않았다.
+연구 시설로 내려가는 길은 보관소 너머 증축 구역에 있다. 길을 묻는 사람에게는 공사 중이라고 답한다.
+
+외과 과장");
+            AddLink(h.ChiefOrder, Link("출입 통제반", "외과 과장실 북쪽 벽, 유리 책장 옆에 붙은 작은 화면이다. 보관소 문을 연다."));
+            AddLink(h.ChiefOrder, Link("지하 2층 연구 시설", "전용 엘리베이터로만 내려가는 곳이다. 이송 기록에서 B2라고 부르던 곳이 여기다."));
+
+            h.OfficeCircular = Rec(r, "H_26_OfficeCircular", "공동 사무실 회람", "cover_memo_form",
+@"보관소 서가 정리 건
+
+보관소는 서가를 줄지어 세워 두어서 끝에서 끝까지 가려면 서가 사이를 이리저리 돌아야 한다. 급할 때는 가 열과 나 열 가운데의 바퀴 달린 서가를 손잡이 쪽에서 밀면 된다. 서가가 북쪽으로 밀려나면서 그 자리에 길이 난다.
+
+서가는 무겁다. 손에 힘이 빠지면 중간에 멈추는데, 다시 밀면 남은 만큼 간다. 밀어 둔 서가는 도로 당겨 놓지 않아도 된다.
+라 열 가운데 빈칸은 일부러 비워 둔 것이다. 상자를 쌓아 막지 않는다.");
+            AddLink(h.OfficeCircular, Link("가 열과 나 열", "보관소 남쪽부터 첫째, 둘째 서가 줄이다. 줄 끝에 이름판이 붙어 있다."));
+
+            h.AnnexHandover = Rec(r, "H_27_AnnexHandover", "증축 공사 인수 기록", "cover_spec",
+@"증축 구역 인수 확인
+
+위치         물류 이송 통로 동쪽 철문 너머
+구성         증축 복도, 기계실, 증축 관제실, 엘리베이터 홀
+엘리베이터   B2 직통 한 대 (엘리베이터 홀 동쪽 벽)
+
+복도 끝 제한 구역 철문과 보관소 비상문은 증축 관제실의 원격 개방 장치로 연다. 장치를 켜면 두 문이 함께 풀리고, B2에 서 있던 엘리베이터가 올라온다.
+옛 병동 쪽으로 낸 문은 모두 용접해 막았다. 도면에 남아 있어도 쓰지 않는다.");
+            AddLink(h.AnnexHandover, Link("증축 관제실", "좁아지는 증축 복도 끝, 동쪽 벽에 붙은 작은 방이다. 남쪽 창으로 엘리베이터 홀이 보인다."));
+            AddLink(h.AnnexHandover, Link("원격 개방 장치", "증축 관제실 동쪽 벽의 회색 철함이다. 덮개 달린 붉은 스위치가 있다."));
+
+            h.DutyLog = Rec(r, "H_28_DutyLog", "당직 일지", "cover_worklog",
+@"00:40  3번 수술실 불이 켜졌다. 일정에 없던 날이다.
+01:55  보관소 쪽에서 서가 밀리는 소리가 났다. 침대 바퀴 소리가 물류 통로 쪽으로 멀어졌다.
+02:31  관제실 화면이 한꺼번에 꺼졌다가 다시 켜졌다. 엘리베이터 표시는 B2에서 움직이지 않는다.
+02:50  이송팀 한 사람이 돌아왔다. 증축 관제실 문을 안에서 빗장 지르고 기계실 쪽 문으로 돌아 나왔다고 했다. 손이 피투성이였다.
+03:10  회복실에서 침대 난간 흔들리는 소리가 난다. 커튼을 걷어 보지 않았다.");
+            AddLink(h.DutyLog, Link("기계실 쪽 문", "증축 관제실 북쪽 벽의 문이다. 증축 복도에서 기계실로 들어가 돌아 들어간다."));
+
+            h.AnnexRule = Rec(r, "H_29_AnnexRule", "증축 관제실 사용 수칙", "cover_manual",
+@"1. 원격 개방 장치는 이송할 환자가 엘리베이터 홀에 와 있을 때만 켠다.
+2. 장치를 켜면 제한 구역 철문과 보관소 비상문이 풀린다. 엘리베이터가 B2에서 올라오는 데는 30초쯤 걸린다. 그동안 홀을 비워 두지 않는다.
+3. 엘리베이터 올라오는 소리는 이 층 어디서나 들린다. 들리면 다른 근무자는 그 자리에서 움직이지 않는다.
+4. 엘리베이터 안의 B2 버튼은 연구 시설에서 받을 준비가 되었다는 신호를 보낸 뒤에야 듣는다.
+5. 장치를 켠 뒤에는 이 방 빗장을 풀어 두고 복도로 나간다.");
+
+            // 106호 쪽지의 뇌 밑줄: 그 문은 이제 번호로 연다. 팀이 고친 글은 건드리지 않고, 처음 글 그대로일 때만 바꾼다.
+            UpdateGloss(h.PatientNote, "복도 끝 문", "병실 복도 끝에서 꺾여 들어간 복도, 그 맨 끝 동쪽 벽의 방화문이다. 이쪽에서는 열리지 않는다.",
+                "병실 복도 끝에서 꺾여 들어간 복도, 그 맨 끝 동쪽 벽의 방화문이다. 문 옆에 번호를 누르는 판이 달려 있다.");
+
             return h;
+        }
+
+        private static void UpdateGloss(RecordLinkSO record, string term, string before, string after)
+        {
+            if (record == null || record.links == null) return;
+            foreach (RecordLink link in record.links)
+            {
+                if (link == null || link.term != term || link.gloss != before) continue;
+                link.gloss = after;
+                UnityEditor.EditorUtility.SetDirty(record);
+                Report.AppendLine($"기록물 {record.name}: '{term}' 밑줄 풀이를 숫자판에 맞게 고쳤다.");
+            }
         }
     }
 }

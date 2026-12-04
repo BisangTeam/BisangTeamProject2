@@ -14,7 +14,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     //  · 07은 플레이어 화면에 자기가 보였는지로 눈이 마주쳤는지 잰다 (TemporaryMonsterAI.view).
     //  · MonsterPresence가 07 근처 전등을 흔들고 왼쪽 화면을 지직거리게 한다.
     //  · 심장 박동음(HeartbeatAudio)과 숨어서 참는 숨(PlayerSounds)이 07과의 거리·상태를 본다.
-    //  · 07의 입체 몸(MonsterModel3D)과 환풍구 속 플레이어를 쫓는 VentStalker도 여기서 붙인다.
+    //  · 07은 JUN이 만든 8방향 그림 그대로 보인다 (예전 입체 몸은 뗀다). 환풍구 속 플레이어를 쫓는 VentStalker도 여기서 붙인다.
     // 씬을 다시 지을 때 소리 설정 뒤에 부른다. 메뉴로 이것만 따로 다시 할 수도 있다 (씬의 다른 것은 건드리지 않는다).
     public static partial class IntroBuilder
     {
@@ -72,9 +72,51 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             var heart = director != null ? director.GetComponent<HeartbeatAudio>() : null;
             if (heart != null) S(heart, "enemy", monster);
 
-            // 입체 몸과 환풍구 속 플레이어 쫓기 (IntroBuilder.Vents.cs)
-            WireMonsterModel(scene, enemy, player, monster);
+            // JUN의 07 모습(8방향 그림)으로 돌리고, 환풍구 속 플레이어 쫓기를 붙인다 (IntroBuilder.Vents.cs)
+            RemoveMonsterModel(enemy);
+            CheckJunWiring(scene, enemy, player, monster);
             WireVentStalker(scene);
+        }
+
+        // JUN이 정한 연결 (Enemy 1 프리팹을 씬에 놓을 때 채우는 칸):
+        //   TemporaryMonsterAI  Player → Map Player, Floor → 바닥 타일맵 Bottom
+        //   MonsterCapture      Interactor → Map Player, Hand → Grip, Face → Face, Monitor → CRT Background
+        // 비어 있는 칸만 채운다. 이미 누가 넣어 둔 값은 건드리지 않는다.
+        private static void CheckJunWiring(Scene scene, GameObject enemy, GameObject player, TemporaryMonsterAI monster)
+        {
+            var interactor = player.GetComponent<PlayerInteractor>();
+            FillIfEmpty(monster, "player", interactor, "TemporaryMonsterAI.Player");
+            GameObject bottom = Find(scene, "Left/Raycast Map/Bottom");
+            FillIfEmpty(monster, "floor", bottom != null ? bottom.GetComponent<UnityEngine.Tilemaps.Tilemap>() : null, "TemporaryMonsterAI.Floor");
+
+            var capture = enemy.GetComponent<MonsterCapture>();
+            if (capture == null)
+            {
+                Report.AppendLine("07: Left/Enemy에 MonsterCapture가 없다.");
+                return;
+            }
+            Transform[] all = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).ToArray();
+            TPart Named<TPart>(string name) where TPart : Component =>
+                all.Where(t => t.name == name).Select(t => t.GetComponent<TPart>()).FirstOrDefault(x => x != null);
+            FillIfEmpty(capture, "interactor", interactor, "MonsterCapture.Interactor");
+            FillIfEmpty(capture, "hand", Named<Animator>("Grip"), "MonsterCapture.Hand");
+            FillIfEmpty(capture, "face", Named<Animator>("Face"), "MonsterCapture.Face");
+            FillIfEmpty(capture, "monitor", Named<UnityEngine.UI.Image>("CRT Background"), "MonsterCapture.Monitor");
+        }
+
+        private static void FillIfEmpty(Object target, string field, Object value, string label)
+        {
+            var so = new SerializedObject(target);
+            SerializedProperty property = so.FindProperty(field);
+            if (property == null || property.objectReferenceValue != null) return;
+            if (value == null)
+            {
+                Report.AppendLine($"07: {label} 칸이 비었는데 넣을 것을 못 찾았다.");
+                return;
+            }
+            property.objectReferenceValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Report.AppendLine($"07: 비어 있던 {label}에 {value.name}을(를) 넣었다.");
         }
     }
 }
