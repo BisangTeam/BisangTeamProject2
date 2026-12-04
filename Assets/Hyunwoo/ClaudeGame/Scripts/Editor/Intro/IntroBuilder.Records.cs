@@ -16,6 +16,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private sealed class IntroRecords
         {
             public RecordLinkSO Intake, Stock, Handover, Note, Cleaning, ControlLog;
+            public RecordLinkSO EntryNotice, VentRequest, DoorLedger, RestMemo, LeaveSchedule; // 2026-12-04 초안 (IntroBuilder.MoreRecords.cs)
             public HospitalRecordSet Hospital;
             public readonly List<RecordLinkSO> All = new();
         }
@@ -89,6 +90,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             AddLink(r.ControlLog, Link("CAM 01", "후문 반입실을 비추는 카메라다."));
             AddLink(r.ControlLog, Link("472번 문", "메인 홀로 들어가는 출입문이다.", r.Handover, "그래서 472번 문은 계속 잠가 두기로 했다."));
 
+            IntroDrafts(r);
             r.Hospital = BuildHospitalRecords(r);
 
             foreach (RecordLinkSO record in Created) EditorUtility.SetDirty(record);

@@ -285,6 +285,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Chair(c, 3.45f, -13.8f, FaceS);
             Chair(c, 2.85f, -13.15f, FaceE + 20f);
             DeskThings(c, 3.45f, -13.25f, 0f, 0.72f, (Thing.Books, -0.1f), (Thing.Vase, 0.2f));
+            Paper(c, c.Records.Hospital.WardLife, 3.28f, -13.38f, 0.72f, "paper_sheet", Sheet, 8f);
             MagazineRack(c, 1.25f, -12.14f, FaceN);
             Lamp(c.Lights, 2.5f, -14.2f, 0.3f, 2.3f, false, name: "Dayroom Lamp");
 
@@ -347,14 +348,18 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Lamp(c.Lights, 16.5f, -7.6f, 0.22f, 1.8f, true, speed: 7f, name: "Bath Lamp");
 
             // ── 배선실 (x 19~21, y -11~-10): 꺾인 복도 안쪽. 문은 내려가는 칸 서쪽 (22,-10) ──
-            Block(c, "Pantry Counter (조리대)", 19.95f, -10.7f, FaceS, 1.8f, 0.6f, 0.9f, PropTex("desk_drawers"), PropTex("desk_side"), PropTex("metal_top"));
-            DeskThings(c, 19.95f, -10.7f, FaceS, 0.9f, (Thing.Mug, -0.3f), (Thing.Papers, 0.3f));
+            // 서쪽 벽 아래(18,-11)는 덕트로 들어가는 환기구다 (2구역 문 번호 쪽지가 두 칸 안쪽에 있다). 조리대는 그 앞을 비워 동쪽으로 붙인다.
+            Block(c, "Pantry Counter (조리대)", 20.27f, -10.7f, FaceS, 1.8f, 0.6f, 0.9f, PropTex("desk_drawers"), PropTex("desk_side"), PropTex("metal_top"));
+            DeskThings(c, 20.27f, -10.7f, FaceS, 0.9f, (Thing.Mug, -0.3f), (Thing.Papers, 0.3f));
+            // 환기구로 기어 들어간 사람이 흘린 피 (병동 창고 메모 H_30)
+            FloorDecal(c, T("blood_drops"), 19.78f, -9.86f, 30f, 0.42f, 0.42f);
+            FloorDecal(c, T("blood_drops"), 20.6f, -9.55f, 140f, 0.36f, 0.36f);
             Block(c, "Pantry Fridge (냉장고)", 21.55f, -10.69f, FaceS, 0.55f, 0.6f, 1.7f, T("cooler_front"), T("cooler_side"), T("cooler_top"));
             Block(c, "Meal Cart (배식 카트)", 19.5f, -9.45f, FaceN, 0.55f, 0.85f, 1.35f, PropTex("cabinet_front"), PropTex("locker_side"),
                 PropTex("metal_top"));
             Bin(c, 20.3f, -9.15f, 0f, false);
             // 조리대 위 서쪽 벽. 벽 너머는 병실 복도가 막힌 끝이다.
-            Decor(c, Decor2("board_calendar"), 18, -11, 'E', 0f, 0.5f, 0.36f, 0.3f);
+            Decor(c, Decor2("board_calendar"), 20, -12, 'S', 0.1f, 0.5f, 0.36f, 0.3f);
             Ambient(c, "Pantry Fridge Hum (배선실 냉장고)", 21.55f, -10.7f, ProcLoopClip.PowerHum, 0.16f, 3f);
             Lamp(c.Lights, 20.5f, -10.0f, 0.26f, 1.8f, false, name: "Pantry Lamp");
 
@@ -369,6 +374,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Bookcase(c, Case.Medical, 26.3f, -10.88f, FaceS);
             Bookcase(c, Case.Archive, 26.85f, -10.87f, FaceS);
             CrateBox(c, 27.3f, -9.25f, FaceN, "Crate (창고)", true);
+            Paper(c, c.Records.Hospital.StoreMemo, 27.22f, -9.3f, 0.93f, "paper_memo", Sheet, 14f);
             CrateBox(c, 26.2f, -9.27f, 10f, "Boxes (창고)", false);
             CrateBox(c, 25.55f, -9.3f, -20f, "Boxes (창고)", false);
             HideLocker(c, 28.86f, -10.3f, FaceW, "Locker 병동 창고");
@@ -488,6 +494,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Chair(c, 6.08f, -1.8f, FaceW);
             Chair(c, 6.08f, -1.38f, FaceW - 20f);
             DeskThings(c, 5.55f, -1.6f, FaceE, DeskTop, (Thing.PcOff, -0.3f), (Thing.Papers, 0.3f));
+            Paper(c, c.Records.Hospital.Observation, 5.66f, -1.55f, DeskTop, "paper_clipboard", Sheet, 84f);
             Bookcase(c, Case.Dark, 5.6f, -2.89f, FaceS);
             Plant(c, 6.78f, -0.22f);
             Lamp(c.Lights, 5.9f, -1.6f, 0.26f, 1.6f, false, name: "Counsel Lamp");
@@ -571,6 +578,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             DeskThings(c, 27.5f, 1.16f, FaceS, 0.9f, (Thing.Mug, 0.3f), (Thing.Plant, -0.4f));
             Block(c, "Small Fridge (소형 냉장고)", 28.7f, 1.17f, FaceS, 0.55f, 0.55f, 0.85f, T("cooler_front"), T("cooler_side"), T("cooler_top"));
             Block(c, "Lounge Table", 26.9f, 3.4f, 0f, 0.8f, 0.8f, 0.72f, PropTex("desk_side"), PropTex("desk_side"), PropTex("desk_top"));
+            Paper(c, c.Records.Hospital.StaffDoubt, 26.85f, 3.38f, 0.72f, "paper_memo", Sheet, 32f);
             Chair(c, 26.9f, 2.9f, FaceN + 160f);
             Chair(c, 27.35f, 3.55f, FaceW);
             Tv(c, 27, 5, 'N');
@@ -599,6 +607,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Chair(c, 23.2f, 1.6f, FaceN);
             DeskThings(c, 23.2f, 1.17f, FaceS, DeskTop, (Thing.Pc, -0.3f), (Thing.Mug, 0.4f));
             Paper(c, c.Records.Hospital.NurseLog, 23.15f, 1.22f, DeskTop, "paper_clipboard", Sheet, 10f);
+            Paper(c, c.Records.Hospital.TransferBook, 22.8f, 1.12f, DeskTop, "paper_folder", Sheet, -14f);
             F(c, RaycastPropKind.FileCabinet, 20.17f, 1.25f, FaceE, "Chart Rack (차트 꽂이)");
             Bookcase(c, Case.Binders, 24.3f, 1.11f, FaceS);
             DecorFit(c, T("board_ward"), 23, 0, 'S', 0f, 0.42f, 0.34f, "Ward Board (병동 현황)");

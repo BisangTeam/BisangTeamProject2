@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Hyunwoo.Raycasting2D.Scripts;
 using Jun.Enemies;
@@ -15,14 +16,17 @@ namespace Hyunwoo.ClaudeGame
     //  · 2구역(검사·처치부)은 처음에는 조용하다. 중앙 수술 관제실에 처음 들어서면(WakeZone2) 07이 회복실 쪽에서 깨어나
     //    그때부터 2구역을 돈다. 07은 플레이어가 있는 구역(1구역 또는 2구역) 하나만 돈다. 다른 구역으로 넘어가면
     //    쫓는 중이 아니고 눈에 띄지 않을 때 치워 두었다가, 새 구역에 잠깐 머물면 그 구역의 먼 배회 지점에서 다시 깨운다.
-    //  · 증축 구역 안쪽(엘리베이터 홀)은 zone2Area에 넣지 않았다. 첫 추격은 따로 만든다.
+    //  · 증축 구역 안쪽(엘리베이터 홀)은 zone2Area에 넣지 않았다. 첫 추격(엘리베이터)과 지하 마지막 추격은 UndergroundFlow가
+    //    BeginScriptedChase로 연다. 그동안은 치우기·다시 깨우기를 멈추고, 잡히면 ScriptedRespawn으로 알린다.
+    //  · 07의 세기(속도, 노려보는 시간, 놓친 뒤 따라오는 시간)는 구역마다 EventTuning에서 읽는다. 1구역이 2구역보다 조금 쉽다.
     public sealed class HospitalFlow : MonoBehaviour
     {
         public enum Stage
         {
             Hall,
             Zone1,
-            Zone2
+            Zone2,
+            Zone3
         }
 
         [Header("플레이어")]
@@ -55,6 +59,14 @@ namespace Hyunwoo.ClaudeGame
         private Rect[] _area;
         private Rect[] _lastHere;
         private bool _zone2Awake;
+        private ScriptedChase _scripted;
+        private Vector2 _scriptedFrom;
+        private bool _parkWhenFree;
+
+        // 연출 추격 중 잡혀서 체크포인트로 돌아갔다 (화면이 검은 사이). 07은 처음 나온 자리에 가만히 서 있다.
+        public event System.Action ScriptedRespawn;
+        public bool InScriptedChase => _scripted != null;
+        public TemporaryMonsterAI Monster => monster;
 
         public Stage Current { get; private set; } = Stage.Hall;
 
@@ -90,7 +102,13 @@ namespace Hyunwoo.ClaudeGame
             UpdateAmbient();
             EnterZone1ByVent();
             if (monster == null || Current == Stage.Hall || Capturing) return;
+            if (_parkWhenFree)
+            {
+                _parkWhenFree = false;
+                if (_scripted == null) Park();
+            }
             UpdateChaseMusic();
+            if (_scripted != null || Current == Stage.Zone3) return;
             KeepMonsterInZone();
         }
 
@@ -175,8 +193,59 @@ namespace Hyunwoo.ClaudeGame
         private void Wake(Vector2 at, float grace)
         {
             monster.gameObject.SetActive(true);
+            ApplyZonePressure();
             monster.Place(at, grace);
         }
+
+        // 1구역은 2구역보다 아주 조금 쉽다 (EventTuning 07 추격 난이도).
+        private void ApplyZonePressure()
+        {
+            if (monster == null || _scripted != null) return;
+            monster.ApplyPressure(_area == zone2Area ? T.zone2Chase : T.zone1Chase);
+        }
+
+        #region 연출 추격
+
+        // 07을 from에 세우고 area 안에서만 쫓게 한다. chase.stare만큼 노려본 뒤 달려든다. 놓쳐도 trackSeconds 동안은 어디 있는지 안다.
+        public void BeginScriptedChase(ScriptedChase chase, Rect[] area, Vector2 from, bool loud = true)
+        {
+            if (monster == null || chase == null) return;
+            _scripted = chase;
+            _scriptedFrom = from;
+            _parkWhenFree = false;
+            if (area != null) _area = area;
+            monster.gameObject.SetActive(true);
+            monster.ApplyPressure(chase.pressure);
+            monster.Place(from, 0f);
+            if (loud) chase.burst.PlayAt(ProcAudio.DoorBang, from);
+            StartCoroutine(HuntNextFrame(chase.stare));
+        }
+
+        // 켠 바로 그 프레임에는 07의 Start가 아직 돌지 않았다. 한 프레임 뒤에 달려들게 한다.
+        private IEnumerator HuntNextFrame(float stare)
+        {
+            yield return null;
+            if (_scripted != null && monster.isActiveAndEnabled) monster.Hunt(stare);
+        }
+
+        // 추격을 끝낸다. park면 07을 치운다 (잡는 장면 중이면 끝난 뒤에).
+        public void EndScriptedChase(bool park)
+        {
+            _scripted = null;
+            SetMusic(0f);
+            if (!park || monster == null) return;
+            if (Capturing) _parkWhenFree = true;
+            else Park();
+        }
+
+        // 지하에 내려가면 1·2구역 규칙을 멈춘다. 07은 연출 추격 때만 나온다.
+        public void EnterZone3()
+        {
+            Current = Stage.Zone3;
+            if (_scripted == null && monster != null && monster.gameObject.activeSelf && !Capturing) Park();
+        }
+
+        #endregion
 
         // 잡히는 장면 중 화면이 검고, 플레이어는 이미 체크포인트에 있다. 07을 플레이어에게서 먼 배회 지점으로 옮긴다.
         // 07에 붙은 MonsterCapture가 아직 장면을 돌리는 중이라 끄지는 않는다. 홀로 돌아왔으면 장면이 끝난 뒤 KeepMonsterInZone이 치운다.
@@ -184,9 +253,24 @@ namespace Hyunwoo.ClaudeGame
         {
             _inZoneFor = 0f;
             SetMusic(0f);
+            if (_scripted != null)
+            {
+                // 연출 추격: 07은 처음 나온 자리로 돌아가 가만히 선다. 언제 다시 나올지는 UndergroundFlow가 정한다.
+                // Place만으로는 쫓지 않을 뿐 배회는 한다. Hold로 그 자리에 세워 두고, 다시 나올 때 Hunt가 푼다.
+                monster.Place(_scriptedFrom, 9999f);
+                monster.Hold(9999f);
+                ScriptedRespawn?.Invoke();
+                return;
+            }
+            if (Current == Stage.Zone3)
+            {
+                _parkWhenFree = true;
+                return;
+            }
             Caught caught = T.caught;
             Rect[] here = PlayerArea(playerBody.position);
             if (here != null) _area = here;
+            ApplyZonePressure();
             monster.Place(FarPoint(_area, playerBody.position, caught.respawnDistance), caught.respawnGrace);
         }
 

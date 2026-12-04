@@ -17,7 +17,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         // 관찰창 허리벽·인방 그림: 벽 그림의 아래쪽 43%와 위쪽 7%를 잘라 둔다 (상자에 붙여도 타일이 눌리지 않게).
         private static void WindowWallArt()
         {
-            foreach (string wall in new[] { "wall_tile", "wall_or", "wall_control", "wall_safe", "wall_annex", "wall_machine" })
+            foreach (string wall in new[] { "wall_tile", "wall_or", "wall_control", "wall_safe", "wall_annex", "wall_machine", "wall_lab" })
             {
                 string path = AssetPathOfWall(wall);
                 if (path == null)

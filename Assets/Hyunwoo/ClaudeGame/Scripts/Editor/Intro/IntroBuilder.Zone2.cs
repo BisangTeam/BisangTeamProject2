@@ -15,8 +15,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     //  4. 과장실 출입 통제반으로 보관소 문을 연다. 보관소 정리대의 증축 인수 기록(H_27)이 엘리베이터 자리를 알려 준다.
     //  5. 보관소 → 물류 이송 통로 → 증축 복도 → 기계실 → 증축 관제실. 관제실 문은 안쪽 빗장이라 기계실로 돌아 들어간다.
     //  6. 원격 개방 장치를 켜면 제한 구역 철문과 보관소 비상문이 열리고 전용 엘리베이터가 B2에서 올라온다.
-    //  7. 올라오는 동안이 첫 추격 자리다 (여기서는 만들지 않는다. ElevatorArrival의 onCalled·onArrived에 잇는다).
-    //  8. 엘리베이터가 도착하면 문이 열린다. 안의 B2 버튼은 3구역을 지을 때 잇는다.
+    //  7. 올라오는 동안이 첫 추격이다 (UndergroundFlow. ElevatorArrival.onCalled에 IntroBuilder.Zone3.cs가 잇는다).
+    //  8. 엘리베이터가 도착하면 문이 열린다. 칸에 타면 문이 닫히고, 안의 B2 버튼으로 3구역(지하)에 내려간다.
     // 열쇠·카드·비밀번호는 없다. 빗장(메인 홀 문, 세척실, 증축 관제실)은 한쪽에서만 풀리는 지름길이다.
     public static partial class IntroBuilder
     {

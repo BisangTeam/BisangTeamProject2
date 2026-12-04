@@ -17,6 +17,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             public RecordLinkSO B2Log, BloodStudy, Agreement, ControlTest, StopReport, SubjectTable, Accident, BreachRule;
             public RecordLinkSO DuctNote;
             public RecordLinkSO ExamDesk, RecoveryNote, OrSchedule, ChiefOrder, OfficeCircular, AnnexHandover, DutyLog, AnnexRule;
+            // 2026-12-04 초안 (IntroBuilder.MoreRecords.cs)
+            public RecordLinkSO StoreMemo, Observation, StaffDoubt, WardLife;
+            public RecordLinkSO ResearchPlan, SubjectWatch, ResearcherDiary, GovOrder, FinalGuide;
         }
 
         private static HospitalRecordSet BuildHospitalRecords(IntroRecords r)
@@ -304,6 +307,7 @@ $@"여기까지 기어 왔다. 아래에서 그것이 천장을 긁는다. 숨�
             UpdateGloss(h.PatientNote, "복도 끝 문", "병실 복도 끝에서 꺾여 들어간 복도, 그 맨 끝 동쪽 벽의 방화문이다. 이쪽에서는 열리지 않는다.",
                 "병실 복도 끝에서 꺾여 들어간 복도, 그 맨 끝 동쪽 벽의 방화문이다. 문 옆에 번호를 누르는 판이 달려 있다.");
 
+            HospitalDrafts(r, h);
             return h;
         }
 

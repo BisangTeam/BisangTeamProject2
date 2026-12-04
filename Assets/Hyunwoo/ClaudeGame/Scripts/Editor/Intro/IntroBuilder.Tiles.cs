@@ -281,11 +281,13 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         }
 
         // 병원 전체를 칠한 뒤에 코드 평면에 더한 방. 칠해진 맵을 다시 칠하지 않고 이 방들만 채운다.
-        // 2구역(Zone2Rooms)은 통째로 나중에 더한 방이다.
-        private static readonly string[] AddedRooms = { LabAnteName, "2구역 전체 (IntroBuilder.Zone2Map.cs)" };
+        // 2구역(Zone2Rooms)과 3구역(Zone3Rooms, 지하)은 통째로 나중에 더한 방이다.
+        private static readonly string[] AddedRooms =
+            { LabAnteName, "2구역 전체 (IntroBuilder.Zone2Map.cs)", "3구역 전체 (IntroBuilder.Zone3Map.cs)" };
 
         private static bool IsAdded(Room room) =>
-            System.Array.IndexOf(AddedRooms, room.Name) >= 0 || System.Array.IndexOf(Zone2Rooms, room) >= 0;
+            System.Array.IndexOf(AddedRooms, room.Name) >= 0 || System.Array.IndexOf(Zone2Rooms, room) >= 0 ||
+            System.Array.IndexOf(Zone3Rooms, room) >= 0;
 
         // 더한 방의 바닥 칸은 바닥으로(옛 평면에서 그 자리에 벽이 칠해져 있었으면 바닥으로 바꾼다),
         // 둘레 벽 칸은 아무것도 칠해지지 않은 칸만 벽으로 칠한다. 그 밖의 칸(도입부, 손으로 고친 곳)은 건드리지 않는다.
@@ -295,7 +297,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             var bottom = Find(scene, "Left/Raycast Map/Bottom").GetComponent<Tilemap>();
             int[,] layout = LayoutGrid();
             int changed = 0;
-            foreach (Room room in HospitalRooms.Concat(Zone2Rooms))
+            foreach (Room room in HospitalRooms.Concat(Zone2Rooms).Concat(Zone3Rooms))
             {
                 if (!IsAdded(room)) continue;
                 for (int x = room.Area.xMin - 1; x <= room.Area.xMax; x++)
