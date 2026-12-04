@@ -40,6 +40,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Debug.Log(Rebuild());
         }
 
+        // 에디터를 닫은 채로: Unity -batchmode -quit -executeMethod Hyunwoo.ClaudeGame.EditorTools.IntroBuilder.RebuildBatch
+        public static void RebuildBatch() => Debug.Log(Rebuild());
+
         // 타일맵을 코드에 적힌 처음 평면으로 되돌린다. 손으로 칠한 맵은 사라진다.
         [MenuItem("Tools/Claude Game/Intro/Reset Tilemap To Default Layout")]
         public static void ResetTilemapFromMenu()
@@ -91,6 +94,11 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             else
             {
                 c.KeepTiles = painted;
+                if (painted)
+                {
+                    int added = PaintAddedRooms(scene, c.Tiles);
+                    if (added > 0) Report.AppendLine($"타일맵: 나중에 더한 방({string.Join(", ", AddedRooms)})의 빈 칸 {added}개만 칠했다.");
+                }
                 c.Grid = c.KeepTiles ? ReadGrid(scene, c.Tiles) : LayoutGrid();
                 Report.AppendLine(c.KeepTiles ? "타일맵: 씬에 칠해진 맵을 그대로 썼다." : "타일맵: 코드의 처음 평면으로 칠했다.");
             }
@@ -183,7 +191,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             SetupSound(c);
             WireDirector(c);
+            WireMonsterSenses(c.Scene);
             ApplyPlacementEdits(c, edits);
+            // 환풍구는 손으로 옮긴 소품까지 자리 잡은 뒤에 깐다 (입구 앞이 막혔는지 그 자리로 본다).
+            BuildVents(c);
 
             // 07(JUN의 Enemy)은 타일을 따라 다녀서 NavMesh를 쓰지 않는다. 잠긴 문의 NavMesh 장애물과 다른 도구를 위해 굽기는 그대로 한다.
             BakeHospitalNavMesh(c);
@@ -553,12 +564,14 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             var areas = new SerializedObject(directorGo.GetComponent<AreaNames>());
             SerializedProperty list = areas.FindProperty("areas");
-            list.arraySize = Rooms.Length;
-            for (int i = 0; i < Rooms.Length; i++)
+            // 관찰창 칸(이름이 ~로 시작)은 방이 아니라 유리 자리라 이름을 띄우지 않는다.
+            Room[] named = Rooms.Where(r => !r.Name.StartsWith("~")).ToArray();
+            list.arraySize = named.Length;
+            for (int i = 0; i < named.Length; i++)
             {
                 SerializedProperty e = list.GetArrayElementAtIndex(i);
-                e.FindPropertyRelative("name").stringValue = Rooms[i].Name;
-                e.FindPropertyRelative("cells").rectIntValue = UnityRect(Rooms[i].Area);
+                e.FindPropertyRelative("name").stringValue = named[i].Name;
+                e.FindPropertyRelative("cells").rectIntValue = UnityRect(named[i].Area);
             }
             areas.FindProperty("player").objectReferenceValue = c.Player.transform;
             areas.ApplyModifiedPropertiesWithoutUndo();

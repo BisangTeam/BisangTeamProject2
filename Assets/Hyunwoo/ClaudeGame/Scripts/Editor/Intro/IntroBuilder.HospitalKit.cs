@@ -32,6 +32,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             public MonsterSounds Sounds;
             public Transform Waypoints;
             public Transform WardWake;
+            public Transform Zone2Wake;              // 2구역에서 07이 깨어나는 곳 (IntroBuilder.Zone2.cs)
+            public ConsoleScreen ArchiveExitLamp;    // 보관소 비상문 잠금 표시등 (원격 개방 장치가 켠다)
+            public UseSpot Remote;                   // 증축 관제실 원격 개방 장치 (엘리베이터 호출을 잇는다)
         }
 
         // 소품 발자국(m). 07이 소품을 뚫고 지나가지 않게 NavMesh에 구멍을 낸다.
@@ -218,6 +221,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             BuildMainHall(c);
             BuildZone1(c);
+            BuildZone2(c);
 
             SetupMonster(c);
             WireHospital(c);
@@ -265,6 +269,11 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             var hiding = c.Player.GetComponent<HidingController2D>();
 
             c.H.Monster = enemy.GetComponent<TemporaryMonsterAI>();
+            S(c.H.Monster, "useHospitalSearch", true);
+            S(c.H.Monster, "wanderSpeed", 0.9f);
+            S(c.H.Monster, "chaseSpeed", 3.4f);
+            S(c.H.Monster, "sightRange", 5.5f);
+            S(c.H.Monster, "closeRange", 1.5f);
             S(c.H.Monster, "player", interactor);
             S(c.H.Monster, "floor", Find(c.Scene, "Left/Raycast Map/Bottom").GetComponent<Tilemap>());
             // 중정 나무·덤불 뒤로는 보이지 않는다 (시선 가림 층은 트리거라 다니는 길은 막지 않는다).
@@ -333,20 +342,25 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(f, "sounds", c.H.Sounds);
             S(f, "waypointRoot", c.H.Waypoints);
             S(f, "wardWake", c.H.WardWake);
+            S(f, "zone2Wake", c.H.Zone2Wake);
 
             var so = new SerializedObject(f);
             // 1구역 전체 (메인 홀로 내려가는 입구 칸은 빼고)
             Rects(so, "zone1Area", URect(0, -17, 30, 5));
-            // 밝기: 중정 · 병실 복도 줄 · 중정 둘레와 서쪽·동쪽 방 · 메인 홀
-            Rects(so, "ambientRects",
-                URect(10, -3, 17, 3),
-                URect(0, -17, 30, -6),
-                URect(0, -6, 30, 5),
-                URect(16, 5, 35, 15));
+            // 2구역 (검사·처치부). 증축 구역과 엘리베이터 홀(x 63~)은 뺀다: 07은 그 안으로 들어가지 않는다.
+            Rects(so, "zone2Area", URect(30, -37, 63, 5));
+            // 밝기: 중정 · 병실 복도 줄 · 중정 둘레와 서쪽·동쪽 방 · 메인 홀, 그 뒤에 2구역 (먼저 맞는 것을 쓴다)
+            var rects = new List<Rect> { URect(10, -3, 17, 3), URect(0, -17, 30, -6), URect(0, -6, 30, 5), URect(16, 5, 35, 15) };
+            var values = new List<float> { 0.5f, 0.42f, 0.46f, 0.6f };
+            foreach ((Rect area, float level) in Zone2Ambient)
+            {
+                rects.Add(area);
+                values.Add(level);
+            }
+            Rects(so, "ambientRects", rects.ToArray());
             SerializedProperty levels = so.FindProperty("ambientLevels");
-            float[] values = { 0.5f, 0.42f, 0.46f, 0.6f };
-            levels.arraySize = values.Length;
-            for (int i = 0; i < values.Length; i++) levels.GetArrayElementAtIndex(i).floatValue = values[i];
+            levels.arraySize = values.Count;
+            for (int i = 0; i < values.Count; i++) levels.GetArrayElementAtIndex(i).floatValue = values[i];
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

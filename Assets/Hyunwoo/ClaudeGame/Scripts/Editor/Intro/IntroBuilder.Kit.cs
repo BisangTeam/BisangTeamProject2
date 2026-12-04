@@ -110,11 +110,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         {
             Transform g = Group(c, "Potted Plant (화분)", x, y, 0f);
             Box(g, "Box_Pot", 0f, 0f, 0.34f, 0.34f, 0f, 0.36f, new Color32(160, 86, 56, 255), T("pot"), T("pot"), T("pot"), T("soil"));
-            var leaves = Go("Leaves", g, P(x, y));
-            var sprite = leaves.AddComponent<RaycastSprite2D>();
-            S(sprite, "image", T("plant"));
-            S(sprite, "height", 0.95f / Mpu);
-            S(sprite, "elevation", 0.3f / Mpu);
+            PotLeaves(g, "Leaves", LowPolyPlant.Kind.Bush, false, 0.3f, 0.7f, 0.34f, 4650 + Mathf.RoundToInt(x * 7f + y * 13f));
             Solid(g, 0.36f, 0.36f);
             return g;
         }
@@ -272,10 +268,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(light, "flicker", flicker);
             S(light, "flickerSpeed", speed);
             if (!sprite) return go;
-            var billboard = go.AddComponent<RaycastSprite2D>();
-            S(billboard, "image", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Hyunwoo/Raycasting2D/Textures/CeilingLamp.png"));
-            S(billboard, "height", 0.13f);
-            S(billboard, "elevation", 0.85f);
+            // 천장에 붙인 형광등 상자 (예전에는 늘 정면을 보는 등 그림 한 장이었다)
+            CeilingFixture(go, false);
             return go;
         }
 

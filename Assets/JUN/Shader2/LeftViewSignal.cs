@@ -38,6 +38,12 @@ namespace Jun.Display
         private const float TrackingDuration = .32f;
         private const float WearDuration = .4f;
 
+        // 선택 사항. 다른 스크립트가 0~1로 넣으면 그만큼 줄이 흔들린다 (RealHyunzun_Main은 07이 가까울수록).
+        public float Interference { get; set; }
+
+        // 선택 사항. 추적 띠를 한 번 굴린다 (RealHyunzun_Main은 07과 눈이 마주칠 때).
+        public void Roll() => trackingUntil = Time.unscaledTime + TrackingDuration;
+
         private void OnEnable()
         {
             overlay = GetComponent<RawImage>();
@@ -79,6 +85,7 @@ namespace Jun.Display
                 band = gameplay ? Mathf.Clamp01(1f - (trackingUntil - now) / TrackingDuration) : Mathf.Repeat(now, 1f);
             float wear = tapeWear ? (gameplay ? Mathf.Clamp01((wearUntil - now) / WearDuration) :
                 (all || preview == Preview.TapeWear ? 1f : 0f)) : 0f;
+            if (gameplay) wear = Mathf.Max(wear, Mathf.Clamp01(Interference));
             fieldActive = interlacing && (gameplay ? lowVision : all || preview == Preview.Interlacing)
                 && (SystemInfo.copyTextureSupport & CopyTextureSupport.Basic) != 0;
             var input = worldView.texture as Texture2D;

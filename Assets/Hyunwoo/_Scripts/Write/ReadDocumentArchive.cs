@@ -34,10 +34,12 @@ namespace Hyunwoo.Raycasting2D.Scripts
         private void Awake()
         {
             _reader = GetComponent<RaycastDocumentReader>();
-            Row((RectTransform)transform, "기록물 [J]", 12f, 12f, 120f, Toggle);
+            // 버튼과 목록은 게임 화면 오른쪽 위에 붙는다 (x는 오른쪽 끝에서 잰다).
+            GameObject button = Row((RectTransform)transform, "기록물 [J]", 12f, 12f, 120f, Toggle);
+            Place((RectTransform)button.transform, 12f, 12f, 120f, 36f, true);
             _list = (RectTransform)new GameObject("Read documents", typeof(RectTransform), typeof(Image)).transform;
             _list.SetParent(transform, false);
-            Place(_list, 12f, 55f, 350f, 66f);
+            Place(_list, 12f, 55f, 350f, 66f, true);
             _list.GetComponent<Image>().color = new Color32(22, 26, 26, 247);
             _list.gameObject.SetActive(false);
         }
@@ -200,10 +202,11 @@ namespace Hyunwoo.Raycasting2D.Scripts
             if (label.localRotation != rotation) label.localRotation = rotation;
         }
 
-        private static void Place(RectTransform rect, float x, float y, float width, float height)
+        // fromRight면 부모의 오른쪽 위 모서리에서 x만큼 왼쪽, y만큼 아래에 오른쪽 위 모서리를 맞춘다.
+        private static void Place(RectTransform rect, float x, float y, float width, float height, bool fromRight = false)
         {
-            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.up;
-            rect.anchoredPosition = new Vector2(x, -y);
+            rect.anchorMin = rect.anchorMax = rect.pivot = fromRight ? Vector2.one : Vector2.up;
+            rect.anchoredPosition = new Vector2(fromRight ? -x : x, -y);
             rect.sizeDelta = new Vector2(width, height);
         }
 

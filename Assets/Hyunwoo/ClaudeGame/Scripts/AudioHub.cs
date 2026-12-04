@@ -56,6 +56,8 @@ namespace Hyunwoo.ClaudeGame
 
         // 사물함 같은 데 숨어 있으면 바깥 소리가 조금 막힌다.
         public bool Hidden { get; set; }
+        // 소리를 듣는 자리 (Map Player)
+        public Transform Listener => listener;
 
         private void Awake()
         {

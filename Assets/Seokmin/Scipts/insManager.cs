@@ -1,12 +1,13 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class insManager : MonoBehaviour
 {
     public static insManager Instance { get; private set; }
-    public institution SelectedOrgan { get; private set; }
+    [field:SerializeField]
+    public int InstCount { get; private set; } = 1;
+    public LineTest[] LineTest{get; private set;}
     [SerializeField] private GameObject _linePrefab;
-    private LineTest _vessel;
+    public LineTest _nowLine { get; private set; }
     [field:SerializeField]
     public Heart _Heart { get; private set; }
     
@@ -18,19 +19,29 @@ public class insManager : MonoBehaviour
 
     private void Awake()
     {
-        if (Instance != null && Instance != this)
-        {
+        if (Instance == null)
+            Instance = this;
+        else
             Destroy(gameObject);
-            return;
-        }
+        LineTest = new LineTest[InstCount];
+    }
 
-        Instance = this;
+    private void Start()
+    {
+        for (int i = 0; i < LineTest.Length; i++)
+        {
+            if (LineTest[i] == null) LineTest[i] = CreateLine();
+        }
+    }
+
+    private LineTest CreateLine()
+    {
         GameObject inst = Instantiate(_linePrefab, _bloodCav.transform);
         inst.transform.position = Vector3.zero;
         if (_bloodCamera != null)
             inst.GetComponent<LineRenderer>().useWorldSpace = true;
         inst.SetActive(false);
-        _vessel = inst.GetComponent<LineTest>();
+        return inst.GetComponent<LineTest>();
     }
 
     public Vector3 GetBloodPoint(Camera inputCamera, Vector2 screenPoint)
@@ -65,23 +76,31 @@ public class insManager : MonoBehaviour
         return point;
     }
 
-    internal void SelectOrgan(institution organ)
+    public LineTest GetLine()
     {
-        if (SelectedOrgan == organ) return;
-        if (SelectedOrgan != null) SelectedOrgan.IsRelease();
-        SelectedOrgan = organ;
-    }
+        int available = -1;
+        int inUse = 0;
+        for (int i = 0; i < LineTest.Length; i++)
+        {
+            var line = LineTest[i];
+            if (line == null || !line.gameObject.activeSelf)
+            {
+                if (available < 0) available = i;
+            }
+            else if (!line._isRest) inUse++;
+        }
 
-    internal void ClearSelection(institution organ)
-    {
-        if (SelectedOrgan == organ) SelectedOrgan = null;
-    }
-
-    internal LineTest TryStartVessel(Camera inputCamera, Mouse mouse = null)
-    {
-        if (_vessel.gameObject.activeSelf) return null;
-        _vessel.gameObject.SetActive(true);
-        _vessel.IsDrClick(GetBloodPoint(inputCamera, _Heart.BloodAnchor), mouse);
-        return _vessel;
+        if (inUse >= InstCount) return null;
+        if (available < 0)
+        {
+            var pool = LineTest;
+            available = pool.Length;
+            System.Array.Resize(ref pool, available + 1);
+            LineTest = pool;
+        }
+        if (LineTest[available] == null) LineTest[available] = CreateLine();
+        _nowLine = LineTest[available];
+        _nowLine.nowCount = available;
+        return _nowLine;
     }
 }

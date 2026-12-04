@@ -4,8 +4,10 @@ using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;
 
 namespace Hyunwoo.ClaudeGame.EditorTools
 {
-    // 방을 채우는 소품 그림: 중앙 정원(바닥·하늘·유리·나무·풀), 책장 여러 종류, 화분, 병원·실험실 집기, 벽 포스터, 지하 핏자국.
+    // 방을 채우는 소품 그림: 중앙 정원(하늘·유리), 책장 여러 종류, 화분, 병원·실험실 집기, 벽 포스터, 지하 핏자국.
     // 모두 코드로 그려 Intro/Textures에 저장한다. 색은 다른 그림처럼 채도를 낮췄다.
+    // 그림 방침은 실사 로우폴리다 (저장소 맨 위 AGENTS.md). 여기 그림 대부분은 그 전에 만든 옛 방식이라, 손대는 김에 사진 텍스처로 바꾼다.
+    // 정원의 나무·덤불·풀·바닥·화단·벽은 이미 사진으로 바꿨다 (IntroBuilder.GardenArt.cs).
     public static partial class IntroBuilder
     {
         private static Color32 Rgb(int r, int g, int b, int a = 255) => new((byte)r, (byte)g, (byte)b, (byte)a);
@@ -35,11 +37,13 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private static void FurnishArt()
         {
             GardenArt();
+            MeshPropArt();
             ShelfArt();
             PlantArt();
             EquipmentArt();
             PosterArt();
             BloodArt();
+            IntroPhotoFronts();
         }
 
         #region 중앙 정원
@@ -47,30 +51,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         // 타일보다 먼저 있어야 하는 정원 바닥과 밤하늘. 바로 가져온다.
         private static void GardenSurfaces()
         {
-            // 웃자란 풀밭: 짙은 흙 위에 짧은 풀잎, 마른 잎, 자갈
-            var p = new PixelCanvas(64, 64, 7101);
-            p.Fill(Rgb(66, 76, 46));
-            for (int i = 0; i < 9; i++) StainWrap(p, p.Rand(0, 64), p.Rand(0, 64), p.Rand(5, 11), Rgb(84, 72, 50), 0.5f);
-            for (int i = 0; i < 12; i++) StainWrap(p, p.Rand(0, 64), p.Rand(0, 64), p.Rand(4, 10), Rgb(80, 104, 54), 0.45f);
-            Color32[] blades = { Rgb(84, 112, 54), Rgb(98, 126, 60), Rgb(72, 94, 46), Rgb(124, 132, 76), Rgb(140, 136, 86), Rgb(110, 142, 68) };
-            for (int i = 0; i < 520; i++)
-            {
-                int x = p.Rand(0, 64), y = p.Rand(0, 64), len = p.Rand(1, 4), lean = p.Rand(-1, 2);
-                Color32 col = Pick(p, blades);
-                for (int k = 0; k < len; k++) SetWrap(p, x + (k >= 2 ? lean : 0), y + k, Tint(col, 0.8f + 0.1f * k));
-            }
-            Color32[] leaves = { Rgb(104, 76, 40), Rgb(124, 98, 48), Rgb(86, 58, 34), Rgb(132, 110, 60) };
-            for (int i = 0; i < 26; i++)
-            {
-                int x = p.Rand(0, 64), y = p.Rand(0, 64);
-                Color32 col = Pick(p, leaves);
-                SetWrap(p, x, y, col);
-                SetWrap(p, x + 1, y, Tint(col, 0.85f));
-                if (p.Rand() < 0.5f) SetWrap(p, x, y + 1, Tint(col, 1.1f));
-            }
-            for (int i = 0; i < 14; i++) SetWrap(p, p.Rand(0, 64), p.Rand(0, 64), Rgb(112, 110, 100));
-            p.Noise(0.05f);
-            Save(p, "floor_garden", true);
+            GardenFloor();
+
+            PixelCanvas p;
 
             // 밤하늘: 짙은 남색에 옅은 구름, 별은 몇 개만
             p = new PixelCanvas(64, 64, 7102);
@@ -137,49 +120,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             p.Set(4, 21, Rgb(130, 104, 76));
             Save(p, "window_frame");
 
-            // 화단 돌 테두리
-            p = new PixelCanvas(64, 16, 7105);
-            p.Fill(Rgb(112, 110, 102));
-            for (int x = 0; x < 64; x += 16) p.Rect(x, 0, 1, 16, Rgb(70, 68, 62));
-            p.Rect(0, 15, 64, 1, Rgb(150, 148, 138));
-            p.Rect(0, 0, 64, 2, Rgb(60, 70, 44));
-            p.Mottle(0.12f, 5);
-            p.Noise(0.06f);
-            Save(p, "planter_stone");
-
-            p = new PixelCanvas(32, 32, 7106);
-            p.Fill(Rgb(50, 44, 34));
-            for (int i = 0; i < 120; i++) p.Set(p.Rand(0, 32), p.Rand(0, 32), Pick(p, new[] { Rgb(64, 82, 40), Rgb(76, 60, 40), Rgb(40, 34, 28) }));
-            Save(p, "planter_soil");
-
-            // 중정 안쪽 벽: 칠이 바랜 바깥벽. 아래쪽은 이끼와 물때, 밑동에서 담쟁이가 타고 오른다.
-            p = new PixelCanvas(64, 64, 7109);
-            p.Fill(Rgb(168, 162, 146));
-            p.Mottle(0.08f, 9);
-            p.Noise(0.05f);
-            for (int y = 0; y < 64; y += 16) p.Rect(0, y, 64, 1, Rgb(140, 134, 120));
-            for (int x = 0; x < 64; x += 3)
-            {
-                int len = 6 + p.Rand(0, 14);
-                for (int y = 0; y < len; y++) p.Blend(x + p.Rand(0, 2), y, Rgb(70, 84, 52), 0.55f * (1f - y / (float)len));
-            }
-            p.RectBlend(0, 0, 64, 4, Rgb(58, 52, 42), 0.6f);
-            for (int i = 0; i < 4; i++) p.Drip(p.Rand(2, 62), 63, p.Rand(16, 40), Rgb(108, 100, 84), 0.35f);
-            foreach (int root in new[] { 9, 40 })
-            {
-                float x = root;
-                for (int y = 0; y < 44 + root % 7; y++)
-                {
-                    x += (p.Rand() - 0.5f) * 1.6f;
-                    p.Set((int)x, y, Rgb(62, 50, 38));
-                    if (y % 3 != 0) continue;
-                    float side = p.Rand() < 0.5f ? -1f : 1f;
-                    p.Disc(x + side * (2 + p.Rand() * 2), y, 1.6f + p.Rand(), Pick(p, new[] { Rgb(48, 72, 36), Rgb(62, 90, 44), Rgb(40, 60, 32) }));
-                }
-            }
-            p.Scratches(6, 0.1f);
-            Save(p, "wall_court");
-
             // 침대 머리 벽의 의료 가스 레일: 산소(초록)·공기(노랑)·흡인(검정) 꼭지, 간호사 호출 단추, 작은 등.
             p = new PixelCanvas(64, 14, 7110);
             p.Fill(Rgb(206, 204, 196));
@@ -199,366 +139,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             p.Noise(0.03f);
             Save(p, "headwall");
 
-            Tree();
-
-            // 웃자란 풀 덤불 세 가지 (늘 플레이어를 보는 그림)
-            Color32[] green = { Rgb(58, 82, 38), Rgb(70, 96, 44), Rgb(50, 70, 34), Rgb(84, 104, 50), Rgb(64, 90, 42) };
-            Color32[] dry = { Rgb(112, 108, 66), Rgb(128, 118, 72), Rgb(96, 96, 58), Rgb(78, 92, 46), Rgb(140, 126, 80) };
-            GrassClump("grass_tall_1", 7120, 56, 44, 46, green, false);
-            GrassClump("grass_tall_2", 7121, 48, 48, 40, new[] { green[0], green[1], dry[2], dry[3], green[3] }, true);
-            GrassClump("grass_tall_3", 7122, 52, 36, 42, dry, true);
-            GrassClump("grass_low", 7123, 40, 18, 30, new[] { green[0], green[2], dry[3], green[4] }, false);
-
-            // 작은 관목
-            p = new PixelCanvas(56, 40, 7124);
-            p.Fill(Clear);
-            for (int i = 0; i < 26; i++)
-            {
-                float cx = 28 + (p.Rand() - 0.5f) * 40, cy = 12 + p.Rand() * 18, r = 4 + p.Rand() * 5;
-                p.Disc(cx, cy, r + 1, Rgb(32, 46, 30));
-                p.Disc(cx, cy, r, Rgb(54, 78, 42));
-                p.Disc(cx - 1, cy + 1.5f, r * 0.6f, Rgb(72, 100, 52));
-                if (cy > 20) p.Disc(cx - 1.5f, cy + 2.5f, r * 0.3f, Rgb(94, 124, 64));
-            }
-            for (int i = 0; i < 160; i++)
-            {
-                int x = p.Rand(0, 56), y = p.Rand(0, 40);
-                if (p.Get(x, y).a > 0) p.Set(x, y, Tint(p.Get(x, y), 0.8f + p.Rand() * 0.5f));
-            }
-            Save(p, "bush");
-
-            WildPlants();
-
-            // 떨어진 잎 (바닥)
-            p = new PixelCanvas(48, 48, 7125);
-            p.Fill(Clear);
-            Color32[] fall = { Rgb(110, 78, 40), Rgb(132, 104, 52), Rgb(90, 60, 34), Rgb(76, 84, 42), Rgb(140, 116, 64) };
-            for (int i = 0; i < 46; i++)
-            {
-                float a = p.Rand() * Mathf.PI * 2f, d = Mathf.Sqrt(p.Rand()) * 22f;
-                int x = 24 + (int)(Mathf.Cos(a) * d), y = 24 + (int)(Mathf.Sin(a) * d);
-                Color32 col = Pick(p, fall);
-                p.Set(x, y, col);
-                p.Set(x + 1, y, Tint(col, 0.85f));
-                if (p.Rand() < 0.6f) p.Set(x, y + 1, Tint(col, 1.1f));
-            }
-            Save(p, "decal_leaves");
-
-            // 디딤돌
-            p = new PixelCanvas(40, 40, 7126);
-            p.Fill(Clear);
-            p.Disc(20, 20, 15, Rgb(70, 70, 64));
-            p.Disc(19, 21, 14, Rgb(116, 114, 104));
-            p.Mottle(0.14f, 5);
-            for (int i = 0; i < 18; i++)
-            {
-                int x = p.Rand(6, 34), y = p.Rand(6, 34);
-                if (p.Get(x, y).a > 0) p.Set(x, y, Rgb(64, 80, 44));
-            }
-            Save(p, "path_stone");
-
-            // 정원등: 짙은 기둥 위 작은 갓 (불빛)
-            p = new PixelCanvas(12, 46, 7127);
-            p.Fill(Clear);
-            p.Rect(5, 0, 3, 38, Rgb(40, 42, 40));
-            p.Rect(4, 0, 5, 3, Rgb(30, 32, 30));
-            p.Rect(2, 38, 9, 6, Rgb(34, 36, 34));
-            p.Rect(3, 39, 7, 4, Rgb(236, 206, 140));
-            p.Rect(4, 40, 5, 2, Rgb(255, 238, 190));
-            p.Rect(1, 44, 11, 2, Rgb(30, 32, 30));
-            Save(p, "garden_lamp");
-        }
-
-        // 가운데 큰 나무: 굵은 줄기, 가지 일곱, 잎 덩어리. 잎 틈으로 가지가 비친다.
-        private static void Tree()
-        {
-            const int w = 120, h = 152;
-            var p = new PixelCanvas(w, h, 7110);
-            p.Fill(Clear);
-            Color32 bark = Rgb(82, 68, 52), barkD = Rgb(52, 42, 34), barkL = Rgb(118, 102, 80);
-            const int cx = 60, trunkTop = 82;
-            for (int y = 0; y < trunkTop; y++)
-            {
-                float t = y / (float)trunkTop;
-                float hw = Mathf.Lerp(10f, 4f, t) + (y < 7 ? (7 - y) * 1.4f : 0f) + Mathf.Sin(y * 0.21f) * 0.8f;
-                for (int x = (int)(cx - hw); x <= cx + hw; x++)
-                {
-                    Color32 col = bark;
-                    if (x < cx - hw + 2.5f) col = barkL;
-                    else if (x > cx + hw - 3f) col = barkD;
-                    else if ((x * 7 + y / 4) % 9 == 0 || (x * 13 + y / 6) % 17 == 0) col = barkD;
-                    p.Set(x, y, col);
-                }
-            }
-            // 줄기의 혹과 갈라진 틈
-            p.Line(cx - 2, 18, cx + 1, 34, barkD);
-            p.Line(cx + 3, 40, cx + 1, 58, barkD);
-            p.Disc(cx - 5, 28, 2.2f, barkL);
-
-            (int x, int y, float t)[] ends =
-            {
-                (14, 104, 4f), (106, 106, 4f), (32, 128, 3.2f), (88, 132, 3.2f), (60, 142, 3f), (4, 86, 2.6f), (116, 90, 2.6f), (46, 116, 2.4f), (76, 118, 2.4f)
-            };
-            int[] starts = { 56, 60, 68, 70, 76, 50, 62, 72, 74 };
-            for (int i = 0; i < ends.Length; i++) Branch(p, cx, starts[i], ends[i].x, ends[i].y, ends[i].t, bark, barkD);
-
-            // 잎 덩어리 자리: 가지 끝 둘레와 타원 안
-            var clusters = new System.Collections.Generic.List<Vector3>();
-            foreach (var e in ends)
-                for (int k = 0; k < 6; k++)
-                    clusters.Add(new Vector3(e.x + (p.Rand() - 0.5f) * 24f, e.y + (p.Rand() - 0.4f) * 16f, 8f + p.Rand() * 7f));
-            // 오래 가지치기를 안 해 잎이 빽빽하다: 덩어리를 넉넉히, 타원도 크게
-            for (int i = 0; i < 120; i++)
-            {
-                float a = p.Rand() * Mathf.PI * 2f, d = Mathf.Sqrt(p.Rand());
-                float x = 60 + Mathf.Cos(a) * d * 56f, y = 110 + Mathf.Sin(a) * d * 38f;
-                if (y < 84 && Mathf.Abs(x - 60) < 16) continue;
-                clusters.Add(new Vector3(x, y, 7f + p.Rand() * 7f));
-            }
-            foreach (Vector3 k in clusters) p.Disc(k.x, k.y, k.z + 1.6f, Rgb(30, 44, 28));
-            foreach (Vector3 k in clusters) p.Disc(k.x, k.y, k.z, Rgb(50, 74, 40));
-            foreach (Vector3 k in clusters) p.Disc(k.x - 1.5f, k.y + 1.5f, k.z * 0.7f, Rgb(66, 94, 48));
-            foreach (Vector3 k in clusters)
-                if (k.y > 100 || k.x < 52) p.Disc(k.x - 2.5f, k.y + 3f, k.z * 0.38f, Rgb(92, 120, 62));
-            // 잎 결
-            for (int i = 0; i < 900; i++)
-            {
-                int x = p.Rand(0, w), y = p.Rand(70, h);
-                Color32 c = p.Get(x, y);
-                if (c.a == 0 || c.r > 60 && c.g < c.r) continue;
-                p.Set(x, y, Tint(c, p.Rand() < 0.5f ? 0.72f : 1.22f));
-            }
-            // 잎 사이 틈 몇 군데, 그 틈으로 가지가 보인다
-            for (int i = 0; i < 4; i++)
-            {
-                int x = p.Rand(20, 100), y = p.Rand(92, 134);
-                if (p.Get(x, y).a == 0) continue;
-                p.Disc(x, y, 1.5f + p.Rand() * 2.5f, Clear);
-            }
-            for (int i = 0; i < ends.Length; i++) Branch(p, cx, starts[i], ends[i].x, ends[i].y, ends[i].t * 0.55f, bark, barkD, true);
-            // 아래로 처진 잎
-            for (int x = 6; x < w - 6; x++)
-            {
-                int y = 0;
-                while (y < h && (p.Get(x, y).a == 0 || p.Get(x, y).g <= p.Get(x, y).r)) y++;
-                if (y >= h || y < 70 || p.Rand() > 0.35f) continue;
-                int len = p.Rand(1, 4);
-                for (int k = 1; k <= len; k++) p.Set(x, y - k, Rgb(40, 60, 34));
-            }
-            Save(p, "tree_big");
-        }
-
-        // 손 안 탄 정원의 키 큰 덤불·생울타리·어린 나무 (늘 플레이어를 보는 그림)
-        private static void WildPlants()
-        {
-            Color32[] deep = { Rgb(46, 70, 36), Rgb(62, 90, 46), Rgb(86, 114, 58) };
-            Color32[] yellowish = { Rgb(54, 72, 34), Rgb(72, 94, 42), Rgb(102, 120, 58) };
-            WildBush("bush_tall_1", 7130, 52, 76, deep, 0);
-            WildBush("bush_tall_2", 7131, 60, 68, yellowish, 5);
-            WildBush("hedge_wild", 7132, 100, 56, deep, 3);
-            YoungTree("tree_young_1", 7133, 84, 120, deep, false);
-            YoungTree("tree_young_2", 7134, 72, 128, yellowish, true);
-        }
-
-        // 밑동은 줄기가 비치고, 몸통은 잎 덩어리, 위로는 가지가 들쭉날쭉 삐져나온 덤불. 가로가 긴 그림은 생울타리가 된다.
-        private static void WildBush(string name, int seed, int w, int h, Color32[] leaf, int deadTwigs)
-        {
-            var p = new PixelCanvas(w, h, seed);
-            p.Fill(Clear);
-            Color32 outline = Rgb(28, 42, 26), stem = Rgb(62, 50, 36), stemD = Rgb(40, 32, 26);
-            bool wide = w > h;
-            float cx = w * 0.5f;
-
-            for (int i = 0, n = wide ? 8 : 4; i < n; i++)
-            {
-                int x0 = (int)(cx + (p.Rand() - 0.5f) * w * (wide ? 0.85f : 0.3f));
-                p.Line(x0, 0, x0 + p.Rand(-6, 7), (int)(h * 0.45f), i % 2 == 0 ? stem : stemD);
-            }
-
-            var clusters = new System.Collections.Generic.List<Vector3>();
-            for (int i = 0, n = w * h / 34; i < n; i++)
-            {
-                float r = 4f + p.Rand() * 4.5f;
-                float t = Mathf.Lerp(wide ? 0.12f : 0.16f, wide ? 0.84f : 0.94f, Mathf.Sqrt(p.Rand()));
-                float y = Mathf.Min(t * h, h - 2f - r);
-                float half = wide ? w * 0.47f - r * 0.5f : w * 0.5f * (0.45f + 0.5f * Mathf.Sin(t * Mathf.PI)) - r * 0.6f;
-                float x = Mathf.Clamp(cx + (p.Rand() * 2f - 1f) * half, r + 1f, w - r - 1f);
-                clusters.Add(new Vector3(x, y, r));
-            }
-            foreach (Vector3 k in clusters) p.Disc(k.x, k.y, k.z + 1.5f, outline);
-            foreach (Vector3 k in clusters) p.Disc(k.x, k.y, k.z, leaf[0]);
-            foreach (Vector3 k in clusters) p.Disc(k.x - 1f, k.y + 1.2f, k.z * 0.68f, leaf[1]);
-            foreach (Vector3 k in clusters)
-                if (k.y > h * 0.55f) p.Disc(k.x - 1.8f, k.y + 2f, k.z * 0.34f, leaf[2]);
-
-            // 잎 결, 아래쪽 그늘
-            for (int i = 0; i < w * h / 4; i++)
-            {
-                int x = p.Rand(0, w), y = p.Rand(0, h);
-                Color32 c = p.Get(x, y);
-                if (c.a == 0 || c.r > c.g) continue;
-                p.Set(x, y, Tint(c, p.Rand() < 0.5f ? 0.74f : 1.2f));
-            }
-            for (int y = 0; y < h * 0.35f; y++)
-            for (int x = 0; x < w; x++)
-            {
-                Color32 c = p.Get(x, y);
-                if (c.a > 0 && c.g > c.r) p.Set(x, y, Tint(c, Mathf.Lerp(0.6f, 1f, y / (h * 0.35f))));
-            }
-            for (int i = 0; i < 3; i++) p.Disc(p.Rand(8, w - 8), p.Rand((int)(h * 0.3f), (int)(h * 0.75f)), 1.2f, Clear);
-
-            // 위로 삐져나온 새 가지와 마른 가지
-            for (int i = 0, n = wide ? 10 : 6; i < n; i++)
-            {
-                int x = p.Rand(4, w - 4), top = TopOf(p, x);
-                if (top < 0) continue;
-                int len = p.Rand(4, 11), lean = p.Rand(-3, 4);
-                for (int k = 1; k <= len && top + k < h; k++)
-                {
-                    int sx = x + lean * k / len;
-                    p.Set(sx, top + k, k % 3 == 0 ? leaf[2] : leaf[1]);
-                    if (k % 3 == 1 && sx + 1 < w) p.Set(sx + 1, top + k, leaf[0]);
-                }
-            }
-            for (int i = 0; i < deadTwigs; i++)
-            {
-                int x = p.Rand(4, w - 4), top = TopOf(p, x);
-                if (top < 0) continue;
-                int tipX = Mathf.Clamp(x + p.Rand(-6, 7), 0, w - 1), tipY = Mathf.Min(h - 1, top + p.Rand(6, 13));
-                p.Line(x, top - 2, tipX, tipY, Rgb(104, 92, 70));
-                p.Line(tipX, tipY - 3, Mathf.Clamp(tipX + (tipX > x ? 3 : -3), 0, w - 1), Mathf.Min(h - 1, tipY + 1), Rgb(84, 74, 58));
-            }
-            Save(p, name);
-        }
-
-        // 그 세로줄에서 가장 위에 칠해진 칸 (없으면 -1)
-        private static int TopOf(PixelCanvas p, int x)
-        {
-            for (int y = p.H - 1; y >= 0; y--)
-                if (p.Get(x, y).a > 0) return y;
-            return -1;
-        }
-
-        // 정원 가장자리에 저절로 자란 어린 나무: 가는 줄기, 둥글고 빽빽한 잎 덩어리
-        private static void YoungTree(string name, int seed, int w, int h, Color32[] leaf, bool lean)
-        {
-            var p = new PixelCanvas(w, h, seed);
-            p.Fill(Clear);
-            Color32 bark = Rgb(84, 70, 54), barkD = Rgb(54, 44, 36), outline = Rgb(28, 42, 26);
-            int cx = w / 2, trunkTop = (int)(h * 0.52f);
-            float drift = lean ? 9f : 2f;
-            for (int y = 0; y < trunkTop; y++)
-            {
-                float t = y / (float)trunkTop;
-                float hw = Mathf.Lerp(3.6f, 1.8f, t) + (y < 4 ? (4 - y) * 0.9f : 0f);
-                float mid = cx + drift * t * t;
-                for (int x = (int)(mid - hw); x <= mid + hw; x++)
-                    if (p.Inside(x, y)) p.Set(x, y, x > mid + hw - 1.5f ? barkD : bark);
-            }
-            int topX = (int)(cx + drift);
-
-            float ccx = (topX + cx) * 0.5f, ccy = h * 0.72f, rx = w * 0.44f, ry = h * 0.25f;
-            var ends = new (int x, int y)[5];
-            for (int i = 0; i < ends.Length; i++)
-            {
-                float a = Mathf.Lerp(0.15f, Mathf.PI - 0.15f, i / (ends.Length - 1f));
-                ends[i] = ((int)(ccx + Mathf.Cos(a) * rx * 0.75f), (int)(ccy + Mathf.Sin(a) * ry * 0.6f));
-                Branch(p, topX, trunkTop - 6 + i * 2, ends[i].x, ends[i].y, 2f, bark, barkD);
-            }
-
-            var clusters = new System.Collections.Generic.List<Vector3>();
-            foreach (var e in ends)
-                for (int k = 0; k < 3; k++)
-                    clusters.Add(new Vector3(e.x + (p.Rand() - 0.5f) * 14f, e.y + (p.Rand() - 0.4f) * 10f, 5f + p.Rand() * 4f));
-            for (int i = 0; i < 70; i++)
-            {
-                float a = p.Rand() * Mathf.PI * 2f, d = Mathf.Sqrt(p.Rand());
-                clusters.Add(new Vector3(ccx + Mathf.Cos(a) * d * (rx - 6f), ccy + Mathf.Sin(a) * d * (ry - 5f), 5f + p.Rand() * 5f));
-            }
-            for (int i = 0; i < clusters.Count; i++)
-            {
-                Vector3 k = clusters[i];
-                k.y = Mathf.Min(k.y, h - 2f - k.z);
-                k.x = Mathf.Clamp(k.x, k.z + 2f, w - k.z - 2f);
-                clusters[i] = k;
-            }
-            foreach (Vector3 k in clusters) p.Disc(k.x, k.y, k.z + 1.5f, outline);
-            foreach (Vector3 k in clusters) p.Disc(k.x, k.y, k.z, leaf[0]);
-            foreach (Vector3 k in clusters) p.Disc(k.x - 1.2f, k.y + 1.2f, k.z * 0.68f, leaf[1]);
-            foreach (Vector3 k in clusters)
-                if (k.y > ccy || k.x < ccx - rx * 0.3f) p.Disc(k.x - 2f, k.y + 2.4f, k.z * 0.36f, leaf[2]);
-            for (int i = 0; i < w * h / 6; i++)
-            {
-                int x = p.Rand(0, w), y = p.Rand(trunkTop - 8, h);
-                Color32 c = p.Get(x, y);
-                if (c.a == 0 || c.r > c.g) continue;
-                p.Set(x, y, Tint(c, p.Rand() < 0.5f ? 0.74f : 1.2f));
-            }
-            for (int i = 0; i < 3; i++)
-            {
-                int x = p.Rand(12, w - 12), y = p.Rand((int)(ccy - ry * 0.6f), (int)(ccy + ry * 0.5f));
-                if (p.Get(x, y).a > 0) p.Disc(x, y, 1.4f + p.Rand() * 1.6f, Clear);
-            }
-            foreach (var e in ends) Branch(p, topX, trunkTop - 2, e.x, e.y, 1.1f, bark, barkD, true);
-            // 아래로 처진 잎
-            for (int x = 4; x < w - 4; x++)
-            {
-                int y = trunkTop - 10;
-                while (y < h && (p.Get(x, y).a == 0 || p.Get(x, y).g <= p.Get(x, y).r)) y++;
-                if (y >= h || p.Rand() > 0.4f) continue;
-                for (int k = 1, len = p.Rand(1, 4); k <= len; k++) p.Set(x, y - k, Rgb(40, 60, 34));
-            }
-            Save(p, name);
-        }
-
-        private static void Branch(PixelCanvas p, int x0, int y0, int x1, int y1, float thick, Color32 bark, Color32 barkD, bool onlyEmpty = false)
-        {
-            int steps = Mathf.Max(Mathf.Abs(x1 - x0), Mathf.Abs(y1 - y0)) * 2;
-            for (int i = 0; i <= steps; i++)
-            {
-                float t = i / (float)steps;
-                // 가지는 바깥으로 갈수록 살짝 위로 휜다
-                float x = Mathf.Lerp(x0, x1, t), y = Mathf.Lerp(y0, y1, t) + Mathf.Sin(t * Mathf.PI) * 4f;
-                float r = Mathf.Lerp(thick, 0.8f, t);
-                for (int yy = (int)(y - r - 1); yy <= y + r + 1; yy++)
-                for (int xx = (int)(x - r - 1); xx <= x + r + 1; xx++)
-                {
-                    if (!p.Inside(xx, yy) || Vector2.Distance(new Vector2(xx + 0.5f, yy + 0.5f), new Vector2(x, y)) > r) continue;
-                    if (onlyEmpty && p.Get(xx, yy).a > 0) continue;
-                    p.Set(xx, yy, xx > x ? barkD : bark);
-                }
-            }
-        }
-
-        private static void GrassClump(string name, int seed, int w, int h, int blades, Color32[] palette, bool seeds)
-        {
-            var p = new PixelCanvas(w, h, seed);
-            p.Fill(Clear);
-            for (int b = 0; b < blades; b++)
-            {
-                int x0 = (p.Rand(3, w - 3) + p.Rand(3, w - 3)) / 2;
-                int height = p.Rand(h / 2, h);
-                float lean = (p.Rand() - 0.5f) * w * 0.55f * (height / (float)h);
-                Color32 col = Pick(p, palette);
-                int tipX = x0, tipY = 0;
-                for (int i = 0; i < height; i++)
-                {
-                    float t = i / (float)height;
-                    int x = x0 + Mathf.RoundToInt(lean * t * t);
-                    Color32 c = Tint(col, 0.55f + 0.5f * t);
-                    p.Set(x, i, c);
-                    if (t < 0.3f) p.Set(x + 1, i, Tint(c, 0.85f));
-                    tipX = x;
-                    tipY = i;
-                }
-                if (seeds && p.Rand() < 0.35f)
-                {
-                    p.Set(tipX, tipY, Rgb(150, 136, 92));
-                    p.Set(tipX, tipY - 1, Rgb(136, 122, 82));
-                    p.Set(tipX + (lean > 0 ? 1 : -1), tipY - 2, Rgb(124, 112, 76));
-                }
-            }
-            Save(p, name);
+            GardenPhotoArt();
         }
 
         #endregion
@@ -892,80 +473,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static void PlantArt()
         {
-            // 키 큰 고무나무: 가는 줄기에 둥근 잎
-            var p = new PixelCanvas(48, 112, 7301);
-            p.Fill(Clear);
-            p.Line(24, 0, 22, 70, Rgb(80, 64, 46));
-            p.Line(25, 0, 26, 88, Rgb(70, 56, 40));
-            p.Line(24, 40, 14, 78, Rgb(80, 64, 46));
-            p.Line(25, 52, 36, 84, Rgb(70, 56, 40));
-            for (int i = 0; i < 46; i++)
-            {
-                float y = 30 + p.Rand() * 80, spread = Mathf.Lerp(8f, 20f, Mathf.Sin((y - 30) / 80f * Mathf.PI));
-                float x = 24 + (p.Rand() - 0.5f) * spread * 2f;
-                Color32 leaf = Pick(p, new[] { Rgb(40, 64, 38), Rgb(52, 80, 44), Rgb(34, 54, 32), Rgb(60, 90, 50) });
-                for (int j = 0; j < 5; j++)
-                for (int k = 0; k < 3; k++)
-                    p.Set((int)x + k - 1 + (x < 24 ? -j / 2 : j / 2), (int)y - j + 2, Tint(leaf, 1f - j * 0.05f));
-                p.Set((int)x, (int)y + 2, Tint(leaf, 1.3f));
-            }
-            Save(p, "plant_tall");
-
-            // 아레카야자: 휘어진 잎줄기에 가는 잎
-            p = new PixelCanvas(80, 84, 7302);
-            p.Fill(Clear);
-            for (int f = 0; f < 11; f++)
-            {
-                float angle = Mathf.Lerp(-1.25f, 1.25f, f / 10f) + (p.Rand() - 0.5f) * 0.2f;
-                float len = 50 + p.Rand() * 28;
-                Color32 stem = Rgb(70, 90, 46);
-                Vector2 prev = new(40, 0);
-                for (int i = 1; i <= 26; i++)
-                {
-                    float t = i / 26f;
-                    var pt = new Vector2(40 + Mathf.Sin(angle) * len * t, len * t * (1f - t * 0.55f) * Mathf.Cos(angle * 0.7f));
-                    p.Line((int)prev.x, (int)prev.y, (int)pt.x, (int)pt.y, stem);
-                    if (i % 2 == 0 && t > 0.15f)
-                    {
-                        Color32 leaf = Pick(p, new[] { Rgb(54, 84, 42), Rgb(66, 98, 48), Rgb(44, 70, 36) });
-                        int l = (int)(8 * (1f - t * 0.6f));
-                        p.Line((int)pt.x, (int)pt.y, (int)pt.x - l, (int)pt.y - l / 2 - 2, leaf);
-                        p.Line((int)pt.x, (int)pt.y, (int)pt.x + l, (int)pt.y - l / 2 - 2, leaf);
-                    }
-                    prev = pt;
-                }
-            }
-            Save(p, "plant_palm");
-
-            // 말라 죽은 화분: 처진 갈색 잎
-            p = new PixelCanvas(40, 60, 7303);
-            p.Fill(Clear);
-            for (int f = 0; f < 9; f++)
-            {
-                int x0 = 18 + p.Rand(0, 5), top = p.Rand(22, 54);
-                int side = p.Rand() < 0.5f ? -1 : 1;
-                Color32 c = Pick(p, new[] { Rgb(110, 90, 54), Rgb(92, 76, 46), Rgb(128, 106, 64), Rgb(70, 74, 44) });
-                for (int y = 0; y < top; y++) p.Set(x0 + (y > top * 0.7f ? side * (y - (int)(top * 0.7f)) / 2 : 0), y, c);
-                int tipX = x0 + side * (top - (int)(top * 0.7f)) / 2;
-                for (int k = 0; k < 6; k++) p.Set(tipX + side * k / 2, top - k, Tint(c, 0.85f));
-            }
-            Save(p, "plant_dead");
-
-            // 책상 위 작은 화분(스킨답서스)
-            p = new PixelCanvas(28, 24, 7304);
-            p.Fill(Clear);
-            for (int i = 0; i < 18; i++)
-            {
-                float a = p.Rand() * Mathf.PI, d = 3 + p.Rand() * 9;
-                int x = 14 + (int)(Mathf.Cos(a) * d), y = 4 + (int)(Mathf.Sin(a) * d * 0.9f);
-                if (i % 4 == 0) y -= p.Rand(2, 5);
-                p.Disc(x, y, 2.2f, Pick(p, new[] { Rgb(58, 96, 46), Rgb(80, 120, 56), Rgb(46, 78, 38) }));
-                p.Set(x - 1, y + 1, Rgb(120, 150, 80));
-            }
-            Save(p, "plant_small");
-
             // 화분 겉면 둘
-            p = new PixelCanvas(32, 32, 7305);
+            var p = new PixelCanvas(32, 32, 7305);
             p.Fill(Rgb(214, 212, 202));
             p.Rect(0, 26, 32, 6, Rgb(232, 230, 222));
             p.Rect(0, 25, 32, 1, Rgb(170, 168, 160));
@@ -1018,48 +527,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             p.Noise(0.03f);
             Save(p, "sharps");
 
-            // 바닥 미끄럼 주의 (A자 노란 판)
-            p = new PixelCanvas(36, 56, 7404);
-            p.Fill(Clear);
-            for (int y = 0; y < 52; y++)
-            {
-                int inset = y / 6;
-                p.Rect(2 + inset, y, 32 - inset * 2, 1, Rgb(214, 176, 40));
-            }
-            p.Rect(13, 52, 10, 4, Rgb(214, 176, 40));
-            p.Rect(6, 0, 3, 2, Rgb(150, 120, 30));
-            p.Rect(27, 0, 3, 2, Rgb(150, 120, 30));
-            // 넘어지는 사람 그림
-            p.Disc(14, 38, 2.4f, Ink);
-            p.Line(15, 35, 20, 27, Ink);
-            p.Line(16, 35, 21, 28, Ink);
-            p.Line(20, 27, 25, 22, Ink);
-            p.Line(20, 27, 15, 21, Ink);
-            p.Line(17, 32, 11, 30, Ink);
-            p.Line(18, 32, 24, 35, Ink);
-            p.Rect(8, 19, 20, 1, Ink);
-            HangulText.Draw(p, 7, 6, "주의", Ink);
-            Save(p, "wet_floor");
-
-            // 정수기: 흰 몸통, 위에 파란 물통
-            p = new PixelCanvas(24, 64, 7405);
-            p.Fill(Clear);
-            p.Rect(1, 0, 22, 42, Rgb(214, 214, 206));
-            p.Rect(1, 0, 22, 4, Rgb(160, 160, 154));
-            p.Rect(5, 24, 14, 10, Rgb(70, 74, 76));
-            p.Rect(7, 30, 3, 2, Rgb(60, 110, 200));
-            p.Rect(14, 30, 3, 2, Rgb(200, 60, 50));
-            p.Rect(6, 22, 12, 2, Rgb(140, 140, 136));
-            p.Rect(4, 42, 16, 3, Rgb(180, 180, 174));
-            for (int y = 45; y < 63; y++)
-            {
-                int inset = y < 48 ? 48 - y : y > 59 ? (y - 59) * 2 : 0;
-                p.Rect(4 + inset, y, 16 - inset * 2, 1, Rgb(110, 150, 190, 210));
-            }
-            p.Rect(6, 49, 2, 10, Rgb(180, 210, 230, 220));
-            p.Bevel(1, 0, 22, 42, 1.08f, 0.8f);
-            Save(p, "water_cooler");
-
             // 응급 카트: 빨간 서랍 다섯, 손잡이
             p = new PixelCanvas(48, 56, 7406);
             p.Fill(Rgb(160, 40, 36));
@@ -1083,31 +550,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             p.Frame(1, 1, 22, 62, Rgb(120, 124, 120));
             p.Mottle(0.05f, 6);
             Save(p, "screen_cloth");
-
-            // 옷걸이에 걸린 흰 가운
-            p = new PixelCanvas(28, 84, 7408);
-            p.Fill(Clear);
-            p.Rect(13, 0, 2, 80, Rgb(50, 50, 50));
-            p.Rect(6, 0, 16, 2, Rgb(50, 50, 50));
-            p.Rect(8, 79, 12, 2, Rgb(50, 50, 50));
-            for (int y = 34; y < 74; y++)
-            {
-                int half = 5 + (74 - y) / 6;
-                p.Rect(14 - half, y, half * 2, 1, Rgb(222, 222, 214));
-            }
-            p.Rect(13, 36, 1, 36, Rgb(180, 180, 174));
-            p.Rect(8, 50, 4, 3, Rgb(196, 196, 188));
-            p.Rect(18, 66, 6, 10, Rgb(90, 70, 52));
-            Save(p, "coat_rack");
-
-            // 산소통 (초록 몸통, 흰 어깨)
-            p = new PixelCanvas(12, 64, 7409);
-            p.Fill(Rgb(52, 110, 70));
-            p.Rect(0, 50, 12, 10, Rgb(226, 226, 220));
-            p.Rect(4, 60, 4, 4, Rgb(120, 124, 120));
-            p.Rect(2, 0, 1, 50, Rgb(80, 140, 96));
-            p.Rect(2, 20, 8, 10, Rgb(220, 216, 200));
-            Save(p, "o2_tank");
 
             // 세탁물 수거함: 철틀에 파란 천 자루
             p = new PixelCanvas(32, 40, 7410);
@@ -1214,15 +656,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             p.Rect(6, 37, 16, 2, Rgb(226, 220, 200));
             Save(p, "cage");
 
-            // 가스 실린더 (청회색)
-            p = new PixelCanvas(12, 64, 7418);
-            p.Fill(Rgb(80, 96, 110));
-            p.Rect(0, 54, 12, 6, Rgb(60, 70, 80));
-            p.Rect(4, 60, 4, 4, Rgb(150, 140, 100));
-            p.Rect(2, 0, 1, 54, Rgb(104, 120, 134));
-            p.Rect(1, 24, 10, 12, Rgb(220, 214, 196));
-            Save(p, "gas_cylinder");
-
             // 서버 랙: 검은 칸에 불빛
             p = new PixelCanvas(48, 104, 7419);
             p.Fill(Rgb(26, 28, 30));
@@ -1237,17 +670,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             }
             p.Frame(0, 0, 48, 104, Rgb(60, 62, 66));
             Save(p, "server_rack");
-
-            // 체중계 (키재기 막대)
-            p = new PixelCanvas(20, 80, 7420);
-            p.Fill(Clear);
-            p.Rect(2, 0, 16, 5, Rgb(200, 200, 194));
-            p.Rect(8, 5, 4, 70, Rgb(176, 178, 174));
-            for (int y = 10; y < 72; y += 4) p.Rect(8, y, 2, 1, Ink);
-            p.Rect(4, 46, 12, 8, Rgb(214, 214, 208));
-            p.Rect(6, 48, 8, 4, Rgb(40, 50, 46));
-            p.Rect(4, 74, 12, 2, Rgb(150, 152, 148));
-            Save(p, "scale");
 
             // 머그잔, 서류 묶음 옆면, 전화기
             p = new PixelCanvas(12, 12, 7421);
@@ -1266,16 +688,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             p.Rect(2, 7, 20, 4, Rgb(36, 38, 40));
             for (int i = 0; i < 6; i++) p.Rect(6 + i * 2, 2, 1, 2, Rgb(150, 152, 150));
             Save(p, "phone_desk");
-
-            // 탁상 스탠드
-            p = new PixelCanvas(16, 28, 7424);
-            p.Fill(Clear);
-            p.Rect(3, 0, 10, 2, Rgb(40, 42, 44));
-            p.Line(8, 2, 5, 16, Rgb(60, 62, 64));
-            p.Line(5, 16, 11, 22, Rgb(60, 62, 64));
-            p.Rect(8, 20, 7, 6, Rgb(50, 70, 60));
-            p.Rect(9, 20, 5, 1, Rgb(240, 220, 160));
-            Save(p, "desk_lamp");
 
             // 꽃병 (시든 꽃)
             p = new PixelCanvas(16, 24, 7425);

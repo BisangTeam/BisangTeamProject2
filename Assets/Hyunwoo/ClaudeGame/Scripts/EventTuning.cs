@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Hyunwoo.ClaudeGame
 {
     // RealHyunzun_Main의 연출 이벤트(큰 소리, 07이 튀어나오는 순간)와 07이 나오는 때를 한곳에서 조절한다.
-    // IntroDirector와 HospitalFlow, 그리고 07에 붙은 MonsterSounds가 이 값을 읽는다.
+    // IntroDirector와 HospitalFlow, 그리고 07에 붙은 MonsterSounds·MonsterPresence가 이 값을 읽는다.
     // 07의 움직임·시야·잡는 장면은 JUN의 Enemy 1 프리팹(TemporaryMonsterAI, MonsterCapture) 값을 쓴다. 여기서 바꾸지 않는다.
     // 에셋이라서 플레이 중에 바꿔도 바로 반영되고, 플레이를 멈춰도 바꾼 값이 남는다. 씬을 다시 빌드해도 지워지지 않는다.
     [CreateAssetMenu(fileName = "EventTuning", menuName = "Claude Game/Event Tuning")]
@@ -12,6 +12,7 @@ namespace Hyunwoo.ClaudeGame
     {
         [Header("07 (움직임·시야는 Assets/JUN/Enemy/Enemy 1 프리팹에서 조절)")]
         [Tune("07 소리")] public EnemySoundTuning enemySounds = new();
+        [Tune("07이 가까울 때 (전등·화면)")] public EnemyPresence presence = new();
         [Tune("추격 음악 크기")] public ChaseMusic chaseMusic = new();
         // 예전 07(StalkerAI)의 값. Main 씬은 이제 쓰지 않지만, StalkerAI를 쓰는 다른 씬 코드가 이 형식을 참조해서 남겨 둔다.
         [HideInInspector] public MonsterTuning monster = new();
@@ -26,6 +27,10 @@ namespace Hyunwoo.ClaudeGame
         [Header("메인 홀 이후")]
         [Tune("1구역에 들어서면 07이 깨어남")] public WardWake wardWake = new();
         [Tune("07에게 잡혔을 때")] public Caught caught = new();
+
+        [Header("오른쪽 몸 화면")]
+        [Tune("장기에 찬 피 또렷함", 0.8f, 1.5f), Tooltip("피가 든 장기에서 아직 안 찬 위쪽을 얼마나 어둡게 덮을지. 1이면 PSW 원래 값, 1.25면 찬 부분이 1.2배쯤 또렷하다. 1.3을 넘기면 빈 부분이 피 없는 장기보다 어두워진다")]
+        public float organFillContrast = 1.25f;
 
         private static EventTuning _fallback;
 
@@ -145,19 +150,43 @@ namespace Hyunwoo.ClaudeGame
     {
         [Tune("발소리 크기", 0f, 1.5f), Tooltip("걸을 때. 쫓을 때는 이보다 커진다. 0이면 발소리를 내지 않는다")]
         public float stepVolume = 0.5f;
-        [Tune("발소리 들리는 거리")] public float stepRange = 16f;
+        [Tune("발소리 들리는 거리"), Tooltip("귀에 피가 가득할 때는 이보다 조금 멀리, 비었을 때는 절반 남짓까지만 들린다. 멀수록 아주 빠르게 작아진다")]
+        public float stepRange = 16f;
+        [Tune("가까울 때 발소리 키움", 0f, 2f), Tooltip("아래 거리 안으로 들어오면 발소리를 이만큼 더 키우고 낮고 무거운 울림을 겹친다")]
+        public float stepNearBoost = 0.8f;
+        [Tune("발소리가 무겁게 울리는 거리")] public float stepNearRange = 2.8f;
         [Tune("그르렁 간격 (초)"), Tooltip("쫓지 않을 때 이 간격(최소, 최대)마다 그르렁거린다")]
         public Vector2 growlEvery = new(16f, 32f);
-        [Tune("플레이어를 발견한 소리"), Tooltip("높낮이는 매번 ±0.05 안에서 조금씩 달라진다. 8초 안에 다시 발견하면 내지 않는다")]
+        [Tune("플레이어를 발견한 소리"), Tooltip("눈이 마주칠 때는 늘 낸다. 등 뒤에서 덮치거나 다시 찾았을 때는 6초 안에 또 내지 않는다. 높낮이는 매번 ±0.05 안에서 조금씩 달라진다")]
         public EventSound spotted = new(1f, 0.97f, 30f);
         [Tune("문을 밀어 여는 소리")] public EventSound doorBang = new(0.6f, 1f, 20f);
+        [Tune("멈춰 서서 냄새 맡는 소리"), Tooltip("배회하다 멈춰 귀를 기울일 때, 놓친 자리를 뒤질 때")]
+        public EventSound sniff = new(0.55f, 1f, 11f);
+        [Tune("숨을 곳을 들여다볼 때 덜컹"), Tooltip("수색하며 사물함·책상 앞에 섰을 때 한 번")]
+        public EventSound spotRattle = new(0.5f, 0.85f, 12f);
+        [Tune("숨은 플레이어를 찾았을 때"), Tooltip("사물함 문을 잡아 뜯기 직전")]
+        public EventSound spotSlam = new(1f, 0.9f, 20f);
+        [Tune("놓치고 물러날 때 울부짖음")] public EventSound giveUp = new(0.75f, 0.78f, 30f);
+    }
+
+    // 07이 가까이 있으면 전등이 흔들리고 왼쪽 화면(JUN의 CRT)이 지직거린다. 벽 너머에 있어도 그렇다.
+    [Serializable]
+    public sealed class EnemyPresence
+    {
+        [Tune("전등이 흔들리는 거리")] public float lightRange = 4.5f;
+        [Tune("전등 흔들림 세기", 0f, 1f), Tooltip("0이면 전등은 그대로, 1이면 가장 가까울 때 거의 꺼진다")]
+        public float lightStrength = 0.85f;
+        [Tune("화면이 지직거리는 거리")] public float signalRange = 5f;
+        [Tune("화면 지직거림 세기", 0f, 1f)] public float signalStrength = 0.75f;
+        [Tune("눈이 마주칠 때 화면 띠", 0f, 1f), Tooltip("0이면 띠를 굴리지 않는다")]
+        public float noticeRoll = 1f;
     }
 
     [Serializable]
     public sealed class ChaseMusic
     {
         [Tune("쫓길 때", 0f, 1f)] public float chase = 1f;
-        [Tune("놓치고 수색할 때", 0f, 1f), Tooltip("예전 07(StalkerAI)용. 지금 07은 수색하지 않아 쓰이지 않는다")]
+        [Tune("놓치고 수색할 때", 0f, 1f), Tooltip("07이 플레이어를 놓친 자리 주변을 뒤지는 동안")]
         public float search = 0.35f;
     }
 

@@ -45,7 +45,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
         {
             foreach (RaycastSprite2D sprite in RaycastSprite2D.Active)
             {
-                if (sprite == null || !sprite.isActiveAndEnabled || sprite.Image == null) continue;
+                if (sprite == null || !sprite.isActiveAndEnabled || sprite.Image == null || sprite.DrawnByMesh) continue;
                 if (!_clip.Keeps(sprite.transform.position)) continue;
 
                 Vector2 offset = (Vector2)sprite.transform.position - view.Origin;

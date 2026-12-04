@@ -220,6 +220,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         public Texture2D Save(string assetPath, bool repeat)
         {
+            // 소품 그림에는 사진의 결과 때를 입힌다 (그림 방침: 실사 로우폴리, AGENTS.md).
+            PhotoFinish.Apply(this, assetPath, repeat);
             string full = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName, assetPath);
             Directory.CreateDirectory(Path.GetDirectoryName(full)!);
             var tex = new Texture2D(W, H, TextureFormat.RGBA32, false);

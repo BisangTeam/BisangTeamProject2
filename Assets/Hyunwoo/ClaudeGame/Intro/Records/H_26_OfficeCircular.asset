@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: H_26_OfficeCircular
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "\uACF5\uB3D9 \uC0AC\uBB34\uC2E4 \uD68C\uB78C"
+  <Writing>k__BackingField: "\uBCF4\uAD00\uC18C \uC11C\uAC00 \uC815\uB9AC \uAC74\n\n\uBCF4\uAD00\uC18C\uB294
+    \uC11C\uAC00\uB97C \uC904\uC9C0\uC5B4 \uC138\uC6CC \uB450\uC5B4\uC11C \uB05D\uC5D0\uC11C
+    \uB05D\uAE4C\uC9C0 \uAC00\uB824\uBA74 \uC11C\uAC00 \uC0AC\uC774\uB97C \uC774\uB9AC\uC800\uB9AC
+    \uB3CC\uC544\uC57C \uD55C\uB2E4. \uAE09\uD560 \uB54C\uB294 \uAC00 \uC5F4\uACFC
+    \uB098 \uC5F4 \uAC00\uC6B4\uB370\uC758 \uBC14\uD034 \uB2EC\uB9B0 \uC11C\uAC00\uB97C
+    \uC190\uC7A1\uC774 \uCABD\uC5D0\uC11C \uBC00\uBA74 \uB41C\uB2E4. \uC11C\uAC00\uAC00
+    \uBD81\uCABD\uC73C\uB85C \uBC00\uB824\uB098\uBA74\uC11C \uADF8 \uC790\uB9AC\uC5D0
+    \uAE38\uC774 \uB09C\uB2E4.\n\n\uC11C\uAC00\uB294 \uBB34\uAC81\uB2E4. \uC190\uC5D0
+    \uD798\uC774 \uBE60\uC9C0\uBA74 \uC911\uAC04\uC5D0 \uBA48\uCD94\uB294\uB370,
+    \uB2E4\uC2DC \uBC00\uBA74 \uB0A8\uC740 \uB9CC\uD07C \uAC04\uB2E4. \uBC00\uC5B4
+    \uB454 \uC11C\uAC00\uB294 \uB3C4\uB85C \uB2F9\uACA8 \uB193\uC9C0 \uC54A\uC544\uB3C4
+    \uB41C\uB2E4.\n\uB77C \uC5F4 \uAC00\uC6B4\uB370 \uBE48\uCE78\uC740 \uC77C\uBD80\uB7EC
+    \uBE44\uC6CC \uB454 \uAC83\uC774\uB2E4. \uC0C1\uC790\uB97C \uC313\uC544 \uB9C9\uC9C0
+    \uC54A\uB294\uB2E4."
+  <Paper>k__BackingField: {fileID: 21300000, guid: 2fc6bbfe2b530ad48ba5e7f1eeca5384, type: 3}
+  <Image>k__BackingField: []
+  links:
+  - term: "\uAC00 \uC5F4\uACFC \uB098 \uC5F4"
+    gloss: "\uBCF4\uAD00\uC18C \uB0A8\uCABD\uBD80\uD130 \uCCAB\uC9F8, \uB458\uC9F8
+      \uC11C\uAC00 \uC904\uC774\uB2E4. \uC904 \uB05D\uC5D0 \uC774\uB984\uD310\uC774
+      \uBD99\uC5B4 \uC788\uB2E4."
+    related: {fileID: 0}
+    excerpt: 

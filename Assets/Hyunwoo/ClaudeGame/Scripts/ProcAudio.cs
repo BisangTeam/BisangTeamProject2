@@ -21,6 +21,7 @@ namespace Hyunwoo.ClaudeGame
         public static AudioClip Rattle => Get("Rattle", MakeRattle);
         public static AudioClip MonsterBreath => Team(b => b.MonsterBreath, "MonsterBreath", MakeBreath);
         public static AudioClip MonsterStep => Team(b => b.MonsterStep, "MonsterStep", MakeMonsterStep);
+        public static AudioClip Sniff => Get("Sniff", MakeSniff);
         public static AudioClip Growl => Team(b => b.MonsterGrowl, "Roar", MakeRoar);
         public static AudioClip Spotted => Team(b => b.MonsterSpotted, "Sting", MakeSting);
         public static AudioClip Roar => Team(b => b.MonsterRoar, "Roar", MakeRoar);
@@ -48,6 +49,9 @@ namespace Hyunwoo.ClaudeGame
         public static AudioClip EngineAway => Get("EngineAway", MakeEngineAway);
         public static AudioClip ShutterSlam => Team(b => b.Clangs, "ShutterSlam", MakeShutterSlam);
         public static AudioClip VentCrawl => Get("VentCrawl", MakeVentCrawl);
+        public static AudioClip DuctHand => Get("DuctHand", MakeDuctHand);
+        public static AudioClip DuctPop => Get("DuctPop", MakeDuctPop);
+        public static AudioClip GrillePry => Get("GrillePry", MakeGrillePry);
         public static AudioClip MonitorBeep => Get("MonitorBeep", MakeMonitorBeep);
         public static AudioClip WheelRoll => Get("WheelRoll", MakeWheelRoll);
         public static AudioClip PrinterRun => Get("PrinterRun", MakePrinterRun);
@@ -341,6 +345,32 @@ namespace Hyunwoo.ClaudeGame
                 d[i] = air[i] * (inhale * 0.55f + exhale * 0.75f) + rasp[i] * exhale * 0.3f + growl;
             }
             return Finish(d, 0.7f, true);
+        }
+
+        // 짧게 세 번 들이마시고 젖은 숨을 길게 내쉰다. 07이 멈춰 서서 냄새를 맡는 소리.
+        private static float[] MakeSniff()
+        {
+            float[] d = Buffer(1.7f);
+            float[] air = BandNoise(d.Length, 130, 1100f, 4200f);
+            float[] wet = BandNoise(d.Length, 131, 180f, 900f);
+            float[] starts = { 0f, 0.17f, 0.31f };
+            float[] lengths = { 0.12f, 0.1f, 0.16f };
+            var random = new System.Random(132);
+            float phase = 0f, jitter = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i), inhale = 0f;
+                for (int k = 0; k < starts.Length; k++)
+                {
+                    float local = (t - starts[k]) / lengths[k];
+                    if (local >= 0f && local <= 1f) inhale += Mathf.Sin(Mathf.PI * local) * (0.8f + k * 0.15f);
+                }
+                float exhale = t > 0.62f ? Mathf.Sin(Mathf.PI * Mathf.Clamp01((t - 0.62f) / 1.05f)) : 0f;
+                if (i % 180 == 0) jitter = (float)(random.NextDouble() - 0.5) * 5f;
+                phase += (49f + jitter) / Rate;
+                d[i] = air[i] * inhale * 0.7f + wet[i] * exhale * 0.65f + Saw(phase) * exhale * 0.12f;
+            }
+            return Finish(d, 0.75f);
         }
 
         private static float[] MakeMonsterStep()
@@ -778,6 +808,61 @@ namespace Hyunwoo.ClaudeGame
             }
             LowPass(d, 2200f);
             Reverb(d, 0.6f, 0.62f);
+            return Finish(d, 0.8f);
+        }
+
+        // 얇은 철판 덕트에 손바닥을 짚는다: 둔탁한 퉁 소리 뒤에 철판이 짧게 운다. 옷이 바닥을 쓴다.
+        private static float[] MakeDuctHand()
+        {
+            float[] d = Buffer(0.5f);
+            Thump(d, 0f, 95f, 26f, 0.8f);
+            float[] partials = { 410f, 947f, 1563f, 2290f };
+            for (int k = 0; k < partials.Length; k++)
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                d[i] += Mathf.Sin(2f * Mathf.PI * partials[k] * t) * Mathf.Exp(-t * (14f + 9f * k)) * 0.11f / (1f + k);
+            }
+            Burst(d, 0.02f, 0.16f, 22f, 0.16f, 401, 900f, 4200f);
+            LowPass(d, 3600f);
+            Reverb(d, 0.35f, 0.55f);
+            return Finish(d, 0.75f);
+        }
+
+        // 몸무게에 철판이 우그러졌다 펴진다 (덕트 '봉' 소리). 아래 방까지 울린다.
+        private static float[] MakeDuctPop()
+        {
+            float[] d = Buffer(1.1f);
+            float phase = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                phase += (150f + 70f * Mathf.Exp(-t * 9f)) / Rate;
+                d[i] += Mathf.Sin(2f * Mathf.PI * phase) * Mathf.Exp(-t * 5.5f) * 0.55f;
+                d[i] += Mathf.Sin(2f * Mathf.PI * phase * 2.71f) * Mathf.Exp(-t * 9f) * 0.18f;
+            }
+            Thump(d, 0f, 60f, 18f, 0.5f);
+            Burst(d, 0f, 0.05f, 60f, 0.35f, 402, 1200f, 5000f);
+            Reverb(d, 0.6f, 0.66f);
+            return Finish(d, 0.8f);
+        }
+
+        // 환기구 철망을 손끝으로 비틀어 뗀다: 나사가 끽끽, 철망이 덜컹, 마지막에 떨어져 나간다.
+        private static float[] MakeGrillePry()
+        {
+            float[] d = Buffer(1.3f);
+            float[] squeal = BandNoise(d.Length, 403, 1800f, 3400f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = T(i);
+                float env = Mathf.Clamp01((t - 0.08f) / 0.05f) * Mathf.Clamp01((0.55f - t) / 0.08f);
+                d[i] += squeal[i] * env * (0.25f + 0.15f * Mathf.Sin(2f * Mathf.PI * 13f * t)) * 0.5f;
+            }
+            for (float t = 0.6f; t < 0.95f; t += 0.055f)
+                Burst(d, t, 0.04f, 80f, 0.4f, 404 + (int)(t * 100f), 700f, 3800f);
+            Thump(d, 1.0f, 130f, 20f, 0.6f);
+            Burst(d, 1.0f, 0.12f, 30f, 0.45f, 405, 500f, 4500f);
+            Reverb(d, 0.4f, 0.55f);
             return Finish(d, 0.8f);
         }
 

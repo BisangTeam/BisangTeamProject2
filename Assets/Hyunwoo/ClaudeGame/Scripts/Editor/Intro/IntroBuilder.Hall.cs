@@ -93,7 +93,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             foreach ((float x0, string tag) in new[] { (29f, "남"), (32f, "여") })
             {
                 F(c, RaycastPropKind.Sink, x0 + 1.86f, 11.45f, FaceW, "Sink (" + tag + ")");
-                Block(c, "Stall Wall (" + tag + ")", x0 + 0.95f, 12.35f, FaceS, 1.9f, 0.05f, 1.6f, PropTex("locker_side"), carve: false);
+                // 칸막이: 벽과 같은 타일을 붙인 낮은 벽돌 칸막이
+                Block(c, "Stall Wall (" + tag + ")", x0 + 0.95f, 12.35f, FaceS, 1.9f, 0.1f, 1.6f, T("wall_tile"), T("wall_tile"), carve: false);
                 Block(c, "Toilet (" + tag + ")", x0 + 0.5f, 13.6f, FaceN, 0.42f, 0.6f, 0.42f, PropTex("sink_front"), PropTex("sink_front"),
                     PropTex("sink_top"));
                 Bin(c, x0 + 1.75f, 13.75f, 0f, false);

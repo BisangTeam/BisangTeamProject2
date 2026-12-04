@@ -27,7 +27,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         Holding,    // 지하 수용 구역
         Core,       // 내부 조종실·최종 설비실
         Service,    // 지하 관리 통로
-        Garden      // 1구역 가운데 중정: 풀 바닥, 천장 대신 하늘. 위아래 거울 유리문으로 드나든다
+        Garden,     // 1구역 가운데 중정: 풀 바닥, 천장 대신 하늘. 위아래 거울 유리문으로 드나든다
+        Surgery,    // 2구역 수술부: 연녹회색 수술실 타일
+        Annex       // 2구역 끝 증축 구역: 거푸집 자국이 남은 노출 콘크리트
     }
 
     public enum IntroDoor
@@ -47,7 +49,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         Bolted,     // 안쪽 빗장이 걸린 문 (지름길)
         Lab,        // 지하 연구동 문
         Cell,       // 수용실 철문
-        Blast       // 회수 통로 차단 철문
+        Blast,      // 회수 통로 차단 철문
+        Theatre,    // 수술실 스테인리스 양문 (둥근 창)
+        Steel       // 증축 구역 리벳 철문
     }
 
     // 도입부 평면. 팀 평면도(후문 반입실 · 물품·린넨 창고 · 반입 전실 / 탈의·세면실 · 직원 전실 / 휴게실 · 사무실 /
@@ -69,7 +73,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     //  20  ##X#######               후문 (닫힘). 시작은 후문 반입실
     //
     // 진행: 후문 반입실(시작) → 반입 전실(창고는 선택) → 무거운 문 → 직원 전실 → 출입 전실(472번 문 발견)
-    //       → 관리실(번호 입력, CCTV) → 472번 문 → 메인 홀.
+    //       → 관리실(안에서 잠김: 통로 벽 환기구로 기어 들어가 연다 · 번호 입력, CCTV) → 472번 문 → 메인 홀.
     // 메인 홀과 1구역의 평면과 문은 IntroBuilder.HospitalMap.cs, 진행은 Scripts/HospitalFlow.cs에 있다.
     // 472번 문은 처음에 출입 전실 북쪽 벽(14,5)에 있었다. 건물 그림에 맞춰 메인 홀 서쪽 벽과 맞닿는 동쪽 벽(16,9)으로 옮겼다.
     public static partial class IntroBuilder
@@ -101,8 +105,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         // 도입부 방과 메인 홀 이후 방을 합친 전체. 메인 홀 이후는 IntroBuilder.HospitalMap.cs.
         private static Room[] _rooms;
         private static DoorSpec[] _doors;
-        private static Room[] Rooms => _rooms ??= IntroRooms.Concat(HospitalRooms).ToArray();
-        private static DoorSpec[] Doors => _doors ??= IntroDoors.Concat(HospitalDoors).ToArray();
+        private static Room[] Rooms => _rooms ??= IntroRooms.Concat(HospitalRooms).Concat(Zone2Rooms).ToArray();
+        private static DoorSpec[] Doors => _doors ??= IntroDoors.Concat(HospitalDoors).Concat(Zone2Doors).ToArray();
+        private const string DoorControl = "Door 관리실";
 
         private static readonly Room[] IntroRooms =
         {
@@ -134,7 +139,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             D(8, 9, IntroDoor.Staff, "Door 사무실"),
             D(5, 7, IntroDoor.Staff, "Door 휴게실 ↔ 사무실"),
             D(10, 10, IntroDoor.Staff, "Door 직원 전실 → 출입 전실"),
-            D(12, 16, IntroDoor.Staff, "Door 관리실"),
+            // 안에서 잠겨 있다. 통로 벽 아래 환기구로 기어 들어가 안에서 연다 (환풍구 튜토리얼, IntroBuilder.Vents.cs)
+            G(12, 16, IntroDoor.Staff, DoorControl, "안에서 잠겨 있다."),
             G(16, 9, IntroDoor.Hall, "Door 472 (메인 홀 출입문)",
                 "")
         };
@@ -262,8 +268,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         }
 
         // 구역 글자 (IntroZone 순서): 반입실 b, 물류 l, 직원 s, 관리실 c, 출입 전실 k, 메인 홀 h,
-        // 병동 w, 간호·직원 n, 이송 통로 p, 진료 m, 검사 x, 엘리베이터 e, 화장실 r, 지하 연구 a, 지하 사무 o, 수용 u, 조종·설비 K, 관리 통로 v
-        private const string ZoneLetters = "blsckhwnpmxeraouKvg";
+        // 병동 w, 간호·직원 n, 이송 통로 p, 진료 m, 검사 x, 엘리베이터 e, 화장실 r, 지하 연구 a, 지하 사무 o, 수용 u, 조종·설비 K, 관리 통로 v,
+        // 중정 g, 수술부 q, 증축 z
+        private const string ZoneLetters = "blsckhwnpmxeraouKvgqz";
 
         // 위가 설계 y 0인 평면도. 문은 D, 방화문 H, 원격 잠금 L, 임시 출구 T.
         private static string Ascii(int[,] grid)

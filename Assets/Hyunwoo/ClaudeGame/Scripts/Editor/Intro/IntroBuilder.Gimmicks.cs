@@ -108,13 +108,13 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         #region 전화
 
-        // 병실 복도 직원 통로 문 옆 벽 전화. 동쪽으로 조금 지나가면 등 뒤에서 울린다.
+        // 꺾인 복도에서 아래로 도는 모퉁이 바로 안쪽 벽 전화. 모퉁이를 돌아 조금 내려가면 등 뒤에서 울린다.
         private static void WardPhone(Ctx c)
         {
             Texture2D idle = T("phone_wall_idle");
-            GameObject go = Decor(c, idle, 22, -10, 'N', 0f, 0.45f, 0.15f, 0.24f, null, "Wall Phone (울리는 전화)");
+            GameObject go = Decor(c, idle, 22, -12, 'E', 0f, 0.45f, 0.15f, 0.24f, null, "Wall Phone (울리는 전화)");
             if (go == null) return;
-            GameObject lamp = Lamp(c.Lights, 22.5f, -10.15f, 0.16f, 0.8f, false, false, name: "Wall Phone Lamp");
+            GameObject lamp = Lamp(c.Lights, 23.15f, -11.5f, 0.16f, 0.8f, false, false, name: "Wall Phone Lamp");
             var phone = go.AddComponent<RingingPhone>();
             S(phone, "lamp", lamp);
             S(phone, "wallLook", go.GetComponent<RaycastWallDecoration2D>());
@@ -123,7 +123,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(phone, "ringCount", 6);
             S(phone, "ringNoise", 5f);
             S(phone, "reach", 1.3f);
-            Cue(c, "Cue · 병실 복도 전화벨", 24.6f, -10.5f, 0.4f, 1.0f, phone.Ring);
+            Cue(c, "Cue · 병실 복도 전화벨", 23.5f, -9.7f, 1.0f, 0.4f, phone.Ring);
         }
 
         #endregion

@@ -45,6 +45,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Gates();
             Surfaces();
             MonsterFrames();
+            // 사진이 있는 가구 앞면은 사진으로 바꾼다 (그림 방침: 실사 로우폴리, AGENTS.md)
+            IntroBuilder.PropPhotoFronts();
             ImportPending();
         }
 

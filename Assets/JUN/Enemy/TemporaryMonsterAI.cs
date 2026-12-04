@@ -6,11 +6,12 @@ using UnityEngine.Tilemaps;
 
 namespace Jun.Enemies
 {
-    public sealed class TemporaryMonsterAI : MonoBehaviour
+    public sealed partial class TemporaryMonsterAI : MonoBehaviour
     {
-        public enum State { Wander, Chase }
+        public enum State { Wander, Chase, Investigate, Stalk, Notice, Search }
         public State CurrentState { get; private set; }
 
+        [SerializeField] private bool useHospitalSearch;
         [SerializeField] private PlayerInteractor player;
         [SerializeField] private Tilemap floor;
         [SerializeField] private LayerMask walls;
@@ -44,6 +45,12 @@ namespace Jun.Enemies
         public void Place(Vector2 position, float calmSeconds)
         {
             transform.position = new Vector3(position.x, position.y, transform.position.z);
+            if (useHospitalSearch)
+            {
+                ResetHospitalPosition(calmSeconds);
+                return;
+            }
+            if (noticing) SetNoticing(false);
             CurrentState = State.Wander;
             route.Clear();
             nextLook = 0f;
@@ -57,10 +64,20 @@ namespace Jun.Enemies
         {
             physicsScene = gameObject.scene.GetPhysicsScene2D();
             visual = GetComponentInChildren<EnemyVisual>();
+            if (useHospitalSearch) StartHospitalSearch();
         }
 
-        private void OnEnable() => nextRoll = Time.time + RollInterval;
-        private void Update() => Step(Time.time, Time.deltaTime);
+        private void OnEnable()
+        {
+            nextRoll = Time.time + RollInterval;
+            if (useHospitalSearch) NoiseBus.Heard += OnNoise;
+        }
+
+        private void Update()
+        {
+            if (useHospitalSearch) StepHospitalSearch(Time.time, Time.deltaTime);
+            else Step(Time.time, Time.deltaTime);
+        }
 
         private void Step(float now, float deltaTime)
         {
@@ -229,6 +246,7 @@ namespace Jun.Enemies
 
         private void OnDisable()
         {
+            if (useHospitalSearch) ResetHospitalSearch();
             if (noticing) SetNoticing(false);
             CurrentState = State.Wander;
             route.Clear();

@@ -93,6 +93,8 @@ namespace Hyunwoo.ClaudeGame
         private Transform _checkpoint;
         private bool _pausedForReading;
         private bool _ending;
+        private JanggiGuage[] _organGauges;
+        private float _organContrast = -1f;
 
         public Stage CurrentStage { get; private set; }
         public EventTuning Tuning => tuning != null ? tuning : EventTuning.Fallback;
@@ -159,6 +161,18 @@ namespace Hyunwoo.ClaudeGame
             }
 
             UpdateHearing();
+            UpdateOrganContrast();
+        }
+
+        // 오른쪽 몸 화면에서 장기에 찬 피가 빈 부분과 얼마나 또렷이 갈릴지. EventTuning 값을 바꾸면 플레이 중에도 바로 바뀐다.
+        private void UpdateOrganContrast()
+        {
+            float contrast = Tuning.organFillContrast;
+            if (contrast == _organContrast) return;
+            _organContrast = contrast;
+            _organGauges ??= FindObjectsByType<JanggiGuage>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (JanggiGuage gauge in _organGauges)
+                if (gauge != null) gauge.FillContrast = contrast;
         }
 
         // 귀에 피가 없으면 아주 작고 먹먹하게만 들리고, 피가 찰수록 크고 또렷해진다. 끊기지 않고 이어서 바뀐다.
