@@ -34,6 +34,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             ShiftBoard();
             BuildHospitalArt(c);
             Zone2Art();
+            Zone3Art(c.Grid);
             GimmickArt();
             VentArt();
         }

@@ -35,6 +35,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             public Transform Zone2Wake;              // 2구역에서 07이 깨어나는 곳 (IntroBuilder.Zone2.cs)
             public ConsoleScreen ArchiveExitLamp;    // 보관소 비상문 잠금 표시등 (원격 개방 장치가 켠다)
             public UseSpot Remote;                   // 증축 관제실 원격 개방 장치 (엘리베이터 호출을 잇는다)
+            public ElevatorArrival Lift;             // 2구역 전용 엘리베이터 (3구역 UndergroundFlow가 첫 추격을 잇는다)
+            public UseSpot LiftButton;               // 엘리베이터 칸 안 B2 버튼 (UndergroundFlow.Descend)
         }
 
         // 소품 발자국(m). 07이 소품을 뚫고 지나가지 않게 NavMesh에 구멍을 낸다.
@@ -222,6 +224,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             BuildMainHall(c);
             BuildZone1(c);
             BuildZone2(c);
+            BuildZone3(c);
 
             SetupMonster(c);
             WireHospital(c);
@@ -352,7 +355,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             // 밝기: 중정 · 병실 복도 줄 · 중정 둘레와 서쪽·동쪽 방 · 메인 홀, 그 뒤에 2구역 (먼저 맞는 것을 쓴다)
             var rects = new List<Rect> { URect(10, -3, 17, 3), URect(0, -17, 30, -6), URect(0, -6, 30, 5), URect(16, 5, 35, 15) };
             var values = new List<float> { 0.5f, 0.42f, 0.46f, 0.6f };
-            foreach ((Rect area, float level) in Zone2Ambient)
+            foreach ((Rect area, float level) in Zone2Ambient.Concat(Zone3Ambient))
             {
                 rects.Add(area);
                 values.Add(level);

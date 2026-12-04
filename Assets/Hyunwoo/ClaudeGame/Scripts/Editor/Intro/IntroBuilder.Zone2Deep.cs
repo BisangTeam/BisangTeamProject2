@@ -13,7 +13,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     //  · 증축 구역은 노출 콘크리트 벽에 철문이다. 복도는 두 칸 폭에서 한 칸 폭으로 좁아지고, 끝은 잠긴 제한 구역 철문(68,-27)이다.
     //    용접해 막은 문이 줄지어 있다. 증축 관제실 문(69,-29)은 안쪽 빗장이라 기계실을 돌아 들어간다.
     //  · 증축 관제실의 원격 개방 장치를 켜면 제한 구역 철문과 보관소 비상문이 풀리고, 전용 엘리베이터가 B2에서 올라온다 (약 30초).
-    //    올라오는 동안이 첫 추격이 들어갈 자리다 (여기서는 만들지 않는다). 엘리베이터 안 B2 버튼은 3구역을 지을 때 잇는다.
+    //    올라오는 동안이 첫 추격이다 (UndergroundFlow, 연결은 IntroBuilder.Zone3.cs). 칸에 타면 문이 닫혀 추격이 끝나고, B2 버튼으로 내려간다.
     public static partial class IntroBuilder
     {
         #region 08 멸균·물류
@@ -275,11 +275,12 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Box(rail, "Box_Rail", 0f, 0.06f, 5.4f, 0.04f, 0.88f, 0.04f, MetalC, metal, metal, metal, metal);
             F(c, RaycastPropKind.Stretcher, 73.3f, -22.6f, FaceS, "Stretcher (엘리베이터 안, 보호대)");
             Lamp(c.Lights, 72.9f, -22.5f, 0.36f, 1.8f, false, name: "Elevator Car Lamp");
-            Use(c, "엘리베이터 B2 버튼", 72.25f, -21.8f, "B2 누르기", null, 1.0f, flags: new[] { "zone3_ready" }, noise: 1f);
+            c.H.LiftButton = Use(c, "엘리베이터 B2 버튼", 72.25f, -21.8f, "B2 누르기", null, 1.0f, flags: new[] { "zone3_ready" }, noise: 1f);
 
             AudioSource motor = Speaker(c, "Elevator Shaft (승강로 모터)", 73.0f, -22.5f, 14f, 0f);
             GameObject liftGo = Go("Elevator Arrival (전용 엘리베이터)", c.Level, P(72.9f, -22.5f));
             var arrival = liftGo.AddComponent<ElevatorArrival>();
+            c.H.Lift = arrival;
             S(arrival, "indicator", indicator);
             S(arrival, "callScreen", call);
             S(arrival, "secondsPerFloor", 15f);

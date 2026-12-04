@@ -142,6 +142,45 @@ namespace Jun.Enemies
 
         private float lostTrailFor = -1f;
 
+        // 선택 사항. RealHyunzun_Main의 HospitalFlow가 구역마다 쫓는 세기를 바꿀 때 부른다 (EventTuning '07 추격 난이도').
+        // 부르지 않으면 프리팹·씬에 적힌 값 그대로다.
+        public void ApplyPressure(ChasePressure p)
+        {
+            if (p == null) return;
+            chaseSpeed = Mathf.Max(.1f, p.chaseFloor);
+            outpace = Mathf.Max(.1f, p.outpace);
+            chaseRamp = Mathf.Max(0f, p.chaseRamp);
+            noticeSeconds = Mathf.Max(0f, p.noticeSeconds);
+            trackSeconds = Mathf.Max(0f, p.trackSeconds);
+            searchSeconds = Mathf.Max(1f, p.searchSeconds);
+            lurkChance = Mathf.Clamp01(p.lurkChance);
+        }
+
+        // 선택 사항. 연출로 시작하는 추격: 그 자리에서 staredown초 동안 플레이어를 노려본 뒤 곧장 쫓는다.
+        // 봐주는 시간과 물러나 있는 시간을 지우고, 어디 있는지 trackSeconds 동안 안다 (연출 추격은 아주 길게 준다).
+        public void Hunt(float staredown)
+        {
+            if (!started || !isActiveAndEnabled) return;
+            float now = Time.time;
+            calmUntil = now;
+            reliefUntil = now;
+            lostTrailFor = -1f;
+            sawHide = false;
+            dragAt = -1f;
+            if (player && player.Body) known = player.Body.position;
+            lastSeenAt = now;
+            ResetErrands();
+            // 앞서 Hold로 세워 둔 것(연출 추격에서 잡힌 뒤 문 안쪽에 서 있기)도 여기서 푼다.
+            holdUntil = now + Mathf.Max(0f, staredown);
+            if (staredown > 0f)
+            {
+                SetState(State.Notice, now);
+                trackUntil = now + staredown + trackSeconds;
+                return;
+            }
+            StartChase(now);
+        }
+
         private void StartHospitalSearch()
         {
             billboard = GetComponentInChildren<RaycastSprite2D>(true);

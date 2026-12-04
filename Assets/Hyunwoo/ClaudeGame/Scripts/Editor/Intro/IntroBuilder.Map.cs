@@ -105,8 +105,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         // 도입부 방과 메인 홀 이후 방을 합친 전체. 메인 홀 이후는 IntroBuilder.HospitalMap.cs.
         private static Room[] _rooms;
         private static DoorSpec[] _doors;
-        private static Room[] Rooms => _rooms ??= IntroRooms.Concat(HospitalRooms).Concat(Zone2Rooms).ToArray();
-        private static DoorSpec[] Doors => _doors ??= IntroDoors.Concat(HospitalDoors).Concat(Zone2Doors).ToArray();
+        private static Room[] Rooms => _rooms ??= IntroRooms.Concat(HospitalRooms).Concat(Zone2Rooms).Concat(Zone3Rooms).ToArray();
+        private static DoorSpec[] Doors => _doors ??= IntroDoors.Concat(HospitalDoors).Concat(Zone2Doors).Concat(Zone3Doors).ToArray();
         private const string DoorControl = "Door 관리실";
 
         private static readonly Room[] IntroRooms =

@@ -373,6 +373,18 @@ namespace Hyunwoo.ClaudeGame
 
         #region 도구
 
+        // 지하 연출(UndergroundFlow)이 엘리베이터와 엔딩에서 쓴다.
+        public HudOverlay Hud => hud;
+        public RaycastRenderer2D View => view;
+        public IReadOnlyList<institution> Sockets => sockets;
+        public void HoldPlayer(bool locked) => LockPlayer(locked);
+
+        public AbstractViscera OrganOf(System.Type organ) =>
+            _socketByOrgan.TryGetValue(organ, out institution socket) ? socket.Organ : null;
+
+        public institution SocketOf(System.Type organ) =>
+            _socketByOrgan.TryGetValue(organ, out institution socket) ? socket : null;
+
         private void LockPlayer(bool locked)
         {
             playerMove.CanMove = !locked;

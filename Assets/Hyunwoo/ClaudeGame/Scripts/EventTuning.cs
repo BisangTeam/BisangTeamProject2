@@ -28,6 +28,18 @@ namespace Hyunwoo.ClaudeGame
         [Tune("1구역에 들어서면 07이 깨어남")] public WardWake wardWake = new();
         [Tune("07에게 잡혔을 때")] public Caught caught = new();
 
+        [Header("07 추격 난이도 (구역마다)")]
+        [Tune("1구역 (병동)"), Tooltip("2026-12-04 사용자 요청으로 2구역보다 아주 조금 쉽다: 조금 느리고, 노려보는 시간이 길고, 놓친 뒤 덜 따라온다")]
+        public ChasePressure zone1Chase = new(3.2f, 1.12f, 0.6f, 0.6f, 4f, 13f, 0.55f);
+        [Tune("2구역 (검사·처치부)")] public ChasePressure zone2Chase = new(3.4f, 1.2f, 0.5f, 0.5f, 4.5f, 14f, 0.6f);
+        [Tune("엘리베이터 첫 추격"), Tooltip("엘리베이터가 올라오는 동안. 달리기보다 조금 느려서 기둥을 돌며 버틸 수 있다. 다리 피가 떨어지면 잡힌다")]
+        public ScriptedChase liftChase = new(new ChasePressure(2.3f, 0.88f, 1f, 0.9f, 60f, 6f, 0f), 13f, 2.5f);
+        [Tune("지하 마지막 추격"), Tooltip("어두운 수용 구역에서 내부 조종실까지")]
+        public ScriptedChase b2Chase = new(new ChasePressure(2.4f, 0.9f, 0.7f, 0.35f, 60f, 6f, 0f), 0.4f, 2f);
+
+        [Header("지하 (3구역)")]
+        [Tune("엘리베이터 · 회수 · 최종 설비")] public Underground underground = new();
+
         [Header("오른쪽 몸 화면")]
         [Tune("장기에 찬 피 또렷함", 0.8f, 1.5f), Tooltip("피가 든 장기에서 아직 안 찬 위쪽을 얼마나 어둡게 덮을지. 1이면 PSW 원래 값, 1.25면 찬 부분이 1.2배쯤 또렷하다. 1.3을 넘기면 빈 부분이 피 없는 장기보다 어두워진다")]
         public float organFillContrast = 1.25f;
@@ -264,7 +276,75 @@ namespace Hyunwoo.ClaudeGame
         [Tune("다시 깨어난 뒤 봐주는 시간 (초)")] public float respawnGrace = 5f;
     }
 
+    // 07이 쫓을 때의 세기. HospitalFlow가 구역에 들어설 때마다 07(TemporaryMonsterAI)에 넣는다.
+    // 07의 쫓는 최고 속도는 '쫓는 최저 속도'와 '플레이어가 지금 낼 수 있는 달리기 속도 × 배율' 가운데 큰 쪽이다.
+    // 다리 피가 가득일 때 플레이어의 달리기는 초당 2.9칸쯤이다.
+    [Serializable]
+    public sealed class ChasePressure
+    {
+        [Tune("쫓는 최저 속도 (칸/초)")] public float chaseFloor = 3.4f;
+        [Tune("달리기 대비 배율", 0.6f, 1.5f), Tooltip("1보다 작으면 다리 피가 넉넉할 때 달려서 떼어 낼 수 있다")]
+        public float outpace = 1.2f;
+        [Tune("최고 속도까지 (초)")] public float chaseRamp = 0.5f;
+        [Tune("눈이 마주친 뒤 노려보는 시간 (초)")] public float noticeSeconds = 0.5f;
+        [Tune("놓친 뒤에도 어디 있는지 아는 시간 (초)")] public float trackSeconds = 4.5f;
+        [Tune("놓친 자리를 뒤지는 시간 (초)")] public float searchSeconds = 14f;
+        [Tune("근처를 맴돌 확률", 0f, 1f)] public float lurkChance = 0.6f;
+
+        public ChasePressure() { }
+
+        public ChasePressure(float floor, float outpace, float ramp, float notice, float track, float search, float lurk)
+        {
+            chaseFloor = floor;
+            this.outpace = outpace;
+            chaseRamp = ramp;
+            noticeSeconds = notice;
+            trackSeconds = track;
+            searchSeconds = search;
+            lurkChance = lurk;
+        }
+    }
+
+    // 연출로 시작하는 추격 (엘리베이터를 기다릴 때, 지하 수용 구역).
+    [Serializable]
+    public sealed class ScriptedChase
+    {
+        [Tune("07의 세기")] public ChasePressure pressure = new();
+        [Tune("시작까지 (초)"), Tooltip("엘리베이터는 호출한 뒤, 지하는 수용 구역 안쪽에 닿은 뒤")]
+        public float delay = 10f;
+        [Tune("나타나서 달려들기까지 (초)"), Tooltip("문을 부수고 나온 07이 이만큼 서서 노려본다. 그동안 도망칠 틈이 생긴다")]
+        public float stare = 2f;
+        [Tune("문 부수는 소리")] public EventSound burst = new(1f, 0.85f, 26f);
+        [Tune("잡힌 뒤 다시 나오기까지 (초)"), Tooltip("체크포인트로 돌아간 뒤 07이 처음 나온 자리에서 다시 달려 나오기까지. 지하 추격은 수용 구역 안쪽에 다시 닿아야 나온다")]
+        public float rehunt = 6f;
+
+        public ScriptedChase() { }
+
+        public ScriptedChase(ChasePressure pressure, float delay, float stare)
+        {
+            this.pressure = pressure;
+            this.delay = delay;
+            this.stare = stare;
+        }
+    }
+
     #endregion
+
+    // 엘리베이터를 타고 내려가기, 지하 내부 조종실의 회수, 최종 설비 연출 (UndergroundFlow).
+    [Serializable]
+    public sealed class Underground
+    {
+        [Tune("문 닫힌 엘리베이터를 07이 두드리는 소리")] public EventSound liftBang = new(0.95f, 0.85f, 16f);
+        [Tune("두드리다 물러나기까지 (초)")] public float liftBangSeconds = 3f;
+        [Tune("내려가는 시간 (초)"), Tooltip("B2 버튼을 누른 뒤 지하 문이 열리기까지. 화면이 검은 채 모터 소리만 난다")]
+        public float descendSeconds = 8f;
+        [Tune("내려가는 모터 소리")] public EventSound descent = new(0.55f, 0.75f, 12f);
+        [Tune("회수 통로 차단문 닫히는 소리")] public EventSound shutterSlam = new(1.1f, 0.8f, 30f);
+        [Tune("회수 장치 도는 소리")] public EventSound recallHum = new(0.7f, 0.6f, 14f);
+        [Tune("설비 통로 문이 열리기까지 (초)"), Tooltip("회수 장치를 켜고 '실험체 회수'가 뜬 뒤")]
+        public float plantDoorDelay = 3.5f;
+        [Tune("수용 구역 사이렌 크기", 0f, 1f)] public float sirenVolume = 0.45f;
+    }
 
     // 인스펙터에 한글 이름을 띄운다. 범위를 주면 float는 슬라이더로 보인다. (그리는 쪽은 Editor/TuneDrawer.cs)
     [AttributeUsage(AttributeTargets.Field)]

@@ -39,7 +39,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             var made = new List<GameObject>();
             int rooms = 0, already = 0;
-            foreach (var group in HospitalRooms.Concat(Zone2Rooms).GroupBy(r => r.Name))
+            foreach (var group in HospitalRooms.Concat(Zone2Rooms).Concat(Zone3Rooms).GroupBy(r => r.Name))
             {
                 string room = group.Key;
                 if (!WantsLockers(room)) continue;
@@ -87,7 +87,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static bool WantsLockers(string room) =>
             room != WindowRoom && !room.Contains("복도") && !room.Contains("통로") && !room.Contains("중정") &&
-            !room.Contains("엘리베이터") && room != "메인 홀";
+            !room.Contains("엘리베이터") && room != "메인 홀" &&
+            // 지하: 수용실(갇힌 방), 전실, 최종 설비실에는 두지 않는다
+            !room.StartsWith("수용실") && !room.Contains("전실") && room != "중앙 제어 설비실";
 
         private static bool InRooms(RectInt[] rects, Vector2 unity)
         {

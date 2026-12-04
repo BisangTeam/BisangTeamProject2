@@ -116,6 +116,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private static void BuildRestRoom(Ctx c)
         {
             Prop(c, RaycastPropKind.Desk, 2.9f, 7.4f, FaceS, "Break Table");
+            Paper(c, c.Records.RestMemo, 3.1f, 7.45f, DeskTop, "paper_memo", Sheet, 205f);
             Chair(c, 2.6f, 7.88f, FaceN);
             Chair(c, 3.3f, 6.95f, FaceS);
             Vending(c, 1.4f, 6.2f, FaceS);
@@ -129,6 +130,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private static void BuildOffice(Ctx c)
         {
             Prop(c, RaycastPropKind.Desk, 7.4f, 6.16f, FaceS, "Office Desk");
+            Paper(c, c.Records.LeaveSchedule, 7.1f, 6.2f, DeskTop, "paper_sheet", Sheet, 172f);
+            Paper(c, c.Records.VentRequest, 7.72f, 6.22f, DeskTop, "paper_form", Sheet, 188f);
             Chair(c, 7.45f, 6.62f, FaceN);
             Prop(c, RaycastPropKind.Desk, 9.83f, 7.9f, FaceW, "Office Desk 2");
             Chair(c, 9.36f, 7.95f, FaceE);
@@ -183,6 +186,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             Plant(c, 15.6f, 6.4f);
             Prop(c, RaycastPropKind.Bench, 15.88f, 7.55f, FaceW, "Entry Bench");
+            Paper(c, c.Records.EntryNotice, 15.9f, 7.75f, 0.48f, "paper_form", Sheet, 96f);
             // 카메라 아래 비상등. 사건 뒤에도 켜져 있어 쓰러진 비품함이 보인다.
             Lamp(c.Lights, 11.9f, 9.3f, 0.4f, 1.7f, false, false, name: "Emergency Light (카메라 아래)");
 
@@ -209,6 +213,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Solid(desk, 2.2f, 0.7f);
             Chair(c, 15.25f, 15.4f, -60f);
             Paper(c, c.Records.ControlLog, 15.76f, 16.95f, 0.765f, "paper_folder", Sheet, 80f);
+            Paper(c, c.Records.DoorLedger, 15.8f, 16.14f, 0.765f, "paper_clipboard", Sheet, 96f);
 
             // 출입 통제반 숫자판: CAM 04 모니터 바로 왼쪽(북쪽) 책상 위. 번호를 넣고 고개만 조금 돌리면 CAM 04가 보인다.
             RaycastBox2D face = Box(desk, "Access Pad (출입 통제반 숫자판)", 0.5f, 0.12f, 0.24f, 0.12f, 0.76f, 0.3f, DarkC, T("access_locked"), dark, dark, dark);
