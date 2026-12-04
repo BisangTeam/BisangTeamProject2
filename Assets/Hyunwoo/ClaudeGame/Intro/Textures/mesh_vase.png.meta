@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 8e04b4c3e94b7ec45927479cdd396499
+guid: 780f9a779de7d0b4ab42f8d09096db5a
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -2659984058771655362
-    second: frame_flower_0
+      213: 6115489630244119439
+    second: mesh_vase_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,13 +113,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: frame_flower_0
+      name: mesh_vase_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 48
-        height: 56
+        width: 64
+        height: 64
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e35b6bc7796d51bd0800000000000000
-      internalID: -2659984058771655362
+      spriteID: f83294eda659ed450800000000000000
+      internalID: 6115489630244119439
       vertices: []
       indices: 
       edges: []
@@ -148,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      frame_flower_0: -2659984058771655362
+      mesh_vase_0: 6115489630244119439
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

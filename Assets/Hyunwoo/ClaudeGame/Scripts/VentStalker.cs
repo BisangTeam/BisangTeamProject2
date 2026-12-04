@@ -3,9 +3,10 @@ using UnityEngine;
 
 namespace Hyunwoo.ClaudeGame
 {
-    // 환풍구 안의 플레이어를 07이 아래층에서 쫓는다. Left/Enemy에 붙는다.
-    //  · 덕트 안의 플레이어는 07 눈에 보이지 않는다 (TemporaryMonsterAI.Concealed). 기어가는 소리(NoiseBus)로만 찾아온다.
-    //  · 소리를 듣고 온 07이 바로 아래에 오면 걸음을 멈추고 고개를 갸웃한다 (JUN의 Notice 몸짓). 아주 가까우면 천장을 긁는다.
+    // 환풍구 안의 플레이어와 아래층의 07. Left/Enemy에 붙는다.
+    //  · 덕트 안의 플레이어는 07 눈에 보이지 않고, 기어가는 소리도 들리지 않는다 (2026-12-04, 환풍구에 오르면 따라오지 못한다).
+    //  · 쫓기다 들어갔으면 07은 들어간 구멍까지 와서 잠깐 뒤지다가 물러난다 (TemporaryMonsterAI.LoseTrail).
+    //  · 그 사이 07이 바로 아래에 오면 걸음을 멈추고 고개를 갸웃한다 (JUN의 Notice 몸짓). 아주 가까우면 천장을 긁는다.
     //  · 철창 너머를 내다보는 동안 07이 철창 바로 앞에 오면 멈춰 서서 고개를 갸웃하고, 그래도 계속 보고 있으면 철창을 내리친다.
     // 07의 모습은 JUN의 EnemyVisual(8방향 걷기·멈춤·알아챔 그림)이 그린다. 여기서는 알아챔 몸짓만 켜고 끈다.
     [DefaultExecutionOrder(40)]
@@ -21,6 +22,8 @@ namespace Hyunwoo.ClaudeGame
         [Tooltip("소리를 듣고 이만큼 동안은 위를 의심한다 (초)")]
         [SerializeField, Min(0f)] private float suspicion = 7f;
         [SerializeField, Min(0.1f)] private float scratchRange = 0.75f;
+        [Tooltip("쫓기다 환풍구로 들어가면 07이 그 구멍 앞을 뒤지는 시간 (초). 그다음에는 포기하고 멀리 물러난다")]
+        [SerializeField, Min(1f)] private float lostTrailSearch = 5f;
 
         [Header("철창 너머로 내다볼 때")]
         [Tooltip("07이 철창 앞 이만큼 안에 오면 멈춰 선다")]
@@ -59,10 +62,13 @@ namespace Hyunwoo.ClaudeGame
 
         private void OnEntered(VentMouth mouth)
         {
-            // 쫓기거나 노려보던 중에 들어갔다면 들어가는 것을 본 것이다.
-            bool seen = ai != null && ai.isActiveAndEnabled &&
-                        (ai.Hunting || ai.CurrentState == TemporaryMonsterAI.State.Stalk || ai.SeesPlayer);
+            if (ai == null || !ai.isActiveAndEnabled) return;
+            // 쫓기거나 노려보던 중에 들어갔다면 들어가는 것을 본 것이다. 그래도 덕트로는 따라오지 못한다:
+            // 들어간 구멍 앞까지 와서 천장을 올려다보며 잠깐 뒤지다가 물러난다.
+            bool seen = ai.Hunting || ai.CurrentState == TemporaryMonsterAI.State.Stalk || ai.SeesPlayer;
             if (seen) _heardAt = Time.time;
+            if (seen || ai.CurrentState is TemporaryMonsterAI.State.Search or TemporaryMonsterAI.State.Investigate)
+                ai.LoseTrail(mouth.RoomPoint, lostTrailSearch);
         }
 
         private void Update()

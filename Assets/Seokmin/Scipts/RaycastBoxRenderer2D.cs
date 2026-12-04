@@ -27,10 +27,9 @@ namespace Hyunwoo.Raycasting2D.Scripts
         private static void DrawBox(RaycastBox2D box, RaycastRenderResources resources, RaycastView2D view,
             RaycastLighting2D lighting, float eye, RaycastClip2D clip)
         {
-            Vector2 center = box.transform.position;
+            Transform t = box.transform;
+            Vector2 center = t.position;
             if (!clip.Keeps(center)) return;
-            Vector2 axisX = ((Vector2)box.transform.right).normalized;
-            Vector2 axisY = ((Vector2)box.transform.up).normalized;
             float hx = Mathf.Max(0.001f, box.Size.x * 0.5f);
             float hy = Mathf.Max(0.001f, box.Size.y * 0.5f);
             float radius = Mathf.Sqrt(hx * hx + hy * hy);
@@ -38,6 +37,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
             Vector2 offset = center - view.Origin;
             float centerDepth = Vector2.Dot(offset, view.Forward);
             if (centerDepth + radius <= 0.01f || offset.magnitude - radius > view.MaxDistance) return;
+            Vector2 axisX = ((Vector2)t.right).normalized;
+            Vector2 axisY = ((Vector2)t.up).normalized;
 
             // 화면에서 박스가 차지할 수 있는 열 범위만 검사한다.
             int firstX = 0, endX = view.Width;
@@ -55,6 +56,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
             firstX = Mathf.Max(firstX, clip.FirstColumn);
             endX = Mathf.Min(endX, clip.EndColumn(view.Width));
             if (firstX >= endX) return;
+            // 벽 뒤에 통째로 가려진 상자는 건너뛴다 (그림은 같고 계산만 준다, Hyunwoo 2026-12-04).
+            if (nearDepth > 0.05f && Occluded(box, eye, nearDepth, centerDepth + radius, firstX, endX, resources, view)) return;
 
             var faces = new BoxFaces(box, resources);
 
@@ -86,21 +89,49 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 // 1) 앞면
                 if (tn > 0.01f)
                     DrawFace(x, tn, nearIsX, true, dirX, dirY, originX, originY, hx, hy, axisX, axisY,
-                        box, faces, resources, view, lighting, eye);
+                        box, faces, resources, view, lighting, eye, center);
 
                 // 2) 윗면
-                DrawTop(x, ray, tn, tf, originX, originY, dirX, dirY, hx, hy, box, faces, resources, view, lighting, eye);
+                DrawTop(x, ray, tn, tf, originX, originY, dirX, dirY, hx, hy, box, faces, resources, view, lighting, eye, center, axisX, axisY);
 
                 // 3) 뒷면 (앞면이 뚫린 곳으로만 보임 → 깊이 테스트가 알아서 처리)
                 DrawFace(x, tf, farIsX, false, dirX, dirY, originX, originY, hx, hy, axisX, axisY,
-                    box, faces, resources, view, lighting, eye);
+                    box, faces, resources, view, lighting, eye, center);
             }
+        }
+
+        // 상자가 화면에 걸칠 수 있는 칸(열 범위 × 위아래 줄 범위)이 모두 상자의 가장 가까운 점보다 가까운 것으로
+        // 이미 칠해져 있으면 보이지 않는다. 한 칸이라도 더 멀면(또는 비어 있으면) 그린다.
+        private static bool Occluded(RaycastBox2D box, float eye, float nearDepth, float farDepth, int firstX, int endX,
+            RaycastRenderResources resources, RaycastView2D view)
+        {
+            float low = box.Elevation - eye, high = box.Elevation + box.Height - eye;
+            float scaleNear = view.PixelLength / nearDepth, scaleFar = view.PixelLength / Mathf.Max(nearDepth, farDepth);
+            float bottom = view.Horizon + Mathf.Min(low * scaleNear, low * scaleFar);
+            float top = view.Horizon + Mathf.Max(high * scaleNear, high * scaleFar);
+            int first = Mathf.Clamp(Mathf.FloorToInt(bottom) - 1, 0, view.Height);
+            int end = Mathf.Clamp(Mathf.CeilToInt(top) + 1, 0, view.Height);
+            if (first >= end) return true;
+            float[] depths = resources.Depths;
+            int width = view.Width;
+            // 눈높이 줄(대개 여기서 보이는 것이 걸린다)부터 본다
+            int horizon = Mathf.FloorToInt(view.Horizon);
+            if (horizon >= first && horizon < end)
+                for (int x = firstX; x < endX; x++)
+                    if (depths[horizon * width + x] > nearDepth) return false;
+            for (int y = first; y < end; y++)
+            {
+                int row = y * width;
+                for (int x = firstX; x < endX; x++)
+                    if (depths[row + x] > nearDepth) return false;
+            }
+            return true;
         }
 
         private static void DrawFace(int x, float depth, bool isXFace, bool isNear, float dirX, float dirY,
             float originX, float originY, float hx, float hy, Vector2 axisX, Vector2 axisY,
             RaycastBox2D box, BoxFaces faces, RaycastRenderResources resources, RaycastView2D view,
-            RaycastLighting2D lighting, float eye)
+            RaycastLighting2D lighting, float eye, Vector2 center)
         {
             float hitX = originX + dirX * depth;
             float hitY = originY + dirY * depth;
@@ -127,7 +158,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
             Vector2 normal = (isXFace ? axisX : axisY) * sign;
             // 벽처럼 주변 조명(RaycastLight2D)과 장소의 기본 밝기를 곱한다.
-            Vector2 worldHit = (Vector2)box.transform.position + axisX * hitX + axisY * hitY;
+            Vector2 worldHit = center + axisX * hitX + axisY * hitY;
             float brightness = lighting.WallShade(normal, depth) * lighting.PlaceBrightness(worldHit);
 
             float scale = view.PixelLength / depth;
@@ -156,7 +187,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
         private static void DrawTop(int x, Vector2 ray, float tn, float tf, float originX, float originY,
             float dirX, float dirY, float hx, float hy, RaycastBox2D box, BoxFaces faces,
-            RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting, float eye)
+            RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting, float eye,
+            Vector2 center, Vector2 axisX, Vector2 axisY)
         {
             if (!box.DrawTop) return;
             float topZ = box.Elevation + box.Height;
@@ -193,7 +225,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
                     int textureY = Mathf.Min((int)(v * texture.height), texture.height - 1);
                     color = pixels[textureY * texture.width + textureX];
                 }
-                Vector2 worldPoint = (Vector2)box.transform.position + (Vector2)box.transform.right * localX + (Vector2)box.transform.up * localY;
+                // 픽셀마다 transform을 묻지 않고 DrawBox에서 구한 가운데·축을 쓴다 (같은 값)
+                Vector2 worldPoint = center + axisX * localX + axisY * localY;
                 DrawPixel(resources, index, color, lighting.DistanceShade(depth) * lighting.PlaceBrightness(worldPoint), depth);
             }
         }

@@ -45,7 +45,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
             float centerDepth = Vector2.Dot(offset, view.Forward);
             if (centerDepth + radius <= Near || offset.magnitude - radius > view.MaxDistance) return;
             if (!clip.Keeps(center)) return;
-            if (!clip.Active && Occluded(offset, centerDepth, radius, resources, view)) return;
+            if (!clip.Active && Occluded(offset, centerDepth, radius, mesh.MinZ, mesh.MaxZ, resources, view)) return;
 
             Texture2D texture = mesh.Texture;
             Color32[] pixels = resources.GetTexturePixels(texture);
@@ -153,7 +153,10 @@ namespace Hyunwoo.Raycasting2D.Scripts
         // 메시가 화면에 걸칠 수 있는 열(위아래 전부)이 모두 메시의 가장 가까운 점보다 가까운 것(벽·천장·바닥·상자)으로 칠해져 있으면
         // 통째로 가려진 것이다. 벽 너머의 메시를 정점 계산과 삼각형 칠하기 없이 건너뛴다. 하늘(깊이 비움)이나 유리 너머는 그대로 그린다.
         // 거울 패스는 버퍼가 일부 열만 채워져 있어서 쓰지 않는다 (호출하는 쪽에서 clip.Active면 건너뛴다).
-        private static bool Occluded(Vector2 offset, float centerDepth, float radius, RaycastRenderResources resources, RaycastView2D view)
+        // 메시의 높이 범위(MinZ~MaxZ)를 알면 그 높이가 화면에 걸칠 수 있는 줄만 본다 (2026-12-04, 중정 풀 93포기가
+        // 유리 벽 뒤에 가려졌을 때 화면 전체 줄을 훑느라 프레임을 먹던 것).
+        private static bool Occluded(Vector2 offset, float centerDepth, float radius, float minZ, float maxZ,
+            RaycastRenderResources resources, RaycastView2D view)
         {
             float nearDepth = centerDepth - radius;
             if (nearDepth <= Near * 4f) return false;
@@ -163,13 +166,26 @@ namespace Hyunwoo.Raycasting2D.Scripts
             float right = half + Mathf.Max((side + radius) / nearDepth, (side + radius) / (centerDepth + radius)) * view.PixelLength;
             int first = Mathf.Max(0, Mathf.FloorToInt(left) - 1), end = Mathf.Min(view.Width, Mathf.CeilToInt(right) + 2);
             if (first >= end) return false;
+            int bottom = 0, top = view.Height;
+            if (!float.IsInfinity(minZ) && !float.IsInfinity(maxZ))
+            {
+                float low = minZ - view.EyeHeight, high = maxZ - view.EyeHeight;
+                float scaleNear = view.PixelLength / nearDepth, scaleFar = view.PixelLength / (centerDepth + radius);
+                bottom = Mathf.Clamp(Mathf.FloorToInt(view.Horizon + Mathf.Min(low * scaleNear, low * scaleFar)) - 1, 0, view.Height);
+                top = Mathf.Clamp(Mathf.CeilToInt(view.Horizon + Mathf.Max(high * scaleNear, high * scaleFar)) + 1, 0, view.Height);
+                if (bottom >= top) return true;
+            }
             float[] depths = resources.Depths;
             int width = view.Width;
             // 눈높이 줄을 먼저 본다. 보이는 메시는 대개 여기서 바로 끝난다.
-            int horizonRow = Mathf.Clamp(Mathf.FloorToInt(view.Horizon), 0, view.Height - 1) * width;
-            for (int x = first; x < end; x++)
-                if (depths[horizonRow + x] > nearDepth) return false;
-            for (int y = 0; y < view.Height; y++)
+            int horizonY = Mathf.Clamp(Mathf.FloorToInt(view.Horizon), 0, view.Height - 1);
+            if (horizonY >= bottom && horizonY < top)
+            {
+                int horizonRow = horizonY * width;
+                for (int x = first; x < end; x++)
+                    if (depths[horizonRow + x] > nearDepth) return false;
+            }
+            for (int y = bottom; y < top; y++)
             {
                 int row = y * width;
                 for (int x = first; x < end; x++)

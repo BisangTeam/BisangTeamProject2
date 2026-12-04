@@ -4,6 +4,10 @@ using UnityEngine;
 
 namespace Hyunwoo.Raycasting2D.Scripts
 {
+    // 빌보드: 늘 플레이어 쪽으로 도는 납작한 그림 한 장.
+    // 그림 방침 (AGENTS.md, 예외 없음): 종이·기록물·바닥 자국처럼 납작한 것과 팀원이 그린 캐릭터 그림에만 쓴다.
+    // 나무·덤불·가구·기계·등·병처럼 부피 있는 물체는 RaycastBox2D나 RaycastMesh2D(LowPolyProp, LowPolyPlant) 입체로 만든다.
+    // 빌더가 씬을 다시 지을 때 ArtPolicyCheck가 부피 있는 물체로 보이는 빌보드를 찾아 경고한다.
     public class RaycastSprite2D : MonoBehaviour
     {
         [SerializeField] private Texture2D image;

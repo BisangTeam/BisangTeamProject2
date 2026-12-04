@@ -40,23 +40,12 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static void Save(PixelCanvas p, string name, bool repeat = false) => p.Save(Tex + name + ".png", repeat);
 
-        private static PixelCanvas FromTeam(string path, int w, int h)
-        {
-            var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-            if (texture != null) return PixelCanvas.From(texture, w, h);
-            var blank = new PixelCanvas(w, h, 7);
-            blank.Fill(SteelM);
-            blank.Mottle(0.1f, 8);
-            return blank;
-        }
-
         #region 문
 
         private static void Doors3()
         {
-            // 외부 반입구: 회청색 철제 양문, 가로 밀대, 바깥 빗장 쪽에서 감긴 사슬
-            PixelCanvas p = FromTeam("Assets/Hyunwoo/Raycasting2D/Textures/Metal.png", 64, 64);
-            p.RectBlend(0, 0, 64, 64, new Color32(84, 98, 108, 255), 0.55f);
+            // 외부 반입구: 회청색 철제 양문, 가로 밀대, 바깥 빗장 쪽에서 감긴 사슬. 바탕은 쇠판 사진 (IntroBuilder.PhotoKit.cs)
+            PixelCanvas p = PhotoSurface(64, 64, Mat.Metal, new Color32(88, 100, 108, 255), 4401);
             p.Frame(0, 0, 64, 64, SteelD);
             p.Frame(1, 1, 62, 62, SteelD);
             p.Rect(31, 2, 2, 60, SteelD);
@@ -82,9 +71,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Save(p, "door_back");
 
             // 방화문: 녹이 오른 두꺼운 철문, 리벳, 큰 손잡이, 아래 경고 줄무늬
-            p = FromTeam("Assets/Hyunwoo/Raycasting2D/Textures/Metal.png", 64, 64);
-            p.RectBlend(0, 0, 64, 64, new Color32(92, 70, 58, 255), 0.6f);
-            p.Mottle(0.18f, 7);
+            p = PhotoSurface(64, 64, Mat.Metal, new Color32(92, 72, 60, 255), 4402, 1.1f, 0.4f);
             p.Frame(0, 0, 64, 64, SteelD);
             p.Frame(1, 1, 62, 62, new Color32(60, 44, 36, 255));
             p.Bevel(4, 8, 56, 52, 1.12f, 0.7f);
@@ -489,18 +476,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             relay.Disc(26f, 34f, 1.6f, new Color32(220, 170, 60, 255));
             Save(relay, "relay_box");
 
-            // 자판기: 음료 칸과 동전 투입구. 상표 글자 없음
-            var vend = new PixelCanvas(48, 96, 7710);
-            vend.Fill(new Color32(150, 40, 34, 255));
-            vend.Rect(5, 30, 38, 60, new Color32(24, 28, 30, 255));
-            Color32[] cans = { new(200, 60, 50, 255), new(60, 110, 170, 255), new(220, 190, 70, 255), new(70, 150, 90, 255) };
-            for (int row = 0; row < 5; row++)
-            for (int col = 0; col < 5; col++)
-                vend.Rect(8 + col * 7, 34 + row * 11, 5, 8, cans[(row + col) % cans.Length]);
-            vend.Rect(6, 8, 36, 12, new Color32(30, 32, 34, 255));
-            vend.Rect(38, 22, 3, 6, new Color32(160, 160, 150, 255));
-            vend.Bevel(0, 0, 48, 96, 1.1f, 0.75f);
-            Save(vend, "vending_plain");
+            // 자판기(vending_plain)는 사진 재질로 그린다 (IntroBuilder.PhotoKit.cs의 VendingArt)
 
             // 화분 겉면과 흙 (잎은 저폴리 메시: IntroBuilder.MeshProps.cs의 PotLeaves)
             var pot = new PixelCanvas(32, 32, 7712);

@@ -5,33 +5,14 @@ using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;
 namespace Hyunwoo.ClaudeGame.EditorTools
 {
     // 방을 채우는 가구 묶음. 크기는 m, 위치는 설계 좌표, 앞(+up)이 face 쪽.
-    // 큰 가구는 Block(충돌체 + NavMesh 구멍), 손에 잡히는 작은 물건은 충돌체 없이 얇은 상자나 늘 플레이어를 보는 그림으로 둔다.
+    // 큰 가구는 Block(충돌체 + NavMesh 구멍), 손에 잡히는 작은 물건은 충돌체 없이 작은 상자나 저폴리 메시(MeshProp)로 둔다.
+    // 그림 방침(실사 로우폴리, AGENTS.md): 머그잔·꽃병 같은 작은 물건도 늘 플레이어를 보는 빌보드(RaycastSprite2D)로 세우지 않는다.
+    // 빌보드를 세우던 Standee·Standing 도우미는 2026-12-04에 지웠다. 다시 만들지 않는다.
     // 상자 수가 곧 그리는 비용이라 가구 하나는 되도록 상자 하나로 만들고, 앞면 그림으로 모양을 낸다.
     public static partial class IntroBuilder
     {
         private static readonly Color32 WoodC = new(120, 86, 56, 255);
         private static readonly Color32 WhiteC = new(206, 204, 196, 255);
-
-        // 부모 기준 로컬 위치(m)에 세운 그림
-        private static RaycastSprite2D Standee(Transform parent, string name, Texture2D tex, float lx, float ly, float heightM, float elevationM)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = new Vector3(lx / Mpu, ly / Mpu, 0f);
-            var sprite = go.AddComponent<RaycastSprite2D>();
-            S(sprite, "image", tex);
-            S(sprite, "height", heightM / Mpu);
-            S(sprite, "elevation", elevationM / Mpu);
-            return sprite;
-        }
-
-        // 설계 좌표에 바로 세운 그림 (충돌체 없음)
-        private static Transform Standing(Ctx c, string name, string tex, float x, float y, float heightM, float elevationM = 0f)
-        {
-            Transform g = Group(c, name, x, y, 0f);
-            Standee(g, "Image", T(tex), 0f, 0f, heightM, elevationM);
-            return g;
-        }
 
         #region 책장·선반
 
@@ -146,7 +127,11 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                             T("wood_dark"));
                         break;
                     case Thing.Mug:
-                        Standee(g, "Mug", T("mug"), lx, -0.02f, 0.1f, top);
+                        // 도기 머그잔: 원기둥 메시(위는 식은 커피)와 옆 손잡이
+                        MeshProp(Child(g, "Mug", lx, -0.02f), "mesh_mug", LowPolyProp.Kind.Cylinder, new Vector3(0.085f, 0f, 0.1f), top, 1f, 8,
+                            new Vector2(1f, 1f));
+                        Box(g, "Box_MugHandle", lx + 0.05f, -0.02f, 0.022f, 0.012f, top + 0.025f, 0.05f, WhiteC, T("scope_body"), T("scope_body"),
+                            T("scope_body"), T("scope_body"));
                         break;
                     case Thing.Lamp:
                         // 받침과 대는 상자, 갓은 원뿔대 메시
@@ -169,16 +154,36 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                         Box(g, "Box_Phone", lx, -0.1f, 0.2f, 0.18f, top, 0.07f, DarkC, T("phone_desk"), dark, dark, dark);
                         break;
                     case Thing.Vase:
-                        Standee(g, "Vase", T("vase"), lx, -0.15f, 0.32f, top);
+                        // 유리 꽃병(어깨와 목이 있는 원기둥 메시)에 시든 꽃 (마른 잎 저폴리 식물)
+                        MeshProp(Child(g, "Vase", lx, -0.15f), "mesh_vase", LowPolyProp.Kind.Cylinder, new Vector3(0.12f, 0f, 0.24f), top, 1f, 8,
+                            new Vector2(0.62f, 0.42f));
+                        PotLeaves(g, "Dried Flowers", LowPolyPlant.Kind.Bush, true, 0.1f, 0.18f, top + 0.21f,
+                            4720 + Mathf.RoundToInt((x + lx) * 7f + y * 13f), lx, -0.15f);
                         break;
                     case Thing.Microscope:
-                        Standee(g, "Microscope", T("microscope"), lx, -0.12f, 0.4f, top);
+                        // 현미경: 크림색 법랑 받침·기둥·머리, 검은 재물대와 접안경, 쇠 대물렌즈 (상자 여섯)
+                        Texture2D enamel = T("scope_body"), black = T("scope_dark"), chrome = T("scope_chrome");
+                        Box(g, "Box_ScopeBase", lx, -0.12f, 0.16f, 0.2f, top, 0.035f, WhiteC, enamel, enamel, enamel, enamel);
+                        Box(g, "Box_ScopeArm", lx, -0.2f, 0.05f, 0.05f, top + 0.035f, 0.27f, WhiteC, enamel, enamel, enamel, enamel);
+                        Box(g, "Box_ScopeStage", lx, -0.11f, 0.12f, 0.11f, top + 0.12f, 0.012f, DarkC, black, black, black, black);
+                        Box(g, "Box_ScopeObjective", lx, -0.11f, 0.025f, 0.025f, top + 0.18f, 0.06f, MetalC, chrome, chrome, chrome, chrome);
+                        Box(g, "Box_ScopeHead", lx, -0.15f, 0.06f, 0.09f, top + 0.24f, 0.07f, WhiteC, enamel, enamel, enamel, enamel);
+                        Box(g, "Box_ScopeEyepiece", lx, -0.12f, 0.03f, 0.03f, top + 0.31f, 0.07f, DarkC, black, black, black, black);
                         break;
                     case Thing.Glassware:
-                        Standee(g, "Glassware", T("glassware"), lx, -0.12f, 0.24f, top);
+                        // 비커, 삼각 플라스크, 갈색 시약병 (유리 원기둥 메시)
+                        MeshProp(Child(g, "Beaker", lx - 0.08f, -0.1f), "mesh_beaker", LowPolyProp.Kind.Cylinder, new Vector3(0.08f, 0f, 0.1f), top, 1f, 8,
+                            new Vector2(1f, 1f));
+                        MeshProp(Child(g, "Flask", lx + 0.03f, -0.14f), "mesh_flask", LowPolyProp.Kind.Cylinder, new Vector3(0.1f, 0f, 0.17f), top, 1f, 8,
+                            new Vector2(0.42f, 0.28f));
+                        MeshProp(Child(g, "Reagent Bottle", lx + 0.12f, -0.1f), "mesh_bottle_brown", LowPolyProp.Kind.Cylinder,
+                            new Vector3(0.06f, 0f, 0.13f), top, 1f, 7, new Vector2(0.7f, 0.42f));
                         break;
                     case Thing.Tubes:
-                        Standee(g, "Tube Rack", T("tube_rack"), lx, -0.08f, 0.14f, top);
+                        // 시험관 꽂이: 흰 플라스틱 받침 상자와 시험관 줄 (투명 바탕 그림을 얇은 상자에)
+                        Texture2D rack = T("rack_white"), tubes = T("rack_tubes");
+                        Box(g, "Box_TubeRack", lx, -0.08f, 0.2f, 0.07f, top, 0.055f, WhiteC, rack, rack, rack, T("rack_white_top"));
+                        Box(g, "Box_Tubes", lx, -0.08f, 0.19f, 0.014f, top + 0.005f, 0.11f, WhiteC, tubes, tubes, tubes);
                         break;
                     case Thing.Sharps:
                         Box(g, "Box_Sharps", lx, -0.15f, 0.18f, 0.14f, top, 0.24f, new Color32(214, 182, 54, 255), T("sharps"), T("sharps"), T("sharps"),

@@ -432,7 +432,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             WallPoster(c, "poster_quiet", 10, 5, 'N');
             F(c, RaycastPropKind.Bench, 11.8f, 4.875f, FaceN, "Bench (중정 앞)");
             PlantTall(c, 9.25f, 4.78f, false);
-            F(c, RaycastPropKind.Wheelchair, 16.7f, 4.72f, FaceN + 30f, "Wheelchair (정원 복도)");
+            F(c, RaycastPropKind.Wheelchair, 17.32f, 4.7f, FaceN + 30f, "Wheelchair (정원 복도)");
             foreach (Vector2 at in new[] { new Vector2(9.0f, 4.5f), new Vector2(12.5f, 3.9f), new Vector2(16.0f, 3.9f), new Vector2(18.6f, 4.5f) })
                 Lamp(c.Lights, at.x, at.y, 0.32f, 2.2f, false, name: "Court Corridor Lamp (아래)");
 
@@ -452,11 +452,13 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             // ── 철문 빗장 ──
             // S1: 직원 복도 쪽에서만 풀 수 있다. 풀면 정원 복도 위와 바로 이어진다.
-            UseSpot s1 = Use(c, "철문 S1 빗장 (직원 복도)", 20.55f, -4.5f, "빗장 풀기", null, 1.0f, doneFlag: "zone1_bolt_s1", noise: 4f);
+            UseSpot s1 = Use(c, "철문 S1 빗장 (직원 복도)", 20.55f, -4.5f, "손으로 빗장 풀기", null, 1.0f, doneFlag: "zone1_bolt_s1", noise: 4f);
+            NeedsHand(c, s1);
             S(s1, "opensDoor", true);
             OnUseBool(s1, "onUsed", c.Gates[DoorSteelStaff].Unlock, true);
             // S2: 물리치료실 쪽에서만 풀 수 있다. 풀면 정원 복도 아래와 바로 이어진다.
-            UseSpot s2 = Use(c, "철문 S2 빗장 (물리치료실)", 6.45f, 4.5f, "빗장 풀기", null, 1.0f, doneFlag: "zone1_bolt_s2", noise: 4f);
+            UseSpot s2 = Use(c, "철문 S2 빗장 (물리치료실)", 6.45f, 4.5f, "손으로 빗장 풀기", null, 1.0f, doneFlag: "zone1_bolt_s2", noise: 4f);
+            NeedsHand(c, s2);
             S(s2, "opensDoor", true);
             OnUseBool(s2, "onUsed", c.Gates[DoorSteelRehab].Unlock, true);
         }

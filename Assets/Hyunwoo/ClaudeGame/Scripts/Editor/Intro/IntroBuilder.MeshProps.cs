@@ -15,6 +15,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static void MeshPropArt()
         {
+            SmallThingArt();
             CeilingLightArt("mesh_ceiling_light", false);
             CeilingLightArt("mesh_ceiling_light_broken", true);
             TankArt("mesh_o2_tank", Rgb(56, 100, 68), Rgb(214, 212, 202), "O2", 9301);
@@ -237,20 +238,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         // RaycastMesh2D + LowPolyProp를 go에 붙인다. 크기·높이는 m.
         private static LowPolyProp MeshProp(GameObject go, string texture, LowPolyProp.Kind kind, Vector3 sizeM, float elevationM,
-            float glow = 1f, int sides = 8, Vector2? shoulder = null, float tilt = 0f)
-        {
-            var mesh = go.AddComponent<RaycastMesh2D>();
-            S(mesh, "texture", T(texture));
-            var prop = go.AddComponent<LowPolyProp>();
-            S(prop, "kind", (int)kind);
-            S(prop, "size", sizeM);
-            S(prop, "elevation", elevationM);
-            S(prop, "sides", sides);
-            if (shoulder != null) S(prop, "shoulder", shoulder.Value);
-            S(prop, "glow", glow);
-            S(prop, "tilt", tilt);
-            return prop;
-        }
+            float glow = 1f, int sides = 8, Vector2? shoulder = null, float tilt = 0f) =>
+            LowPolyFixtures.Mesh(go, texture, kind, sizeM, elevationM, glow, sides, shoulder, tilt);
 
         private static GameObject Child(Transform parent, string name, float lx, float ly)
         {
@@ -261,15 +250,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         }
 
         // 천장에 붙인 형광등 (1.2 m × 0.3 m, 두께 7 cm). broken이면 한쪽이 떨어져 비스듬히 매달리고 덮개가 깨져 있다.
-        private static void CeilingFixture(GameObject lamp, bool broken)
-        {
-            const float thick = 0.07f;
-            if (broken)
-                MeshProp(lamp, "mesh_ceiling_light_broken", LowPolyProp.Kind.CeilingLight, new Vector3(1.2f, 0.3f, thick), CeilingM - thick - 0.04f,
-                    1.25f, tilt: 34f);
-            else
-                MeshProp(lamp, "mesh_ceiling_light", LowPolyProp.Kind.CeilingLight, new Vector3(1.2f, 0.3f, thick), CeilingM - thick, 1.9f);
-        }
+        // 옛 씬(ClaudeGameBuilder, Claude2Builder)도 같은 것을 쓴다 (LowPolyFixtures).
+        private static void CeilingFixture(GameObject lamp, bool broken) => LowPolyFixtures.CeilingLight(lamp, broken, CeilingM);
 
         // 화분 위 잎: 저폴리 식물 메시. 반지름·키·높이는 m.
         private static void PotLeaves(Transform pot, string name, LowPolyPlant.Kind kind, bool dry, float radiusM, float heightM,

@@ -55,6 +55,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             public Color Tint;
             public float Shade; // 세운 면 아래쪽 그늘
             public float Hue; // 사진의 색 얼룩을 옮기는 정도
+            public float Knee; // 채도(최대-최소)가 이 값을 넘으면 넘는 만큼 절반으로 줄인다. 0이면 안 줄인다 (글자·표지)
         }
 
         // 칠한 철판: 얼룩지고 칠이 벗겨진 페인트 면 사진 (원선호의 벽·천장 사진을 읽기만 한다. 원본은 바꾸지 않는다)
@@ -70,28 +71,28 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             [Finish.Paint] = new Recipe
             {
                 Spots = PaintSpots, Zoom = 12f, Grain = 1.3f, Grime = 1.7f, Saturation = 0.8f, Hue = 0.9f,
-                Tint = new Color(1f, 0.985f, 0.95f), Shade = 0.2f
+                Tint = new Color(1f, 0.985f, 0.95f), Shade = 0.2f, Knee = 62f
             },
             [Finish.Wood] = new Recipe
             {
                 Spots = new[] { new Spot(Retro + "WoodPlanks/Planks012_1K-PNG_Color.png", 0f, 0f, 1f, 1f) },
-                Zoom = 7f, Grain = 0.9f, Grime = 0.45f, Saturation = 0.85f, Hue = 0.6f, Tint = new Color(1f, 0.98f, 0.94f), Shade = 0.14f
+                Zoom = 7f, Grain = 0.9f, Grime = 0.45f, Saturation = 0.85f, Hue = 0.6f, Tint = new Color(1f, 0.98f, 0.94f), Shade = 0.14f, Knee = 72f
             },
             [Finish.Fabric] = new Recipe
             {
                 // 낡은 병상 매트리스 윗면 (회색 천, 얼룩)
                 Spots = new[] { new Spot(Furniture + "WardBed.png", 0.40f, 0.635f, 0.48f, 0.105f) },
-                Zoom = 2f, Grain = 1.3f, Grime = 0.9f, Saturation = 0.8f, Hue = 0.5f, Tint = new Color(1f, 0.98f, 0.94f), Shade = 0.12f
+                Zoom = 2f, Grain = 1.3f, Grime = 0.9f, Saturation = 0.8f, Hue = 0.5f, Tint = new Color(1f, 0.98f, 0.94f), Shade = 0.12f, Knee = 58f
             },
             [Finish.Card] = new Recipe
             {
                 Spots = new[] { new Spot(Retro + "Sand/Ground033_1K-PNG_Color.png", 0f, 0f, 1f, 1f) },
-                Zoom = 5f, Grain = 0.9f, Grime = 0.6f, Saturation = 0.85f, Hue = 0.5f, Tint = new Color(1f, 0.97f, 0.92f), Shade = 0.12f
+                Zoom = 5f, Grain = 0.9f, Grime = 0.6f, Saturation = 0.85f, Hue = 0.5f, Tint = new Color(1f, 0.97f, 0.92f), Shade = 0.12f, Knee = 72f
             },
             [Finish.Plastic] = new Recipe
             {
                 Spots = new[] { new Spot(Retro + "Concrete/Concrete024_1K-PNG_Color.png", 0f, 0f, 1f, 1f) },
-                Zoom = 3f, Grain = 0.75f, Grime = 0.6f, Saturation = 0.85f, Hue = 0.3f, Tint = new Color(1f, 0.985f, 0.95f), Shade = 0.14f
+                Zoom = 3f, Grain = 0.75f, Grime = 0.6f, Saturation = 0.85f, Hue = 0.3f, Tint = new Color(1f, 0.985f, 0.95f), Shade = 0.14f, Knee = 62f
             },
             [Finish.Paper] = new Recipe
             {
@@ -187,6 +188,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             if (repeat)
                 foreach (float[] channel in photo)
                     Seamless(channel, w, h);
+            else if (recipe.Knee > 0f)
+                SoftenOutline(p);
             float[] lum = photo[0];
 
             int radius = Mathf.Max(2, Mathf.Min(w, h) / 5);
@@ -228,7 +231,46 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 r = (l + (r - l) * recipe.Saturation) * recipe.Tint.r;
                 g = (l + (g - l) * recipe.Saturation) * recipe.Tint.g;
                 b = (l + (b - l) * recipe.Saturation) * recipe.Tint.b;
+                if (recipe.Knee > 0f)
+                {
+                    // 칠한 색이 지나치게 진하면(만화풍) 낡은 칠처럼 바래게 한다. 덜 진한 색은 그대로 둔다.
+                    float chroma = Mathf.Max(r, Mathf.Max(g, b)) - Mathf.Min(r, Mathf.Min(g, b));
+                    if (chroma > recipe.Knee)
+                    {
+                        float s = (recipe.Knee + (chroma - recipe.Knee) * 0.5f) / chroma;
+                        l = 0.3f * r + 0.59f * g + 0.11f * b;
+                        r = l + (r - l) * s;
+                        g = l + (g - l) * s;
+                        b = l + (b - l) * s;
+                    }
+                }
                 c[i] = new Color32(B(r), B(g), B(b), px.a);
+            }
+        }
+
+        // 그림 둘레에 그은 1px 검은 외곽선(만화풍)을 그늘진 모서리로 바꾼다. 안쪽 2px 색을 조금 어둡게 해서 놓는다.
+        private static void SoftenOutline(PixelCanvas p)
+        {
+            int w = p.W, h = p.H;
+            if (w < 8 || h < 8) return;
+            for (int x = 0; x < w; x++)
+            {
+                Fix(x, 0, x, 2);
+                Fix(x, h - 1, x, h - 3);
+            }
+            for (int y = 1; y < h - 1; y++)
+            {
+                Fix(0, y, 2, y);
+                Fix(w - 1, y, w - 3, y);
+            }
+
+            void Fix(int x, int y, int ix, int iy)
+            {
+                Color32 edge = p.Get(x, y), inner = p.Get(ix, iy);
+                if (edge.a == 0 || inner.a == 0) return;
+                float le = 0.3f * edge.r + 0.59f * edge.g + 0.11f * edge.b, li = 0.3f * inner.r + 0.59f * inner.g + 0.11f * inner.b;
+                if (le >= li * 0.62f) return;
+                p.Set(x, y, new Color32(B(inner.r * 0.74f), B(inner.g * 0.74f), B(inner.b * 0.74f), edge.a));
             }
         }
 

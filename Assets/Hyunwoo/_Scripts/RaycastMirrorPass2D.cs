@@ -47,6 +47,12 @@ namespace Hyunwoo.Raycasting2D.Scripts
         public IReadOnlyList<Group> Groups => _groups;
         public bool HasColumns => _groups.Count > 0;
 
+        // 비친 장면을 1/Downscale 해상도로 그린다 (2026-12-04, 중정 유리 벽 앞에서 프레임이 반 토막 나던 것).
+        // Target과 그룹의 열 범위는 원래 화면 기준이고, 작은 버퍼의 열·줄은 원래 값을 Downscale로 나눈 것이다.
+        public int Downscale { get; private set; } = 1;
+
+        private readonly byte[] _lutR = new byte[256], _lutG = new byte[256], _lutB = new byte[256];
+
         public RaycastMirrorPass2D(RaycastRenderResources main)
         {
             Target = new RaycastRenderResources(main);
@@ -66,6 +72,9 @@ namespace Hyunwoo.Raycasting2D.Scripts
             if (!RaycastMirror2D.TryGet(hit.collider, out RaycastMirror2D mirror)) return false;
             Vector2 normal = mirror.Normal;
             if (Vector2.Dot(direction, normal) >= 0f) return false;
+            // 유리의 앞면만 비춘다. 얇은 유리문 옆면(모서리)에 닿은 열까지 거울로 치면 열마다 면이 달라
+            // 거울 묶음이 열 개씩 생기고 묶음마다 장면을 다시 그렸다 (중정 복도에서 비스듬히 볼 때 프레임이 떨어지던 까닭).
+            if (Vector2.Dot(hit.normal, normal) < 0.9f) return false;
 
             DrawStruct draw = DrawStruct.CalculateDrawStruct(hit, view);
             for (int y = draw.First; y < draw.End; y++)
@@ -101,15 +110,34 @@ namespace Hyunwoo.Raycasting2D.Scripts
         }
 
         // 벽 패스가 끝난 뒤 부른다. 이번 프레임에 그릴 거울 묶음을 확정하고 보조 버퍼 크기를 맞춘다.
-        public void EndRecording(RaycastView2D view)
+        public void EndRecording(RaycastView2D view, int downscale = 1)
         {
             _groups.Clear();
             foreach (var g in _building) _groups.Add(new Group(g.mirror, g.point, g.normal, g.first, g.end));
-            if (_groups.Count > 0) Target.ResizeOffscreen(view.Width, view.Height);
+            Downscale = Mathf.Max(1, downscale);
+            if (_groups.Count > 0)
+            {
+                RaycastView2D small = view.Downscaled(Downscale);
+                Target.ResizeOffscreen(small.Width, small.Height);
+            }
         }
 
         public Vector2 StartOf(int x) => _columns[x].Point;
         public bool Belongs(int x, int group) => _columns[x].Used && _columns[x].Group == group;
+
+        // 작은 버퍼의 열 xs가 덮는 원래 열 가운데 이 그룹에 든 것이 있으면 그 열의 거울 위 점을 준다.
+        public bool BelongsScaled(int xs, int group, out Vector2 start)
+        {
+            int first = xs * Downscale, end = Mathf.Min(first + Downscale, _columns.Length);
+            for (int x = first; x < end; x++)
+                if (Belongs(x, group))
+                {
+                    start = _columns[x].Point;
+                    return true;
+                }
+            start = default;
+            return false;
+        }
 
         // 보조 버퍼의 비친 장면을 유리 자리에 옮긴다. 깊이는 거울 깊이 그대로 두어 거울 앞 물체만 그 위에 그려진다.
         public void Composite(int groupIndex, RaycastRenderResources main, int width)
@@ -117,20 +145,26 @@ namespace Hyunwoo.Raycasting2D.Scripts
             Group group = _groups[groupIndex];
             Color tint = group.Mirror != null ? group.Mirror.Tint : Color.white;
             Color glass = group.Mirror != null ? group.Mirror.GlassColor : Color.black;
-            float tr = tint.r, tg = tint.g, tb = tint.b;
-            float gr = glass.r * 255f, gg = glass.g * 255f, gb = glass.b * 255f;
+            // 색마다 256칸 표로 미리 계산해 둔다 (픽셀마다 곱하고 자르지 않게)
+            for (int i = 0; i < 256; i++)
+            {
+                _lutR[i] = (byte)Mathf.Min(255f, i * tint.r + glass.r * 255f);
+                _lutG[i] = (byte)Mathf.Min(255f, i * tint.g + glass.g * 255f);
+                _lutB[i] = (byte)Mathf.Min(255f, i * tint.b + glass.b * 255f);
+            }
+            int scale = Downscale;
+            int smallWidth = (width + scale - 1) / scale, smallHeight = Target.Height;
+            Color32[] source = Target.Pixels, target = main.Pixels;
             for (int x = group.First; x < group.End; x++)
             {
                 if (!Belongs(x, groupIndex)) continue;
                 Column column = _columns[x];
+                int sx = x / scale;
                 for (int y = column.First; y < column.End; y++)
                 {
-                    int index = y * width + x;
-                    Color32 c = Target.Pixels[index];
-                    main.Pixels[index] = new Color32(
-                        (byte)Mathf.Min(255f, c.r * tr + gr),
-                        (byte)Mathf.Min(255f, c.g * tg + gg),
-                        (byte)Mathf.Min(255f, c.b * tb + gb), 255);
+                    int sy = Mathf.Min(y / scale, smallHeight - 1);
+                    Color32 c = source[sy * smallWidth + sx];
+                    target[y * width + x] = new Color32(_lutR[c.r], _lutG[c.g], _lutB[c.b], 255);
                 }
             }
         }

@@ -102,6 +102,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             FillIfEmpty(capture, "hand", Named<Animator>("Grip"), "MonsterCapture.Hand");
             FillIfEmpty(capture, "face", Named<Animator>("Face"), "MonsterCapture.Face");
             FillIfEmpty(capture, "monitor", Named<UnityEngine.UI.Image>("CRT Background"), "MonsterCapture.Monitor");
+            // 이 씬에서 잡히면 짧게 끝난다: 07이 꽥 하고 한 번 지르고, 바로 화면이 지지직거리며 끊긴다 (2026-12-04).
+            // 씬에 놓인 07에만 켠다. JUN의 프리팹과 JUN의 씬은 원래 연출 그대로다.
+            S(capture, "quickScare", true);
         }
 
         private static void FillIfEmpty(Object target, string field, Object value, string label)

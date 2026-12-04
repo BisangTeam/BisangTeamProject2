@@ -5,6 +5,7 @@ using Hyunwoo.BloodPack;
 using Hyunwoo.HumanBodySystem;
 using Hyunwoo.Raycasting2D.Scripts;
 using Hyunwoo.Save;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -19,6 +20,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     // RealHyunzun_Main에 도입부(후문 반입실 → 메인 홀)를 깐다.
     // 카메라·장기 UI·혈관·혈액팩·레이캐스트 렌더러는 RealHyunzun 것을 그대로 두고, 맵과 소품·문·연출만 새로 만든다.
     // 메뉴: Tools/Claude Game/Rebuild Intro (Main). 다시 눌러도 같은 결과가 나온다.
+    // 그림 방침 (AGENTS.md, 예외 없음): 실사 로우폴리. 부피 있는 물체는 RaycastBox2D·LowPolyProp·LowPolyPlant 입체로, 겉면은 사진을 줄인 텍스처(PhotoSurface, Photo)로 만든다.
+    // 만화풍·외곽선·단색 동그라미 잎·부피 있는 물체의 빌보드는 쓰지 않는다. 다시 지으면 보고 끝의 "그림 방침 검사" 줄을 확인한다.
     public static partial class IntroBuilder
     {
         public const string ScenePath = "Assets/Hyunwoo/Scene2/RealHyunzun_Main.unity";
@@ -115,6 +118,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
+            Report.AppendLine(ArtPolicyCheck.Report(scene));
             Report.Insert(0, "RealHyunzun_Main 도입부 재구성 완료\n");
             return Report.ToString();
         }
@@ -175,6 +179,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             SetupPlayer(c);
             SetupHud(c);
+            WireBrainMap(c);
             SetupDirectorObject(c);
             BuildDoors(c);
 
@@ -193,6 +198,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             WireDirector(c);
             WireMonsterSenses(c.Scene);
             ApplyPlacementEdits(c, edits);
+            // 방마다 숨을 사물함. 손으로 옮긴 소품까지 자리 잡은 뒤에 빈 벽을 찾는다 (IntroBuilder.RoomLockers.cs).
+            RoomHidingSpots(c, edits);
             // 환풍구는 손으로 옮긴 소품까지 자리 잡은 뒤에 깐다 (입구 앞이 막혔는지 그 자리로 본다).
             BuildVents(c);
 
@@ -318,9 +325,16 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             // 혈액팩은 맵에서 줍게 한다.
             var inv = new SerializedObject(c.Inventory);
             SerializedProperty slots = inv.FindProperty("slots");
+            // 여러 개를 들 수 있지만 BloodPackCarry개가 차면 더 줍지 못한다 (2026-12-04).
             for (int i = 0; i < slots.arraySize; i++)
-                slots.GetArrayElementAtIndex(i).FindPropertyRelative("quantity").intValue = 0;
+            {
+                SerializedProperty slot = slots.GetArrayElementAtIndex(i);
+                slot.FindPropertyRelative("quantity").intValue = 0;
+                if (slot.FindPropertyRelative("id").stringValue == "blood-pack")
+                    slot.FindPropertyRelative("max").intValue = BloodPackCarry;
+            }
             inv.ApplyModifiedPropertiesWithoutUndo();
+            BloodPackCount(c);
 
             var hiding = Add<HidingController2D>(c.Player);
             S(hiding, "playerMove", c.Player.GetComponent<PlayerMove>());
@@ -348,6 +362,46 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             c.Reader = Find(c.Scene, "Left/MapCanvas/Map Panel/Map View").GetComponent<RaycastDocumentReader>();
             GameObject controls = Find(c.Scene, "Left/MapCanvas/Map Panel/Map View/Controls");
             if (controls != null) controls.SetActive(false);
+        }
+
+        private const int BloodPackCarry = 3;
+
+        // 오른쪽 패널 혈액팩 바로 아래의 "2/3". 끌어 쓰는 팩과 형제로 두어 팩을 끌어도 제자리에 남는다.
+        private static void BloodPackCount(Ctx c)
+        {
+            GameObject bag = Find(c.Scene, "Right/PlayerUI/Item/BloodPack");
+            if (bag == null)
+            {
+                Report.AppendLine("혈액팩 개수: Right/PlayerUI/Item/BloodPack을 못 찾았다.");
+                return;
+            }
+            Transform item = bag.transform.parent;
+            Transform old = item.Find("BloodPack Count");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+
+            var go = new GameObject("BloodPack Count", typeof(RectTransform), typeof(TextMeshProUGUI));
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(item, false);
+            rect.SetSiblingIndex(bag.transform.GetSiblingIndex() + 1);
+            var bagRect = (RectTransform)bag.transform;
+            rect.anchorMin = bagRect.anchorMin;
+            rect.anchorMax = bagRect.anchorMax;
+            rect.pivot = new Vector2(1f, 1f);
+            rect.sizeDelta = new Vector2(110f, 34f);
+            // 팩 바로 아래, 오른쪽 끝을 팩에 맞춘다 (오른쪽 주사기와 겹치지 않게)
+            rect.anchoredPosition = bagRect.anchoredPosition + new Vector2(bagRect.sizeDelta.x * 0.5f, -bagRect.sizeDelta.y * 0.5f - 1f);
+
+            var text = go.GetComponent<TextMeshProUGUI>();
+            text.font = Font();
+            text.fontSize = 30f;
+            text.color = new Color32(214, 204, 192, 255);
+            text.alignment = TextAlignmentOptions.TopRight;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.raycastTarget = false;
+            text.text = string.Empty;
+            var count = go.AddComponent<CarryCount>();
+            S(count, "inventory", c.Inventory);
+            S(count, "itemId", "blood-pack");
         }
 
         private static void SetupHud(Ctx c)
@@ -440,6 +494,14 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 // 방화문은 한 번 밀어 열면 그대로 둔다.
                 S(door, "canToggle", def.Look != IntroDoor.Heavy);
                 c.DoorByName[def.Name] = door;
+                // 여닫는 소리. 무거운 철문(손으로 미는 문)과 엘리베이터는 자기 소리가 따로 있다.
+                if (def.Look is not (IntroDoor.Heavy or IntroDoor.Elevator))
+                    S(go.AddComponent<DoorVoice>(), "weight", (int)(def.Look switch
+                    {
+                        IntroDoor.Glass => DoorVoice.Weight.Glass,
+                        IntroDoor.Staff or IntroDoor.Ward or IntroDoor.Clinic or IntroDoor.Back or IntroDoor.Theatre => DoorVoice.Weight.Light,
+                        _ => DoorVoice.Weight.Heavy
+                    }));
 
                 if (def.Look == IntroDoor.Heavy)
                 {
@@ -478,7 +540,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static Texture2D DoorTexture(DoorSpec def) => def.Look switch
         {
-            IntroDoor.Metal => AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Hyunwoo/Raycasting2D/Textures/Door.png"),
+            IntroDoor.Metal => T("door_metal"), // 예전에는 만화풍 Raycasting2D/Textures/Door.png였다
             IntroDoor.Staff when def.LockedMessage == null => T("door_staff"),
             IntroDoor.Staff => Surface("door_ward"),
             IntroDoor.Back => T("door_back"),

@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Hyunwoo.ClaudeGame
 {
     // JUN의 07(TemporaryMonsterAI)에 소리를 붙인다. 움직임은 건드리지 않고, 하는 짓을 보고 소리만 낸다.
-    //  · 걸으면 발소리. 쫓을 때는 크고 보폭이 길고, 등 뒤로 다가올 때는 작다.
+    //  · 걸으면 발소리. 쫓을 때는 크고 보폭이 길고 바닥을 찍는 쿵 소리가 겹쳐 멀리서도 뛰어오는 것이 들린다. 등 뒤로 다가올 때는 작다.
     //  · 눈이 마주치면 발견 소리. 등 뒤에서 덮치거나 다시 찾았을 때도 내지만 6초 안에 또 내지는 않는다.
     //  · 멈춰 서서 귀를 기울이면 냄새 맡는 소리, 숨을 곳을 들여다보면 덜컹, 숨은 플레이어를 찾으면 쾅.
     //  · 놓치고 물러날 때 길게 울부짖는다. 그 밖에 쫓지 않을 때 가끔 그르렁.
@@ -119,25 +119,34 @@ namespace Hyunwoo.ClaudeGame
             // 다른 자리로 옮겨진 것은 걸음이 아니다.
             if (moved > 1f || moved < 0.0001f) return;
             bool chasing = state == TemporaryMonsterAI.State.Chase;
+            // 소리 난 곳으로 확인하러 갈 때도 걷지 않고 달려간다.
+            bool rushing = chasing || state == TemporaryMonsterAI.State.Investigate;
             _walked += moved;
             if (_walked < (chasing ? stride * 1.35f : stride)) return;
             _walked = 0f;
             if (T.stepVolume <= 0f) return;
-            float volume = T.stepVolume * (chasing ? 1.8f : state == TemporaryMonsterAI.State.Stalk ? 0.75f : 1f);
+            float volume = T.stepVolume * (chasing ? 1.8f : rushing ? 1.3f : state == TemporaryMonsterAI.State.Stalk ? 0.75f : 1f);
 
-            // 거리에 따른 크기는 여기서 직접 정한다. 멀면 세제곱으로 빠르게 작아져 겨우 들리고,
+            // 거리에 따른 크기는 여기서 직접 정한다. 걸을 때는 멀면 세제곱으로 빠르게 작아져 겨우 들리고,
+            // 뛰어올 때는 더 멀리서부터 제곱으로 천천히 커져 다가오는 것이 들린다.
             // 가까우면 더 크게 내고 낮은 울림을 겹쳐 '바로 옆이다'를 알게 한다. 들리는 거리는 귀의 피로 달라진다.
             // 유니티의 거리 감쇠는 거의 끄고(아주 먼 maxDistance) 좌우 방향감만 쓴다.
             Vector2 ear = hub.Listener != null ? (Vector2)hub.Listener.position : at;
             float distance = Vector2.Distance(at, ear);
-            float range = Mathf.Max(1f, T.stepRange) * EarReach();
-            float far = Mathf.Pow(Mathf.Clamp01(1f - distance / range), 3f);
+            float walkRange = Mathf.Max(1f, T.stepRange), runRange = Mathf.Max(walkRange, T.runRange);
+            float range = (chasing ? runRange : rushing ? Mathf.Lerp(walkRange, runRange, 0.5f) : walkRange) * EarReach();
+            float closeness = Mathf.Clamp01(1f - distance / range);
+            float far = rushing ? closeness * closeness : closeness * closeness * closeness;
             if (far <= 0.003f) return;
             float near = T.stepNearRange > 0f ? Mathf.Clamp01(1f - distance / T.stepNearRange) : 0f;
             float gain = far * (1f + T.stepNearBoost * near * near);
             hub.PlayAt(ProcAudio.MonsterStep, at, Mathf.Min(1f, volume * gain), Random.Range(0.82f, 0.98f), FlatDistance);
             if (near > 0f)
                 hub.PlayAt(ProcAudio.MonsterStep, at, Mathf.Min(1f, volume * near * near * 0.9f), Random.Range(0.5f, 0.58f), FlatDistance);
+            // 뛰어올 때는 바닥을 세게 찍는 쿵 소리를 겹친다. 멀리서도 낮게 울린다.
+            if (rushing && T.runVolume > 0f)
+                hub.PlayAt(ProcAudio.MonsterRun, at, Mathf.Min(1f, T.runVolume * (chasing ? 1f : 0.6f) * Mathf.Sqrt(far)),
+                    Random.Range(0.9f, 1.08f), FlatDistance);
         }
 
         private const float FlatDistance = 400f;

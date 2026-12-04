@@ -160,12 +160,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             return locker;
         }
 
-        private static GameObject HideDesk(Ctx c, float x, float y, float face, string name)
-        {
-            GameObject desk = Prop(c, RaycastPropKind.Desk, x, y, face, name + " (숨는 곳)");
-            AddHidingSpot(desk.transform, HidingSpotType.UnderDesk, 0f, 0.42f, 0.34f, 55f);
-            return desk;
-        }
+        // 책상 밑에 숨기는 2026-12-04에 뺐다. 대신 방마다 사물함을 둔다 (IntroBuilder.RoomLockers.cs).
 
         private static void AddHidingSpot(Transform owner, HidingSpotType type, float enterForward, float exitForward, float zoneSize, float fov)
         {

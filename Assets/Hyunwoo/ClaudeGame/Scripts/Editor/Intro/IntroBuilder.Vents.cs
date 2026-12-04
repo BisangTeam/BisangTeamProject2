@@ -418,7 +418,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(map, "network", network);
             S(map, "player", c.Player.transform);
             S(map, "zoom", miniSo.FindProperty("zoom").objectReferenceValue);
-            S(map, "normalMap", mini);
+            // 덕트 안에서는 뇌 지도(BrainMap)를 끄고 덕트 지도를 그린다. 뇌 지도가 없으면 석민의 미니맵을 끈다.
+            Transform brain = mini.transform.Find(BrainMapName);
+            S(map, "normalMap", brain != null && brain.TryGetComponent(out BrainMap brainMap) ? (Object)brainMap : mini);
             S(map, "walls", miniSo.FindProperty("walls").objectReferenceValue);
             GameObject ear = Find(c.Scene, Organs + "Ear");
             S(map, "ear", ear != null ? ear.GetComponent<EarModule>() : null);
