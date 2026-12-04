@@ -27,6 +27,9 @@ namespace Jun.Enemies
         [SerializeField, Range(0f, 1f)] private float shriekVolume = 1f;
         [SerializeField, Range(0f, 1f)] private float staticVolume = .9f;
         [SerializeField, Min(.2f), Tooltip("화면이 지지직거린 뒤 검게 꺼지기까지 (초)")] private float staticSeconds = 1.15f;
+        [SerializeField, Range(0f, 1f), Tooltip("화면이 지지직거리기 시작한 뒤에도 비명이 잡음에 묻혀 이 크기로 이어지다가, 화면이 꺼질 때까지 잦아든다. " +
+                                               "녹음한 비명은 얼굴이 닿는 순간 뚝 끊으면 조각처럼 들린다. 0이면 그 순간 끊는다.")]
+        private float shriekUnderStatic = .55f;
 
         private AudioSource staticSource;
         private float soundVolume = 1f;
@@ -168,9 +171,13 @@ namespace Jun.Enemies
             else if (screen.enabled && Time.unscaledTimeAsDouble >= snowStarts)
             {
                 snow.SetFloat(SnowFrame, (int)((Time.unscaledTimeAsDouble - snowStarts) * 24.0));
-                // 짧은 비명: 지지직거리는 동안 마지막 심장 박동이 잦아든다.
-                if (quickScare && lastBeat)
-                    lastBeat.Show(1f - Mathf.SmoothStep(0f, 1f, (float)((Time.unscaledTimeAsDouble - staticStarted) / staticSeconds)));
+                // 짧은 비명: 지지직거리는 동안 마지막 심장 박동과 잡음에 묻힌 비명이 함께 잦아든다.
+                if (quickScare)
+                {
+                    float gone = Mathf.SmoothStep(0f, 1f, (float)((Time.unscaledTimeAsDouble - staticStarted) / staticSeconds));
+                    if (lastBeat) lastBeat.Show(1f - gone);
+                    if (sound.isPlaying) sound.volume = soundVolume * shriekVolume * shriekUnderStatic * (1f - gone);
+                }
             }
         }
 
@@ -178,8 +185,12 @@ namespace Jun.Enemies
 
         private void StartStatic()
         {
-            sound.Stop();
-            sound.volume = soundVolume;
+            if (shriekUnderStatic > 0f) sound.volume = soundVolume * shriekVolume * shriekUnderStatic;
+            else
+            {
+                sound.Stop();
+                sound.volume = soundVolume;
+            }
             if (!staticSource)
             {
                 var go = new GameObject("Capture Static");
@@ -255,7 +266,11 @@ namespace Jun.Enemies
         {
             AudioListener.pause = wasPaused;
             if (AudioHub.Instance) AudioHub.Instance.SetAmbience(1f);
-            if (sound) sound.Stop();
+            if (sound)
+            {
+                sound.Stop();
+                sound.volume = soundVolume;
+            }
             if (staticSource) staticSource.Stop();
             if (hand) hand.gameObject.SetActive(false);
             if (face) face.gameObject.SetActive(false);
