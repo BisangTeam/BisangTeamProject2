@@ -91,8 +91,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             c.Tiles = BuildTiles();
             BuildPalette(c.Tiles);
             bool painted = !repaintTiles && HasPaintedMap(scene, c.Tiles);
-            if (painted && MoveHallDoorTiles(scene))
-                Report.AppendLine("중앙 홀 연결 출입문(014) 칸을 새 자리(16,9)로 고쳤다. 옛 자리(14,5)는 벽으로 막았다.");
+            if (painted) MigrateIntroLayout(scene, c.Tiles);
             if (painted && (repaintHospital || !HasHospitalTiles(scene, c.Tiles)))
             {
                 c.Grid = MergeHospitalGrid(scene, c.Tiles, out c.PaintKeep);
@@ -455,8 +454,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         }
 
         // 시작 자리 (설계 좌표)와 바라보는 방향: 후문 반입실 후문 앞에서 방 안쪽(화분, 반입 전실 문)을 본다.
-        private static readonly Vector2 StartAt = new(2.2f, 19.5f);
-        private static float StartAngle => LookAngle(StartAt, new Vector2(4.6f, 18.4f));
+        private static readonly Vector2 StartAt = new(2.2f, 17.5f);
+        private static float StartAngle => LookAngle(StartAt, new Vector2(4.6f, 16.4f));
 
         private static float LookAngle(Vector2 from, Vector2 to)
         {
@@ -582,9 +581,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             // 소리마다 눈에 보이는 출처가 있다: 관리실 CCTV 장비, 탈의실 환풍구, 세면대.
             // 삑삑 소리는 반입 전실 검수대 위 심전도 모니터에서만 난다 (BuildAnte).
             Ambient(c, "Machines (관리실 CCTV 장비)", 15.7f, 16.6f, ProcLoopClip.GeneratorRun, 0.4f, 5f);
-            // 바람 소리는 관리실로 이어지는 탈의실 서쪽 벽 아래 환풍구(0,12)에서 난다. 천장 가까운 급기구는 조용하다.
-            Ambient(c, "Wind (탈의실 환풍구 → 관리실)", 1.08f, 12.5f, ProcLoopClip.AirVent, 0.42f, 4.5f);
-            Ambient(c, "Drip (탈의실 세면대)", 4.8f, 13.3f, ProcLoopClip.WaterDrip, 0.45f, 4f);
+            // 바람 소리는 관리실로 이어지는 탈의실 남쪽 벽 아래 환풍구(13,10)에서 난다. 천장 가까운 급기구는 조용하다.
+            Ambient(c, "Wind (탈의실 환풍구 → 관리실)", 13.5f, 9.9f, ProcLoopClip.AirVent, 0.42f, 4.5f);
+            Ambient(c, "Drip (탈의실 세면대)", 15.8f, 8.45f, ProcLoopClip.WaterDrip, 0.45f, 4f);
         }
 
         private static void Ambient(Ctx c, string name, float x, float y, ProcLoopClip clip, float volume, float range)

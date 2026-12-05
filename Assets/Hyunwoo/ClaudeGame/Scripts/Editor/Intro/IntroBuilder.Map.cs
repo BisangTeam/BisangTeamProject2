@@ -10,9 +10,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     {
         Bay,        // 후문 반입실: 하역장 콘크리트
         Logistics,  // 물품·린넨 창고, 반입 전실: 노출 배관 콘크리트
-        Staff,      // 직원 전실·휴게실·사무실·탈의·세면실: 베이지 도장, 녹색 걸레받이
+        Staff,      // 직원 휴게실·사무실·탈의실: 베이지 도장, 녹색 걸레받이
         Control,    // 관리실
-        Passage,    // 메인 홀 앞 출입 전실과 관리실로 내려가는 통로
+        Passage,    // 직원 복도와 관리실 앞 통로
         Hall,       // 메인 홀
         // ── 메인 홀 이후 (IntroBuilder.HospitalMap.cs) ──
         Ward,       // 병동 복도·병실: 연베이지 벽, 비닐 바닥
@@ -54,28 +54,31 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         Steel       // 증축 구역 리벳 철문
     }
 
-    // 도입부 평면. 팀 평면도(후문 반입실 · 물품 창고 · 반입 전실 / 탈의실 · 직원 전실 / 휴게실 · 사무실 /
-    // 메인 홀 앞 출입 전실 · 관리실 / 메인 홀)를 그대로 칸으로 옮겼다.
-    // 설계 좌표(X 오른쪽, Y 아래쪽)로 적고, 유니티로 옮길 때만 뒤집는다. 한 칸 = 1유닛. 방 사이 벽은 한 칸, 문 칸만 뚫는다.
+    // 도입부 평면 (2026-12-05 팀 기획안대로 다시 짰다). 설계 좌표(X 오른쪽, Y 아래쪽)로 적고, 유니티로 옮길 때만 뒤집는다.
+    // 한 칸 = 1유닛 = 2.1m. 방 사이 벽은 한 칸, 문 칸만 뚫는다. 도입부는 x 0~16 × y 5~18의 반듯한 직사각형이고,
+    // 동쪽 벽(x 16)이 곧 메인 홀 서쪽 벽, 아래 벽(y 18)이 건물 남쪽 외벽이다. 관리실 북쪽 벽(y 14)은 메인 홀 남쪽 벽과 한 줄이다.
     //
-    //      0123456789012345678
-    //   0                          위쪽(y 4 이하)은 1구역 (IntroBuilder.HospitalMap.cs)
-    //   5  ##########   #######
-    //   6  #휴게실#사무실 #출입 전실#   CCTV는 출입 전실 왼쪽 위
-    //   9  #D####D###  #     L hhh   원격 잠금 (014). 동쪽 벽 너머가 메인 홀
-    //  10  #직원 전실-----D     #
-    //  11  #D####    #  #  ####
-    //  12  #탈의실  #   #  #       서쪽 벽 아래 환풍구 → 관리실 (환풍구 튜토리얼)
-    //  14  ######H###  # #관리실#
-    //  15  #창고#반입 #  # D    #
-    //  17  ##D## 전실  #######
-    //  18  #반입실D    #
-    //  20  ##X#######               후문 (닫힘). 시작은 후문 반입실
+    //      0         1
+    //      01234567890123456
+    //   5  #################hh    위쪽(y 4 이하)은 1구역 (IntroBuilder.HospitalMap.cs)
+    //   6  #####oooo#v#llll#hh    o 직원 사무실, v 직원 복도 북쪽 갈래(막다른 끝), l 직원 탈의실
+    //   7  #rrr#ooooDvDllll#hh    r 직원 휴게실
+    //   8  #rrrDoooo#v#llll#hh
+    //   9  #rrr#oooo#v#llll#hh
+    //  10  #rrr######v##M###hh    M 탈의실 환풍구 (덕트가 관리실까지 내려가고, 가운데 갈래 끝 V에서 메인 홀이 보인다)
+    //  11  #rrrDcccccccccccLhh    c 직원 복도 (한 칸 너비). L 014번 문, 문을 지나면 바로 메인 홀
+    //  12  ########H##p####Vhh    H 무거운 문 (나오면 오른쪽 끝에 014번 문), p 관리실 앞 통로, V 메인 홀 서쪽 벽 철창
+    //  13  #ssss#aaaa#p#   #hh    s 물품 창고, a 반입 전실 (빈칸은 벽 속 덕트 자리)
+    //  14  #ssssDaaaa#p#####hh
+    //  15  ##D###aaaa#p#kkk#      k 관리실 (안에서 잠김)
+    //  16  #bbbb#aaaa#pGkkk#      b 후문 반입실 (시작)
+    //  17  #bbbbDaaaa#p#kkk#
+    //  18  ##X##############      X 후문 (닫힘)
     //
-    // 진행: 후문 반입실(시작) → 반입 전실(창고는 선택) → 무거운 문 → 직원 전실 → 출입 전실(014번 문 발견)
+    // 진행: 후문 반입실(시작) → 반입 전실(창고는 선택) → 무거운 문 → 직원 복도(동쪽 끝에 014번 문)
     //       → 관리실(안에서 잠김: 탈의실 환풍구로 기어 들어가 연다 · 번호 입력, CCTV) → 014번 문 → 메인 홀.
     // 메인 홀과 1구역의 평면과 문은 IntroBuilder.HospitalMap.cs, 진행은 Scripts/HospitalFlow.cs에 있다.
-    // 014번 문(예전 472번)은 처음에 출입 전실 북쪽 벽(14,5)에 있었다. 건물 그림에 맞춰 메인 홀 서쪽 벽과 맞닿는 동쪽 벽(16,9)으로 옮겼다.
+    // 예전 평면(y 5~20, 직원 전실·출입 전실)이 칠해진 씬은 다시 지을 때 한 번 새 평면으로 고쳐 칠한다 (IntroBuilder.Tiles.cs MigrateIntroLayout).
     public static partial class IntroBuilder
     {
         private const int MapW = 18;
@@ -111,16 +114,15 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static readonly Room[] IntroRooms =
         {
-            R(1, 18, 4, 19, IntroZone.Bay, StartRoomName),
-            R(1, 15, 4, 16, IntroZone.Logistics, "물품 창고"),
-            R(6, 15, 9, 19, IntroZone.Logistics, "반입 전실"),
-            R(1, 12, 4, 13, IntroZone.Staff, "탈의실"),
-            R(6, 10, 9, 13, IntroZone.Staff, "직원 전실"),
-            R(1, 10, 5, 10, IntroZone.Staff, "직원 전실"),
-            R(1, 6, 4, 8, IntroZone.Staff, "직원 휴게실"),
-            R(6, 6, 9, 8, IntroZone.Staff, "직원 사무실"),
-            R(11, 6, 15, 10, IntroZone.Passage, "메인 홀 앞 출입 전실"),
-            R(11, 11, 11, 17, IntroZone.Passage, "관리실 앞 통로"),
+            R(1, 16, 4, 17, IntroZone.Bay, StartRoomName),
+            R(1, 13, 4, 14, IntroZone.Logistics, "물품 창고"),
+            R(6, 13, 9, 17, IntroZone.Logistics, "반입 전실"),
+            R(5, 11, 15, 11, IntroZone.Passage, "직원 전용 복도"),
+            R(10, 6, 10, 10, IntroZone.Passage, "직원 전용 복도"),
+            R(1, 7, 3, 11, IntroZone.Staff, "직원 휴게실"),
+            R(5, 6, 8, 9, IntroZone.Staff, "직원 사무실"),
+            R(12, 6, 15, 9, IntroZone.Staff, "직원 탈의실"),
+            R(11, 12, 11, 17, IntroZone.Passage, "관리실 앞 통로"),
             R(13, 15, 15, 17, IntroZone.Control, "관리실")
         };
 
@@ -129,19 +131,18 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static readonly DoorSpec[] IntroDoors =
         {
-            G(2, 20, IntroDoor.Back, "Door Back (후문)", "나가는 문이다."),
-            D(2, 17, IntroDoor.Metal, "Door 반입실 → 창고"),
-            D(5, 19, IntroDoor.Metal, "Door 반입실 → 반입 전실"),
-            D(5, 16, IntroDoor.Metal, "Door 창고 → 반입 전실"),
-            D(8, 14, IntroDoor.Heavy, "Door Heavy (무거운 문)"),
-            D(2, 11, IntroDoor.Staff, "Door 탈의·세면실"),
-            D(2, 9, IntroDoor.Staff, "Door 휴게실"),
-            D(8, 9, IntroDoor.Staff, "Door 사무실"),
-            D(5, 7, IntroDoor.Staff, "Door 휴게실 ↔ 사무실"),
-            D(10, 10, IntroDoor.Staff, "Door 직원 전실 → 출입 전실"),
+            G(2, 18, IntroDoor.Back, "Door Back (후문)", "나가는 문이다."),
+            D(2, 15, IntroDoor.Metal, "Door 반입실 → 창고"),
+            D(5, 17, IntroDoor.Metal, "Door 반입실 → 반입 전실"),
+            D(5, 14, IntroDoor.Metal, "Door 창고 → 반입 전실"),
+            D(8, 12, IntroDoor.Heavy, "Door Heavy (무거운 문)"),
+            D(4, 11, IntroDoor.Staff, "Door 휴게실"),
+            D(4, 8, IntroDoor.Staff, "Door 휴게실 ↔ 사무실"),
+            D(9, 7, IntroDoor.Staff, "Door 사무실"),
+            D(11, 7, IntroDoor.Staff, "Door 탈의·세면실"),
             // 안에서 잠겨 있다. 탈의실 환풍구로 기어 들어가 안에서 연다 (환풍구 튜토리얼, IntroBuilder.Vents.cs)
             G(12, 16, IntroDoor.Staff, DoorControl, "안에서 잠겨 있다."),
-            G(16, 9, IntroDoor.Hall, "Door 014 (중앙 홀 연결 출입문)",
+            G(16, 11, IntroDoor.Hall, "Door 014 (중앙 홀 연결 출입문)",
                 "")
         };
 
@@ -267,7 +268,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             return IsWall(g, u.x, u.y);
         }
 
-        // 구역 글자 (IntroZone 순서): 반입실 b, 물류 l, 직원 s, 관리실 c, 출입 전실 k, 메인 홀 h,
+        // 구역 글자 (IntroZone 순서): 반입실 b, 물류 l, 직원 s, 관리실 c, 직원 복도·통로 k, 메인 홀 h,
         // 병동 w, 간호·직원 n, 이송 통로 p, 진료 m, 검사 x, 엘리베이터 e, 화장실 r, 지하 연구 a, 지하 사무 o, 수용 u, 조종·설비 K, 관리 통로 v,
         // 중정 g, 수술부 q, 증축 z
         private const string ZoneLetters = "blsckhwnpmxeraouKvgqz";

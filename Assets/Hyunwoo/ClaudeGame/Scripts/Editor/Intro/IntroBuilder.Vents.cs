@@ -37,14 +37,14 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         // 덕트 (설계 칸을 잇는 꺾은선)
         // 덕트는 두 덩어리로 나뉜다. 서로 이어지지 않는다 (잠긴 문·반드시 지나야 하는 곳을 덕트로 건너뛰지 않게).
-        //  1) 도입부 튜토리얼: 탈의실 서쪽 벽 아래 → 직원 전실·관리실 앞 통로 위 → 관리실 (관리실 문은 안에서 잠겨 있다).
-        //     환기시설 보수 요청서에 적힌 그대로 두 방의 환기 통로가 이어져 있다. 메인 홀 서쪽 벽 철창으로 홀이 보인다.
+        //  1) 도입부 튜토리얼: 탈의실 남쪽 벽 아래 → 직원 전용 복도 위(천장 철망) → 벽 속 → 관리실 (관리실 문은 안에서 잠겨 있다).
+        //     환기시설 보수 요청서에 적힌 그대로 두 방의 환기 통로가 이어져 있다. 가운데에서 동쪽으로 갈라진 끝의 철창으로 메인 홀이 보인다.
         //  2) 메인 홀 · 1구역: 014번 문을 지난 뒤. 빗장 지름길(S1, S2)과 2구역 문 너머는 철창으로만 보인다.
         private static readonly Vector2Int[][] VentDucts =
         {
-            // ── 도입부 튜토리얼 ──
-            Run((0, 12), (16, 12), (16, 11)),      // 탈의실 서쪽 벽 → 관리실 앞 통로 위 → 메인 홀 서쪽 벽 철창
-            Run((13, 12), (13, 14)),               // 관리실 북쪽 벽으로 내려간다
+            // ── 도입부 튜토리얼 (2026-12-05 새 평면) ──
+            Run((13, 10), (13, 14)),               // 탈의실 남쪽 벽 → 복도 위 → 관리실 북쪽 벽으로 내려간다
+            Run((13, 12), (16, 12)),               // 가운데 갈래: 벽 속을 지나 메인 홀 서쪽 벽 철창 (014번 문 바로 남쪽)
 
             // ── 메인 홀 ──
             Run((17, 7), (28, 7)),                 // A: 홀 위쪽 띠를 따라
@@ -120,9 +120,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         // (101~106호는 벽마다 침대·옷장이 붙어 있어 내지 않고, 104·105호는 천장 철망만 둔다).
         private static readonly (int x, int y, char face, string room, bool bars)[] VentMouthSpecs =
         {
-            (0, 12, 'E', "탈의실", false),          // 덮개 고정 장치가 부서진 탈의실 환풍구. 여기서 바람 소리가 난다.
+            (13, 10, 'N', "탈의실", false),         // 덮개 고정 장치가 부서진 탈의실 환풍구. 여기서 바람 소리가 난다.
             (13, 14, 'S', "관리실", false),
-            (16, 11, 'E', "메인 홀 (도입부 철창)", true),
+            (16, 12, 'E', "메인 홀 (도입부 철창)", true),
 
             (28, 11, 'E', "남자 화장실", false),
             (19, 14, 'N', "메인 홀", false),
@@ -172,6 +172,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         // 철망 칸 (설계 칸). 덕트 위에 있어야 한다.
         private static readonly (int x, int y)[] VentGrateCells =
         {
+            // 도입부: 직원 전용 복도 천장 (탈의실 → 관리실 덕트가 지나는 곳)
+            (13, 11),
             (25, 7), (19, 11), (22, 2), (12, 4), (18, 0), (8, -1), (6, -5), (14, -5),
             (5, -11), (9, -11), (13, -11), (1, -8), (20, -13), (23, -10), (26, -8), (11, -14), (4, -7), (8, -7),
             // 2구역: 검사 대기실, 회복실 둘, CT실, 마취 준비실, 영상 검사 준비실 둘 / 멸균실, 물류 통로, 보관소
@@ -421,7 +423,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(map, "zoom", miniSo.FindProperty("zoom").objectReferenceValue);
             // 덕트 안에서는 뇌 지도(BrainMap)를 끄고 덕트 지도를 그린다. 뇌 지도가 없으면 석민의 미니맵을 끈다.
             Transform brain = mini.transform.Find(BrainMapName);
-            S(map, "normalMap", brain != null && brain.TryGetComponent(out BrainMap brainMap) ? (Object)brainMap : mini);
+            BrainMap brainMap = brain != null ? brain.GetComponent<BrainMap>() : null;
+            S(map, "normalMap", brainMap != null ? (Object)brainMap : mini);
+            // 뇌 지도에도 덕트 길과 입구를 그린다 (BrainMap.CacheDucts).
+            if (brainMap != null) S(brainMap, "vents", network);
             S(map, "walls", miniSo.FindProperty("walls").objectReferenceValue);
             GameObject ear = Find(c.Scene, Organs + "Ear");
             S(map, "ear", ear != null ? ear.GetComponent<EarModule>() : null);

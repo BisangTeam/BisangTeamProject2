@@ -251,33 +251,68 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             return grid;
         }
 
-        // 014번 문을 출입 전실 북쪽 벽(14,5)에서 동쪽 벽(16,9)으로 옮겼다. 두 칸 다 도입부(손으로 칠한 맵) 안이라
-        // 다시 칠할 때 빠진다. 그래서 칠해진 맵에 옛 자리가 남아 있으면 이 두 칸만 직접 고친다. 다른 도입부 칸은 건드리지 않는다.
-        // 그대로 두면 새 자리는 벽에 묻혀 지나갈 수 없고, 옛 자리는 뚫린 채로 출입 전실과 1구역 아래 복도가 바로 이어진다.
-        private static bool MoveHallDoorTiles(Scene scene)
+        // 2026-12-05 도입부 평면을 팀 기획안대로 다시 짰다: 세로를 y 5~20에서 5~18로 줄이고, 직원 전실·출입 전실 자리에
+        // 한 칸 너비 직원 복도를 냈다. 014번 문은 (16,9)에서 복도 동쪽 끝 (16,11)로 옮겼다 (IntroBuilder.Map.cs).
+        // 도입부는 손으로 칠한 맵이라 평소에는 다시 칠하지 않는다. 그래서 칠해진 맵이 아직 예전 평면이면
+        // (옛 014번 문 칸 (16,9)이 바닥이고 새 문 칸 (16,11)이 벽) 도입부 칸(x 0~16, y 5~20)만 한 번 새 평면대로 고쳐 칠한다.
+        // 그 뒤로는 이 조건이 맞지 않아 다시 칠하지 않으므로, 팔레트로 손본 칸은 남는다.
+        //  · 벽이 그대로 벽이고 구역도 같으면 칠해진 타일을 둔다. 바깥 경계(1구역과 맞닿은 y 5, 메인 홀과 맞닿은 x 16)는 구역이 달라도 둔다.
+        //  · 경계에서 문이 막혀 벽이 되는 칸(옛 014번 문)은 같은 경계의 이웃 벽 그림을 쓴다 (메인 홀 쪽 벽면이 이어지게).
+        //  · 새 평면 밖으로 나간 칸(옛 y 19~20 반입실·반입 전실 아래)은 지운다.
+        private static bool MigrateIntroLayout(Scene scene, IntroTiles tiles)
         {
             var walls = Find(scene, "Left/Raycast Map/Walls").GetComponent<Tilemap>();
             var bottom = Find(scene, "Left/Raycast Map/Bottom").GetComponent<Tilemap>();
-            Vector2Int o = Cell(14, 5), n = Cell(16, 9);
+            Vector2Int o = Cell(16, 9), n = Cell(16, 11);
             var oldDoor = new Vector3Int(o.x, o.y, 0);
             var newDoor = new Vector3Int(n.x, n.y, 0);
-            bool changed = false;
-            if (walls.GetTile(oldDoor) == null)
+            if (walls.GetTile(oldDoor) != null || bottom.GetTile(oldDoor) == null || walls.GetTile(newDoor) == null) return false;
+
+            int[,] layout = LayoutGrid();
+            int changed = 0;
+            for (int x = 0; x <= 16; x++)
+            for (int y = 5; y <= 20; y++)
             {
-                // 같은 벽줄의 이웃 벽 그림을 그대로 쓴다.
-                TileBase wall = walls.GetTile(oldDoor + Vector3Int.left) ?? walls.GetTile(oldDoor + Vector3Int.right);
-                bottom.SetTile(oldDoor, null);
-                walls.SetTile(oldDoor, wall);
-                changed = true;
+                Vector2Int u = Cell(x, y);
+                if (!In(u.x, u.y)) continue;
+                var cell = new Vector3Int(u.x, u.y, 0);
+                int v = layout[u.x, u.y];
+                TileBase wall = walls.GetTile(cell), floor = bottom.GetTile(cell);
+                bool edge = y == 5 || x == 16;
+                if (v >= WallBase)
+                {
+                    Tile want = tiles.Wall[(IntroZone)(v - WallBase)];
+                    if (wall != null && (edge || wall == want)) continue;
+                    TileBase paint = want;
+                    if (edge && x == 16)
+                        paint = walls.GetTile(cell + Vector3Int.up) ?? walls.GetTile(cell + Vector3Int.down) ?? want;
+                    walls.SetTile(cell, paint);
+                    bottom.SetTile(cell, null);
+                    changed++;
+                }
+                else if (v >= 0)
+                {
+                    Tile want = tiles.Floor[(IntroZone)v];
+                    if (wall == null && floor == want) continue;
+                    walls.SetTile(cell, null);
+                    bottom.SetTile(cell, want);
+                    changed++;
+                }
+                else if (wall != null || floor != null)
+                {
+                    walls.SetTile(cell, null);
+                    bottom.SetTile(cell, null);
+                    changed++;
+                }
             }
-            if (walls.GetTile(newDoor) != null || bottom.GetTile(newDoor) == null)
-            {
-                // 출입 전실 쪽(서쪽) 바닥 그림을 문 칸까지 깐다.
-                walls.SetTile(newDoor, null);
-                bottom.SetTile(newDoor, bottom.GetTile(newDoor + Vector3Int.left));
-                changed = true;
-            }
-            return changed;
+            walls.CompressBounds();
+            bottom.CompressBounds();
+            // 벽 충돌체(Walls, Walls_LoudPlace)는 저절로 다시 만들어지지 않는다.
+            foreach (var col in Find(scene, "Left/Raycast Map").GetComponentsInChildren<TilemapCollider2D>(true))
+                col.ProcessTilemapChanges();
+            MirrorLoudPlace(scene);
+            Report.AppendLine($"타일맵: 도입부를 새 평면(직원 복도, 014번 문 (16,11), 남쪽 벽 y 18)으로 고쳐 칠했다 ({changed}칸).");
+            return true;
         }
 
         // 병원 전체를 칠한 뒤에 코드 평면에 더한 방. 칠해진 맵을 다시 칠하지 않고 이 방들만 채운다.

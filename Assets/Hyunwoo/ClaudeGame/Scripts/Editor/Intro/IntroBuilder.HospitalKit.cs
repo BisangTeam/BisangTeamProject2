@@ -326,6 +326,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                     S(loudPos, "_audioMaxDistance", 12f);
                     S(loudPos, "_cornerVolume", 0.02f);
                 }
+                // 숨소리 거리감: LoudPos가 정한 크기·먹먹함 위에 멀수록 작고 둔해지게 한 번 더 건다 (2026-12-05).
+                var breath = Add<MonsterBreathDistance>(loudGo.gameObject);
+                S(breath, "sounds", c.H.Sounds);
+                S(breath, "listener", c.Player.transform);
             }
             // 도입부에서는 보이지 않는다. 병동에 들어서면 HospitalFlow가 깨운다.
             enemy.SetActive(false);

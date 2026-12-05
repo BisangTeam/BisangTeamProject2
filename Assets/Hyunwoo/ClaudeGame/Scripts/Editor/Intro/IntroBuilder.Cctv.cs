@@ -304,10 +304,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static readonly Shot[] Shots =
         {
-            new() { Name = "raw_h1_locked", From = new Vector2(11.25f, 8.6f), LookAt = new Vector2(16.1f, 9.45f), Height = 0.34f },
-            new() { Name = "raw_h1_open", From = new Vector2(11.25f, 8.6f), LookAt = new Vector2(16.1f, 9.45f), Height = 0.34f, HallOpen = true },
-            new() { Name = "raw_cam01", From = new Vector2(1.2f, 18.2f), LookAt = new Vector2(4.6f, 19.6f), Height = 0.36f },
-            new() { Name = "raw_cam02", From = new Vector2(4.7f, 16.8f), LookAt = new Vector2(1.4f, 15.3f), Height = 0.36f }
+            new() { Name = "raw_h1_locked", From = new Vector2(12.62f, 11.12f), LookAt = new Vector2(16.1f, 11.62f), Height = 0.34f },
+            new() { Name = "raw_h1_open", From = new Vector2(12.62f, 11.12f), LookAt = new Vector2(16.1f, 11.62f), Height = 0.34f, HallOpen = true },
+            new() { Name = "raw_cam01", From = new Vector2(1.2f, 16.2f), LookAt = new Vector2(4.6f, 17.6f), Height = 0.36f },
+            new() { Name = "raw_cam02", From = new Vector2(4.7f, 14.8f), LookAt = new Vector2(1.4f, 13.3f), Height = 0.36f }
         };
 
         private static int _shot = -1;

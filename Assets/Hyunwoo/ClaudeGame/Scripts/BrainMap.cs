@@ -9,7 +9,9 @@ namespace Hyunwoo.ClaudeGame
     // 뇌의 지도 (2026-12-04). 석민의 미니맵(TileMiniMap) 자리에 대신 그린다.
     //  · 가 본 곳만이 아니라 주변 평면 전체를 그린다. 가 본 곳(MiniMapFog)은 밝게, 아직 안 가 본 곳은 흐리게.
     //  · 뇌에 피가 많을수록 넓게 보인다 (MineMap.ViewSize, 0.6~3). 축척은 그대로 두고 보이는 둥근 범위만 넓어진다.
-    //  · 뇌에 피가 더 차면 더 많은 것이 떠오른다: 문(잠긴 문은 붉게) → 숨을 사물함과 환풍구 입구 → 남은 혈액팩.
+    //  · 뇌에 피가 더 차면 더 많은 것이 떠오른다: 문(잠긴 문은 붉게)과 환풍구 → 숨을 사물함 → 남은 혈액팩.
+    //  · 환풍구(2026-12-05): 천장 덕트가 지나는 길을 호박색 띠로, 기어 들어갈 수 있는 입구를 노란 칸, 철창(내다보기만)을 주황 칸으로 그린다.
+    //    입구는 어두운 테두리를 둘러 밝은 바닥 위에서도 보인다. 문과 같은 때(ventsFrom)부터 보인다.
     //  · 플레이어는 가운데 화살표. 북쪽이 위다. 피가 바닥나면 BrainModule이 미니맵째 끈다.
     // 덕트 안에서는 VentMap이 이 그래픽을 끄고 덕트 지도를 대신 그린다.
     public sealed class BrainMap : MaskableGraphic
@@ -19,6 +21,8 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private Transform player;
         [SerializeField] private Tilemap floor;
         [SerializeField] private Tilemap walls;
+        [Tooltip("천장 덕트. 비워 두면 씬의 VentNetwork를 쓴다")]
+        [SerializeField] private VentNetwork vents;
 
         [Header("보이는 범위")]
         [Tooltip("한 칸의 크기 (캔버스 단위). 게임 화면은 1/4로 줄어 그려진다")]
@@ -29,6 +33,8 @@ namespace Hyunwoo.ClaudeGame
 
         [Header("뇌의 피(ViewSize)가 이만큼 넘으면 보이는 것")]
         [SerializeField] private float doorsFrom = 0.6f;
+        [Tooltip("환풍구 덕트와 입구")]
+        [SerializeField] private float ventsFrom = 0.6f;
         [SerializeField] private float hidingFrom = 0.9f;
         [SerializeField] private float suppliesFrom = 1.5f;
 
@@ -40,8 +46,13 @@ namespace Hyunwoo.ClaudeGame
         private static readonly Color32 DoorC = new(214, 196, 150, 245);
         private static readonly Color32 LockedC = new(176, 64, 52, 250);
         private static readonly Color32 HideC = new(110, 150, 220, 255);
-        // 환풍구 입구는 덕트 지도(VentMap)의 철망 색. 초록은 플레이어 칸이 쓴다.
-        private static readonly Color32 VentC = new(226, 205, 130, 255);
+        // 환풍구: 덕트 길은 호박색 띠(가 보지 않은 곳은 어둡게), 들어가는 입구는 노랑, 철창은 주황. 초록은 플레이어 칸이 쓴다.
+        // 바닥(회청색)·벽(짙은 회색)·문(베이지)·잠긴 문(붉은 띠)·사물함(파랑) 어느 것과도 겹치지 않는 색이다.
+        private static readonly Color32 DuctSeen = new(222, 160, 58, 255);
+        private static readonly Color32 DuctUnseen = new(150, 108, 44, 255);
+        private static readonly Color32 VentEdgeC = new(36, 26, 12, 255);
+        private static readonly Color32 VentC = new(255, 222, 96, 255);
+        private static readonly Color32 VentBarsC = new(255, 118, 64, 255);
         private static readonly Color32 BloodC = new(205, 40, 44, 255);
         private static readonly Color32 MeC = new(22, 62, 45, 255);
         // 석민의 미니맵처럼 플레이어 칸은 밝은 초록으로 깔고 그 위에 화살표
@@ -54,6 +65,9 @@ namespace Hyunwoo.ClaudeGame
         private readonly List<(Vector2 at, bool alongX, RaycastDoor2D door)> _doors = new();
         private readonly List<Vector2> _hides = new();
         private readonly List<(Vector2 at, VentMouth mouth)> _vents = new();
+        // 덕트 칸 가운데 (타일 칸 좌표). 덕트 칸은 타일 반 칸이라 이어 그리면 한 줄 띠가 된다.
+        private readonly List<Vector2> _ducts = new();
+        private float _ductHalf;
         private readonly List<(Vector2 at, SupplyPickup supply)> _supplies = new();
         private Vector2 _me, _facing;
         private float _radius, _view, _nextRefresh;
@@ -118,6 +132,20 @@ namespace Hyunwoo.ClaudeGame
                 Quad(mesh, Place(mid, centre), new Vector2(cellSize, cellSize) * 0.5f, 0f, tint);
             }
 
+            // 덕트 길은 바닥·벽 위, 문 아래에 깐다 (천장 위를 지나는 길이라 문보다 흐린 자리에 둔다).
+            if (_view >= ventsFrom)
+                foreach (Vector2 at in _ducts)
+                {
+                    if (Mathf.Abs(at.x - _me.x) > _radius + 1f || Mathf.Abs(at.y - _me.y) > _radius + 1f) continue;
+                    float edge = Edge(at);
+                    if (edge <= 0f) continue;
+                    var tile = new Vector3Int(Mathf.FloorToInt(at.x), Mathf.FloorToInt(at.y), 0);
+                    float seen = fog != null && fog.TryGetBrightness(tile, out float light) ? light : 0f;
+                    Color tint = Color.Lerp(DuctUnseen, DuctSeen, seen);
+                    tint.a *= edge;
+                    Quad(mesh, Place(at, centre), new Vector2(_ductHalf, _ductHalf), 0f, tint);
+                }
+
             if (_view >= doorsFrom)
                 foreach (var (at, alongX, door) in _doors)
                 {
@@ -130,12 +158,17 @@ namespace Hyunwoo.ClaudeGame
                     Quad(mesh, Place(at, centre), alongX ? half : new Vector2(half.y, half.x), 0f, tint);
                 }
 
-            if (_view >= hidingFrom)
-            {
-                foreach (Vector2 at in _hides) Marker(mesh, at, centre, HideC, 0.22f, 0f);
+            // 환풍구 입구: 어두운 테두리 위에 노란(들어가는 곳)·주황(철창) 칸. 문 위에 그려 가려지지 않게 한다.
+            if (_view >= ventsFrom)
                 foreach (var (at, mouth) in _vents)
-                    if (mouth != null && !mouth.Barred) Marker(mesh, at, centre, VentC, 0.17f, 45f);
-            }
+                {
+                    if (mouth == null) continue;
+                    Marker(mesh, at, centre, VentEdgeC, 0.38f, 0f);
+                    Marker(mesh, at, centre, mouth.Barred ? VentBarsC : VentC, 0.26f, 0f);
+                }
+
+            if (_view >= hidingFrom)
+                foreach (Vector2 at in _hides) Marker(mesh, at, centre, HideC, 0.22f, 0f);
 
             if (_view >= suppliesFrom)
                 foreach (var (at, supply) in _supplies)
@@ -250,8 +283,25 @@ namespace Hyunwoo.ClaudeGame
             }
             foreach (VentMouth mouth in FindObjectsByType<VentMouth>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
                 _vents.Add((ToCell(mouth.transform.position), mouth));
+            CacheDucts();
             foreach (SupplyPickup supply in FindObjectsByType<SupplyPickup>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
                 _supplies.Add((ToCell(supply.transform.position), supply));
+        }
+
+        // 덕트(철망 칸 포함, 입구 칸 제외: 입구는 따로 그린다) 칸 가운데를 타일 칸 좌표로 읽어 둔다.
+        private void CacheDucts()
+        {
+            if (vents == null) vents = VentNetwork.Instance != null ? VentNetwork.Instance : FindAnyObjectByType<VentNetwork>();
+            if (vents == null || !vents.Ready) return;
+            Vector3 tile = floor.cellSize;
+            _ductHalf = cellSize * 0.5f * vents.CellSize / Mathf.Max(0.01f, tile.x);
+            for (int y = 0; y < vents.Height; y++)
+            for (int x = 0; x < vents.Width; x++)
+            {
+                VentNetwork.Cell kind = vents.At(x, y);
+                if (kind is VentNetwork.Cell.Duct or VentNetwork.Cell.Grate)
+                    _ducts.Add(ToCell(vents.Center(new Vector2Int(x, y))));
+            }
         }
     }
 }

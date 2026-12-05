@@ -272,7 +272,7 @@ namespace Hyunwoo.ClaudeGame
         {
         }
 
-        // 출입 전실, 잠긴 014번 중앙 홀 연결 출입문 앞
+        // 직원 전용 복도 동쪽 끝, 잠긴 014번 중앙 홀 연결 출입문 앞
         public void OnHallDoorSeen()
         {
             if (CurrentStage >= Stage.HallDoorFound) return;
@@ -344,7 +344,7 @@ namespace Hyunwoo.ClaudeGame
             // 5. 잠금은 풀린 채다. 화면이 끊긴 것만으로 알게 한다.
         }
 
-        // 출입 전실, 뜯긴 카메라 아래. 쓰러진 비품함과 깨진 등으로 보여 주고 글은 띄우지 않는다.
+        // 직원 전용 복도, 뜯긴 카메라 아래. 쓰러진 비품함과 깨진 등으로 보여 주고 글은 띄우지 않는다.
         public void OnBrokenCamera()
         {
         }

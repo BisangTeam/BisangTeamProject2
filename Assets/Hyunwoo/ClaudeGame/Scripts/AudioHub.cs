@@ -33,6 +33,8 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private Transform[] distantPoints;
 
         private readonly List<AudioSource> _pool = new();
+        // 위치가 있는 효과음마다 저역 통과 필터. 07 소리는 거리로 높은 소리를 깎고(PlayShaped), 나머지는 늘 열어 둔다.
+        private readonly List<AudioLowPassFilter> _poolFilters = new();
         private readonly List<AudioSource> _flat = new();
         private AudioSource _ambience;
         private AudioSource _chase;
@@ -69,7 +71,14 @@ namespace Hyunwoo.ClaudeGame
             _ambience.volume = ambienceVolume;
             _ambience.Play();
             for (int i = 0; i < 4; i++) _flat.Add(MakeSource("UI " + i, 0f));
-            for (int i = 0; i < 10; i++) _pool.Add(MakeSource("Spatial " + i, 1f));
+            for (int i = 0; i < 10; i++)
+            {
+                AudioSource spatial = MakeSource("Spatial " + i, 1f);
+                AudioLowPassFilter filter = spatial.gameObject.AddComponent<AudioLowPassFilter>();
+                filter.cutoffFrequency = 22000f;
+                _pool.Add(spatial);
+                _poolFilters.Add(filter);
+            }
             _chase = MakeLoop("Chase", bank != null ? bank.Chase : null);
             _underwater = MakeLoop("Underwater", bank != null ? bank.Underwater : null);
             _nextDistant = Time.time + Random.Range(distantInterval.x, distantInterval.y) * 0.5f;
@@ -167,9 +176,12 @@ namespace Hyunwoo.ClaudeGame
         public AudioSource PlayAt(AudioClip clip, Vector2 position, float volume = 1f, float pitch = 1f, float maxDistance = 18f)
         {
             if (clip == null) return null;
-            AudioSource source = _pool[_cursor];
+            int slot = _cursor;
+            AudioSource source = _pool[slot];
             _cursor = (_cursor + 1) % _pool.Count;
             source.Stop();
+            _poolFilters[slot].cutoffFrequency = 22000f;
+            _lastSlot = slot;
             source.loop = false;
             source.transform.position = new Vector3(position.x, position.y, 0f);
             source.clip = clip;
@@ -179,6 +191,18 @@ namespace Hyunwoo.ClaudeGame
             source.Play();
             return source;
         }
+
+        // 거리감을 부르는 쪽이 정한 소리 (07 소리, DistanceFeel). 크기와 저역 통과 주파수를 그대로 쓰고,
+        // 유니티의 거리 감쇠는 끈다(아주 먼 maxDistance). 좌우 방향감만 유니티가 맡는다.
+        public AudioSource PlayShaped(AudioClip clip, Vector2 position, float volume, float pitch, float cutoff)
+        {
+            AudioSource source = PlayAt(clip, position, Mathf.Min(volume, 1f / Mathf.Max(0.01f, effectsVolume)), pitch, ShapedDistance);
+            if (source != null) _poolFilters[_lastSlot].cutoffFrequency = Mathf.Clamp(cutoff, 10f, 22000f);
+            return source;
+        }
+
+        private const float ShapedDistance = 400f;
+        private int _lastSlot;
 
         // 경보처럼 일정 시간 반복되는 소리. 끝나면 풀로 돌아간다.
         public AudioSource LoopAt(AudioClip clip, Vector2 position, float volume, float seconds, float maxDistance = 30f)

@@ -91,6 +91,75 @@ namespace Hyunwoo.ClaudeGame
             float jitter = pitchJitter > 0f ? UnityEngine.Random.Range(-pitchJitter, pitchJitter) : 0f;
             hub.PlayAt(clip != null ? clip : fallback, at, volume, pitch + jitter, Mathf.Max(1f, range));
         }
+
+        // 07 소리처럼 거리감(DistanceFeel)으로 크기와 높은 소리를 정해 낸다. 들리는 거리(range) 끝에서 사라진다.
+        public void PlayFar(AudioClip fallback, Vector2 at, DistanceFeel feel, int wallMask, float pitchJitter = 0f, float rolloffScale = 1f)
+        {
+            AudioHub hub = AudioHub.Instance;
+            if (hub == null || volume <= 0f) return;
+            if (feel == null || hub.Listener == null)
+            {
+                PlayAt(fallback, at, pitchJitter);
+                return;
+            }
+            if (!feel.Shape(at, hub.Listener.position, Mathf.Max(1f, range), wallMask, out float gain, out float cutoff, rolloffScale)) return;
+            float jitter = pitchJitter > 0f ? UnityEngine.Random.Range(-pitchJitter, pitchJitter) : 0f;
+            hub.PlayShaped(clip != null ? clip : fallback, at, volume * gain, pitch + jitter, cutoff);
+        }
+    }
+
+    // 소리의 거리감 (2026-12-05). 귀에 피가 가득하면 먹먹함이 없어져, 멀리 있는 07도 바로 옆처럼 또렷하고 크게 들렸다
+    // (거리로 곧게만 줄여서 가까이에서는 거리가 두 배가 되어도 크기가 거의 같았다).
+    // 실제 소리처럼 (1) 거리가 두 배가 되면 크기가 절반 가까이로 줄고 (2) 멀수록 높은 소리가 빠져 뭉개지고
+    // (3) 플레이어와 소리 사이에 벽이 있으면 한 번 더 작고 먹먹해진다.
+    // 귀의 피는 이 거리감을 그대로 두고 들리는 끝 거리만 늘린다 (MonsterSounds.EarReach). 귀가 비면 전체가 먹먹해진다 (IntroDirector).
+    [Serializable]
+    public sealed class DistanceFeel
+    {
+        [Tune("가장 크게 들리는 거리"), Tooltip("이 거리(유닛) 안에서는 원래 크기 그대로 또렷하게 들린다. 1유닛 = 2.1m")]
+        public float near = 1.5f;
+        [Tune("거리에 따라 줄어드는 정도", 0f, 1.5f), Tooltip("1이면 실제 소리처럼 거리가 두 배일 때 크기가 절반. 0이면 거리로 줄지 않는다")]
+        public float rolloff = 0.85f;
+        [Tune("멀리서 남는 높은 소리 (Hz)", 300f, 22000f), Tooltip("아래 거리만큼 멀어지면 이 주파수 위가 깎여 둔하게 들린다")]
+        public float farCutoff = 1400f;
+        [Tune("가장 둔하게 들리는 거리"), Tooltip("이 거리(유닛)에서 위 주파수까지 깎인다. 가까울수록 덜 깎인다")]
+        public float dullAt = 12f;
+        [Tune("벽 너머 크기", 0f, 1f), Tooltip("플레이어와 소리 사이에 벽이 있으면 크기를 이만큼으로")]
+        public float behindWall = 0.65f;
+        [Tune("벽 너머 높은 소리", 0.05f, 1f), Tooltip("벽이 있으면 남은 높은 소리를 이만큼으로 더 깎는다")]
+        public float behindWallCutoff = 0.45f;
+
+        // 0~1. near 안은 1, 그 밖은 (near / 거리)^rolloff. 들리는 끝 거리(range)의 마지막 40%에서 0으로 부드럽게 사라진다.
+        public float Gain(float distance, float range, float rolloffScale = 1f)
+        {
+            float n = Mathf.Max(0.1f, near);
+            float g = Mathf.Pow(n / Mathf.Max(distance, n), Mathf.Max(0f, rolloff * rolloffScale));
+            if (range > 0f) g *= 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(range * 0.6f, range, distance));
+            return g;
+        }
+
+        // 저역 통과 주파수: near에서 22000Hz, dullAt에서 farCutoff. 주파수는 비율로 줄어 귀에 고르게 둔해진다.
+        public float Cutoff(float distance)
+        {
+            float t = Mathf.InverseLerp(near, Mathf.Max(near + 0.1f, dullAt), distance);
+            return 22000f * Mathf.Pow(Mathf.Clamp(farCutoff, 300f, 22000f) / 22000f, t);
+        }
+
+        // 소리 자리와 듣는 자리로 크기 배율과 저역 통과 주파수를 정한다. 들리지 않을 만큼 작으면 false.
+        // rolloffScale가 1보다 크면 더 빨리 작아지고(걷는 발소리), 작으면 멀리까지 간다(울부짖음처럼 큰 소리).
+        public bool Shape(Vector2 at, Vector2 ear, float range, int wallMask, out float gain, out float cutoff, float rolloffScale = 1f)
+        {
+            float distance = Vector2.Distance(at, ear);
+            gain = Gain(distance, range, rolloffScale);
+            cutoff = Cutoff(distance);
+            if (gain <= 0.003f) return false;
+            if (wallMask != 0 && distance > 0.3f && Physics2D.Linecast(ear, at, wallMask))
+            {
+                gain *= behindWall;
+                cutoff *= behindWallCutoff;
+            }
+            return gain > 0.003f;
+        }
     }
 
     // 어디서 나는지 없이 화면 전체에 들리는 소리
@@ -183,6 +252,10 @@ namespace Hyunwoo.ClaudeGame
         [Tune("숨은 플레이어를 찾았을 때"), Tooltip("사물함 문을 잡아 뜯기 직전")]
         public EventSound spotSlam = new(1f, 0.9f, 20f);
         [Tune("놓치고 물러날 때 울부짖음")] public EventSound giveUp = new(0.75f, 0.78f, 30f);
+        [Tune("거리감"), Tooltip("발소리·그르렁·울부짖음·숨소리가 멀수록 작고 둔하게, 벽 너머면 더 먹먹하게 들린다. 귀에 피가 가득해도 그렇다")]
+        public DistanceFeel distance = new();
+        [Tune("숨소리 거리감 세기", 0f, 1f), Tooltip("숨소리는 선호 님의 LoudPos가 이미 길 거리로 줄이므로, 위 '거리에 따라 줄어드는 정도'를 이만큼만 더 건다")]
+        public float breathRolloff = 0.6f;
     }
 
     // 07이 가까이 있으면 전등이 흔들리고 왼쪽 화면(JUN의 CRT)이 지직거린다. 벽 너머에 있어도 그렇다.
