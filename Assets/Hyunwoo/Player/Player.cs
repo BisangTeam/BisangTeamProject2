@@ -1,18 +1,23 @@
 using Hyunwoo.CoreLib;
-using Hyunwoo.CoreLib.ModuleSystem;
+using Hyunwoo.HumanBodySystem;
 using UnityEngine;
 using Hyunwoo.Raycasting2D.Scripts;
 
 namespace Hyunwoo.Player
 {
-    public class Player : ModuleOwner
+    public class Player : MonoBehaviour
     {
         [SerializeField] private PlayerInputSO playerInput;
         [SerializeField] private PlayerMove raycastPlayer2D;
         
-        protected override void InitializeModules()
+        private AbstractViscera[] _organs;
+
+        private void Awake()
         {
-            base.InitializeModules();
+            HeartModule heart = GetComponentInChildren<HeartModule>();
+            _organs = GetComponentsInChildren<AbstractViscera>();
+            foreach (AbstractViscera organ in _organs)
+                organ.SetHeart(heart);
             playerInput.SetEnable();
         }
 
@@ -22,10 +27,8 @@ namespace Hyunwoo.Player
             raycastPlayer2D.TurnDir = playerInput.TurnDir.x;
             raycastPlayer2D.SprintHeld = playerInput.SprintHeld;
             
-            foreach (var moduleDictValue in _moduleDict.Values)
-            {
-                moduleDictValue.Work();
-            }
+            foreach (AbstractViscera organ in _organs)
+                organ.ApplyAbility();
         }
     
         private void OnDestroy()

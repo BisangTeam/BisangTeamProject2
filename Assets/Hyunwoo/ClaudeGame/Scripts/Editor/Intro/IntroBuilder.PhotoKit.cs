@@ -275,11 +275,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             PixelCanvas siren = PhotoCut(WallPropPhotos + "16_emergency_light.png", 24, 16, Rgb(120, 40, 34), 7740);
             Grade(siren, 0.8f, 0.85f, Color.white);
             SaveRaw(siren, "siren_red");
-
-            // 손 씻기 안내: 사진 포스터(HospitalWallProps 10_poster_handwashing)
-            PixelCanvas hands = PhotoCut(WallPropPhotos + "10_poster_handwashing.png", 96, 120, Rgb(210, 204, 186), 7741);
-            Grade(hands, 0.86f, 0.8f, new Color(1f, 0.98f, 0.92f));
-            SaveRaw(hands, "poster_hands");
+            // 손 씻기 안내(poster_hands)는 질병관리청 포스터 사진이다 (IntroBuilder.Posters.cs)
         }
 
         // 응급 카트 앞면 (0.62 × 0.98 m): 빨간 칠 철판 서랍 다섯, 회색 플라스틱 윗판, 아래 고무 범퍼.

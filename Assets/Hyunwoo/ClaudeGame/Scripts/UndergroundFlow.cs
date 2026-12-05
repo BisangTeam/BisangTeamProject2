@@ -96,13 +96,11 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private RaycastDoor2D exitDoor;
 
         private enum Lift { Idle, Waiting, Chasing, Boarded, Down }
+        private enum BasementEncounter { Waiting, Chasing, Recalled }
 
         private Lift _lift = Lift.Idle;
-        private bool _b2Armed = true;
-        private bool _b2Chasing;
-        private bool _recalled;
+        private BasementEncounter _basement = BasementEncounter.Waiting;
         private bool _ending;
-        private bool _breachOpened;
 
         private EventTuning T => director != null ? director.Tuning : EventTuning.Fallback;
         private Underground U => T.underground;
@@ -152,7 +150,7 @@ namespace Hyunwoo.ClaudeGame
             if (playerBody == null || _ending) return;
             Vector2 player = playerBody.position;
             if ((_lift is Lift.Waiting or Lift.Chasing) && lift != null && lift.Arrived && liftCar.Contains(player)) Board();
-            if (_lift == Lift.Down && _b2Armed && !_recalled && !_b2Chasing && holdingTrigger.Contains(player) && !VentCrawler.Inside)
+            if (_lift == Lift.Down && _basement == BasementEncounter.Waiting && holdingTrigger.Contains(player) && !VentCrawler.Inside)
                 StartCoroutine(StartB2Chase());
         }
 
@@ -265,15 +263,13 @@ namespace Hyunwoo.ClaudeGame
 
         private IEnumerator StartB2Chase()
         {
-            _b2Armed = false;
-            _b2Chasing = true;
+            _basement = BasementEncounter.Chasing;
             ScriptedChase chase = T.b2Chase;
             yield return new WaitForSeconds(chase.delay);
-            if (_recalled || flow == null) yield break;
+            if (_basement != BasementEncounter.Chasing || flow == null) yield break;
             // 처음 한 번: 수용 위반. 회수 통로가 열리고 유도등과 사이렌이 켜진다.
-            if (!_breachOpened)
+            if (!StoryFlags.Has(BreachFlag))
             {
-                _breachOpened = true;
                 StoryFlags.Raise(BreachFlag);
                 if (passageDoor != null) passageDoor.Unlock(true);
                 SetActive(guideLights, true);
@@ -305,11 +301,10 @@ namespace Hyunwoo.ClaudeGame
                 flow.EndScriptedChase(false);
                 return;
             }
-            if (_b2Chasing)
+            if (_basement == BasementEncounter.Chasing)
             {
                 // 수용 구역 입구로 돌아갔다. 07은 치우고, 다시 안쪽에 닿으면 수용실 C에서 다시 나온다.
-                _b2Chasing = false;
-                _b2Armed = true;
+                _basement = BasementEncounter.Waiting;
                 flow.EndScriptedChase(true);
                 if (holdingDoor != null) holdingDoor.Unlock(true);
             }
@@ -318,8 +313,8 @@ namespace Hyunwoo.ClaudeGame
         // 내부 조종실 회수 장치 (진행 표시 b2_breach가 있어야 눌린다).
         public void Recall()
         {
-            if (_recalled) return;
-            _recalled = true;
+            if (_basement == BasementEncounter.Recalled) return;
+            _basement = BasementEncounter.Recalled;
             StartCoroutine(RecallRoutine());
         }
 
@@ -334,7 +329,6 @@ namespace Hyunwoo.ClaudeGame
             // 불이 한 번 꺼졌다 켜지는 사이 07이 사라진다. 쓰러지거나 죽는 모습은 보이지 않는다.
             if (Hud != null) Hud.SetFade(0.92f);
             if (flow != null) flow.EndScriptedChase(true);
-            _b2Chasing = false;
             if (siren != null) siren.Stop();
             SetActive(guideLights, false);
             U.recallHum.PlayAt(ProcAudio.PowerDown, playerBody.position);
@@ -414,11 +408,11 @@ namespace Hyunwoo.ClaudeGame
                 yield return new WaitForSeconds(0.35f);
             }
             yield return new WaitForSeconds(0.9f);
-            Connect(typeof(LegModule));
+            Connect(director.LegSocket);
             yield return new WaitForSeconds(0.45f);
-            Connect(typeof(EyeModule));
+            Connect(director.EyeSocket);
             yield return new WaitForSeconds(0.45f);
-            Connect(typeof(HandModule));
+            Connect(director.HandSocket);
 
             // 몸은 문 앞(방 쪽) → 문 칸 → 설비 통로 순서로 걷는다. 곧장 한 방향으로 밀면 비스듬히 선 자리에서 문틀에 걸린다.
             Vector2 exit = normalExit != null ? (Vector2)normalExit.position : playerBody.position + (Vector2)playerBody.transform.up * 2f;
@@ -430,11 +424,11 @@ namespace Hyunwoo.ClaudeGame
             for (float t = 0f; t < 5f; t += Time.fixedDeltaTime)
             {
                 float k = t / 5f;
-                Pull(typeof(BrainModule), 0f, k);
-                Pull(typeof(EarModule), 0f, k);
-                Pull(typeof(LegModule), 100f, k);
-                Pull(typeof(EyeModule), 100f, k);
-                Pull(typeof(HandModule), 100f, k);
+                Pull(director.BrainSocket, 0f, k);
+                Pull(director.EarSocket, 0f, k);
+                Pull(director.LegSocket, 100f, k);
+                Pull(director.EyeSocket, 100f, k);
+                Pull(director.HandSocket, 100f, k);
                 if (t > 2f)
                     playerBody.MoveRotation(Mathf.LerpAngle(startAngle, targetAngle, Mathf.SmoothStep(0f, 1f, (t - 2f) / 3f)));
                 yield return new WaitForFixedUpdate();
@@ -510,7 +504,7 @@ namespace Hyunwoo.ClaudeGame
                 float distance = to.magnitude;
                 if (distance < 0.05f) yield break;
                 playerBody.MoveRotation(Mathf.MoveTowardsAngle(playerBody.rotation, AngleOf(to), 240f * Time.fixedDeltaTime));
-                playerBody.MovePosition(playerBody.position + to / distance * Mathf.Min(distance, speed * Time.fixedDeltaTime));
+                playerBody.MovePosition(Vector2.MoveTowards(playerBody.position, target, speed * Time.fixedDeltaTime));
                 yield return new WaitForFixedUpdate();
             }
         }
@@ -527,17 +521,16 @@ namespace Hyunwoo.ClaudeGame
         // 몸의 앞(transform.up)이 dir을 보게 하는 회전값
         private static float AngleOf(Vector2 dir) => Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
 
-        private void Connect(System.Type organ)
+        private static void Connect(institution socket)
         {
-            institution socket = director.SocketOf(organ);
             if (socket != null && !socket.HasVessel) socket.ConnectToHeart(Camera.main);
         }
 
-        private void Pull(System.Type organ, float target, float amount)
+        private static void Pull(institution socket, float target, float amount)
         {
-            AbstractViscera viscera = director.OrganOf(organ);
-            if (viscera == null) return;
-            viscera.BloodGauge = Mathf.Lerp(viscera.BloodGauge, target, Mathf.Clamp01(amount * 0.08f + 0.02f));
+            if (socket == null) return;
+            AbstractViscera organ = socket.Organ;
+            organ.BloodGauge = Mathf.Lerp(organ.BloodGauge, target, amount * 0.08f + 0.02f);
         }
 
         #endregion

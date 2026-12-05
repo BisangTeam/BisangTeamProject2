@@ -21,6 +21,9 @@ namespace Hyunwoo.Raycasting2D.Scripts
         private int consumedFrame = -1;
 
         private readonly RaycastHit2D[] _hits = new RaycastHit2D[16];
+        private HidingController2D hiding;
+
+        private void Awake() => hiding = GetComponent<HidingController2D>();
 
         private void LateUpdate()
         {
@@ -53,9 +56,6 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
             if (keyboard.fKey.wasPressedThisFrame)
             {
-                HidingController2D hiding =
-                    GetComponent<HidingController2D>();
-
                 if (hiding != null && hiding.TryHandleInteraction())
                     return;
 

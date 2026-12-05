@@ -41,7 +41,7 @@ public class BloodPulse : MonoBehaviour
     {
         if (!_isMoving) return;
         float elapsed = (float)(PulseTime - _startedAt);
-        if (!_lineTest._isCon || _line.positionCount < 2 || elapsed >= _bloodDuration)
+        if (!_lineTest.IsConnected || _line.positionCount < 2 || elapsed >= _bloodDuration)
         {
             _line.widthCurve = _restWidth;
             _isMoving = false;

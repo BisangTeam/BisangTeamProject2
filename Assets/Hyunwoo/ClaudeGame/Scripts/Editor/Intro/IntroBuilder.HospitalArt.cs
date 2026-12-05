@@ -23,6 +23,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             HospitalThings();
             DirectoryBoard(c.Grid);
             FurnishArt();
+            HallDressArt(); // 메인 홀 접수대·간판·화장실·정문 (IntroBuilder.HallDressArt.cs)
+            PosterPhotoArt(); // 실제 포스터 사진 (IntroBuilder.Posters.cs)
         }
 
         #region 문

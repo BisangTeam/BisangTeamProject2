@@ -14,7 +14,6 @@ namespace Hyunwoo.BloodPack
         [SerializeField] private PlayerInventory inventory;
         [SerializeField] private RectTransform canvasRect;
         [SerializeField, Range(1f, 1.4f)] private float hoverScale = 1.1f;
-        [SerializeField] private BloodPackLiquid liquid;
 
         private RectTransform _rect;
         private Heart _heart;
@@ -32,16 +31,6 @@ namespace Hyunwoo.BloodPack
             if (canvasRect == null) canvasRect = _rect.parent as RectTransform;
             _home = _rect.anchoredPosition;
             _normalScale = _rect.localScale;
-        }
-
-        private void OnEnable()
-        {
-            if (liquid != null) liquid.ResetMotion(_rect.anchoredPosition);
-        }
-
-        private void LateUpdate()
-        {
-            if (liquid != null) liquid.FollowBag(_rect.anchoredPosition, Time.unscaledDeltaTime);
         }
 
         private AbstractViscera GetTarget(Vector2 position)
@@ -82,7 +71,6 @@ namespace Hyunwoo.BloodPack
             {
                 organ.InsertBlood(insertBloodAmount);
                 _rect.anchoredPosition = _home;
-                if (liquid != null) liquid.ResetMotion(_home);
                 if (inventory == null) gameObject.SetActive(false);
                 return;
             }

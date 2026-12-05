@@ -4,11 +4,11 @@ using UnityEngine.Events;
 namespace Hyunwoo.ClaudeGame
 {
     // 바라보고 F를 누르면 번호 입력 창(NumberPad)이 열리는 장치. 출입 통제반, 금고, 비밀번호 자물쇠 같은 것.
-    // 번호는 1~9 숫자로만 적는다. 창이 열린 동안은 걸을 수 없다.
+    // 번호는 0~9 숫자로 적는다. 앞자리 0도 그대로 맞춰 본다 (014). 창이 열린 동안은 걸을 수 없다.
     public sealed class NumberPadSpot : FacingInteractable
     {
-        [Tooltip("맞는 번호. 1~9 숫자만")]
-        [SerializeField] private string code = "472";
+        [Tooltip("맞는 번호. 0~9 숫자, 앞자리 0 포함")]
+        [SerializeField] private string code = "014";
         [Tooltip("창 위에 뜨는 이름")]
         [SerializeField] private string title = "번호 입력";
         [SerializeField] private bool oneShot = true;

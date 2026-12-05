@@ -8,7 +8,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 {
     // 1구역 가운데 중정 (설계 x 10~16, y -3~2). 천장 대신 밤하늘이 보인다.
     // 양옆(x 9, 17)은 막힌 벽이고 중정 쪽 면에는 바랜 바깥벽 그림을 붙였다.
-    // 위(y -3)와 아래(y 3)는 유리 벽이다. 복도 쪽에서는 거울로 보이고(RaycastMirror2D), 중정 안에서는 복도가 비쳐 보인다.
+    // 위(y -3)와 아래(y 3)는 유리 벽이다. 복도 쪽은 고정된 유리 표면을 보고, 중정 안에서는 복도가 비쳐 보인다.
     // 유리 벽마다 미닫이 유리문이 하나씩 있다 (위 x 12, 아래 x 14). 유리는 벽 레이어라 07과 플레이어 모두 건너편을 보지 못한다.
     // 오래 손을 안 댄 정원이다. 돌 화단에 큰 나무, 저절로 자란 어린 나무 넷, 유리와 벽을 따라 사람 키를 넘는 덤불, 그 사이 웃자란 풀.
     // 그림 방침(실사 로우폴리, AGENTS.md)에 따라 나무·덤불·풀은 저폴리 입체(LowPolyPlant)이고 그림은 사진에서 왔다 (IntroBuilder.GardenArt.cs).
@@ -190,14 +190,14 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         // 설계 y = lineY 경계를 따라 x0~x1에 세우는 거울 유리 벽. corridor는 복도가 있는 쪽 (-1 위, +1 아래).
         // 문 칸(doorX ~ doorX+1)에는 미닫이 유리문을 달고, slideEast면 동쪽 유리 앞으로 밀려 열린다.
-        // 유리는 벽 레이어의 얇은 충돌체다. 복도 쪽 면이 앞면이라 거울로 그려지고, 뒷면(중정 쪽)에서는 그리지 않아 비쳐 보인다.
-        // 창틀(기둥, 아래·위 띠)은 복도 쪽에 상자로 세운다. 거울에도 비치고, 중정에서는 유리 너머로 보인다.
+        // 유리는 벽 레이어의 얇은 충돌체다. 복도 쪽에는 고정된 앞면 텍스처를 그린다. 중정 쪽에서는 유리 너머가 보인다.
+        // 창틀(기둥, 아래·위 띠)은 복도 쪽에 상자로 세운다. 중정에서는 유리 너머로 창틀이 보인다.
         private static void MirrorGlassLine(Ctx c, string name, int x0, int x1, int lineY, int corridor, int doorX, bool slideEast)
         {
             float angle = corridor < 0 ? 0f : 180f;
             float lineU = Top + 1 - lineY;
             Vector2 toCorridor = corridor < 0 ? Vector2.up : Vector2.down;
-            Texture2D glass = T("glass"), frame = T("window_frame");
+            Texture2D glass = SeonhoArt("window"), frame = T("window_frame");
             Color32 frameC = new(186, 184, 172, 255);
 
             GlassPane(c, name + " 서쪽", x0, doorX, lineU, angle);
@@ -264,7 +264,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             go.tag = "Wall";
             var box = go.AddComponent<BoxCollider2D>();
             box.size = new Vector2(x1 - x0, 0.04f);
-            S(go.AddComponent<RaycastWallSurface2D>(), "image", T("glass"));
+            S(go.AddComponent<RaycastWallSurface2D>(), "image", SeonhoArt("window"));
             go.AddComponent<RaycastMirror2D>();
             var block = go.AddComponent<NavMeshObstacle>();
             block.shape = NavMeshObstacleShape.Box;

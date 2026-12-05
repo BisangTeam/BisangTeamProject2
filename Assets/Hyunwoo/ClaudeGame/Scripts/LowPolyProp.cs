@@ -11,7 +11,7 @@ namespace Hyunwoo.ClaudeGame
     //   왼쪽 아래 = 몸통(옆면), 오른쪽 아래 = 뚜껑·꼭지, 왼쪽 위 = 앞 그림(표지판 면, 빛나는 판), 오른쪽 위 = 테두리·어깨
     // 앞 그림 칸에는 glow를 곱한다. 형광등 판처럼 빛나는 면은 1보다 크게 둔다.
     [RequireComponent(typeof(RaycastMesh2D))]
-    public sealed class LowPolyProp : MonoBehaviour
+    public sealed class LowPolyProp : BakedPropGeometry
     {
         public enum Kind
         {
@@ -36,6 +36,13 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField, Range(-85f, 85f)] private float tilt;
 
         private const float Mpu = 2.1f; // 맵 한 칸 = 2.1 m, 벽 높이도 같다
+        public Kind Shape => kind;
+        public Vector3 Size => size;
+        public float Elevation => elevation;
+
+        protected override float FloorOffset => elevation / Mpu;
+
+#if UNITY_EDITOR
         private const float BodyTint = 1.18f; // 입체 음영이 빌보드보다 어두워서 조금 올린다
         private static readonly Rect Body = new(0f, 0f, 0.5f, 0.5f);
         private static readonly Rect Lid = new(0.5f, 0f, 0.5f, 0.5f);
@@ -47,39 +54,16 @@ namespace Hyunwoo.ClaudeGame
         private readonly List<Vector2> _uv = new();
         private readonly List<float> _tint = new();
         private readonly List<int> _tri = new();
-        private RaycastMesh2D _mesh;
         private float _inset;
-        private bool _changed;
 
-        public Kind Shape => kind;
-        public Vector3 Size => size;
-        public float Elevation => elevation;
-
-        private void OnEnable()
+        public override void Bake()
         {
-            _mesh = GetComponent<RaycastMesh2D>();
-            Build();
-        }
-
-        private void Update()
-        {
-            if (!transform.hasChanged && !_changed) return;
-            _changed = false;
-            transform.hasChanged = false;
-            Build();
-        }
-
-        private void OnValidate() => _changed = true;
-
-        private void Build()
-        {
-            if (_mesh == null) return;
             _v.Clear();
             _n.Clear();
             _uv.Clear();
             _tint.Clear();
             _tri.Clear();
-            Texture2D texture = _mesh.Texture;
+            Texture2D texture = GetComponent<RaycastMesh2D>().Texture;
             _inset = texture != null ? 0.5f / texture.width : 0.004f;
             switch (kind)
             {
@@ -89,8 +73,9 @@ namespace Hyunwoo.ClaudeGame
                 default: CeilingLightShape(); break;
             }
             if (Mathf.Abs(tilt) > 0.01f) Tilt();
-            Upload();
-            transform.hasChanged = false;
+            Vector3[] points = _v.ToArray();
+            for (int i = 0; i < points.Length; i++) points[i] /= Mpu;
+            StoreShape(points, _n.ToArray(), _uv.ToArray(), _tint.ToArray(), _tri.ToArray());
         }
 
         #region 모양
@@ -235,38 +220,7 @@ namespace Hyunwoo.ClaudeGame
             }
         }
 
-        // 로컬 정점(미터)을 월드로 옮겨 RaycastMesh2D에 넣는다.
-        private void Upload()
-        {
-            int count = _v.Count;
-            _mesh.Allocate(count, _tri.ToArray(), _uv.ToArray());
-            Vector3 scale = transform.lossyScale;
-            float sx = Mathf.Abs(scale.x) / Mpu, sy = Mathf.Abs(scale.y) / Mpu, sz = (Mathf.Abs(scale.x) + Mathf.Abs(scale.y)) * 0.5f / Mpu;
-            Vector2 right = transform.right, up = transform.up, origin = transform.position;
-            Vector2 min = new(float.MaxValue, float.MaxValue), max = new(float.MinValue, float.MinValue);
-            float low = float.MaxValue, high = float.MinValue;
-            for (int i = 0; i < count; i++)
-            {
-                Vector3 p = _v[i];
-                Vector2 world = origin + right * (p.x * sx) + up * (p.y * sy);
-                float z = elevation / Mpu + p.z * sz;
-                _mesh.Vertices[i] = new Vector3(world.x, world.y, z);
-                Vector3 n = _n[i];
-                Vector2 nw = right * n.x + up * n.y;
-                _mesh.Normals[i] = new Vector3(nw.x, nw.y, n.z);
-                _mesh.Tint[i] = _tint[i];
-                min = Vector2.Min(min, world);
-                max = Vector2.Max(max, world);
-                low = Mathf.Min(low, z);
-                high = Mathf.Max(high, z);
-            }
-            Vector2 center = (min + max) * 0.5f;
-            _mesh.BoundsCenter = new Vector3(center.x, center.y, (low + high) * 0.5f);
-            _mesh.BoundsRadius = (max - min).magnitude * 0.5f + 0.02f;
-            _mesh.MinZ = low;
-            _mesh.MaxZ = high;
-        }
-
         #endregion
+#endif
     }
 }

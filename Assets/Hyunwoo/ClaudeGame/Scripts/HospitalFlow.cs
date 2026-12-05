@@ -13,7 +13,7 @@ namespace Hyunwoo.ClaudeGame
     //  · 07은 1구역 몫이다. 플레이어가 메인 홀로 물러나 있고, 07이 쫓는 중이 아니고, 눈에 띄지 않으면 치워 둔다.
     //    다시 1구역에 들어서 잠깐 머물면 플레이어에게서 먼 배회 지점에서 다시 깨운다.
     //  · 잡히면 MonsterCapture가 마지막 체크포인트로 돌려보낸다. 화면이 검은 사이 07을 멀리 옮겨 둔다. 이미 연 문과 푼 빗장은 그대로다.
-    //  · 2구역(검사·처치부)은 처음에는 조용하다. 중앙 수술 관제실에 처음 들어서면(WakeZone2) 07이 회복실 쪽에서 깨어나
+    //  · 2구역(중앙진료부)은 처음에는 조용하다. 중앙 수술 관제실에 처음 들어서면(WakeZone2) 07이 회복실 쪽에서 깨어나
     //    그때부터 2구역을 돈다. 07은 플레이어가 있는 구역(1구역 또는 2구역) 하나만 돈다. 다른 구역으로 넘어가면
     //    쫓는 중이 아니고 눈에 띄지 않을 때 치워 두었다가, 새 구역에 잠깐 머물면 그 구역의 먼 배회 지점에서 다시 깨운다.
     //  · 증축 구역 안쪽(엘리베이터 홀)은 zone2Area에 넣지 않았다. 첫 추격(엘리베이터)과 지하 마지막 추격은 UndergroundFlow가
@@ -58,7 +58,6 @@ namespace Hyunwoo.ClaudeGame
         private float _music;
         private Rect[] _area;
         private Rect[] _lastHere;
-        private bool _zone2Awake;
         private ScriptedChase _scripted;
         private Vector2 _scriptedFrom;
         private bool _parkWhenFree;
@@ -128,7 +127,7 @@ namespace Hyunwoo.ClaudeGame
         private Rect[] PlayerArea(Vector2 player)
         {
             if (Inside(zone1Area, player)) return zone1Area;
-            if (_zone2Awake && Inside(zone2Area, player)) return zone2Area;
+            if (Current == Stage.Zone2 && Inside(zone2Area, player)) return zone2Area;
             return null;
         }
 
@@ -177,8 +176,7 @@ namespace Hyunwoo.ClaudeGame
         // 07이 1구역에서 쫓던 중이었으면 그대로 두고, 다음에 치워졌다가 2구역에서 깨어난다.
         public void WakeZone2()
         {
-            if (_zone2Awake) return;
-            _zone2Awake = true;
+            if (Current >= Stage.Zone2) return;
             Current = Stage.Zone2;
             _inZoneFor = 0f;
             if (monster == null || Capturing) return;

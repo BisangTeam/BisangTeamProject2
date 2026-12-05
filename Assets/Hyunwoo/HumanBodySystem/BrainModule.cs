@@ -4,7 +4,7 @@ namespace Hyunwoo.HumanBodySystem
 {
     public class BrainModule : AbstractViscera
     {
-        [SerializeField] private MineMapEvent miniMap;
+        [SerializeField] private MineMap miniMap;
         [SerializeField] private GameObject miniMapDisplay;
 
         [Header("미니맵 꺼지는 수치")]
@@ -25,9 +25,9 @@ namespace Hyunwoo.HumanBodySystem
                 miniMapDisplay.SetActive(hasBlood);
         }
 
-        protected override void WorkFunction(int index, float abillityValue)
+        protected override void ApplyBloodStage(int index, float abilityValue)
         {
-            miniMap.UpdateMineMap(abillityValue);
+            miniMap.SetViewSize(abilityValue);
         }
     }
 

@@ -208,7 +208,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             // ── 벽 ──
             WallPoster(c, "poster_fall", 4, -12, 'S');
             WallPoster(c, "sanitizer", 2, -10, 'N', 0.2f, 0.48f);
-            WallPoster(c, "poster_quiet", 6, -10, 'N');
+            WallPoster(c, "poster_visit", 6, -10, 'N', 0.3f, 0.5f);
             WallPoster(c, "aed_box", 15, -10, 'N', 0.3f, 0.45f);
             // 액자와 벽 전화(22,-12)는 IntroBuilder.Gimmicks.cs에서 건다.
             Decor(c, TeamWall("27_decal_mold_water_damage"), 16, -12, 'S', 0f, 0.62f, 0.5f, 0.36f);
@@ -218,9 +218,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Decor(c, SeonhoArt("hydrant"), 18, -11, 'W', 0f, 0.2f, 0.29f, 0.42f);
             // 꺾인 복도 벽
             WallPoster(c, "bulletin", 20, -12, 'N', 0.34f);
-            WallPoster(c, "poster_waste", 21, -12, 'N');
+            WallPoster(c, "poster_touched", 21, -12, 'N');
             WallPoster(c, "poster_hands", 24, -7, 'N');
-            WallPoster(c, "poster_donate", 25, -9, 'S');
+            WallPoster(c, "poster_cough", 25, -9, 'S', 0.24f, 0.56f);
             // 2구역 문 옆: 소화기함과 비상구 표시
             WallPoster(c, "extinguisher_box", 28, -9, 'S', 0.4f, 0.25f);
             Decor(c, TeamWall("18_exit_sign"), 28, -9, 'S', 0.3f, 0.88f, 0.22f, 0.1f);
@@ -308,7 +308,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Bin(c, 23.8f, -14.75f, FaceW, true);
             Block(c, "Waste Cart (폐기물 운반 카트)", 21.42f, -14.52f, FaceE, 0.7f, 0.6f, 1.0f, T("bin_med"), T("bin_med"), PropTex("metal_dark"));
             Decor(c, SeonhoArt("biohazard"), 22, -17, 'S', 0.3f, 0.48f, 0.17f, 0.22f);
-            WallPoster(c, "poster_waste", 24, -15, 'W');
+            WallPoster(c, "poster_handrub", 24, -15, 'W');
             FloorDecal(c, T("puddle"), 21.9f, -15.2f, 20f, 0.8f, 0.6f);
             Ambient(c, "Drip (오물처리실 싱크)", 21.6f, -15.6f, ProcLoopClip.WaterDrip, 0.3f, 3.5f);
             Lamp(c.Lights, 22.5f, -15.0f, 0.22f, 1.7f, false, name: "Dirty Utility Lamp");
@@ -395,7 +395,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Handrails(c, 'S', new(3, -6), new(4, -6), new(6, -6), new(7, -6), new(9, -6), new(10, -6), new(14, -6), new(15, -6), new(17, -6));
             WallPoster(c, "poster_flu", 5, -6, 'S');
             WallPoster(c, "bulletin", 8, -6, 'S', 0.34f);
-            WallPoster(c, "poster_smoke", 16, -6, 'S');
+            WallPoster(c, "poster_flu_wash", 16, -6, 'S');
             WallPoster(c, "extinguisher_box", 17, -6, 'S', 0.4f, 0.25f);
             Decor(c, SeonhoArt("hydrant"), 4, -4, 'N', 0f, 0.2f, 0.29f, 0.42f);
             SupplyCabinet(c, 3.35f, -4.885f, FaceS, true, "Supply Cabinet (비품함)");
@@ -423,7 +423,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             // ── 동쪽 복도 RR (x 18) ──
             Handrails(c, 'E', new(17, -2), new(17, -1), new(17, 1), new(17, 2));
-            WallPoster(c, "poster_donate", 17, 0, 'E');
+            WallPoster(c, "poster_mpox", 17, 0, 'E');
             WallPoster(c, "sanitizer", 19, -2, 'W', 0.2f, 0.48f);
             WallPoster(c, "aed_box", 19, 1, 'W', 0.3f, 0.45f);
             Block(c, "Linen Cart (린넨 카트)", 18.85f, -0.6f, FaceW, 1.0f, 0.55f, 1.1f, T("crate_linen"), PropTex("metal_dark"), T("crate_linen"));
@@ -435,7 +435,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             DecorFit(c, T("sign_court"), 15, 5, 'N', 0f, 0.74f, 0.13f);
             DecorFit(c, T("notice_court"), 13, 5, 'N', 0f, 0.38f, 0.36f);
             Handrails(c, 'N', new(8, 5), new(9, 5), new(10, 5), new(16, 5), new(17, 5), new(18, 5));
-            WallPoster(c, "poster_quiet", 10, 5, 'N');
+            WallPoster(c, "poster_visit", 10, 5, 'N', 0.3f, 0.5f);
             F(c, RaycastPropKind.Bench, 11.8f, 4.875f, FaceN, "Bench (중정 앞)");
             PlantTall(c, 9.25f, 4.78f, false);
             F(c, RaycastPropKind.Wheelchair, 17.32f, 4.7f, FaceN + 30f, "Wheelchair (정원 복도)");

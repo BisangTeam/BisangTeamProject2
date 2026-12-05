@@ -35,6 +35,9 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 return _brightness * falloff * falloff;
             }
 
+            internal bool HasSameArea(Sample other) =>
+                _center.Equals(other._center) && _inverseRadiusSquared == other._inverseRadiusSquared;
+
             internal bool ReachesCell(Vector2Int cell)
             {
                 var nearest = new Vector2(

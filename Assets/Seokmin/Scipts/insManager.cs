@@ -1,18 +1,18 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 public class insManager : MonoBehaviour
 {
     public static insManager Instance { get; private set; }
-    [field:SerializeField]
-    public int InstCount { get; private set; } = 1;
-    public LineTest[] LineTest{get; private set;}
+    [FormerlySerializedAs("<InstCount>k__BackingField")]
+    [SerializeField, Min(0)] private int maxConnections = 1;
     [SerializeField] private GameObject _linePrefab;
-    public LineTest _nowLine { get; private set; }
-    [field:SerializeField]
-    public Heart _Heart { get; private set; }
-    
-    [field:SerializeField]
-    public Sprite BloodSprite { get; private set; }
+    [FormerlySerializedAs("<_Heart>k__BackingField")]
+    [SerializeField] private Heart heart;
+    public RectTransform HeartAnchor => heart.BloodAnchor;
+    private readonly List<LineTest> _lines = new();
     
     [SerializeField] private GameObject _bloodCav;
     [SerializeField] private Camera _bloodCamera;
@@ -23,15 +23,11 @@ public class insManager : MonoBehaviour
             Instance = this;
         else
             Destroy(gameObject);
-        LineTest = new LineTest[InstCount];
     }
 
-    private void Start()
+    private void OnDestroy()
     {
-        for (int i = 0; i < LineTest.Length; i++)
-        {
-            if (LineTest[i] == null) LineTest[i] = CreateLine();
-        }
+        if (Instance == this) Instance = null;
     }
 
     private LineTest CreateLine()
@@ -76,31 +72,23 @@ public class insManager : MonoBehaviour
         return point;
     }
 
-    public LineTest GetLine()
+    public LineTest StartVessel(Vector3 start, Mouse mouse = null)
     {
-        int available = -1;
+        LineTest available = null;
         int inUse = 0;
-        for (int i = 0; i < LineTest.Length; i++)
+        foreach (LineTest line in _lines)
         {
-            var line = LineTest[i];
-            if (line == null || !line.gameObject.activeSelf)
-            {
-                if (available < 0) available = i;
-            }
-            else if (!line._isRest) inUse++;
+            if (!line.gameObject.activeSelf) available = line;
+            else if (!line.IsRetracting) inUse++;
         }
-
-        if (inUse >= InstCount) return null;
-        if (available < 0)
+        if (inUse >= maxConnections) return null;
+        if (available == null)
         {
-            var pool = LineTest;
-            available = pool.Length;
-            System.Array.Resize(ref pool, available + 1);
-            LineTest = pool;
+            available = CreateLine();
+            _lines.Add(available);
         }
-        if (LineTest[available] == null) LineTest[available] = CreateLine();
-        _nowLine = LineTest[available];
-        _nowLine.nowCount = available;
-        return _nowLine;
+        available.gameObject.SetActive(true);
+        available.Begin(start, mouse);
+        return available;
     }
 }

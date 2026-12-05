@@ -2,34 +2,29 @@ using UnityEngine;
 
 namespace Hyunwoo.Raycasting2D.Scripts
 {
-    // RaycastBox2DYsm들을 그린다. 벽을 그린 뒤, 스프라이트를 그리기 전에 호출한다.
+    // RaycastBox2D들을 그린다. 벽을 그린 뒤, 스프라이트를 그리기 전에 호출한다.
     // 열마다 레이를 박스의 로컬 좌표로 옮겨 사각형과의 교차(진입 tn, 이탈 tf)를 구하고
     //   1) 앞면 (tn)  2) 윗면 (바닥 캐스팅과 같은 공식, 높이만 박스 윗면)  3) 뒷면 (tf, 뚫린 틈으로 보이는 곳)
     // 을 그린다. 깊이 버퍼(Depths)로 가림을 판단하므로 박스끼리 정렬할 필요가 없다.
     public sealed class RaycastBoxRenderer2D
     {
-        public void Draw(RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting) =>
-            Draw(resources, view, lighting, default);
-
-        // clip: 거울에 비친 장면을 그릴 때 거울 면 앞쪽만 남기고 일부 열만 그린다 (Hyunwoo RaycastMirrorPass2D). 기본값이면 예전과 같다.
-        public void Draw(RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting, RaycastClip2D clip)
+        public void Draw(RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting)
         {
-            // 벽·빌보드와 같은 눈높이(심장 박동 흔들림 포함)를 쓴다.
+            // 벽·빌보드와 같은 눈높이를 쓴다.
             float eye = view.EyeHeight;
 
             foreach (RaycastBox2D box in RaycastBox2D.Active)
             {
                 if (box == null || !box.isActiveAndEnabled) continue;
-                DrawBox(box, resources, view, lighting, eye, clip);
+                DrawBox(box, resources, view, lighting, eye);
             }
         }
 
         private static void DrawBox(RaycastBox2D box, RaycastRenderResources resources, RaycastView2D view,
-            RaycastLighting2D lighting, float eye, RaycastClip2D clip)
+            RaycastLighting2D lighting, float eye)
         {
             Transform t = box.transform;
             Vector2 center = t.position;
-            if (!clip.Keeps(center)) return;
             float hx = Mathf.Max(0.001f, box.Size.x * 0.5f);
             float hy = Mathf.Max(0.001f, box.Size.y * 0.5f);
             float radius = Mathf.Sqrt(hx * hx + hy * hy);
@@ -53,8 +48,6 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 firstX = Mathf.Clamp(Mathf.FloorToInt(minX) - 1, 0, view.Width);
                 endX = Mathf.Clamp(Mathf.CeilToInt(maxX) + 1, 0, view.Width);
             }
-            firstX = Mathf.Max(firstX, clip.FirstColumn);
-            endX = Mathf.Min(endX, clip.EndColumn(view.Width));
             if (firstX >= endX) return;
             // 벽 뒤에 통째로 가려진 상자는 건너뛴다 (그림은 같고 계산만 준다, Hyunwoo 2026-12-04).
             if (nearDepth > 0.05f && Occluded(box, eye, nearDepth, centerDepth + radius, firstX, endX, resources, view)) return;
@@ -112,20 +105,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
             int first = Mathf.Clamp(Mathf.FloorToInt(bottom) - 1, 0, view.Height);
             int end = Mathf.Clamp(Mathf.CeilToInt(top) + 1, 0, view.Height);
             if (first >= end) return true;
-            float[] depths = resources.Depths;
-            int width = view.Width;
-            // 눈높이 줄(대개 여기서 보이는 것이 걸린다)부터 본다
-            int horizon = Mathf.FloorToInt(view.Horizon);
-            if (horizon >= first && horizon < end)
-                for (int x = firstX; x < endX; x++)
-                    if (depths[horizon * width + x] > nearDepth) return false;
-            for (int y = first; y < end; y++)
-            {
-                int row = y * width;
-                for (int x = firstX; x < endX; x++)
-                    if (depths[row + x] > nearDepth) return false;
-            }
-            return true;
+            return resources.IsAreaHidden(firstX, endX, first, end, nearDepth);
         }
 
         private static void DrawFace(int x, float depth, bool isXFace, bool isNear, float dirX, float dirY,
@@ -181,7 +161,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
                     int textureY = Mathf.Clamp((int)((y + 0.5f - bottom) / (top - bottom) * texture.height), 0, texture.height - 1);
                     color = pixels[textureY * texture.width + textureX];
                 }
-                DrawPixel(resources, index, color, brightness, depth);
+                resources.DrawSurfacePixel(index, color, brightness, depth);
             }
         }
 
@@ -227,25 +207,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 }
                 // 픽셀마다 transform을 묻지 않고 DrawBox에서 구한 가운데·축을 쓴다 (같은 값)
                 Vector2 worldPoint = center + axisX * localX + axisY * localY;
-                DrawPixel(resources, index, color, lighting.DistanceShade(depth) * lighting.PlaceBrightness(worldPoint), depth);
+                resources.DrawSurfacePixel(index, color, lighting.DistanceShade(depth) * lighting.PlaceBrightness(worldPoint), depth);
             }
-        }
-
-        // RaycastObjectRenderer2D와 같은 규칙: 알파 0은 건너뜀, 반투명은 섞기, 불투명만 깊이 기록
-        private static void DrawPixel(RaycastRenderResources resources, int index, Color32 color, float brightness, float depth)
-        {
-            if (color.a == 0) return;
-            byte alpha = color.a;
-            color = RaycastLighting2D.Shade(color, Mathf.Clamp01(brightness));
-            if (alpha < 255)
-            {
-                Color32 behind = resources.Pixels[index];
-                color.r = (byte)((color.r * alpha + behind.r * (255 - alpha)) / 255);
-                color.g = (byte)((color.g * alpha + behind.g * (255 - alpha)) / 255);
-                color.b = (byte)((color.b * alpha + behind.b * (255 - alpha)) / 255);
-            }
-            resources.Pixels[index] = color;
-            if (alpha == 255) resources.Depths[index] = depth;
         }
 
         private readonly struct BoxFaces

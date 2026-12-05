@@ -1,12 +1,11 @@
 using System;
 using System.Collections.Generic;
-using Hyunwoo.CoreLib.ModuleSystem;
 using UnityEngine;
 
 namespace Hyunwoo.HumanBodySystem
 {
     [DefaultExecutionOrder(-10)] // 장기가 혈액을 소모한 뒤, 혈관과 게이지를 그리기 전에 공급한다.
-    public class HeartModule : MonoModule
+    public class HeartModule : MonoBehaviour
     {
         [InspectorName("박동당 총 공급량"), SerializeField, Min(0f)] private float defaultGetBloodValue = 5f;
         [InspectorName("Heartbeat가 없을 때 박동 간격 (초)"), SerializeField, Min(0.05f)] private float delaySeconds = 2f;

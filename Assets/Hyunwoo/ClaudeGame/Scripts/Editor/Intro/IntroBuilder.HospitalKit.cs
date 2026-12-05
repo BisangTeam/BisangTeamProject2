@@ -60,8 +60,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         // 설계 영역 [x0, x1) × [y0, y1) → 유니티 월드 사각형
         private static Rect URect(float x0, float y0, float x1, float y1) => Rect.MinMaxRect(x0, Top + 1 - y1, x1, Top + 1 - y0);
 
-        private static Rect URectRoom(int x0, int y0, int x1, int y1) => URect(x0, y0, x1 + 1, y1 + 1);
-
         #endregion
 
         #region 소품
@@ -350,7 +348,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             var so = new SerializedObject(f);
             // 1구역 전체 (메인 홀로 내려가는 입구 칸은 빼고)
             Rects(so, "zone1Area", URect(0, -17, 30, 5));
-            // 2구역 (검사·처치부). 증축 구역과 엘리베이터 홀(x 63~)은 뺀다: 07은 그 안으로 들어가지 않는다.
+            // 2구역 (중앙진료부). 증축 구역과 엘리베이터 홀(x 63~)은 뺀다: 07은 그 안으로 들어가지 않는다.
             Rects(so, "zone2Area", URect(30, -37, 63, 5));
             // 밝기: 중정 · 병실 복도 줄 · 중정 둘레와 서쪽·동쪽 방 · 메인 홀, 그 뒤에 2구역 (먼저 맞는 것을 쓴다)
             var rects = new List<Rect> { URect(10, -3, 17, 3), URect(0, -17, 30, -6), URect(0, -6, 30, 5), URect(16, 5, 35, 15) };

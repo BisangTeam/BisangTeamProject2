@@ -701,48 +701,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private static void PosterArt()
         {
             Color32 paper = Rgb(222, 218, 204);
-            Poster("poster_fall", 112, 120, paper, Rgb(200, 140, 30), "낙상 주의", new[] { "침대에서 내려오실 때는", "간호사를 불러 주세요" }, p =>
-            {
-                p.Disc(42, 78, 5f, Ink);
-                p.Line(44, 72, 56, 58, Ink); p.Line(45, 72, 57, 58, Ink);
-                p.Line(56, 58, 66, 52, Ink); p.Line(56, 58, 50, 46, Ink);
-                p.Line(50, 66, 38, 62, Ink); p.Line(51, 66, 64, 70, Ink);
-                p.Rect(26, 44, 60, 2, Ink);
-                p.Line(70, 48, 78, 52, Ink, 0.6f);
-            });
-            Poster("poster_smoke", 96, 112, paper, Rgb(170, 44, 38), "금연 구역", new[] { "병원 전 구역", "흡연 시 과태료" }, p =>
-            {
-                p.Ring(48, 66, 22f, Rgb(170, 44, 38), 1f);
-                p.Ring(48, 66, 21f, Rgb(170, 44, 38), 1f);
-                p.Rect(30, 62, 32, 7, Rgb(240, 236, 224));
-                p.Rect(56, 62, 6, 7, Rgb(200, 110, 50));
-                p.Line(32, 50, 64, 82, Rgb(170, 44, 38));
-                p.Line(33, 50, 65, 82, Rgb(170, 44, 38));
-            });
-            Poster("poster_flu", 104, 128, Rgb(214, 226, 230), Rgb(44, 90, 140), "독감 예방접종", new[] { "10월 ~ 12월", "외래 주사실", "65세 이상 무료" }, p =>
-            {
-                p.Rect(28, 66, 40, 8, Rgb(200, 204, 200));
-                p.Rect(64, 64, 10, 12, Rgb(120, 130, 140));
-                p.Rect(18, 69, 10, 2, Rgb(140, 140, 140));
-                p.Rect(34, 67, 18, 6, Rgb(140, 190, 220));
-            });
-            Poster("poster_donate", 104, 128, paper, Rgb(150, 30, 30), "헌혈", new[] { "한 사람의 헌혈이", "세 사람을 살립니다", "헌혈의 집 1층 로비" }, p =>
-            {
-                for (int y = 0; y < 30; y++)
-                {
-                    float half = y < 18 ? 12f * Mathf.Sqrt(1f - Mathf.Pow((y - 12) / 12f, 2)) : 12f * (1f - (y - 18) / 12f);
-                    if (y < 18 && y > 24) continue;
-                    p.Rect((int)(52 - half), 52 + y, (int)(half * 2), 1, Rgb(170, 30, 30));
-                }
-                p.Disc(46, 62, 2.5f, Rgb(220, 120, 120));
-            });
-            Poster("poster_quiet", 96, 104, paper, Rgb(60, 96, 80), "조용히", new[] { "환자 안정을 위해", "정숙해 주십시오" }, p =>
-            {
-                p.Disc(48, 64, 13f, Rgb(200, 180, 150));
-                p.Rect(41, 58, 14, 2, Ink);
-                p.Rect(46, 52, 4, 18, Rgb(200, 180, 150));
-                p.Rect(47, 56, 2, 14, Ink);
-            });
             Poster("poster_fire", 112, 128, paper, Rgb(170, 44, 38), "소화기 사용법", new[] { "안전핀을 뽑고", "바람을 등지고 쏜다" }, p =>
             {
                 for (int i = 0; i < 4; i++)
@@ -756,26 +714,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                     if (i >= 2) p.Line(x + 14, 60, x + 20, 68, Rgb(200, 200, 200));
                 }
             });
-            // 손 씻기 안내(poster_hands)는 사진 포스터다 (IntroBuilder.PhotoKit.cs)
+            // 손 씻기·독감·기침 예절·보호구·낙상 같은 안내 포스터는 실제 포스터 사진이다 (IntroBuilder.Posters.cs)
             Poster("poster_lab", 104, 136, Rgb(226, 222, 196), Rgb(200, 160, 30), "실험실 안전 수칙", new[] { "보호구를 착용한다", "음식물 반입 금지", "폐액은 나눠 버린다", "혼자 남지 않는다" },
                 p => { p.Rect(36, 74, 32, 22, Rgb(30, 30, 30)); p.Disc(52, 85, 8f, Rgb(200, 160, 30)); p.Rect(51, 80, 2, 8, Ink); p.Rect(51, 89, 2, 2, Ink); }, Ink);
-            Poster("poster_ppe", 96, 120, Rgb(214, 228, 220), Rgb(46, 110, 70), "보호구 착용", new[] { "가운 · 장갑 · 보안경", "출입 전 반드시" }, p =>
-            {
-                p.Rect(14, 60, 20, 26, Rgb(236, 236, 230));
-                p.Rect(23, 60, 2, 26, Rgb(190, 190, 184));
-                p.Rect(40, 64, 14, 18, Rgb(120, 170, 210));
-                p.Rect(40, 82, 4, 6, Rgb(120, 170, 210));
-                p.Ring(68, 74, 6f, Ink, 1f);
-                p.Ring(82, 74, 6f, Ink, 1f);
-                p.Rect(73, 74, 4, 1, Ink);
-            });
-            Poster("poster_waste", 104, 120, paper, Rgb(130, 60, 40), "의료폐기물 분리", new[] { "손상성은 노란 통", "혈액 묻은 것은 붉은 통" }, p =>
-            {
-                p.Rect(22, 50, 18, 26, Rgb(214, 182, 54));
-                p.Rect(22, 72, 18, 4, Rgb(170, 40, 36));
-                p.Rect(62, 50, 20, 28, Rgb(170, 60, 40));
-                p.Rect(62, 74, 20, 4, Rgb(140, 46, 32));
-            });
             Poster("poster_staff", 88, 112, Rgb(206, 214, 222), Rgb(44, 72, 120), "이달의 친절 직원", new[] { "외래 간호팀" }, p =>
             {
                 p.Rect(22, 30, 44, 52, Rgb(170, 176, 180));

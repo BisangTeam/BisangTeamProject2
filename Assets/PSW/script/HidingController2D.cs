@@ -15,6 +15,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
         [SerializeField] private CabinetHideMotion cabinetMotion;
 
         private HidingSpot2D nearbySpot;
+        private HidePrompt nearbyPrompt;
+        private PlayerInteractor interactor;
         private HidingSpot2D activeSpot;
         private Quaternion rotationBeforeHiding;
 
@@ -42,17 +44,25 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 playerMove = GetComponent<PlayerMove>();
 
             playerBody = GetComponent<Rigidbody2D>();
+            interactor = GetComponentInParent<PlayerInteractor>();
         }
 
         public void SetNearbySpot(HidingSpot2D spot)
         {
             nearbySpot = spot;
+            nearbyPrompt = spot != null ? spot.GetComponent<HidePrompt>() : null;
         }
 
         public void ClearNearbySpot(HidingSpot2D spot)
         {
-            if (nearbySpot == spot)
-                nearbySpot = null;
+            if (nearbySpot == spot) SetNearbySpot(null);
+        }
+
+        private void Update()
+        {
+            if (nearbyPrompt == null || !nearbyPrompt.isActiveAndEnabled || interactor == null ||
+                interactor.Locked || IsHidden || IsBusy || RaycastPaperView.IsReading) return;
+            if (HudOverlay.Instance != null) HudOverlay.Instance.OfferPrompt(nearbyPrompt.Text);
         }
 
         public bool TryHandleInteraction()
@@ -79,10 +89,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
         {
             if (spot.EnterPoint == null || spot.ExitPoint == null)
             {
-                Debug.LogError(
-                    "숨는 장소의 Enter Point와 Exit Point를 연결하세요.",
-                    spot
-                );
+                Debug.LogError("숨는 장소의 Enter Point와 Exit Point를 연결하세요.", spot);
                 return;
             }
 
@@ -90,21 +97,11 @@ namespace Hyunwoo.Raycasting2D.Scripts
             sealedIn = false;
             rotationBeforeHiding = transform.rotation;
 
-            MonsterSawEntry =
-                monster != null &&
-                monster.CanSeePosition(transform.position);
-            Vector2 enterToExit =
-                spot.ExitPoint.position - spot.EnterPoint.position;
-
-            if (enterToExit.sqrMagnitude > 0.0001f)
-            {
-                cabinetCenterAngle =
-                    Mathf.Atan2(enterToExit.y, enterToExit.x) * Mathf.Rad2Deg - 90f;
-            }
-            else
-            {
-                cabinetCenterAngle = spot.EnterPoint.eulerAngles.z;
-            }
+            MonsterSawEntry = monster != null && monster.CanSeePosition(transform.position);
+            Vector2 enterToExit = spot.ExitPoint.position - spot.EnterPoint.position;
+            cabinetCenterAngle = enterToExit.sqrMagnitude > 0.0001f
+                ? Mathf.Atan2(enterToExit.y, enterToExit.x) * Mathf.Rad2Deg - 90f
+                : spot.EnterPoint.eulerAngles.z;
 
             cabinetLookOffset = 0f;
             playerBody.linearVelocity = Vector2.zero;

@@ -48,13 +48,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             return Block(c, name ?? label, x, y, face, w, d, h, T(front), sideTex, top);
         }
 
-        // 벽에 단 선반 (1.3m 높이, 책 몇 권). 충돌체 없음. (x, y)는 벽에서 0.1m 떨어진 자리.
-        private static void WallShelf(Ctx c, float x, float y, float face)
-        {
-            Transform g = Group(c, "Wall Shelf (벽 선반)", x, y, face);
-            Box(g, "Box_Shelf", 0f, 0f, 0.9f, 0.2f, 1.3f, 0.3f, WoodC, T("wall_shelf_books"), T("wood_light"), T("wood_light"), T("wood_light"));
-        }
-
         #endregion
 
         #region 화분
@@ -284,19 +277,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static Transform Wardrobe(Ctx c, float x, float y, float face) =>
             Block(c, "Wardrobe (옷장)", x, y, face, 0.9f, 0.55f, 1.95f, T("wardrobe"), T("wood_light"), T("wood_light"));
-
-        private static Transform HeightScale(Ctx c, float x, float y)
-        {
-            // 발판, 뒤쪽 눈금 기둥, 저울 머리, 머리 재는 막대. 모두 상자.
-            Transform g = Group(c, "Height Scale (신장계)", x, y, 0f);
-            Texture2D plate = T("scale_plate"), column = T("scale_column"), dark = PropTex("metal_dark");
-            Box(g, "Box_Plate", 0f, 0.02f, 0.36f, 0.4f, 0f, 0.07f, WhiteC, plate, plate, plate, plate);
-            Box(g, "Box_Column", 0f, -0.16f, 0.06f, 0.05f, 0.07f, 1.78f, WhiteC, column, column, column, dark);
-            Box(g, "Box_Head", 0f, -0.1f, 0.2f, 0.09f, 0.98f, 0.14f, WhiteC, T("scale_head"), plate, plate, plate);
-            Box(g, "Box_Slider", 0f, -0.04f, 0.04f, 0.22f, 1.58f, 0.025f, WhiteC, dark, dark, dark, dark);
-            Solid(g, 0.4f, 0.4f);
-            return g;
-        }
 
         private static Transform MagazineRack(Ctx c, float x, float y, float face) =>
             Block(c, "Magazine Rack (잡지꽂이)", x, y, face, 0.6f, 0.3f, 0.45f, T("magazine_rack"), T("wood_dark"), T("wood_dark"), carve: false);

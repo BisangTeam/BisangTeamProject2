@@ -42,16 +42,16 @@ namespace Hyunwoo.HumanBodySystem
             return visionGauge;
         }
 
-        protected override void WorkFunction(int index, float abillityValue)
+        protected override void ApplyBloodStage(int index, float abilityValue)
         {
             if (raycastRenderer == null) return;
 
-            float target = abillityValue;
+            float target = abilityValue;
             if (index > 0)
             {
                 GaugeStruct previous = wantGaugeList[index - 1];
                 float fraction = Mathf.InverseLerp(previous.needBloodGauge, wantGaugeList[index].needBloodGauge, _visionGauge.Value);
-                target = Mathf.Lerp(previous.abillityValue, abillityValue, fraction);
+                target = Mathf.Lerp(previous.abilityValue, abilityValue, fraction);
             }
 
             // 혈액팩처럼 한 번에 많이 채워도 화면은 잠깐에 걸쳐 적응한다.

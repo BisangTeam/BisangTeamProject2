@@ -33,8 +33,12 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         // 소품 크기: 벽 높이 1유닛을 몇 m로 볼지. 다른 씬은 2.7, 여기서는 2.1로 잡아 소품을 약 1.3배 키운다.
         private const float Mpu = 2.1f;
 
-        // 메인 홀 출입문 번호. 문 옆 번호판에 적혀 있고, 관리실 출입 통제반 숫자판에 넣으면 잠금이 풀린다.
-        private const string HallDoorCode = "472";
+        // 중앙 홀 연결 출입문 식별번호. 문 옆 번호판, 출입문 정기 점검 기록, 관리실 출입 통제반 숫자판이 모두 이 값을 쓴다.
+        // 앞의 0까지 그대로 넣어야 풀린다 (2026-12-05, 예전 472).
+        private const string HallDoorCode = "014";
+
+        // 처음 눈을 뜨는 방. 들어설 때 방 이름을 띄우지 않고, 이름표도 붙이지 않는다.
+        private const string StartRoomName = "후문 반입실";
 
         [MenuItem("Tools/Claude Game/Rebuild Intro (Main)")]
         public static void RebuildFromMenu()
@@ -88,7 +92,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             BuildPalette(c.Tiles);
             bool painted = !repaintTiles && HasPaintedMap(scene, c.Tiles);
             if (painted && MoveHallDoorTiles(scene))
-                Report.AppendLine("472번 문 칸을 새 자리(16,9)로 고쳤다. 옛 자리(14,5)는 벽으로 막았다.");
+                Report.AppendLine("중앙 홀 연결 출입문(014) 칸을 새 자리(16,9)로 고쳤다. 옛 자리(14,5)는 벽으로 막았다.");
             if (painted && (repaintHospital || !HasHospitalTiles(scene, c.Tiles)))
             {
                 c.Grid = MergeHospitalGrid(scene, c.Tiles, out c.PaintKeep);
@@ -197,9 +201,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             SetupSound(c);
             WireDirector(c);
             WireMonsterSenses(c.Scene);
+            BuildRoomLockers(c);
             ApplyPlacementEdits(c, edits);
-            // 방마다 숨을 사물함. 손으로 옮긴 소품까지 자리 잡은 뒤에 빈 벽을 찾는다 (IntroBuilder.RoomLockers.cs).
-            RoomHidingSpots(c, edits);
             // 환풍구는 손으로 옮긴 소품까지 자리 잡은 뒤에 깐다 (입구 앞이 막혔는지 그 자리로 본다).
             BuildVents(c);
 
@@ -310,7 +313,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             float[] darkness = { 3.7f, 3.2f, 2.8f, 2.7f, 2.6f };
             SerializedProperty steps = eye.FindProperty("wantGaugeList");
             for (int i = 0; i < darkness.Length && i < steps.arraySize; i++)
-                steps.GetArrayElementAtIndex(i).FindPropertyRelative("abillityValue").floatValue = darkness[i];
+                steps.GetArrayElementAtIndex(i).FindPropertyRelative("abilityValue").floatValue = darkness[i];
             eye.ApplyModifiedPropertiesWithoutUndo();
 
             // 장기 테두리: 마우스를 올렸을 때만 저해상도 한 픽셀짜리 흰 선. 반투명 선은 디더링에 점선이 되므로 평소에는 그리지 않는다.
@@ -576,11 +579,12 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(body, "syringe", syringe);
             S(body, "warnVolume", 0f);
 
-            // 소리마다 눈에 보이는 출처가 있다: 관리실 CCTV 장비, 탈의실 환기구, 세면대.
+            // 소리마다 눈에 보이는 출처가 있다: 관리실 CCTV 장비, 탈의실 환풍구, 세면대.
             // 삑삑 소리는 반입 전실 검수대 위 심전도 모니터에서만 난다 (BuildAnte).
             Ambient(c, "Machines (관리실 CCTV 장비)", 15.7f, 16.6f, ProcLoopClip.GeneratorRun, 0.4f, 5f);
-            Ambient(c, "Vent (탈의실 환기구)", 1.15f, 12.4f, ProcLoopClip.AirVent, 0.3f, 4f);
-            Ambient(c, "Drip (탈의·세면실 세면대)", 4.8f, 13.3f, ProcLoopClip.WaterDrip, 0.45f, 4f);
+            // 바람 소리는 관리실로 이어지는 탈의실 서쪽 벽 아래 환풍구(0,12)에서 난다. 천장 가까운 급기구는 조용하다.
+            Ambient(c, "Wind (탈의실 환풍구 → 관리실)", 1.08f, 12.5f, ProcLoopClip.AirVent, 0.42f, 4.5f);
+            Ambient(c, "Drip (탈의실 세면대)", 4.8f, 13.3f, ProcLoopClip.WaterDrip, 0.45f, 4f);
         }
 
         private static void Ambient(Ctx c, string name, float x, float y, ProcLoopClip clip, float volume, float range)
@@ -627,7 +631,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             var areas = new SerializedObject(directorGo.GetComponent<AreaNames>());
             SerializedProperty list = areas.FindProperty("areas");
             // 관찰창 칸(이름이 ~로 시작)은 방이 아니라 유리 자리라 이름을 띄우지 않는다.
-            Room[] named = Rooms.Where(r => !r.Name.StartsWith("~")).ToArray();
+            // 처음 눈을 뜨는 방(후문 반입실)도 이름을 띄우지 않는다 (2026-12-05 팀 요청).
+            Room[] named = Rooms.Where(r => !r.Name.StartsWith("~") && r.Name != StartRoomName).ToArray();
             list.arraySize = named.Length;
             for (int i = 0; i < named.Length; i++)
             {

@@ -17,10 +17,10 @@ namespace Hyunwoo.ClaudeGame
         // 예전 07(StalkerAI)의 값. Main 씬은 이제 쓰지 않지만, StalkerAI를 쓰는 다른 씬 코드가 이 형식을 참조해서 남겨 둔다.
         [HideInInspector] public MonsterTuning monster = new();
 
-        [Header("도입부 (472번 문까지)")]
+        [Header("도입부 (014번 문까지)")]
         [Tune("눈 뜰 때 셔터 소리")] public FlatSound wakeShutter = new(0.55f, 0.9f);
         [Tune("철문을 연 뒤 안쪽 노크")] public HeavyDoorAnswer heavyDoorAnswer = new();
-        [Tune("472번 문 너머 발소리")] public HallDoorStep hallDoorStep = new();
+        [Tune("014번 문 너머 발소리")] public HallDoorStep hallDoorStep = new();
         [Tune("번호를 넣은 뒤 카메라가 뜯김")] public CameraRip cameraRip = new();
         [Tune("메인 홀에 들어설 때")] public EnterHall enterHall = new();
 
@@ -31,7 +31,7 @@ namespace Hyunwoo.ClaudeGame
         [Header("07 추격 난이도 (구역마다)")]
         [Tune("1구역 (병동)"), Tooltip("2026-12-04 사용자 요청으로 2구역보다 아주 조금 쉽다: 조금 느리고, 노려보는 시간이 길고, 놓친 뒤 덜 따라온다")]
         public ChasePressure zone1Chase = new(3.2f, 1.12f, 0.6f, 0.6f, 4f, 13f, 0.55f);
-        [Tune("2구역 (검사·처치부)")] public ChasePressure zone2Chase = new(3.4f, 1.2f, 0.5f, 0.5f, 4.5f, 14f, 0.6f);
+        [Tune("2구역 (중앙진료부)")] public ChasePressure zone2Chase = new(3.4f, 1.2f, 0.5f, 0.5f, 4.5f, 14f, 0.6f);
         [Tune("엘리베이터 첫 추격"), Tooltip("엘리베이터가 올라오는 동안. 달리기보다 조금 느려서 기둥을 돌며 버틸 수 있다. 다리 피가 떨어지면 잡힌다")]
         public ScriptedChase liftChase = new(new ChasePressure(2.3f, 0.88f, 1f, 0.9f, 60f, 6f, 0f), 13f, 2.5f);
         [Tune("지하 마지막 추격"), Tooltip("어두운 수용 구역에서 내부 조종실까지")]
@@ -228,13 +228,13 @@ namespace Hyunwoo.ClaudeGame
     public sealed class CameraRip
     {
         [Tune("숫자판 장치 도는 소리")] public EventSound pump = new(0.45f, 1.5f, 8f);
-        [Tune("잠금이 풀리기까지 (초)")] public float unlockAfter = 0.5f;
-        [Tune("472번 문 잠금 풀림")] public EventSound doorClunk = new(1f, 0.8f, 24f);
+        [Tune("잠금이 풀리기까지 (초)")] public float unlockAfter = 0f;
+        [Tune("014번 문 잠금 풀림")] public EventSound doorClunk = new(1f, 0.8f, 24f);
         [Tune("해제 신호음")] public EventSound doorAccept = new(1f, 1f, 24f);
         [Tune("모니터 삑")] public EventSound monitorBeep = new(0.35f, 1.3f, 6f);
-        [Tune("기어 오는 소리까지 (초)")] public float crawlAfter = 1f;
+        [Tune("기어 오는 소리까지 (초)")] public float crawlAfter = 0.15f;
         [Tune("환기구 속 기어 오는 소리")] public EventSound ventCrawl = new(0.9f, 1.2f, 24f);
-        [Tune("카메라가 뜯기기까지 (초)")] public float ripAfter = 0.45f;
+        [Tune("카메라가 뜯기기까지 (초)")] public float ripAfter = 0.3f;
         [Tune("카메라 뜯기는 충격")] public EventSound slam = new(1f, 0.8f, 26f);
         [Tune("포효")] public EventSound roar = new(0.85f, 1.05f, 26f);
         [Tune("전등 터짐")] public EventSound lightPop = new(0.9f, 0.9f, 22f);
