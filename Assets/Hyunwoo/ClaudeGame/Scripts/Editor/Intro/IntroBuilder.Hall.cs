@@ -5,7 +5,7 @@ using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;
 namespace Hyunwoo.ClaudeGame.EditorTools
 {
     // 메인 홀 (x 17~33, y 6~13). 위쪽 넓은 띠(y 6~9)와 아래 대기 공간(x 17~27, y 10~13), 오른쪽 아래 구석에 화장실 둘.
-    // 014번 문은 서쪽 벽 (16,9). 북쪽 벽에 1구역 병동 입구(20,5)와 중앙진료부 문(31,5, 저쪽에서 잠김), 남쪽 벽 가운데가 정문(열리지 않는 자동문).
+    // 014번 문은 서쪽 벽 (16,11), 대기석 줄 바로 서쪽이다. 그 아래 (16,12)는 도입부 덕트에서 홀을 내다보는 철창. 북쪽 벽에 1구역 병동 입구(20,5)와 중앙진료부 문(31,5, 저쪽에서 잠김), 남쪽 벽 가운데가 정문(열리지 않는 자동문).
     // 북쪽 벽 가운데 앞에 낮은 일자 원무과 접수대가 있고, 그 뒷벽에 '비상종합병원' 입체 글자가 달렸다. 접수대 동쪽 끝으로 안에 들어갈 수 있다.
     // 접수대·간판·화장실·정문은 IntroBuilder.HallDress.cs (2026-12-05 다시 꾸밈).
     public static partial class IntroBuilder
@@ -25,8 +25,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Pillar(c, 20.8f, 8.45f, pillar);
             Pillar(c, 28.25f, 8.45f, pillar);
 
-            // ── 서쪽 벽: 014번 문, 1층 안내도, 면회 안내, 자판기 ──
-            DecorFit(c, T("board_directory"), 16, 12, 'E', 0f, 0.24f, 0.56f, "Directory Board (1층 안내)");
+            // ── 서쪽 벽: 014번 문, 문 바로 북쪽 1층 안내도, 면회 안내, 자판기 (철창 (16,12) 앞은 비운다) ──
+            DecorFit(c, T("board_directory"), 16, 10, 'E', 0f, 0.24f, 0.56f, "Directory Board (1층 안내)");
             DecorFit(c, T("notice_visit"), 16, 7, 'E', 0f, 0.38f, 0.36f);
             Carve(Vending(c, 17.95f, 13.78f, FaceN).gameObject, 0.92f, 0.8f);
             Carve(Vending(c, 18.45f, 13.78f, FaceN).gameObject, 0.92f, 0.8f);
@@ -74,14 +74,14 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             for (int i = 0; i < lamps.Length; i++)
                 Lamp(c.HallLights, lamps[i].x, lamps[i].y, 0.52f, 3.1f, i == 4 || i == 8, speed: 2f);
             c.HallLights.gameObject.SetActive(false);
-            Lamp(c.Lights, 17.5f, 9.5f, 0.24f, 1.5f, false, false, name: "Hall Emergency Light (014번 문 옆)");
+            Lamp(c.Lights, 17.5f, 11.5f, 0.24f, 1.5f, false, false, name: "Hall Emergency Light (014번 문 옆)");
             Lamp(c.Lights, 24.5f, 7.0f, 0.2f, 1.4f, false, false, name: "Reception Monitor Glow");
             Lamp(c.Lights, 20.5f, 6.3f, 0.22f, 1.4f, false, false, name: "Ward Entrance Light (1구역 문)");
 
             Ambient(c, "Hall Air (환기구)", 24.5f, 9.5f, ProcLoopClip.AirVent, 0.2f, 7f);
             Ambient(c, "Hall Vending Hum (자판기)", 18.2f, 13.4f, ProcLoopClip.PowerHum, 0.18f, 3.5f);
 
-            Cue(c, "Cue · 메인 홀 진입", 17.6f, 9.5f, 0.5f, 2.0f, c.Director.OnEnterHall);
+            Cue(c, "Cue · 메인 홀 진입", 17.6f, 11.5f, 0.5f, 2.0f, c.Director.OnEnterHall);
         }
 
         private static Texture2D AssetDatabase_Tex(string path) => UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(path);

@@ -529,9 +529,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         #region 안내도
 
         // 관리실 벽의 내부 구역 안내도. 실제 격자를 그대로 줄여 그리므로 맵과 어긋나지 않는다.
-        // 도입부(설계 x 0~16, y 5~20)만 그린다. 메인 홀과 1구역은 이 안내도에 없다 (2026-12-05).
+        // 도입부(설계 x 0~16, y 5~18)만 그린다. 메인 홀과 1구역은 이 안내도에 없다 (2026-12-05).
         // 글자는 셋: 중앙 홀 문 오른쪽 "→ 메인 홀", 깨어나는 후문 반입실 왼쪽 "후문 →", 관리실 안 "관리실". 현 위치 표시는 없다.
-        private const int PlanX0 = 0, PlanX1 = 16, PlanY0 = 5, PlanY1 = 20;
+        private const int PlanX0 = 0, PlanX1 = 16, PlanY0 = 5, PlanY1 = 18;
 
         private static void PlanBoard(int[,] grid)
         {
@@ -558,14 +558,27 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             };
             // 설계 칸 (x, y) → 판 위 왼쪽 아래 픽셀. 위가 북쪽(설계 y 5).
             Vector2Int Px(int x, int y) => new(ox + (x - PlanX0) * cell, oy + (PlanY1 - y) * cell);
+            int At(int x, int y)
+            {
+                Vector2Int u = Cell(x, y);
+                return u.x < 0 || u.y < 0 || u.x >= _gridW || u.y >= _gridH ? Void : grid[u.x, u.y];
+            }
+            // 건물 안에 갇힌 빈 칸(덕트가 지나는 배관 통로 따위)은 벽처럼 칠한다. 종이 색이 비치면 이름 없는 방처럼 보인다.
+            bool Enclosed(int x, int y)
+            {
+                bool w = false, e = false, n = false, s = false;
+                for (int i = PlanX0; i < x && !w; i++) w = At(i, y) != Void;
+                for (int i = x + 1; i <= PlanX1 && !e; i++) e = At(i, y) != Void;
+                for (int j = PlanY0; j < y && !n; j++) n = At(x, j) != Void;
+                for (int j = y + 1; j <= PlanY1 && !s; j++) s = At(x, j) != Void;
+                return w && e && n && s;
+            }
             for (int x = PlanX0; x <= PlanX1; x++)
             for (int y = PlanY0; y <= PlanY1; y++)
             {
-                Vector2Int u = Cell(x, y);
-                if (u.x < 0 || u.y < 0 || u.x >= _gridW || u.y >= _gridH) continue;
-                int v = grid[u.x, u.y];
-                if (v == Void) continue;
-                Color32 col = v >= WallBase ? new Color32(60, 60, 58, 255) : ZoneColor((IntroZone)v);
+                int v = At(x, y);
+                if (v == Void && !Enclosed(x, y)) continue;
+                Color32 col = v == Void || v >= WallBase ? new Color32(60, 60, 58, 255) : ZoneColor((IntroZone)v);
                 Vector2Int at = Px(x, y);
                 p.Rect(at.x, at.y, cell, cell, col);
             }
@@ -580,10 +593,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             // 글자는 칸 한가운데 줄에 맞춘다 (글자 높이 약 9px).
             int Baseline(float y0, float y1) => oy + Mathf.RoundToInt((PlanY1 + 1 - (y0 + y1) * 0.5f) * cell) - 5;
-            // 중앙 홀 연결 출입문 (16,9) 오른쪽
-            HangulText.Draw(p, Px(PlanX1, 9).x + cell + gap - 1, Baseline(9f, 10f), hallLabel, SignRed);
-            // 후문 반입실 (1~4 × 18~19) 왼쪽. 여기서 깨어난다.
-            HangulText.Draw(p, pad, Baseline(18f, 20f), backLabel, Ink);
+            // 중앙 홀 연결 출입문 (16,11) 오른쪽
+            HangulText.Draw(p, Px(PlanX1, 11).x + cell + gap - 1, Baseline(11f, 12f), hallLabel, SignRed);
+            // 후문 반입실 (1~4 × 16~17) 왼쪽. 여기서 깨어난다.
+            HangulText.Draw(p, pad, Baseline(16f, 18f), backLabel, Ink);
             // 관리실 (13~15 × 15~17) 안
             HangulText.Centered(p, Px(13, 15).x + cell * 3 / 2, Baseline(15f, 18f), controlLabel, Ink);
 

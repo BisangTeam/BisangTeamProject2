@@ -12,13 +12,20 @@ namespace Hyunwoo.ClaudeGame
     //  · 멈춰 서서 귀를 기울이면 냄새 맡는 소리, 숨을 곳을 들여다보면 덜컹, 숨은 플레이어를 찾으면 쾅.
     //  · 놓치고 물러날 때 길게 울부짖는다. 그 밖에 쫓지 않을 때 가끔 그르렁.
     //  · 앞을 막은 문을 밀어 열면 문 부딪히는 소리.
-    // 계속 나는 숨소리는 자식 LoudPlace(ProcLoop)가 낸다. 값은 EventTuning의 '07 소리' (HospitalFlow가 넣어 준다).
+    //  · 거리감 (2026-12-05): 모든 소리가 멀수록 작고 높은 소리가 깎여 둔하게, 벽 너머면 더 먹먹하게 들린다 (DistanceFeel).
+    //    귀에 피가 가득해도 멀리 있는 07은 멀게 들린다. 귀의 피는 들리는 끝 거리만 늘린다.
+    // 계속 나는 숨소리는 자식 LoudPlace(ProcLoop)가 낸다 (거리감은 MonsterBreathDistance). 값은 EventTuning의 '07 소리' (HospitalFlow가 넣어 준다).
     [RequireComponent(typeof(TemporaryMonsterAI))]
     public sealed class MonsterSounds : MonoBehaviour
     {
         [SerializeField, Min(0.1f)] private float stride = 0.8f;
+        [Tooltip("소리를 가리는 벽 (벽 타일맵·닫힌 문). 비워 두면 벽 너머도 그대로 들린다")]
+        [SerializeField] private LayerMask wallMask = 1 << 3;
 
         public EnemySoundTuning Tuning { get; set; }
+        public DistanceFeel Feel => T.distance;
+        public float BreathRolloff => T.breathRolloff;
+        public int WallMask => wallMask;
 
         private static EnemySoundTuning _fallback;
         private TemporaryMonsterAI _ai;
@@ -68,7 +75,9 @@ namespace Hyunwoo.ClaudeGame
             if (!quiet && Time.time >= _nextGrowl)
             {
                 _nextGrowl = Time.time + Random.Range(T.growlEvery.x, T.growlEvery.y);
-                hub.PlayAt(ProcAudio.Growl, at, Random.Range(0.55f, 0.85f), Random.Range(0.86f, 1.04f), 22f);
+                Vector2 ear = hub.Listener != null ? (Vector2)hub.Listener.position : at;
+                if (T.distance.Shape(at, ear, 22f, wallMask, out float gain, out float cutoff))
+                    hub.PlayShaped(ProcAudio.Growl, at, Random.Range(0.55f, 0.85f) * gain, Random.Range(0.86f, 1.04f), cutoff);
             }
             Doors(at);
         }
@@ -79,36 +88,36 @@ namespace Hyunwoo.ClaudeGame
             if (now == TemporaryMonsterAI.State.Notice)
             {
                 _nextSpotted = Time.time + 6f;
-                T.spotted.PlayAt(ProcAudio.Spotted, at, 0.05f);
+                T.spotted.PlayFar(ProcAudio.Spotted, at, T.distance, wallMask, 0.05f, LoudCall);
             }
             else if (now == TemporaryMonsterAI.State.Chase && before != TemporaryMonsterAI.State.Notice && Time.time >= _nextSpotted)
             {
                 _nextSpotted = Time.time + 6f;
-                T.spotted.PlayAt(ProcAudio.Spotted, at, 0.05f);
+                T.spotted.PlayFar(ProcAudio.Spotted, at, T.distance, wallMask, 0.05f, LoudCall);
             }
         }
 
         private void OnListening()
         {
-            T.sniff.PlayAt(ProcAudio.Sniff, transform.position, 0.06f);
+            T.sniff.PlayFar(ProcAudio.Sniff, transform.position, T.distance, wallMask, 0.06f);
             // 냄새를 맡는 동안은 그르렁거리지 않는다.
             _nextGrowl = Mathf.Max(_nextGrowl, Time.time + 3f);
         }
 
         private void OnSpotChecked(HidingSpot2D spot)
         {
-            if (spot != null) T.spotRattle.PlayAt(ProcAudio.Rattle, spot.transform.position, 0.05f);
+            if (spot != null) T.spotRattle.PlayFar(ProcAudio.Rattle, spot.transform.position, T.distance, wallMask, 0.05f);
         }
 
         private void OnFound(HidingSpot2D spot)
         {
             Vector2 at = spot != null ? (Vector2)spot.transform.position : (Vector2)transform.position;
-            T.spotSlam.PlayAt(ProcAudio.Slam, at, 0.04f);
+            T.spotSlam.PlayFar(ProcAudio.Slam, at, T.distance, wallMask, 0.04f, LoudCall);
         }
 
         private void OnGaveUp()
         {
-            T.giveUp.PlayAt(ProcAudio.Roar, transform.position, 0.04f);
+            T.giveUp.PlayFar(ProcAudio.Roar, transform.position, T.distance, wallMask, 0.04f, LoudCall);
             _nextGrowl = Time.time + Random.Range(T.growlEvery.x, T.growlEvery.y);
         }
 
@@ -127,29 +136,30 @@ namespace Hyunwoo.ClaudeGame
             if (T.stepVolume <= 0f) return;
             float volume = T.stepVolume * (chasing ? 1.8f : rushing ? 1.3f : state == TemporaryMonsterAI.State.Stalk ? 0.75f : 1f);
 
-            // 거리에 따른 크기는 여기서 직접 정한다. 걸을 때는 멀면 세제곱으로 빠르게 작아져 겨우 들리고,
-            // 뛰어올 때는 더 멀리서부터 제곱으로 천천히 커져 다가오는 것이 들린다.
-            // 가까우면 더 크게 내고 낮은 울림을 겹쳐 '바로 옆이다'를 알게 한다. 들리는 거리는 귀의 피로 달라진다.
-            // 유니티의 거리 감쇠는 거의 끄고(아주 먼 maxDistance) 좌우 방향감만 쓴다.
+            // 거리에 따른 크기와 둔해짐은 거리감(DistanceFeel)이 정한다: 거리가 두 배면 절반 가까이로 작아지고,
+            // 멀수록 높은 소리가 깎여 쿵쿵 낮게만 들리고, 벽 너머면 더 작고 먹먹하다. 걷는 발소리는 더 빨리 작아지고,
+            // 뛰어오는 쿵 소리는 멀리까지 간다. 가까우면 더 크게 내고 낮은 울림을 겹쳐 '바로 옆이다'를 알게 한다.
+            // 들리는 끝 거리는 귀의 피로 달라진다. 유니티의 거리 감쇠는 끄고(AudioHub.PlayShaped) 좌우 방향감만 쓴다.
             Vector2 ear = hub.Listener != null ? (Vector2)hub.Listener.position : at;
             float distance = Vector2.Distance(at, ear);
             float walkRange = Mathf.Max(1f, T.stepRange), runRange = Mathf.Max(walkRange, T.runRange);
             float range = (chasing ? runRange : rushing ? Mathf.Lerp(walkRange, runRange, 0.5f) : walkRange) * EarReach();
-            float closeness = Mathf.Clamp01(1f - distance / range);
-            float far = rushing ? closeness * closeness : closeness * closeness * closeness;
-            if (far <= 0.003f) return;
+            if (!T.distance.Shape(at, ear, range, wallMask, out float far, out float cutoff, rushing ? 1f : WalkRolloff)) return;
             float near = T.stepNearRange > 0f ? Mathf.Clamp01(1f - distance / T.stepNearRange) : 0f;
             float gain = far * (1f + T.stepNearBoost * near * near);
-            hub.PlayAt(ProcAudio.MonsterStep, at, Mathf.Min(1f, volume * gain), Random.Range(0.82f, 0.98f), FlatDistance);
+            hub.PlayShaped(ProcAudio.MonsterStep, at, Mathf.Min(1f, volume * gain), Random.Range(0.82f, 0.98f), cutoff);
             if (near > 0f)
-                hub.PlayAt(ProcAudio.MonsterStep, at, Mathf.Min(1f, volume * near * near * 0.9f), Random.Range(0.5f, 0.58f), FlatDistance);
-            // 뛰어올 때는 바닥을 세게 찍는 쿵 소리를 겹친다. 멀리서도 낮게 울린다.
+                hub.PlayShaped(ProcAudio.MonsterStep, at, Mathf.Min(1f, volume * near * near * 0.9f), Random.Range(0.5f, 0.58f), cutoff);
+            // 뛰어올 때는 바닥을 세게 찍는 쿵 소리를 겹친다. 멀리서도 (높은 소리가 깎인 채) 낮게 울린다.
             if (rushing && T.runVolume > 0f)
-                hub.PlayAt(ProcAudio.MonsterRun, at, Mathf.Min(1f, T.runVolume * (chasing ? 1f : 0.6f) * Mathf.Sqrt(far)),
-                    Random.Range(0.9f, 1.08f), FlatDistance);
+                hub.PlayShaped(ProcAudio.MonsterRun, at, Mathf.Min(1f, T.runVolume * (chasing ? 1f : 0.6f) * Mathf.Pow(far, 0.7f)),
+                    Random.Range(0.9f, 1.08f), cutoff);
         }
 
-        private const float FlatDistance = 400f;
+        // 걷는 발소리는 거리에 따라 더 빨리 작아진다 (조용히 걷는 소리는 멀리 가지 않는다).
+        private const float WalkRolloff = 1.25f;
+        // 울부짖음·발견 소리·사물함을 쾅 치는 소리는 큰 소리라 멀리까지 간다.
+        private const float LoudCall = 0.75f;
         private EarModule _ear;
         private bool _earLooked;
 
@@ -177,7 +187,7 @@ namespace Hyunwoo.ClaudeGame
                 }
                 if (!door.IsClosed && door.TargetOpen)
                 {
-                    T.doorBang.PlayAt(ProcAudio.DoorBang, door.InteractionPosition);
+                    T.doorBang.PlayFar(ProcAudio.DoorBang, door.InteractionPosition, T.distance, wallMask);
                     _closedNear.RemoveAt(i);
                 }
                 else if (Vector2.Distance(door.InteractionPosition, at) > 1.2f) _closedNear.RemoveAt(i);

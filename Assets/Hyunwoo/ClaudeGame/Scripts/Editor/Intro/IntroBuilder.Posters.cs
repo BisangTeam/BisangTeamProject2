@@ -88,8 +88,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             // 동쪽 벽: 병문안 자제 캠페인, 그 아래 화장실 쪽으로 미끄럼 주의
             PosterAt(c, "poster_visit", 34, 7, 'W', 0f, 0.5f, 1.2f);
             PosterAt(c, "poster_fall", 34, 8, 'W', 0.1f);
-            // 서쪽 벽 014번 문 바로 남쪽: 독감철 손 씻기 (영어). (16,11)은 도입부 덕트의 철창 자리다.
-            PosterAt(c, "poster_flu_wash", 16, 10, 'E', 0f);
+            // 서쪽 벽, 1층 안내도 (16,10) 북쪽: 독감철 손 씻기 (영어). 014번 문은 (16,11), 그 아래 (16,12)는 도입부 덕트의 철창 자리다.
+            PosterAt(c, "poster_flu_wash", 16, 9, 'E', 0f);
             // 대기석 동쪽 벽 (남자 화장실 바깥벽, 휠체어 옆): WHO 손 소독 방법
             PosterAt(c, "poster_handrub", 28, 12, 'W', 0f);
 

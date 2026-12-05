@@ -586,7 +586,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 p.Rect(pad + (x - x0) * cell, pad + (y - y0) * cell, cell, cell, col);
             }
             // 현 위치: 메인 홀 서쪽 벽 안내판 앞
-            Vector2Int here = Cell(17, 12);
+            Vector2Int here = Cell(17, 10);
             p.Disc(pad + here.x * cell + 1.5f, pad + here.y * cell + 1.5f, 2.5f, SignRed);
 
             int lx = pad * 2 + mapW, ly = h - header - 16;

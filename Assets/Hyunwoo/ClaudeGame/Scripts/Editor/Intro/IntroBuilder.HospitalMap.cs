@@ -32,9 +32,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     //   3  #nnnnnn#w#~~~~~~~#w#nnnnn#nnn#           ~ 아래쪽 거울 유리 (유리문은 x 14)
     //   4  #nnnnnnSwwwwwwwwwwwwnnnnn#nnn#           철문 S2 · 정원 복도(아래) → 간호사실(병동 입구)
     //   5  [도입부 x 0~16]  ###D##########G###     메인 홀 북쪽 벽: (20,5) 1구역, (31,5) 2구역 (잠김)
-    //   6  [도입부]        Lhhhhhhhhhhhhhhhhh#      014번 문은 출입 전실 동쪽 벽 (16,9)
+    //   6  [도입부]        #hhhhhhhhhhhhhhhhh#      014번 문은 도입부 직원 복도 동쪽 끝 (16,11)
     //   9  [도입부]        #hhhhhhhhhhhD##D###      화장실 문 (29,10) (32,10)
-    //  11  [도입부]        #hhhhhhhhhhh#rr#rr#
+    //  11  [도입부]        Lhhhhhhhhhhh#rr#rr#
     //  14  [도입부]        ###################      남쪽 벽 가운데가 정문 (밖에서 잠김, 벽 장식)
     //
     // 1구역 흐름: 메인 홀 (20,5) → 간호사실 앞 → 정원 복도 아래(B) → 양옆 복도(RL·RR) → 정원 복도 위(T) →

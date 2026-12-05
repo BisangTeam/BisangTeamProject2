@@ -5,7 +5,7 @@ using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;
 namespace Hyunwoo.ClaudeGame.EditorTools
 {
     // 2026-12-05 도입부 손질에서 더한 소품과 그 그림: 물품 창고의 택배 상자 더미, 직원 휴게실 냉장고와 메모,
-    // 글자 없는 코르크 게시판(직원 전실), 직원 휴가 일정표를 꽂은 게시판(관리실), 벽에 붙여 읽는 기록물.
+    // 글자 없는 코르크 게시판(직원 전용 복도), 직원 휴가 일정표를 꽂은 게시판(관리실), 벽에 붙여 읽는 기록물.
     // 그림 방침대로 상자·냉장고는 RaycastBox2D 입체이고, 겉면은 모두 사진 결(PhotoSurface) 위에 그렸다.
     public static partial class IntroBuilder
     {
@@ -128,7 +128,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             var yellow = new Color32(226, 210, 120, 255);
             Color32 red = new(176, 52, 44, 255), blue = new(52, 82, 150, 255), green = new(60, 120, 70, 255);
 
-            // 직원 전실: 공지·근무표·면회 안내 따위가 꽂혀 있던 판
+            // 직원 전용 복도: 공지·근무표·면회 안내 따위가 꽂혀 있던 판
             PixelCanvas p = CorkBoard(120, 88, 7821);
             PinnedSheet(p, 8, 42, 34, 36, white, 7822, red);
             PinnedSheet(p, 48, 48, 28, 30, yellow, 7823, blue);
