@@ -166,30 +166,11 @@ namespace Jun.Enemies
                 return true;
             }
 
-            previous.Clear();
-            reachable.Clear();
-            previous.Add(start, start);
-            reachable.Add(start);
-            for (int i = 0; i < reachable.Count; i++)
-            {
-                var cell = reachable[i];
-                if (chasing && cell == goal) break;
-                // 서 있는 칸은 칸 한가운데가 가구에 덮여 있을 수 있어서 지금 자리에서 잰다.
-                Vector2 center = cell == start ? position : (Vector2)floor.GetCellCenterWorld(cell);
-                foreach (var direction in Neighbors)
-                {
-                    var next = cell + direction;
-                    if (previous.ContainsKey(next) || !floor.HasTile(next) || !Allowed(floor.GetCellCenterWorld(next)) ||
-                        !CanTraverse(center, floor.GetCellCenterWorld(next), out _)) continue;
-                    previous.Add(next, cell);
-                    reachable.Add(next);
-                }
-            }
+            FindReachableCells(start, position, chasing ? goal : null);
 
             if (chasing)
             {
                 if (!previous.ContainsKey(goal)) return false;
-                route.Push(lastSeen);
             }
             else
             {
@@ -197,9 +178,7 @@ namespace Jun.Enemies
                 // Breadth-first order puts the more distant destinations in the second half.
                 goal = reachable[Random.Range(reachable.Count / 2, reachable.Count)];
             }
-            for (var cell = goal; cell != start; cell = previous[cell])
-                route.Push(floor.GetCellCenterWorld(cell));
-            if (!CanTraverse(position, route.Peek(), out _)) route.Push(floor.GetCellCenterWorld(start));
+            BuildRoute(goal, chasing ? lastSeen : null, position);
             return true;
         }
 

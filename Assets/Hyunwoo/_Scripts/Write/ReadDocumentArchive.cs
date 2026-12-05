@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Hyunwoo.ClaudeGame;
 using Seonho._09.SO.Scripts;
@@ -14,53 +13,63 @@ namespace Hyunwoo.Raycasting2D.Scripts
     public sealed class ReadDocumentArchive : MonoBehaviour
     {
         [SerializeField] private TMP_FontAsset font;
-        private readonly List<DocumentWritingDataSO> _documents = new();
-        private readonly List<GameObject> _rows = new();
-        private readonly List<(Image background, TextMeshProUGUI label)> _labels = new();
-        private readonly Vector3[] _corners = new Vector3[4];
+
         private const int PageSize = 5;
-        private const float LabelPadding = 6f;
+        private readonly List<DocumentWritingDataSO> _documents = new();
+        private readonly Button[] _rows = new Button[PageSize];
+        private readonly Vector3[] _corners = new Vector3[4];
         private RaycastDocumentReader _reader;
+        private RectTransform _source;
         private Canvas _mapCanvas;
         private CanvasRenderer _mapGraphic;
-        private Canvas _textCanvas;
-        private CanvasGroup _textOpacity;
+        private Canvas _overlay;
+        private CanvasGroup _opacity;
+        private RectTransform _frame;
         private RectTransform _list;
+        private Button _previous;
+        private Button _next;
         private int _page;
         private bool _returnToList;
+
         private static ReadDocumentArchive _open;
         public static bool IsOpen => _open != null;
 
         private void Awake()
         {
             _reader = GetComponent<RaycastDocumentReader>();
-            // 버튼과 목록은 게임 화면 오른쪽 위에 붙는다 (x는 오른쪽 끝에서 잰다).
-            GameObject button = Row((RectTransform)transform, "기록물 [J]", 12f, 12f, 120f, Toggle);
-            Place((RectTransform)button.transform, 12f, 12f, 120f, 36f, true);
-            _list = (RectTransform)new GameObject("Read documents", typeof(RectTransform), typeof(Image)).transform;
-            _list.SetParent(transform, false);
-            Place(_list, 12f, 55f, 350f, 66f, true);
-            _list.GetComponent<Image>().color = new Color32(22, 26, 26, 247);
-            _list.gameObject.SetActive(false);
-        }
-
-        private void CreateTextCanvas()
-        {
+            _source = (RectTransform)transform;
             _mapCanvas = GetComponentInParent<Canvas>().rootCanvas;
             _mapGraphic = GetComponent<CanvasRenderer>();
-            var textLayer = new GameObject("Record archive text", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup));
-            if (textLayer.scene != gameObject.scene)
-                SceneManager.MoveGameObjectToScene(textLayer, gameObject.scene);
-            _textCanvas = textLayer.GetComponent<Canvas>();
-            _textCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            _textCanvas.targetDisplay = _mapCanvas.targetDisplay;
-            _textCanvas.sortingOrder = _mapCanvas.sortingOrder;
-            _textOpacity = textLayer.GetComponent<CanvasGroup>();
+
+            var view = Instantiate(Resources.Load<GameObject>("DocumentArchiveView"));
+            SceneManager.MoveGameObjectToScene(view, gameObject.scene);
+            _overlay = view.GetComponent<Canvas>();
+            _overlay.targetDisplay = _mapCanvas.targetDisplay;
+            _overlay.sortingOrder = _mapCanvas.sortingOrder;
+            _opacity = view.GetComponent<CanvasGroup>();
+            _frame = (RectTransform)view.transform.Find("Map Area");
+            _list = (RectTransform)_frame.Find("List");
+
+            if (font != null)
+                foreach (var label in view.GetComponentsInChildren<TextMeshProUGUI>(true))
+                    label.font = font;
+
+            _frame.Find("Open").GetComponent<Button>().onClick.AddListener(Toggle);
+            for (int i = 0; i < PageSize; i++)
+            {
+                int row = i;
+                _rows[i] = _list.Find($"Record {i + 1}").GetComponent<Button>();
+                _rows[i].onClick.AddListener(() => ReadRow(row));
+            }
+            _previous = _list.Find("Previous").GetComponent<Button>();
+            _next = _list.Find("Next").GetComponent<Button>();
+            _previous.onClick.AddListener(() => ShowPage(_page - 1));
+            _next.onClick.AddListener(() => ShowPage(_page + 1));
         }
 
         public void Remember(DocumentWritingDataSO document)
         {
-            if (!_documents.Contains(document)) _documents.Add(document);
+            if (document != null && !_documents.Contains(document)) _documents.Add(document);
         }
 
         private void Update()
@@ -71,7 +80,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 OpenList();
                 return;
             }
-            var keys = Keyboard.current;
+
+            Keyboard keys = Keyboard.current;
             if (keys == null) return;
             if (keys.jKey.wasPressedThisFrame) Toggle();
             else if (_open == this && keys.escapeKey.wasPressedThisFrame) Close();
@@ -79,135 +89,84 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
         private void Toggle()
         {
-            if (_open == this) { Close(); return; }
-            if (RaycastPaperView.IsReading || Time.timeScale <= 0f) return;
-            _page = 0;
-            OpenList();
+            if (_open == this) Close();
+            else if (!RaycastPaperView.IsReading && Time.timeScale > 0f)
+            {
+                _page = 0;
+                OpenList();
+            }
         }
 
         private void OpenList()
         {
             _open = this;
             _list.gameObject.SetActive(true);
-            DrawPage();
+            ShowPage(_page);
         }
 
-        private void DrawPage()
+        private void ShowPage(int page)
         {
-            foreach (var row in _rows) { row.SetActive(false); Destroy(row); }
-            _rows.Clear();
+            _page = Mathf.Clamp(page, 0, Mathf.Max(0, (_documents.Count - 1) / PageSize));
             int start = _page * PageSize;
             int count = Mathf.Min(PageSize, _documents.Count - start);
-            if (count == 0)
-                _rows.Add(Row(_list, "아직 읽은 기록이 없습니다.", 10f, 10f, 330f, null));
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < PageSize; i++)
             {
-                var document = _documents[start + i];
-                string title = string.IsNullOrWhiteSpace(document.Theme) ? document.name : document.Theme;
-                _rows.Add(Row(_list, title, 10f, 10f + i * 40f, 330f, () =>
+                Button row = _rows[i];
+                bool emptyMessage = count == 0 && i == 0;
+                row.gameObject.SetActive(i < count || emptyMessage);
+                if (!row.gameObject.activeSelf) continue;
+                row.enabled = !emptyMessage;
+                string title = "아직 읽은 기록이 없습니다.";
+                if (!emptyMessage)
                 {
-                    Close();
-                    _reader.OpenDocument(document, GetComponentInParent<Canvas>().rootCanvas.worldCamera);
-                    _returnToList = _reader.IsDocumentOpen;
-                }));
+                    var doc = _documents[start + i];
+                    title = string.IsNullOrWhiteSpace(doc.Theme) ? doc.name : doc.Theme;
+                }
+                row.GetComponentInChildren<TextMeshProUGUI>().text = title;
             }
+
             float bottom = 10f + Mathf.Max(1, count) * 40f;
-            if (_documents.Count > PageSize)
-            {
-                if (_page > 0) _rows.Add(Row(_list, "이전", 10f, bottom, 90f, () => { _page--; DrawPage(); }));
-                if (start + count < _documents.Count)
-                    _rows.Add(Row(_list, "다음", 250f, bottom, 90f, () => { _page++; DrawPage(); }));
-                bottom += 40f;
-            }
-            _list.sizeDelta = new Vector2(350f, bottom + 6f);
+            _previous.gameObject.SetActive(_page > 0);
+            _next.gameObject.SetActive(start + count < _documents.Count);
+            ((RectTransform)_previous.transform).anchoredPosition = new Vector2(10f, -bottom);
+            ((RectTransform)_next.transform).anchoredPosition = new Vector2(250f, -bottom);
+            _list.sizeDelta = new Vector2(350f, bottom + (_documents.Count > PageSize ? 40f : 0f) + 6f);
         }
 
-        private GameObject Row(RectTransform parent, string title, float x, float y, float width, Action click)
+        private void ReadRow(int row)
         {
-            if (_textCanvas == null) CreateTextCanvas();
-            var row = new GameObject(title, typeof(RectTransform), typeof(Image));
-            RectTransform rect = (RectTransform)row.transform;
-            rect.SetParent(parent, false);
-            Place(rect, x, y, width, 36f);
-            var background = row.GetComponent<Image>();
-            background.color = new Color32(51, 59, 56, 243);
-            if (click != null)
-            {
-                var button = row.AddComponent<Button>();
-                button.targetGraphic = background;
-                var colors = button.colors;
-                colors.normalColor = new Color32(202, 210, 202, 255);
-                colors.highlightedColor = Color.white;
-                colors.pressedColor = new Color32(164, 181, 166, 255);
-                colors.selectedColor = colors.normalColor;
-                colors.fadeDuration = 0.10f;
-                button.colors = colors;
-                button.onClick.AddListener(() => click());
-            }
-            var label = new GameObject("Title", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-            label.rectTransform.SetParent(_textCanvas.transform, false);
-            label.rectTransform.anchorMin = label.rectTransform.anchorMax = Vector2.zero;
-            label.rectTransform.pivot = Vector2.up;
-            label.rectTransform.sizeDelta = new Vector2(width - 2f * LabelPadding, rect.rect.height);
-            label.font = font;
-            label.fontSize = 18f;
-            label.color = new Color32(232, 233, 216, 255);
-            label.alignment = TextAlignmentOptions.MidlineLeft;
-            label.overflowMode = TextOverflowModes.Ellipsis;
-            label.textWrappingMode = TextWrappingModes.NoWrap;
-            label.raycastTarget = false;
-            label.text = title;
-            _labels.Add((background, label));
-            return row;
+            Close();
+            _reader.OpenDocument(_documents[_page * PageSize + row], _mapCanvas.worldCamera);
+            _returnToList = _reader.IsDocumentOpen;
         }
 
         private void LateUpdate()
         {
-            if (_textCanvas == null) return;
-            // 버튼은 맵 카메라에 두고, 글자만 같은 화면 위치에 원래 해상도로 그린다.
-            Camera camera = _mapCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _mapCanvas.worldCamera;
-            var hud = HudOverlay.Instance;
-            float opacity = _mapGraphic.GetInheritedAlpha();
-            if (hud != null && hud.gameObject.scene == gameObject.scene) opacity *= 1f - hud.FadeOpacity;
-            if (_textOpacity.alpha != opacity) _textOpacity.alpha = opacity;
-            if (_textCanvas.enabled != _mapCanvas.isActiveAndEnabled) _textCanvas.enabled = _mapCanvas.isActiveAndEnabled;
-
-            for (int i = _labels.Count - 1; i >= 0; i--)
+            // 목록과 버튼을 원래 화면 해상도로 그린다. 맵이 움직이면 창 전체가 함께 따라간다.
+            _overlay.enabled = _mapCanvas.isActiveAndEnabled;
+            if (!_overlay.enabled)
             {
-                var (background, label) = _labels[i];
-                if (background == null)
-                {
-                    Destroy(label.gameObject);
-                    _labels.RemoveAt(i);
-                    continue;
-                }
-
-                if (label.enabled != background.isActiveAndEnabled) label.enabled = background.isActiveAndEnabled;
-                if (!label.enabled) continue;
-                AlignLabel(label.rectTransform, background.rectTransform, camera);
+                _opacity.blocksRaycasts = false;
+                return;
             }
-        }
 
-        private void AlignLabel(RectTransform label, RectTransform row, Camera camera)
-        {
-            row.GetWorldCorners(_corners);
+            Camera camera = _mapCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _mapCanvas.worldCamera;
+            Rect rect = _source.rect;
+            if (rect.width <= 0f || rect.height <= 0f) return;
+            _source.GetWorldCorners(_corners);
             Vector2 topLeft = RectTransformUtility.WorldToScreenPoint(camera, _corners[1]);
-            Vector2 right = (RectTransformUtility.WorldToScreenPoint(camera, _corners[2]) - topLeft) / row.rect.width;
-            Vector2 up = (topLeft - RectTransformUtility.WorldToScreenPoint(camera, _corners[0])) / row.rect.height;
-            Vector2 position = topLeft + right * LabelPadding;
-            Vector3 scale = new(right.magnitude, up.magnitude, 1f);
-            Quaternion rotation = Quaternion.Euler(0f, 0f, Vector2.SignedAngle(Vector2.right, right));
-            if (label.anchoredPosition != position) label.anchoredPosition = position;
-            if (label.localScale != scale) label.localScale = scale;
-            if (label.localRotation != rotation) label.localRotation = rotation;
-        }
+            Vector2 right = RectTransformUtility.WorldToScreenPoint(camera, _corners[2]) - topLeft;
+            Vector2 up = topLeft - RectTransformUtility.WorldToScreenPoint(camera, _corners[0]);
+            _frame.anchoredPosition = topLeft;
+            _frame.sizeDelta = rect.size;
+            _frame.localScale = new Vector3(right.magnitude / rect.width, up.magnitude / rect.height, 1f);
+            _frame.localRotation = Quaternion.Euler(0f, 0f, Vector2.SignedAngle(Vector2.right, right));
 
-        // fromRight면 부모의 오른쪽 위 모서리에서 x만큼 왼쪽, y만큼 아래에 오른쪽 위 모서리를 맞춘다.
-        private static void Place(RectTransform rect, float x, float y, float width, float height, bool fromRight = false)
-        {
-            rect.anchorMin = rect.anchorMax = rect.pivot = fromRight ? Vector2.one : Vector2.up;
-            rect.anchoredPosition = new Vector2(fromRight ? -x : x, -y);
-            rect.sizeDelta = new Vector2(width, height);
+            float alpha = _mapGraphic != null ? _mapGraphic.GetInheritedAlpha() : 1f;
+            HudOverlay hud = HudOverlay.Instance;
+            if (hud != null && hud.gameObject.scene == gameObject.scene) alpha *= 1f - hud.FadeOpacity;
+            _opacity.alpha = alpha;
+            _opacity.blocksRaycasts = alpha > 0f;
         }
 
         private void Close()
@@ -220,12 +179,16 @@ namespace Hyunwoo.Raycasting2D.Scripts
         {
             _returnToList = false;
             Close();
-            if (_textCanvas != null) _textCanvas.enabled = false;
+            if (_overlay != null)
+            {
+                _overlay.enabled = false;
+                _opacity.blocksRaycasts = false;
+            }
         }
 
         private void OnDestroy()
         {
-            if (_textCanvas != null) Destroy(_textCanvas.gameObject);
+            if (_overlay != null) Destroy(_overlay.gameObject);
         }
     }
 }

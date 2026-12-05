@@ -97,14 +97,12 @@ public class Heart : MonoBehaviour
         {
             _lastHeartClick = double.NegativeInfinity;
             var manager = insManager.Instance;
-            _dragged = manager.GetLine();
+            _dragged = manager.StartVessel(manager.GetBloodPoint(_camera, _pos), _heartPressMouse);
             if (_dragged == null)
             {
                 _heartPressMouse = null;
                 return;
             }
-            _dragged.gameObject.SetActive(true);
-            _dragged.IsDrClick(manager.GetBloodPoint(_camera, _pos), _heartPressMouse);
         }
 
         if (_heartPressMouse.leftButton.isPressed) return;

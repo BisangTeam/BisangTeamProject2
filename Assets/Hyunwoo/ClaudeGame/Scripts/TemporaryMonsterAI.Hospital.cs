@@ -626,7 +626,7 @@ namespace Jun.Enemies
         private Vector2 Center(Vector3Int cell) => floor.GetCellCenterWorld(cell);
         private bool Walkable(Vector3Int cell) => floor.HasTile(cell) && Allowed(Center(cell));
 
-        private void Flood(Vector3Int start, Vector2 position, Vector3Int? stopAt)
+        private void FindReachableCells(Vector3Int start, Vector2 position, Vector3Int? stopAt)
         {
             previous.Clear();
             reachable.Clear();
@@ -651,6 +651,8 @@ namespace Jun.Enemies
 
         private bool Edge(Vector3Int cell, int direction)
         {
+            if (!useHospitalSearch)
+                return CanTraverse(Center(cell), Center(cell + Neighbors[direction]), out _);
             var key = (cell, direction);
             if (edges.TryGetValue(key, out bool open)) return open;
             open = CanTraverse(Center(cell), Center(cell + Neighbors[direction]), out _);
@@ -672,7 +674,7 @@ namespace Jun.Enemies
                 return true;
             }
 
-            Flood(start, position, goalOpen ? goalCell : null);
+            FindReachableCells(start, position, goalOpen ? goalCell : null);
             bool exact = goalOpen && previous.ContainsKey(goalCell);
             Vector3Int end = goalCell;
             if (!exact)
@@ -710,7 +712,7 @@ namespace Jun.Enemies
         {
             var start = floor.WorldToCell(position);
             if (!floor.HasTile(start)) return;
-            Flood(start, position, null);
+            FindReachableCells(start, position, null);
             if (reachable.Count < 2) return;
             Vector2 target = player.Body.position;
             Vector3Int goal;
@@ -763,7 +765,7 @@ namespace Jun.Enemies
             goal = default;
             var start = floor.WorldToCell(position);
             if (!floor.HasTile(start)) return false;
-            Flood(start, position, null);
+            FindReachableCells(start, position, null);
             for (int i = 0; i < 24 && reachable.Count > 1; i++)
             {
                 var cell = reachable[Random.Range(1, reachable.Count)];

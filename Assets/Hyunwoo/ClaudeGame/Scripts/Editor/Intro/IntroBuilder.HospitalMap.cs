@@ -6,7 +6,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     // 메인 홀과 1구역(내과 병동·중정)의 평면. 도입부(IntroBuilder.Map.cs의 IntroRooms)는 그대로 두고 그 둘레에 짓는다.
     // 좌표는 도입부와 같은 설계 좌표(X 오른쪽, Y 아래쪽, 한 칸 = 1유닛 = 2.1m). 도입부는 x 0~16, y 5~20.
     // 건물 그림: 왼쪽 아래가 도입부, 가운데 아래가 메인 홀, 왼쪽 위가 1구역, 오른쪽(x 30~)이 2구역 이후.
-    // 2구역(검사·처치부)은 IntroBuilder.Zone2Map.cs에 따로 있다. 병실 복도 끝 2구역 문(29,-8) 너머 환자 이송 통로(x 30~33, y -10~-6)를
+    // 2구역(중앙진료부)은 IntroBuilder.Zone2Map.cs에 따로 있다. 병실 복도 끝 2구역 문(29,-8) 너머 환자 이송 통로(x 30~33, y -10~-6)를
     // 지나 동쪽 방화문(34,-8)으로 들어간다. 2구역 문은 옆 숫자판에 번호를 넣으면 열린다.
     //
     //      0         1         2         3
@@ -32,7 +32,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     //   3  #nnnnnn#w#~~~~~~~#w#nnnnn#nnn#           ~ 아래쪽 거울 유리 (유리문은 x 14)
     //   4  #nnnnnnSwwwwwwwwwwwwnnnnn#nnn#           철문 S2 · 정원 복도(아래) → 간호사실(병동 입구)
     //   5  [도입부 x 0~16]  ###D##########G###     메인 홀 북쪽 벽: (20,5) 1구역, (31,5) 2구역 (잠김)
-    //   6  [도입부]        Lhhhhhhhhhhhhhhhhh#      472번 문은 출입 전실 동쪽 벽 (16,9)
+    //   6  [도입부]        Lhhhhhhhhhhhhhhhhh#      014번 문은 출입 전실 동쪽 벽 (16,9)
     //   9  [도입부]        #hhhhhhhhhhhD##D###      화장실 문 (29,10) (32,10)
     //  11  [도입부]        #hhhhhhhhhhh#rr#rr#
     //  14  [도입부]        ###################      남쪽 벽 가운데가 정문 (밖에서 잠김, 벽 장식)
@@ -109,7 +109,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             R(20, 1, 24, 4, IntroZone.Care, "간호사실"),
             R(26, 1, 28, 4, IntroZone.Care, "간호사 휴게실"),
 
-            // ── 2구역 문 너머 (번호로 연다). 동쪽 방화문(34,-8)으로 검사·처치부 대기실에 들어선다 ──
+            // ── 2구역 문 너머 (번호로 연다). 동쪽 방화문(34,-8)으로 중앙진료부 대기실에 들어선다 ──
             R(30, -10, 33, -6, IntroZone.Lab, LabAnteName)
         };
 
@@ -118,7 +118,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private const string DoorZone2Ward = "Door 2구역 (병실 복도 끝)";
         private const string DoorSteelStaff = "Door 철문 S1 (직원 복도 쪽 빗장)";
         private const string DoorSteelRehab = "Door 철문 S2 (물리치료실 쪽 빗장)";
-        private const string DoorExamEntry = "Door 검사·처치부 (환자 이송 통로 동쪽)";
+        private const string DoorExamEntry = "Door 중앙진료부 (환자 이송 통로 동쪽)";
         // 예전 이름은 "연구동 전실"이었다 (2구역을 짓기 전, 안쪽 문이 잠겨 있던 때).
         private const string LabAnteName = "환자 이송 통로";
         // 2구역 문(29,-8) 옆 숫자판 번호. 배선실 위 덕트 막다른 곳의 쪽지(H_21)에 적혀 있다. 1~9 숫자만.
@@ -168,33 +168,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             D(25, 1, IntroDoor.Staff, "Door 간호사 휴게실")
         };
 
-        #region 구역 (괴물 배회·밝기)
-
-        public enum Region
-        {
-            Intro,
-            Hall,
-            Zone1,
-            Zone2
-        }
-
-        // 설계 좌표 영역. 위에서부터 먼저 맞는 것.
-        private static readonly (Region region, RectInt area)[] Regions =
-        {
-            (Region.Zone1, new RectInt(0, -17, 30, 22)),
-            (Region.Zone2, new RectInt(30, -37, 47, 42)),
-            (Region.Hall, new RectInt(16, 5, 19, 10)),
-            (Region.Intro, new RectInt(0, 5, 17, 16))
-        };
-
-        private static Region RegionAt(Vector2 design)
-        {
-            var cell = new Vector2Int(Mathf.FloorToInt(design.x), Mathf.FloorToInt(design.y));
-            foreach (var (region, area) in Regions)
-                if (area.Contains(cell)) return region;
-            return Region.Intro;
-        }
-
         // 도입부가 차지하는 칸 (방 바닥과 그 둘레 벽). 메인 홀 이후를 다시 칠할 때 이 칸은 건드리지 않는다.
         private static HashSet<Vector2Int> IntroFootprint()
         {
@@ -208,6 +181,5 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             return cells;
         }
 
-        #endregion
     }
 }

@@ -8,7 +8,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
 {
     public sealed class RaycastRenderResources
     {
-        private readonly Dictionary<Texture2D, Color32[]> _texturePixels;
+        private readonly Dictionary<Texture2D, Color32[]> _texturePixels = new();
 
         public Texture2D Texture { get; private set; }
         public Color32[] Pixels { get; private set; }
@@ -16,43 +16,6 @@ namespace Hyunwoo.Raycasting2D.Scripts
         public RaycastSprite2D[] Sprites { get; private set; }
         public RaycastHit2D[] WallHits { get; private set; }
         public int Height { get; private set; }
-
-        public RaycastRenderResources()
-        {
-            _texturePixels = new Dictionary<Texture2D, Color32[]>();
-        }
-
-        // 화면에 내보내지 않는 보조 버퍼 (거울에 비친 장면). 텍스처 픽셀 캐시는 원래 버퍼와 나눠 쓴다.
-        public RaycastRenderResources(RaycastRenderResources shareTextureCache)
-        {
-            _texturePixels = shareTextureCache._texturePixels;
-        }
-
-        public void ResizeOffscreen(int width, int height)
-        {
-            if (Pixels != null && Height == height && WallHits.Length == width) return;
-            Height = height;
-            Pixels = new Color32[width * height];
-            Depths = new float[Pixels.Length];
-            Sprites = new RaycastSprite2D[Pixels.Length];
-            WallHits = new RaycastHit2D[width];
-        }
-
-        // 열 범위 [first, end)만 비운다.
-        public void ClearColumns(int width, int first, int end)
-        {
-            for (int y = 0; y < Height; y++)
-            {
-                int row = y * width;
-                for (int x = first; x < end; x++)
-                {
-                    Pixels[row + x] = new Color32(0, 0, 0, 255);
-                    Depths[row + x] = float.MaxValue;
-                    Sprites[row + x] = null;
-                }
-            }
-            for (int x = first; x < end; x++) WallHits[x] = default;
-        }
 
         public bool Resize(RawImage rawImage, int width)
         {
@@ -107,6 +70,45 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
             _texturePixels[source] = colors;
             return colors;
+        }
+
+        // 화면의 이 사각형을 이미 더 가까운 물체로 전부 채웠다면 소품을 통째로 생략한다.
+        public bool IsAreaHidden(int left, int right, int bottom, int top, float nearestDepth)
+        {
+            int width = WallHits.Length;
+            int horizon = Height / 2;
+            if (horizon >= bottom && horizon < top)
+            {
+                for (int x = left; x < right; x++)
+                    if (Depths[horizon * width + x] > nearestDepth) return false;
+            }
+            for (int y = bottom; y < top; y++)
+            {
+                int row = y * width;
+                for (int x = left; x < right; x++)
+                    if (Depths[row + x] > nearestDepth) return false;
+            }
+            return true;
+        }
+
+        public void DrawSurfacePixel(int index, Color32 color, float brightness,
+            float depth, RaycastSprite2D sprite = null)
+        {
+            if (color.a == 0) return;
+            byte alpha = color.a;
+            color = RaycastLighting2D.Shade(color, Mathf.Clamp01(brightness));
+            if (alpha < 255)
+            {
+                // 반투명 픽셀은 이미 그려진 색과 섞고, 불투명 픽셀만 깊이를 기록한다.
+                Color32 behind = Pixels[index];
+                color.r = (byte)((color.r * alpha + behind.r * (255 - alpha)) / 255);
+                color.g = (byte)((color.g * alpha + behind.g * (255 - alpha)) / 255);
+                color.b = (byte)((color.b * alpha + behind.b * (255 - alpha)) / 255);
+            }
+            Pixels[index] = color;
+            // 마지막에 보이게 그린 물체만 클릭할 수 있다. 벽 장식은 뒤쪽 물체의 선택을 가린다.
+            Sprites[index] = brightness > 0f ? sprite : null;
+            if (alpha == 255) Depths[index] = depth;
         }
 
         public void Present()

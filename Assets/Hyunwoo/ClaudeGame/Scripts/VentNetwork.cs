@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Hyunwoo.Raycasting2D.Scripts;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Hyunwoo.ClaudeGame
 {
@@ -85,6 +86,8 @@ namespace Hyunwoo.ClaudeGame
         private readonly RaycastMeshRenderer2D _meshes = new();
         private Color32[] _belowPixels;
         private int _grates;
+        private Scene _wallScene;
+        private PhysicsScene2D _wallPhysics;
 
         public static VentNetwork Instance { get; private set; }
 
@@ -154,6 +157,8 @@ namespace Hyunwoo.ClaudeGame
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+            if (_wallScene.IsValid() && _wallScene.isLoaded)
+                SceneManager.UnloadSceneAsync(_wallScene);
         }
 
         private void CollectSources()
@@ -174,10 +179,12 @@ namespace Hyunwoo.ClaudeGame
                 _sources.Add(new Source { At = Center(new Vector2Int(x, y)), Kind = Cell.Grate });
             }
             _windows.Clear();
+            _mouthByCell.Clear();
             foreach (VentMouth mouth in mouths)
             {
                 if (mouth == null) continue;
                 _sources.Add(new Source { At = mouth.VentPoint, Kind = Cell.Mouth, Mouth = mouth });
+                _mouthByCell.TryAdd(CellOf(mouth.VentPoint), mouth);
                 // 철창 구멍: 방 쪽 덕트 끝 벽에 창살과 그 너머 방 불빛을 그린다.
                 if (mouth.Barred) _windows[CellOf(mouth.VentPoint + (Vector2)mouth.transform.up * cellSize)] = mouth;
             }
@@ -185,6 +192,7 @@ namespace Hyunwoo.ClaudeGame
         }
 
         private readonly Dictionary<Vector2Int, VentMouth> _windows = new();
+        private readonly Dictionary<Vector2Int, VentMouth> _mouthByCell = new();
 
         // 덕트 끝 벽에 보이는 철창. u, v는 벽면 안의 0~1. 창살 사이로 방 불빛이 보인다 (lit).
         private static bool BarsWindow(float u, float v, out Color32 color, out bool lit)
@@ -234,29 +242,6 @@ namespace Hyunwoo.ClaudeGame
             Open(p) && Open(p + new Vector2(radius, radius)) && Open(p + new Vector2(-radius, radius)) &&
             Open(p + new Vector2(radius, -radius)) && Open(p + new Vector2(-radius, -radius));
 
-        // 가장 가까운 철망 칸 가운데 (within 안에서)
-        public bool NearestGrate(Vector2 p, float within, out Vector2 center)
-        {
-            center = default;
-            float best = within * within;
-            bool found = false;
-            Vector2Int c = CellOf(p);
-            int reach = Mathf.CeilToInt(within / cellSize) + 1;
-            for (int dy = -reach; dy <= reach; dy++)
-            for (int dx = -reach; dx <= reach; dx++)
-            {
-                var cell = new Vector2Int(c.x + dx, c.y + dy);
-                if (At(cell) != Cell.Grate) continue;
-                Vector2 at = Center(cell);
-                float d = (at - p).sqrMagnitude;
-                if (d > best) continue;
-                best = d;
-                center = at;
-                found = true;
-            }
-            return found;
-        }
-
         public VentMouth NearestMouth(Vector2 p, float within)
         {
             VentMouth best = null;
@@ -275,9 +260,8 @@ namespace Hyunwoo.ClaudeGame
         // 이 덕트 칸에 있는 구멍 (없으면 null)
         public VentMouth MouthAt(Vector2Int cell)
         {
-            foreach (VentMouth mouth in mouths)
-                if (mouth != null && CellOf(mouth.VentPoint) == cell) return mouth;
-            return null;
+            _mouthByCell.TryGetValue(cell, out VentMouth mouth);
+            return mouth;
         }
 
         // 기록이 있는 쪽지 중 가장 가까운 것
@@ -337,6 +321,7 @@ namespace Hyunwoo.ClaudeGame
         {
             resources.Clear();
             if (!Ready) return;
+            if (!_wallScene.IsValid()) BuildWalls();
 
             Color32[] wall = resources.GetTexturePixels(wallTexture);
             Color32[] floor = resources.GetTexturePixels(floorTexture);
@@ -524,45 +509,47 @@ namespace Hyunwoo.ClaudeGame
             }
         }
 
-        // 격자 DDA. ray는 앞쪽 성분이 1이라 t가 곧 앞쪽 거리(깊이)다.
+        // 환풍구는 방과 같은 좌표에 있다. 덕트 벽은 별도 물리 씬에 두어 아래층 이동과 충돌하지 않는다.
+        private void BuildWalls()
+        {
+            _wallScene = SceneManager.CreateScene("Vent walls " + GetInstanceID(), new CreateSceneParameters(LocalPhysicsMode.Physics2D));
+            _wallPhysics = _wallScene.GetPhysicsScene2D();
+            var walls = new GameObject("Duct walls");
+            SceneManager.MoveGameObjectToScene(walls, _wallScene);
+            walls.AddComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Static;
+            var shapes = new PhysicsShapeGroup2D();
+
+            for (int y = -1; y <= height; y++)
+            {
+                for (int x = -1; x <= width; x++)
+                {
+                    if (!IsWallEdge(x, y)) continue;
+                    int first = x;
+                    while (x < width && IsWallEdge(x + 1, y)) x++;
+                    Vector2 size = new Vector2(x - first + 1, 1f) * cellSize;
+                    Vector2 center = origin + new Vector2((first + x + 1) * 0.5f, y + 0.5f) * cellSize;
+                    shapes.AddBox(center, size);
+                }
+            }
+            walls.AddComponent<CustomCollider2D>().SetCustomShapes(shapes);
+            Physics2D.SyncTransforms();
+        }
+
+        private bool IsWallEdge(int x, int y)
+        {
+            return At(x, y) == Cell.Solid && (At(x - 1, y) != Cell.Solid || At(x + 1, y) != Cell.Solid ||
+                At(x, y - 1) != Cell.Solid || At(x, y + 1) != Cell.Solid);
+        }
+
         private bool Cast(Vector2 from, Vector2 ray, float far, out float depth, out bool sideX, out Vector2 at, out Vector2Int cell)
         {
-            Vector2 g = (from - origin) / cellSize;
-            int mx = Mathf.FloorToInt(g.x), my = Mathf.FloorToInt(g.y);
-            float ax = Mathf.Abs(ray.x), ay = Mathf.Abs(ray.y);
-            float stepTX = ax > 1e-6f ? cellSize / ax : float.MaxValue;
-            float stepTY = ay > 1e-6f ? cellSize / ay : float.MaxValue;
-            int sx = ray.x < 0f ? -1 : 1, sy = ray.y < 0f ? -1 : 1;
-            float nextX = ax > 1e-6f ? (ray.x < 0f ? g.x - mx : mx + 1 - g.x) * stepTX : float.MaxValue;
-            float nextY = ay > 1e-6f ? (ray.y < 0f ? g.y - my : my + 1 - g.y) * stepTY : float.MaxValue;
-            depth = 0f;
-            cell = default;
-            sideX = false;
-            at = from;
-            int guard = Mathf.CeilToInt(far / cellSize) * 3 + 8;
-            while (guard-- > 0)
-            {
-                if (nextX < nextY)
-                {
-                    depth = nextX;
-                    nextX += stepTX;
-                    mx += sx;
-                    sideX = true;
-                }
-                else
-                {
-                    depth = nextY;
-                    nextY += stepTY;
-                    my += sy;
-                    sideX = false;
-                }
-                if (depth > far) return false;
-                if (At(mx, my) != Cell.Solid) continue;
-                at = from + ray * depth;
-                cell = new Vector2Int(mx, my);
-                return depth > 0.0001f;
-            }
-            return false;
+            float rayLength = ray.magnitude;
+            RaycastHit2D hit = _wallPhysics.Raycast(from, ray, far * rayLength);
+            at = hit.point;
+            depth = hit.distance / rayLength;
+            sideX = Mathf.Abs(hit.normal.x) > 0.5f;
+            cell = CellOf(at - hit.normal * (cellSize * 0.001f));
+            return hit.collider != null && depth > 0.0001f;
         }
 
         // 이번 프레임에 가까운 빛 구멍(철망·환기구)의 세기

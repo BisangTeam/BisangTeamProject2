@@ -33,7 +33,6 @@ namespace Jun.Enemies
 
         private AudioSource staticSource;
         private float soundVolume = 1f;
-        private double staticStarted = double.NegativeInfinity;
 
         private static readonly int Emergency = Shader.PropertyToID("_EmergencyAmount");
         private static readonly int SnowFrame = Shader.PropertyToID("_SnowFrame");
@@ -125,60 +124,61 @@ namespace Jun.Enemies
         private void LateUpdate()
         {
             if (!captured) return;
-            if (hand.gameObject.activeSelf)
+            if (hand.gameObject.activeSelf) UpdateGrab();
+            else if (face.gameObject.activeSelf) UpdateFace();
+            else if (screen.enabled && Time.unscaledTimeAsDouble >= snowStarts) UpdateStatic();
+        }
+
+        private void UpdateGrab()
+        {
+            float progress = hand.GetCurrentAnimatorStateInfo(0).normalizedTime;
+            float turn = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.4f, .8f, progress));
+            float angle = heading + 180f * turn;
+            interactor.Body.rotation = angle;
+            interactor.transform.rotation = Quaternion.Euler(0f, 0f, angle);
+            if (AudioHub.Instance) AudioHub.Instance.SetAmbience(1f - .94f * turn);
+            if (progress < 1f) return;
+
+            hand.gameObject.SetActive(false);
+            if (billboard) billboard.enabled = false;
+            backdrop.enabled = true;
+            AudioListener.pause = true;
+            Play(face, quickScare ? Shriek : roarSound);
+            if (quickScare) sound.volume = soundVolume * shriekVolume;
+            var signal = FindFirstObjectByType<LeftViewSignal>();
+            if (signal) signal.TrackFace(face);
+        }
+
+        private void UpdateFace()
+        {
+            const float impact = .47f;
+            float progress = face.GetCurrentAnimatorStateInfo(0).normalizedTime;
+            crt.SetFloat(Emergency, Mathf.Lerp(originalMonitor.GetFloat(Emergency), 1f, progress / impact));
+            if (!quickScare && progress >= impact)
+                lastBeat.Show(1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(impact, .94f, progress)));
+            if (progress < 1f) return;
+
+            face.gameObject.SetActive(false);
+            backdrop.enabled = false;
+            if (quickScare) StartStatic();
+            else
             {
-                float progress = hand.GetCurrentAnimatorStateInfo(0).normalizedTime;
-                float turn = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.4f, .8f, progress));
-                float angle = heading + 180f * turn;
-                interactor.Body.rotation = angle;
-                interactor.transform.rotation = Quaternion.Euler(0, 0, angle);
-                if (AudioHub.Instance) AudioHub.Instance.SetAmbience(1f - .94f * turn);
-                if (progress < 1f) return;
-                hand.gameObject.SetActive(false);
-                if (billboard) billboard.enabled = false;
-                backdrop.enabled = true;
-                AudioListener.pause = true;
-                Play(face, quickScare ? Shriek : roarSound);
-                if (quickScare) sound.volume = soundVolume * shriekVolume;
-                var signal = FindFirstObjectByType<LeftViewSignal>();
-                if (signal) signal.TrackFace(face);
-            }
-            else if (face.gameObject.activeSelf)
-            {
-                const float impact = .47f;
-                float progress = face.GetCurrentAnimatorStateInfo(0).normalizedTime;
-                crt.SetFloat(Emergency, Mathf.Lerp(originalMonitor.GetFloat(Emergency), 1f, progress / impact));
-                if (quickScare)
-                {
-                    // 얼굴이 화면에 닿자마자 비명을 끊고 지지직거리는 화면으로 넘어간다.
-                    if (progress < 1f) return;
-                    face.gameObject.SetActive(false);
-                    backdrop.enabled = false;
-                    StartStatic();
-                    StartCoroutine(Respawn());
-                    return;
-                }
-                if (progress >= impact)
-                    lastBeat.Show(1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(impact, .94f, progress)));
-                if (progress < 1f) return;
-                face.gameObject.SetActive(false);
-                backdrop.enabled = false;
                 snowStarts = double.PositiveInfinity;
                 snow.SetFloat(SnowFrame, -1f);
-                screen.enabled = true;
-                StartCoroutine(Respawn());
             }
-            else if (screen.enabled && Time.unscaledTimeAsDouble >= snowStarts)
-            {
-                snow.SetFloat(SnowFrame, (int)((Time.unscaledTimeAsDouble - snowStarts) * 24.0));
-                // 짧은 비명: 지지직거리는 동안 마지막 심장 박동과 잡음에 묻힌 비명이 함께 잦아든다.
-                if (quickScare)
-                {
-                    float gone = Mathf.SmoothStep(0f, 1f, (float)((Time.unscaledTimeAsDouble - staticStarted) / staticSeconds));
-                    if (lastBeat) lastBeat.Show(1f - gone);
-                    if (sound.isPlaying) sound.volume = soundVolume * shriekVolume * shriekUnderStatic * (1f - gone);
-                }
-            }
+            screen.enabled = true;
+            StartCoroutine(Respawn());
+        }
+
+        private void UpdateStatic()
+        {
+            double elapsed = Time.unscaledTimeAsDouble - snowStarts;
+            snow.SetFloat(SnowFrame, (int)(elapsed * 24.0));
+            if (!quickScare) return;
+
+            float gone = Mathf.SmoothStep(0f, 1f, (float)(elapsed / staticSeconds));
+            if (lastBeat) lastBeat.Show(1f - gone);
+            if (sound.isPlaying) sound.volume = soundVolume * shriekVolume * shriekUnderStatic * (1f - gone);
         }
 
         private AudioClip Shriek => shriekSound ? shriekSound : ProcAudio.CaptureShriek;
@@ -203,9 +203,8 @@ namespace Jun.Enemies
             staticSource.clip = staticSound ? staticSound : ProcAudio.TvStatic;
             staticSource.volume = staticVolume;
             staticSource.Play();
-            staticStarted = snowStarts = Time.unscaledTimeAsDouble;
+            snowStarts = Time.unscaledTimeAsDouble;
             snow.SetFloat(SnowFrame, 0f);
-            screen.enabled = true;
         }
 
         private IEnumerator Respawn()

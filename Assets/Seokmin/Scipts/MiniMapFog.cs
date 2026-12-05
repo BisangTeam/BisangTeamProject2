@@ -1,9 +1,10 @@
-using System.IO;
+using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
 using UnityEngine;
 using UnityEngine.Tilemaps;
-using System.Collections;
 
 public class MiniMapFog : MonoBehaviour
 {
@@ -22,6 +23,7 @@ public class MiniMapFog : MonoBehaviour
     public float FadeTime => _fadeTime;
     public int Revision { get; private set; }
     private string _path;
+    private bool _fileAvailable = true;
 
     public bool TryGetBrightness(Vector3Int cell, out float light)
     {
@@ -38,12 +40,8 @@ public class MiniMapFog : MonoBehaviour
     
     private void Awake()
     {
-        _path = Path.Combine(
-            Application.persistentDataPath,
-            "VisitedMap.txt"
-        );
-
-        LoadMap();
+        _path = Path.Combine(Application.persistentDataPath, "VisitedMap.txt");
+        UseVisitFile(LoadMap);
     }
     
     private bool IsBlocked(Vector3Int pos)
@@ -86,14 +84,9 @@ public class MiniMapFog : MonoBehaviour
     {
         if (!_fogTilemap.HasTile(pos)) return;
 
-        if (_visitedTiles.Add(pos))
-        {
-            StartCoroutine(FadeTile(pos));
-
-            File.AppendAllText(
-                _path, $"{pos.x},{pos.y},{pos.z}\n"
-            );
-        }
+        if (!_visitedTiles.Add(pos)) return;
+        StartCoroutine(FadeTile(pos));
+        QueueVisit(pos);
     }
     
     private IEnumerator FadeTile(Vector3Int pos)
@@ -137,33 +130,34 @@ public class MiniMapFog : MonoBehaviour
         _revealedAt.Clear();
         Revision++;
 
-        if (File.Exists(_path))
-        {
-            File.Delete(_path);
-        }
+        if (File.Exists(_path)) UseVisitFile(() => File.Delete(_path));
     }
     
     private void Update()
     {
-        if (floor != null)
-        {
-            Vector3Int centre = floor.WorldToCell(_player.position);
-            centre.z = 0;
-            if (_lastCell == centre) return;
-            _lastCell = centre;
-            _newVisits.Clear();
-            RevealCell(centre);
-            RevealCell(centre + Vector3Int.up);
-            RevealCell(centre + Vector3Int.down);
-            RevealCell(centre + Vector3Int.left);
-            RevealCell(centre + Vector3Int.right);
-            if (_newVisits.Length > 0)
-            {
-                Revision++;
-                File.AppendAllText(_path, _newVisits.ToString());
-            }
-            return;
-        }
+        _newVisits.Clear();
+        if (floor != null) RevealNeighbouringCells();
+        else RevealFogTiles();
+        if (_newVisits.Length == 0) return;
+        Revision++;
+        UseVisitFile(() => File.AppendAllText(_path, _newVisits.ToString()));
+    }
+
+    private void RevealNeighbouringCells()
+    {
+        Vector3Int centre = floor.WorldToCell(_player.position);
+        centre.z = 0;
+        if (_lastCell == centre) return;
+        _lastCell = centre;
+        RevealCell(centre);
+        RevealCell(centre + Vector3Int.up);
+        RevealCell(centre + Vector3Int.down);
+        RevealCell(centre + Vector3Int.left);
+        RevealCell(centre + Vector3Int.right);
+    }
+
+    private void RevealFogTiles()
+    {
         Vector3Int cell = _fogTilemap.WorldToCell(_player.position);
 
         for (int x = -_range; x <= _range; x++)
@@ -184,6 +178,25 @@ public class MiniMapFog : MonoBehaviour
     {
         if ((!floor.HasTile(cell) && !walls.HasTile(cell)) || !_visitedTiles.Add(cell)) return;
         _revealedAt[cell] = Time.time;
+        QueueVisit(cell);
+    }
+
+    private void QueueVisit(Vector3Int cell)
+    {
         _newVisits.Append(cell.x).Append(',').Append(cell.y).Append(',').Append(cell.z).Append('\n');
+    }
+
+    private void UseVisitFile(Action operation)
+    {
+        if (!_fileAvailable) return;
+        try
+        {
+            operation();
+        }
+        catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+        {
+            _fileAvailable = false;
+            Debug.LogWarning($"방문 기록 파일을 사용할 수 없어 이번 플레이의 지도만 갱신합니다. {error.Message}", this);
+        }
     }
 }

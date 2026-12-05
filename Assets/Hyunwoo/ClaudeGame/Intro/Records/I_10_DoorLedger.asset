@@ -12,27 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
   m_Name: I_10_DoorLedger
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
-  <Theme>k__BackingField: "\uCD9C\uC785\uBB38 \uC2DC\uC124 \uAD00\uB9AC \uB300\uC7A5"
-  <Writing>k__BackingField: "\uBB38          \uC704\uCE58                     \uC7A0\uAE08           
-    \uC810\uAC80\n\uD6C4\uBB38         \uD6C4\uBB38 \uBC18\uC785\uC2E4 \uBC14\uAE65        
-    \uBC14\uAE65 \uC790\uBB3C\uC1E0     \uC774\uC0C1 \uC5C6\uC74C\n\uBB34\uAC70\uC6B4
-    \uBB38    \uBC18\uC785 \uC804\uC2E4 \u2192 \uC9C1\uC6D0 \uC804\uC2E4    \uC190\uC73C\uB85C
-    \uC5F0\uB2E4     \uACBD\uCCA9\uC774 \uBED1\uBED1\uD558\uB2E4\n472          \uCD9C\uC785
-    \uC804\uC2E4 \u2192 \uBA54\uC778 \uD640      \uC6D0\uACA9 \uC804\uC790 \uC7A0\uAE08 
-    \uD480 \uB54C\uB9C8\uB2E4 CAM 04\uAC00 \uB04A\uAE34\uB2E4\n\uAD00\uB9AC\uC2E4
-    \uBB38    \uAD00\uB9AC\uC2E4 \uC55E \uD1B5\uB85C           \uC548\uCABD \uAC78\uC1E0      
-    \uC800\uC808\uB85C \uAC78\uB9B0\uB2E4\n\n\uC6D0\uACA9\uC73C\uB85C \uC7A0\uADF8\uB294
-    \uBB38\uC740 472 \uD558\uB098\uB2E4. \uCD9C\uC785 \uD1B5\uC81C\uBC18\uC5D0 \uBB38
-    \uBC88\uD638\uB97C \uADF8\uB300\uB85C \uB123\uC5B4 \uD47C\uB2E4.\nCAM 04\uAC00
-    \uB04A\uAE30\uB294 \uC77C\uC740 \uC5C5\uCCB4\uC5D0 \uB450 \uBC88 \uC54C\uB838\uB2E4.
-    \uC544\uC9C1 \uC624\uC9C0 \uC54A\uC558\uB2E4."
-  <Paper>k__BackingField: {fileID: 21300000, guid: 42b21dbaf5098cb429d85a52c3e7292c, type: 3}
+  <Theme>k__BackingField: "\uCD9C\uC785\uBB38 \uC815\uAE30 \uC810\uAC80 \uAE30\uB85D"
+  <Writing>k__BackingField: "\uC2DD\uBCC4\uBC88\uD638   \uC124\uCE58 \uC704\uCE58            
+    \uC810\uAC80 \uACB0\uACFC\n010        \uD6C4\uBB38 \uBC18\uC785\uC2E4         
+    \uC815\uC0C1\n011        \uBB3C\uD488 \uCC3D\uACE0            \uC815\uC0C1\n012       
+    \uC9C1\uC6D0\uC6A9 \uD1B5\uB85C          \uC815\uC0C1\n013        \uBCD1\uB3D9
+    \uC5F0\uACB0 \uCD9C\uC785\uBB38     \uC815\uC0C1\n014        \uC911\uC559 \uD640
+    \uC5F0\uACB0 \uCD9C\uC785\uBB38  \uC815\uC0C1\n\n\uC6D0\uACA9 \uC81C\uC5B4 \uC2DC
+    \uD574\uB2F9 \uCD9C\uC785\uBB38\uC758 \uC2DD\uBCC4\uBC88\uD638\uB97C \uD655\uC778\uD560
+    \uAC83."
+  <Paper>k__BackingField: {fileID: 21300000, guid: ee62e6078f76f9245b6dac7c3b6c0f13, type: 3}
   <Image>k__BackingField: []
-  links:
-  - term: 472
-    gloss: "\uBA54\uC778 \uD640\uB85C \uB4E4\uC5B4\uAC00\uB294 \uCD9C\uC785\uBB38
-      \uBC88\uD638\uB2E4. \uBB38 \uC606 \uBC88\uD638\uD310\uC758 \uC22B\uC790\uC640
-      \uAC19\uB2E4."
-    related: {fileID: 11400000, guid: 9be67f03037dc3447872639a62d6c6bb, type: 2}
-    excerpt: "\uADF8\uB798\uC11C 472\uBC88 \uBB38\uC740 \uACC4\uC18D \uC7A0\uAC00
-      \uB450\uAE30\uB85C \uD588\uB2E4."
+  links: []

@@ -73,7 +73,7 @@ namespace Hyunwoo.ClaudeGame
 
         [Header("메인 홀 출입구")]
         [SerializeField] private Transform hallDoorPoint;
-        [Tooltip("472번 문 너머 메인 홀 안쪽. 문을 처음 봤을 때 여기서 발소리가 난다")]
+        [Tooltip("014번 문 너머 메인 홀 안쪽. 문을 처음 봤을 때 여기서 발소리가 난다")]
         [SerializeField] private Transform hallBeyond;
         [SerializeField] private GameObject lampLocked;
         [SerializeField] private GameObject lampOpen;
@@ -87,12 +87,14 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField, Range(0f, 1f)] private float hallAmbient = 0.62f;
         [SerializeField] private GameObject[] hallLights;
 
-        private readonly Dictionary<System.Type, institution> _socketByOrgan = new();
-        private AbstractViscera _ear;
+        internal institution EyeSocket { get; private set; }
+        internal institution LegSocket { get; private set; }
+        internal institution HandSocket { get; private set; }
+        internal institution EarSocket { get; private set; }
+        internal institution BrainSocket { get; private set; }
         private float? _baseVolume;
         private Transform _checkpoint;
         private bool _pausedForReading;
-        private bool _ending;
         private JanggiGuage[] _organGauges;
         private float _organContrast = -1f;
 
@@ -108,8 +110,17 @@ namespace Hyunwoo.ClaudeGame
             StoryFlags.Clear();
             PowerOn = false;
             foreach (institution socket in sockets)
-                if (socket != null && socket.Organ != null) _socketByOrgan[socket.Organ.GetType()] = socket;
-            _ear = Organ<EarModule>();
+            {
+                if (socket == null) continue;
+                switch (socket.Organ)
+                {
+                    case EyeModule _: EyeSocket = socket; break;
+                    case LegModule _: LegSocket = socket; break;
+                    case HandModule _: HandSocket = socket; break;
+                    case EarModule _: EarSocket = socket; break;
+                    case BrainModule _: BrainSocket = socket; break;
+                }
+            }
         }
 
         private void OnDisable() => RestoreHearingVolume();
@@ -178,8 +189,8 @@ namespace Hyunwoo.ClaudeGame
         // 귀에 피가 없으면 아주 작고 먹먹하게만 들리고, 피가 찰수록 크고 또렷해진다. 끊기지 않고 이어서 바뀐다.
         private void UpdateHearing()
         {
-            if (_ear == null) return;
-            float clarity = Mathf.Sqrt(Mathf.Clamp01(_ear.BloodGaugeRatio / clearAt));
+            if (EarSocket == null) return;
+            float clarity = Mathf.Sqrt(Mathf.Clamp01(EarSocket.Organ.BloodGaugeRatio / clearAt));
             _baseVolume ??= AudioListener.volume;
             AudioListener.volume = _baseVolume.Value * Mathf.Lerp(deafVolume, 1f, clarity);
             if (AudioHub.Instance != null) AudioHub.Instance.Muffle = 1f - clarity;
@@ -204,11 +215,11 @@ namespace Hyunwoo.ClaudeGame
             hud.SetFade(1f);
             // 장기의 Start가 기본 혈액을 넣은 다음에 덮어쓴다.
             yield return null;
-            SetBlood<EyeModule>(startEye);
-            SetBlood<LegModule>(startLeg);
-            SetBlood<HandModule>(startHand);
-            SetBlood<EarModule>(startEar);
-            SetBlood<BrainModule>(startBrain);
+            SetBlood(EyeSocket, startEye);
+            SetBlood(LegSocket, startLeg);
+            SetBlood(HandSocket, startHand);
+            SetBlood(EarSocket, startEar);
+            SetBlood(BrainSocket, startBrain);
 
             // 셔터가 잠기는 소리 뒤에 검은 화면이 서서히 밝아진다.
             Tuning.wakeShutter.Play(ProcAudio.ShutterSlam);
@@ -221,9 +232,12 @@ namespace Hyunwoo.ClaudeGame
             // 이 씬에서 띄우는 안내는 이것과 무거운 문 실패, 후문, 구역 이름뿐이다.
             hud.Toast(startMessage, 6f);
 
-            AbstractViscera eye = Organ<EyeModule>();
-            yield return new WaitUntil(() => eye == null || eye.BloodGauge >= 30f || Connected<EyeModule>() && eye.BloodGauge >= 12f);
-            CurrentStage = Stage.LoadingBay;
+            if (EyeSocket != null)
+            {
+                AbstractViscera eye = EyeSocket.Organ;
+                yield return new WaitUntil(() => eye.BloodGauge >= 30f || eye.ConnectedToHeart && eye.BloodGauge >= 12f);
+            }
+            if (CurrentStage == Stage.Waking) CurrentStage = Stage.LoadingBay;
         }
 
         // 전실 → 창고
@@ -258,7 +272,7 @@ namespace Hyunwoo.ClaudeGame
         {
         }
 
-        // 출입 전실, 잠긴 472번 문 앞
+        // 출입 전실, 잠긴 014번 중앙 홀 연결 출입문 앞
         public void OnHallDoorSeen()
         {
             if (CurrentStage >= Stage.HallDoorFound) return;
@@ -274,7 +288,7 @@ namespace Hyunwoo.ClaudeGame
             if (hallBeyond != null) step.step.PlayAt(ProcAudio.MonsterStep, hallBeyond.position);
         }
 
-        // 관리실 출입 통제반에 메인 홀 출입문 번호를 넣었을 때 (NumberPadSpot.onSolved)
+        // 관리실 출입 통제반에 중앙 홀 연결 출입문 식별번호(014)를 넣었을 때 (NumberPadSpot.onSolved). 연출은 바로 시작한다.
         public void OnRemoteUnlock()
         {
             if (CurrentStage >= Stage.Unlocked) return;
@@ -335,17 +349,16 @@ namespace Hyunwoo.ClaudeGame
         {
         }
 
-        // 472번 문을 지나 메인 홀로
+        // 014번 문을 지나 메인 홀로
         public void OnEnterHall()
         {
-            if (_ending || CurrentStage < Stage.Unlocked) return;
-            _ending = true;
+            if (CurrentStage != Stage.Unlocked) return;
+            CurrentStage = Stage.Hall;
             StartCoroutine(EnterHall());
         }
 
         private IEnumerator EnterHall()
         {
-            CurrentStage = Stage.Hall;
             EnterHall enter = Tuning.enterHall;
             SetActive(hallLights, true);
             StartCoroutine(AmbientTo(hallAmbient, 2.5f));
@@ -374,16 +387,11 @@ namespace Hyunwoo.ClaudeGame
         #region 도구
 
         // 지하 연출(UndergroundFlow)이 엘리베이터와 엔딩에서 쓴다.
+        internal Heart HeartControl => heartControl;
         public HudOverlay Hud => hud;
         public RaycastRenderer2D View => view;
         public IReadOnlyList<institution> Sockets => sockets;
         public void HoldPlayer(bool locked) => LockPlayer(locked);
-
-        public AbstractViscera OrganOf(System.Type organ) =>
-            _socketByOrgan.TryGetValue(organ, out institution socket) ? socket.Organ : null;
-
-        public institution SocketOf(System.Type organ) =>
-            _socketByOrgan.TryGetValue(organ, out institution socket) ? socket : null;
 
         private void LockPlayer(bool locked)
         {
@@ -392,25 +400,9 @@ namespace Hyunwoo.ClaudeGame
             if (heartControl != null) heartControl.enabled = !locked;
         }
 
-        private institution Socket<T>() where T : AbstractViscera =>
-            _socketByOrgan.TryGetValue(typeof(T), out institution socket) ? socket : null;
-
-        private AbstractViscera Organ<T>() where T : AbstractViscera
+        private static void SetBlood(institution socket, float value)
         {
-            institution socket = Socket<T>();
-            return socket != null ? socket.Organ : null;
-        }
-
-        private bool Connected<T>() where T : AbstractViscera
-        {
-            AbstractViscera organ = Organ<T>();
-            return organ != null && organ.ConnectedToHeart;
-        }
-
-        private void SetBlood<T>(float value) where T : AbstractViscera
-        {
-            AbstractViscera organ = Organ<T>();
-            if (organ != null) organ.BloodGauge = value;
+            if (socket != null) socket.Organ.BloodGauge = value;
         }
 
         private IEnumerator AmbientTo(float target, float seconds)

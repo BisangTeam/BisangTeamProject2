@@ -29,14 +29,7 @@ namespace Hyunwoo.ClaudeGame
 
         public bool Read()
         {
-            if (reader == null || record == null) return false;
-            Canvas canvas = reader.GetComponentInParent<Canvas>();
-            Camera camera = canvas != null ? canvas.rootCanvas.worldCamera : null;
-            reader.OpenDocument(record, camera);
-            if (!RaycastPaperView.IsReading) return false;
-            RecordLog.MarkRead(record);
-            if (AudioHub.Instance != null) AudioHub.Instance.Play2D(AudioHub.Instance.PageTurn, 0.7f, Random.Range(0.95f, 1.05f));
-            return true;
+            return reader != null && reader.TryReadWorldDocument(record);
         }
 
         // 바닥 점 p에서 이 그림의 색. 그림 밖이면 false.

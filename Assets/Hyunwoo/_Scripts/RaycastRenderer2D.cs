@@ -53,11 +53,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
         [SerializeField, Range(0.01f, 0.3f)]
         private float peekSlitWidth = 0.08f;
         
-        [Tooltip("거울에 비친 장면을 이 배수만큼 거칠게 그린다 (1 = 화면과 같게). 2면 가로세로 반이라 거울 패스가 1/4 남짓으로 준다")]
-        [SerializeField, Range(1, 4)] private int mirrorDownscale = 2;
-
         private float _activeFieldOfView;
-        private float _verticalViewOffset;
         
         private RaycastDoor2D _peekingDoor;
 
@@ -83,7 +79,6 @@ namespace Hyunwoo.Raycasting2D.Scripts
         private readonly RaycastMeshRenderer2D _meshes = new();
         private readonly RaycastSurfaceMap _floorMap = new();
         private readonly RaycastSurfaceMap _skyMap = new();
-        private RaycastMirrorPass2D _mirrors;
 
         // 선택 사항. 넣어 두면 바닥·벽·물체 대신 이것이 화면을 그린다 (환풍구 안처럼 다른 공간). 비우면 예전과 같다.
         public IRaycastSceneOverride SceneOverride { get; set; }
@@ -95,6 +90,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
         public Action<RaycastRenderResources, RaycastView2D> AfterDraw { get; set; }
 
         // 다른 공간을 그리는 쪽(SceneOverride)이 이 맵의 바닥 그림을 같이 쓸 때 읽는다 (환풍구 철망 너머의 방 바닥).
+        public Texture2D FrameTexture => _resources.Texture;
         public RaycastSurfaceMap FloorMap => _floorMap;
         public Texture2D FloorTexture => floorTexture;
         public float SurfaceTileSize => surfaceTileSize;
@@ -108,7 +104,6 @@ namespace Hyunwoo.Raycasting2D.Scripts
             _resources.Resize(rawImage, ScreenWidth);
 
             _activeFieldOfView = fieldOfView;
-            _verticalViewOffset = 0f;
         }
 
         private void LateUpdate()
@@ -129,53 +124,24 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 shadowEndDistance, sideWallBrightness, ambientBrightness, _lights, EyeVisibility, _lightGrid);
 
             if (SceneOverride != null)
-            {
                 SceneOverride.Render(_resources, view, lighting);
-                AfterDraw?.Invoke(_resources, view);
-                _resources.Present();
-                return;
-            }
+            else
+                DrawHospital(view, lighting);
 
-            _floorMap.Resolve(_resources);
-            _skyMap.Resolve(_resources);
-            RaycastFloorRenderer2D.Draw(_resources, view, lighting, floorTexture, ceilingTexture, surfaceTileSize, _floorMap, _skyMap,
-                ceilingOverlay: CeilingOverlay);
-            _mirrors ??= new RaycastMirrorPass2D(_resources);
-            _mirrors.BeginFrame(view);
-            _walls.Draw(_resources, view, lighting, wallMask, wallTilemap, defaultWallTexture, _peekingDoor, peekSlitWidth, _mirrors);
-            _mirrors.EndRecording(view, mirrorDownscale);
-            if (_mirrors.HasColumns) RenderMirrors(view, lighting);
-            _boxes.Draw(_resources, view, lighting);
-            if (RaycastMesh2D.Active.Count > 0) _meshes.Draw(_resources, view, lighting);
-            _objects.Draw(_resources, view, lighting);
             AfterDraw?.Invoke(_resources, view);
             _resources.Present();
         }
 
-        // 거울 유리(RaycastMirror2D)에 비친 장면. 거울이 화면에 없으면 부르지 않는다.
-        // 비친 장면은 mirrorDownscale배 거친 보조 버퍼에 그리고 Composite가 늘려 덮는다 (유리 색이 덮여 거친 것이 잘 안 보인다).
-        private void RenderMirrors(RaycastView2D view, RaycastLighting2D lighting)
+        private void DrawHospital(RaycastView2D view, RaycastLighting2D lighting)
         {
-            RaycastRenderResources target = _mirrors.Target;
-            int scale = _mirrors.Downscale;
-            RaycastView2D small = view.Downscaled(scale);
-            for (int g = 0; g < _mirrors.Groups.Count; g++)
-            {
-                RaycastMirrorPass2D.Group group = _mirrors.Groups[g];
-                RaycastView2D mirrored = small.Reflected(group.Point, group.Normal);
-                int first = group.First / scale, end = Mathf.Min(small.Width, (group.End + scale - 1) / scale);
-                var clip = new RaycastClip2D(group.Point, group.Normal, first, end, true);
-                target.ClearColumns(small.Width, first, end);
-                RaycastFloorRenderer2D.Draw(target, mirrored, lighting, floorTexture, ceilingTexture, surfaceTileSize, _floorMap, _skyMap,
-                    first, end, false);
-                for (int x = first; x < end; x++)
-                    if (_mirrors.BelongsScaled(x, g, out Vector2 start))
-                        _walls.DrawReflected(target, mirrored, lighting, wallMask, wallTilemap, defaultWallTexture, x, start);
-                _boxes.Draw(target, mirrored, lighting, clip);
-                if (RaycastMesh2D.Active.Count > 0) _meshes.Draw(target, mirrored, lighting, clip);
-                _objects.Draw(target, mirrored, lighting, clip);
-                _mirrors.Composite(g, _resources, view.Width);
-            }
+            _floorMap.Resolve(_resources);
+            _skyMap.Resolve(_resources);
+            RaycastFloorRenderer2D.Draw(_resources, view, lighting, floorTexture, ceilingTexture,
+                surfaceTileSize, _floorMap, _skyMap, CeilingOverlay);
+            _walls.Draw(_resources, view, lighting, wallMask, wallTilemap, defaultWallTexture, _peekingDoor, peekSlitWidth);
+            _boxes.Draw(_resources, view, lighting);
+            _meshes.Draw(_resources, view, lighting);
+            _objects.Draw(_resources, view, lighting);
         }
 
         private void OnDestroy()
@@ -222,13 +188,11 @@ namespace Hyunwoo.Raycasting2D.Scripts
         public void SetHideView(float fieldOfView, float verticalOffset)
         {
             _activeFieldOfView = Mathf.Clamp(fieldOfView, 10f, 150f);
-            _verticalViewOffset = Mathf.Clamp(verticalOffset, -0.3f, 0.3f);
         }
 
         public void ResetHideView()
         {
             _activeFieldOfView = fieldOfView;
-            _verticalViewOffset = 0f;
         }
     }
 }

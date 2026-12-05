@@ -4,7 +4,7 @@ using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;
 
 namespace Hyunwoo.ClaudeGame.EditorTools
 {
-    // 2구역: 검사·처치부 (설계 x 30~73, y -37~5). 평면과 문은 IntroBuilder.Zone2Map.cs, 그림은 IntroBuilder.Zone2Art.cs,
+    // 2구역: 중앙진료부 (설계 x 30~73, y -37~5). 평면과 문은 IntroBuilder.Zone2Map.cs, 그림은 IntroBuilder.Zone2Art.cs,
     // 여러 번 쓰는 소품은 IntroBuilder.Zone2Kit.cs. 이 파일은 진입·검사 대기·영상의학·회복실과 2구역 진행(체크포인트, 07, 배회 지점).
     // 수술부·관제실은 Zone2Surgery.cs, 사무 구역·보관소는 Zone2Staff.cs, 멸균·물류·증축·엘리베이터는 Zone2Deep.cs.
     //
@@ -66,7 +66,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             PlantTall(c, 32.5f, -0.9f, false, true);
             Vending(c, 31.2f, -2.6f, FaceE);
             Bin(c, 33.75f, 4.6f, 0f, false);
-            DecorFit(c, T("sign_exam_wing_big"), 32, -5, 'S', 0f, 0.58f, 0.24f, "Sign 검사·처치부 (복도 끝, 큰 글씨)");
+            DecorFit(c, T("sign_exam_wing_big"), 32, -5, 'S', 0f, 0.58f, 0.24f, "Sign 중앙진료부 (복도 끝, 큰 글씨)");
             DoorSign(c, "sign_exam_wait", 34, -2, 'W', -0.3f);
             WallPoster(c, "poster_flu", 30, 2, 'E');
             WallPoster(c, "poster_hands", 34, 1, 'W');

@@ -13,7 +13,7 @@ namespace Hyunwoo.ClaudeGame
     // 풀(Grass)은 풀잎 그림(투명 바탕) 한 장을 통째로 쓴다.
     // 삼각형마다 법선을 따로 둬서 면이 각져 보인다(평면 음영). 정점은 처음 한 번(그리고 옮겨졌을 때만) 계산한다.
     [RequireComponent(typeof(RaycastMesh2D))]
-    public sealed class LowPolyPlant : MonoBehaviour
+    public sealed class LowPolyPlant : BakedPropGeometry
     {
         public enum Kind
         {
@@ -35,6 +35,14 @@ namespace Hyunwoo.ClaudeGame
         [Tooltip("잎·껍질 그림 한 칸이 덮는 크기 (맵 단위)")]
         [SerializeField, Min(0.05f)] private float tile = 0.4f;
 
+        public Kind Shape => kind;
+        public Vector2 Radius => radius;
+        public float Height => height;
+
+        protected override float FloorOffset => elevation;
+        protected override bool CenterOnPivot => true;
+
+#if UNITY_EDITOR
         private static readonly Rect LeafA = new(0f, 0.5f, 0.5f, 0.5f);
         private static readonly Rect LeafB = new(0.5f, 0.5f, 0.5f, 0.5f);
         private static readonly Rect Bark = new(0f, 0f, 0.5f, 0.5f);
@@ -45,44 +53,20 @@ namespace Hyunwoo.ClaudeGame
         private readonly List<Vector3> _n = new();
         private readonly List<Vector2> _uv = new();
         private readonly List<int> _tri = new();
-        private RaycastMesh2D _mesh;
         private System.Random _rng;
         private float _inset;
-        private bool _changed;
-
-        public Kind Shape => kind;
-        public Vector2 Radius => radius;
-        public float Height => height;
 
         private float R() => (float)_rng.NextDouble();
         private float R(float min, float max) => min + (max - min) * R();
 
-        private void OnEnable()
+        public override void Bake()
         {
-            _mesh = GetComponent<RaycastMesh2D>();
-            Build();
-        }
-
-        private void Update()
-        {
-            if (!transform.hasChanged && !_changed) return;
-            _changed = false;
-            transform.hasChanged = false;
-            Build();
-        }
-
-        // 플레이 중에 인스펙터에서 모양 값을 바꾸면 다음 프레임에 다시 만든다.
-        private void OnValidate() => _changed = true;
-
-        private void Build()
-        {
-            if (_mesh == null) return;
             _v.Clear();
             _n.Clear();
             _uv.Clear();
             _tri.Clear();
             _rng = new System.Random(seed);
-            Texture2D texture = _mesh.Texture;
+            Texture2D texture = GetComponent<RaycastMesh2D>().Texture;
             _inset = texture != null ? 0.75f / texture.width : 0.004f;
 
             switch (kind)
@@ -93,8 +77,13 @@ namespace Hyunwoo.ClaudeGame
                 case Kind.BigTree: BigTreeShape(); break;
                 default: BushShape(); break;
             }
-            Upload();
-            transform.hasChanged = false;
+            var brightness = new float[_v.Count];
+            for (int i = 0; i < brightness.Length; i++)
+            {
+                float rise = Mathf.Clamp01(_v[i].z / Mathf.Max(0.05f, height));
+                brightness[i] = kind == Kind.Grass ? Mathf.Lerp(0.75f, 1.3f, rise) : Mathf.Lerp(0.9f, 1.38f, Mathf.Sqrt(rise));
+            }
+            StoreShape(_v.ToArray(), _n.ToArray(), _uv.ToArray(), brightness, _tri.ToArray());
         }
 
         #region 모양
@@ -396,37 +385,7 @@ namespace Hyunwoo.ClaudeGame
             _uv.Add(uv);
         }
 
-        // 로컬 정점을 월드로 옮겨 RaycastMesh2D에 넣는다. 아래쪽은 그늘(정점 밝기)로 어둡게 한다.
-        private void Upload()
-        {
-            int count = _v.Count;
-            _mesh.Allocate(count, _tri.ToArray(), _uv.ToArray());
-            Vector3 scale = transform.lossyScale;
-            float sx = Mathf.Abs(scale.x), sy = Mathf.Abs(scale.y), sz = (sx + sy) * 0.5f;
-            Vector2 right = transform.right, up = transform.up, origin = transform.position;
-            float far = 0f, low = float.MaxValue, high = float.MinValue;
-            for (int i = 0; i < count; i++)
-            {
-                Vector3 p = _v[i];
-                Vector2 world = origin + right * (p.x * sx) + up * (p.y * sy);
-                float z = elevation + p.z * sz;
-                _mesh.Vertices[i] = new Vector3(world.x, world.y, z);
-                low = Mathf.Min(low, z);
-                high = Mathf.Max(high, z);
-                Vector3 n = _n[i];
-                Vector2 nw = right * n.x + up * n.y;
-                _mesh.Normals[i] = new Vector3(nw.x, nw.y, n.z);
-                // 입체 음영(0.5~1.2)이 빌보드보다 어두워서 정점 밝기를 1 넘게 올려 맞춘다. 화면 디더링은 아주 어두운 색을 검게 뭉갠다.
-                float rise = Mathf.Clamp01(p.z / Mathf.Max(0.05f, height));
-                _mesh.Tint[i] = kind == Kind.Grass ? Mathf.Lerp(0.75f, 1.3f, rise) : Mathf.Lerp(0.9f, 1.38f, Mathf.Sqrt(rise));
-                far = Mathf.Max(far, (world - origin).magnitude);
-            }
-            _mesh.BoundsCenter = new Vector3(origin.x, origin.y, elevation + height * 0.5f);
-            _mesh.BoundsRadius = far + 0.05f;
-            _mesh.MinZ = count > 0 ? low : float.NegativeInfinity;
-            _mesh.MaxZ = count > 0 ? high : float.PositiveInfinity;
-        }
-
         #endregion
+#endif
     }
 }

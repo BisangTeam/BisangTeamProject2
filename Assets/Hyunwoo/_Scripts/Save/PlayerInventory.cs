@@ -20,21 +20,23 @@ namespace Hyunwoo.Save
 
         private void Start() => RefreshIcons();
 
-        public int Count(string id) => slots.Find(slot => slot.id == id)?.quantity ?? 0;
+        private Slot FindSlot(string id) => slots.Find(slot => slot.id == id);
+
+        public int Count(string id) => FindSlot(id)?.quantity ?? 0;
 
         // 0이면 제한 없음
-        public int Max(string id) => slots.Find(slot => slot.id == id)?.max ?? 0;
+        public int Max(string id) => FindSlot(id)?.max ?? 0;
 
         public bool IsFull(string id)
         {
-            Slot slot = slots.Find(entry => entry.id == id);
+            Slot slot = FindSlot(id);
             return slot != null && slot.max > 0 && slot.quantity >= slot.max;
         }
 
         public void Add(string id, int amount = 1)
         {
             if (string.IsNullOrWhiteSpace(id) || amount <= 0) return;
-            Slot slot = slots.Find(entry => entry.id == id);
+            Slot slot = FindSlot(id);
             if (slot == null)
             {
                 slot = new Slot { id = id };
@@ -47,7 +49,7 @@ namespace Hyunwoo.Save
 
         public bool TryConsume(string id)
         {
-            Slot slot = slots.Find(entry => entry.id == id);
+            Slot slot = FindSlot(id);
             if (slot == null || slot.quantity < 1) return false;
             slot.quantity--;
             if (slot.icon != null) slot.icon.SetActive(slot.quantity > 0);

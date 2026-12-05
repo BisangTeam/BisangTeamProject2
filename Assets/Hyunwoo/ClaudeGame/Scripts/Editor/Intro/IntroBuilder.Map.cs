@@ -38,7 +38,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         Staff,      // 직원 구역 문
         Back,       // 후문 (열리지 않음)
         Heavy,      // 무거운 문 (손)
-        Hall,       // 메인 홀 출입문 472 (원격 잠금)
+        Hall,       // 014번 중앙 홀 연결 출입문 (원격 잠금)
         Shutter,    // 셔터
         Ward,       // 병실 문 (작은 창)
         Fire,       // 병동 방화 양문
@@ -54,7 +54,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         Steel       // 증축 구역 리벳 철문
     }
 
-    // 도입부 평면. 팀 평면도(후문 반입실 · 물품·린넨 창고 · 반입 전실 / 탈의·세면실 · 직원 전실 / 휴게실 · 사무실 /
+    // 도입부 평면. 팀 평면도(후문 반입실 · 물품 창고 · 반입 전실 / 탈의실 · 직원 전실 / 휴게실 · 사무실 /
     // 메인 홀 앞 출입 전실 · 관리실 / 메인 홀)를 그대로 칸으로 옮겼다.
     // 설계 좌표(X 오른쪽, Y 아래쪽)로 적고, 유니티로 옮길 때만 뒤집는다. 한 칸 = 1유닛. 방 사이 벽은 한 칸, 문 칸만 뚫는다.
     //
@@ -62,20 +62,20 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     //   0                          위쪽(y 4 이하)은 1구역 (IntroBuilder.HospitalMap.cs)
     //   5  ##########   #######
     //   6  #휴게실#사무실 #출입 전실#   CCTV는 출입 전실 왼쪽 위
-    //   9  #D####D###  #     L hhh   원격 잠금 (472). 동쪽 벽 너머가 메인 홀
+    //   9  #D####D###  #     L hhh   원격 잠금 (014). 동쪽 벽 너머가 메인 홀
     //  10  #직원 전실-----D     #
     //  11  #D####    #  #  ####
-    //  12  #탈의·세면#   #  #
+    //  12  #탈의실  #   #  #       서쪽 벽 아래 환풍구 → 관리실 (환풍구 튜토리얼)
     //  14  ######H###  # #관리실#
     //  15  #창고#반입 #  # D    #
     //  17  ##D## 전실  #######
     //  18  #반입실D    #
     //  20  ##X#######               후문 (닫힘). 시작은 후문 반입실
     //
-    // 진행: 후문 반입실(시작) → 반입 전실(창고는 선택) → 무거운 문 → 직원 전실 → 출입 전실(472번 문 발견)
-    //       → 관리실(안에서 잠김: 통로 벽 환기구로 기어 들어가 연다 · 번호 입력, CCTV) → 472번 문 → 메인 홀.
+    // 진행: 후문 반입실(시작) → 반입 전실(창고는 선택) → 무거운 문 → 직원 전실 → 출입 전실(014번 문 발견)
+    //       → 관리실(안에서 잠김: 탈의실 환풍구로 기어 들어가 연다 · 번호 입력, CCTV) → 014번 문 → 메인 홀.
     // 메인 홀과 1구역의 평면과 문은 IntroBuilder.HospitalMap.cs, 진행은 Scripts/HospitalFlow.cs에 있다.
-    // 472번 문은 처음에 출입 전실 북쪽 벽(14,5)에 있었다. 건물 그림에 맞춰 메인 홀 서쪽 벽과 맞닿는 동쪽 벽(16,9)으로 옮겼다.
+    // 014번 문(예전 472번)은 처음에 출입 전실 북쪽 벽(14,5)에 있었다. 건물 그림에 맞춰 메인 홀 서쪽 벽과 맞닿는 동쪽 벽(16,9)으로 옮겼다.
     public static partial class IntroBuilder
     {
         private const int MapW = 18;
@@ -111,10 +111,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static readonly Room[] IntroRooms =
         {
-            R(1, 18, 4, 19, IntroZone.Bay, "후문 반입실"),
-            R(1, 15, 4, 16, IntroZone.Logistics, "물품·린넨 창고"),
+            R(1, 18, 4, 19, IntroZone.Bay, StartRoomName),
+            R(1, 15, 4, 16, IntroZone.Logistics, "물품 창고"),
             R(6, 15, 9, 19, IntroZone.Logistics, "반입 전실"),
-            R(1, 12, 4, 13, IntroZone.Staff, "탈의·세면실"),
+            R(1, 12, 4, 13, IntroZone.Staff, "탈의실"),
             R(6, 10, 9, 13, IntroZone.Staff, "직원 전실"),
             R(1, 10, 5, 10, IntroZone.Staff, "직원 전실"),
             R(1, 6, 4, 8, IntroZone.Staff, "직원 휴게실"),
@@ -139,9 +139,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             D(8, 9, IntroDoor.Staff, "Door 사무실"),
             D(5, 7, IntroDoor.Staff, "Door 휴게실 ↔ 사무실"),
             D(10, 10, IntroDoor.Staff, "Door 직원 전실 → 출입 전실"),
-            // 안에서 잠겨 있다. 통로 벽 아래 환기구로 기어 들어가 안에서 연다 (환풍구 튜토리얼, IntroBuilder.Vents.cs)
+            // 안에서 잠겨 있다. 탈의실 환풍구로 기어 들어가 안에서 연다 (환풍구 튜토리얼, IntroBuilder.Vents.cs)
             G(12, 16, IntroDoor.Staff, DoorControl, "안에서 잠겨 있다."),
-            G(16, 9, IntroDoor.Hall, "Door 472 (메인 홀 출입문)",
+            G(16, 9, IntroDoor.Hall, "Door 014 (중앙 홀 연결 출입문)",
                 "")
         };
 

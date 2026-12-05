@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using Hyunwoo.HumanBodySystem;
 using Hyunwoo.Raycasting2D.Scripts;
 using UnityEngine;
@@ -72,7 +73,8 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private string areaTitle = "환풍구";
 
         private Rigidbody2D _body;
-        private bool[] _pausedWas;
+        private readonly List<Behaviour> _paused = new();
+        private bool _frozen, _wasAllowedToMove, _wasInteracting, _colliderWasEnabled;
         private float _speed, _stroke, _nextPop, _peekTurn;
         private bool _titled;
         private VentMouth _peek;
@@ -111,12 +113,18 @@ namespace Hyunwoo.ClaudeGame
 
         private void OnDisable()
         {
+            if (Instance != this || (!Inside && !Busy && !_frozen)) return;
+            StopAllCoroutines();
             if (Inside) LeaveState();
+            Freeze(false);
+            Busy = false;
+            if (hud != null) hud.SetFade(0f);
         }
 
         private void OnDestroy()
         {
-            if (Instance == this) Instance = null;
+            if (Instance != this) return;
+            Instance = null;
             Inside = false;
         }
 
@@ -140,7 +148,7 @@ namespace Hyunwoo.ClaudeGame
             float faceWall = startAngle + Mathf.DeltaAngle(startAngle, mouth.RoomFacing + 180f);
             for (float t = 0f; t < 0.35f; t += Time.deltaTime)
             {
-                float k = Smooth(t / 0.35f);
+                float k = Mathf.SmoothStep(0f, 1f, t / 0.35f);
                 Pose(Vector2.Lerp(start, mouth.RoomPoint, k), Mathf.Lerp(startAngle, faceWall, k));
                 yield return null;
             }
@@ -310,27 +318,30 @@ namespace Hyunwoo.ClaudeGame
 
         private void Freeze(bool frozen)
         {
-            if (move != null) move.CanMove = !frozen;
-            if (interactor != null) interactor.enabled = !frozen;
-            if (pauseInside == null) return;
+            if (_frozen == frozen) return;
+            _frozen = frozen;
             if (frozen)
             {
-                _pausedWas = new bool[pauseInside.Length];
-                for (int i = 0; i < pauseInside.Length; i++)
-                {
-                    if (pauseInside[i] == null) continue;
-                    _pausedWas[i] = pauseInside[i].enabled;
-                    pauseInside[i].enabled = false;
-                }
-                return;
+                _wasAllowedToMove = move != null && move.CanMove;
+                _wasInteracting = interactor != null && interactor.enabled;
+                _paused.Clear();
+                if (pauseInside != null)
+                    foreach (Behaviour behaviour in pauseInside)
+                        if (behaviour != null && behaviour.enabled) _paused.Add(behaviour);
             }
-            for (int i = 0; i < pauseInside.Length; i++)
-                if (pauseInside[i] != null) pauseInside[i].enabled = _pausedWas == null || i >= _pausedWas.Length || _pausedWas[i];
+            if (move != null) move.CanMove = !frozen && _wasAllowedToMove;
+            if (interactor != null) interactor.enabled = !frozen && _wasInteracting;
+            foreach (Behaviour behaviour in _paused)
+                if (behaviour != null) behaviour.enabled = !frozen;
         }
 
         private void SetColliders(bool on)
         {
-            if (bodyCollider != null) bodyCollider.enabled = on;
+            if (bodyCollider != null)
+            {
+                if (!on) _colliderWasEnabled = bodyCollider.enabled;
+                bodyCollider.enabled = on && _colliderWasEnabled;
+            }
             if (_body != null)
             {
                 _body.linearVelocity = Vector2.zero;
@@ -344,60 +355,67 @@ namespace Hyunwoo.ClaudeGame
 
         private void Update()
         {
-            if (!Inside || Busy || network == null) return;
-            if (Time.timeScale <= 0f || RaycastPaperView.IsReading) return;
-            float dt = Time.deltaTime;
+            if (!Inside || Busy || network == null || Time.timeScale <= 0f || RaycastPaperView.IsReading) return;
             Keyboard keys = Keyboard.current;
             bool use = keys != null && (keys.fKey.wasPressedThisFrame || keys.eKey.wasPressedThisFrame);
-            if (_peek != null)
+            Vector2 input = move != null ? move.MoveDir : Vector2.zero;
+            float turn = move != null ? move.TurnDir : 0f;
+
+            if (Peeking)
             {
-                UpdatePeek(dt, use);
+                UpdatePeek(input, turn, use);
                 return;
             }
+            bool hurry = move != null && move.SprintHeld && input.y > 0.1f;
+            Crawl(input, turn, hurry);
+            InteractInDuct(use);
+        }
 
-            float angle = _body.rotation - (move != null ? move.TurnDir : 0f) * turnSpeed * dt;
-            Vector2 input = move != null ? move.MoveDir : Vector2.zero;
-            bool wants = input.sqrMagnitude > 0.01f;
-            bool hurry = wants && move != null && move.SprintHeld && input.y > 0.1f;
-
-            // 손에 피가 없어도 멈추지 않는다. 아주 느리게, 힘없이 긴다.
+        private void Crawl(Vector2 input, float turn, bool hurry)
+        {
+            float dt = Time.deltaTime;
+            float angle = _body.rotation - turn * turnSpeed * dt;
+            bool moving = input.sqrMagnitude > 0.01f;
             float blood = hand != null ? hand.BloodGauge : fullSpeedBlood;
-            float target = wants
-                ? (hurry ? hurrySpeed : crawlSpeed) * Mathf.Lerp(emptySpeed, 1f, Mathf.Clamp01(blood / fullSpeedBlood))
-                : 0f;
-            _speed = Mathf.MoveTowards(_speed, target, dt * acceleration);
+            float handSpeed = Mathf.Lerp(emptySpeed, 1f, blood / fullSpeedBlood);
+            float targetSpeed = moving ? handSpeed * (hurry ? hurrySpeed : crawlSpeed) : 0f;
+            _speed = Mathf.MoveTowards(_speed, targetSpeed, dt * acceleration);
 
-            // 손을 뻗어 끌 때 몸이 앞으로 쏠리고, 다음 손을 뻗는 동안은 거의 멈춘다.
-            float pull = 0.3f + 0.7f * Mathf.Pow(Mathf.Sin(Mathf.PI * _stroke), 2f);
-            Vector2 forward = Dir(angle);
-            var right = new Vector2(forward.y, -forward.x);
-            var local = new Vector2(input.x * 0.45f, input.y < 0f ? input.y * backSpeed : input.y);
-            if (local.sqrMagnitude > 1f) local.Normalize();
-            Vector2 step = (right * local.x + forward * local.y) * (_speed * pull * dt);
-
+            // 한 손으로 끌어당긴 뒤, 다음 손을 뻗는 동안 속도를 줄인다.
+            float wave = Mathf.Sin(Mathf.PI * _stroke);
+            float pull = Mathf.Lerp(0.3f, 1f, wave * wave);
+            Vector2 local = new(input.x * 0.45f, input.y < 0f ? input.y * backSpeed : input.y);
+            Vector2 direction = Quaternion.Euler(0f, 0f, angle) * Vector2.ClampMagnitude(local, 1f);
             Vector2 from = _body.position;
-            Vector2 to = Slide(from, step);
-            float moved = (to - from).magnitude;
-            if (moved > 0f)
-            {
-                _stroke += moved / strokeLength;
-                while (_stroke >= 1f)
-                {
-                    _stroke -= 1f;
-                    Stroke(to, hurry);
-                }
-                if (hand != null && bloodPerUnit > 0f)
-                    hand.BloodGauge = Mathf.Max(0f, hand.BloodGauge - moved * bloodPerUnit * (hurry ? hurryBloodMultiplier : 1f));
-            }
-            else if (wants && _speed > 0.05f && step.sqrMagnitude > 0f) _speed *= 0.5f; // 벽에 머리를 박았다
+            Vector2 to = Slide(from, direction * (_speed * pull * dt));
+            float distance = Vector2.Distance(from, to);
+            if (distance > 0f) FinishStroke(to, distance, hurry);
+            else if (moving && _speed > 0.05f) _speed *= 0.5f;
 
             float sway = Mathf.Clamp01(_speed / crawlSpeed);
             network.Bob = (hurry ? 0.02f : 0.013f) * Mathf.Sin(2f * Mathf.PI * _stroke) * sway;
             Pose(to, angle);
-            if (hud == null) return;
+        }
 
-            // 덕트 바닥의 쪽지
-            VentNote note = network.NearestNote(to, 0.36f);
+        private void FinishStroke(Vector2 position, float distance, bool hurry)
+        {
+            _stroke += distance / strokeLength;
+            while (_stroke >= 1f)
+            {
+                _stroke--;
+                Stroke(position, hurry);
+            }
+            if (hand != null && bloodPerUnit > 0f)
+            {
+                float cost = distance * bloodPerUnit * (hurry ? hurryBloodMultiplier : 1f);
+                hand.BloodGauge = Mathf.Max(0f, hand.BloodGauge - cost);
+            }
+        }
+
+        private void InteractInDuct(bool use)
+        {
+            if (hud == null) return;
+            VentNote note = network.NearestNote(_body.position, 0.36f);
             if (note != null)
             {
                 hud.OfferPrompt(RecordLog.HasRead(note.Record) ? "F  쪽지 다시 읽기" : "F  쪽지 읽기");
@@ -405,19 +423,16 @@ namespace Hyunwoo.ClaudeGame
                 return;
             }
 
-            // 방으로 내려가는 구멍, 또는 철창
-            VentMouth mouth = network.NearestMouth(to, 0.42f);
+            VentMouth mouth = network.NearestMouth(_body.position, 0.42f);
             if (mouth == null) return;
             hud.OfferPrompt(mouth.Barred ? "F  철창 너머 보기" : "F  환풍구에서 나가기");
-            if (!use) return;
-            StartCoroutine(mouth.Barred ? PeekRoutine(mouth) : ExitRoutine(mouth));
+            if (use) StartCoroutine(mouth.Barred ? PeekRoutine(mouth) : ExitRoutine(mouth));
         }
 
         // 철창에 얼굴을 댄 채: 고개만 조금 돌린다. F·E나 뒤로 가기로 물러난다.
-        private void UpdatePeek(float dt, bool use)
+        private void UpdatePeek(Vector2 input, float turn, bool use)
         {
-            float turn = move != null ? move.TurnDir : 0f;
-            Vector2 input = move != null ? move.MoveDir : Vector2.zero;
+            float dt = Time.deltaTime;
             _peekTurn = Mathf.Clamp(_peekTurn - (turn + input.x * 0.6f) * turnSpeed * 0.55f * dt, -peekTurnLimit, peekTurnLimit);
             Pose(_peek.PeekPoint, _peek.RoomFacing + _peekTurn);
             if (hud != null) hud.OfferPrompt("F  물러나기");
@@ -500,7 +515,7 @@ namespace Hyunwoo.ClaudeGame
         private void Stroke(Vector2 at, bool hurry)
         {
             Play2D(ProcAudio.DuctHand, hurry ? 0.5f : 0.34f, Random.Range(0.88f, 1.14f));
-            if (network.At(at) == VentNetwork.Cell.Grate && network.NearestGrate(at, network.CellSize, out _))
+            if (network.At(at) == VentNetwork.Cell.Grate)
             {
                 // 철망이 몸무게에 덜컹인다.
                 Play2D(ProcAudio.Rattle, hurry ? 0.32f : 0.2f, Random.Range(1.5f, 1.8f));
@@ -527,7 +542,7 @@ namespace Hyunwoo.ClaudeGame
             if (hud == null) yield break;
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
-                hud.SetFade(Mathf.Lerp(from, to, Smooth(t / seconds)));
+                hud.SetFade(Mathf.SmoothStep(from, to, t / seconds));
                 yield return null;
             }
             hud.SetFade(to);
@@ -544,18 +559,8 @@ namespace Hyunwoo.ClaudeGame
         }
 
         // transform.up이 앞이다.
-        private static Vector2 Dir(float angle)
-        {
-            float r = angle * Mathf.Deg2Rad;
-            return new Vector2(-Mathf.Sin(r), Mathf.Cos(r));
-        }
-
-        private static float Angle(Vector2 forward) => Mathf.Atan2(forward.y, forward.x) * Mathf.Rad2Deg - 90f;
-        private static float Smooth(float k)
-        {
-            k = Mathf.Clamp01(k);
-            return k * k * (3f - 2f * k);
-        }
+        private static Vector2 Dir(float angle) => Quaternion.Euler(0f, 0f, angle) * Vector3.up;
+        private static float Angle(Vector2 forward) => Vector2.SignedAngle(Vector2.up, forward);
 
         #endregion
     }

@@ -61,7 +61,7 @@ namespace Hyunwoo.ClaudeGame
         private AudioSource _wheels;
         private Vector2 _dir;
         private bool _holding, _parked, _rolling, _blocked;
-        private float _ramp, _speedNow, _nextNoise, _nextRefusal;
+        private float _speedNow, _nextNoise, _nextRefusal;
         private float _rollDistance, _rollTime, _rollDone;
 
         public bool Parked => _parked;
@@ -137,7 +137,6 @@ namespace Hyunwoo.ClaudeGame
                 return;
             }
             _holding = true;
-            _ramp = 0f;
             _blocked = false;
             _pusher.HoldStill(0.15f);
             Play(ProcAudio.Clunk, 0.35f, 0.75f);
@@ -173,11 +172,8 @@ namespace Hyunwoo.ClaudeGame
                 return;
             }
 
-            // 처음 한 뼘은 무겁다.
-            _ramp = Mathf.MoveTowards(_ramp, 1f, dt / 0.4f);
-            float want = Mathf.Min(speed * Mathf.Lerp(0.3f, 1f, _ramp) * dt, remaining);
-            if (bloodPerUnit > 0f) want = Mathf.Min(want, hand.BloodGauge / bloodPerUnit);
-            float step = Mathf.Min(Clearance(_dir, want, true), PlayerClearance(_dir, want));
+            float wanted = BloodLimitedDistance(Mathf.Min(speed * dt, remaining));
+            float step = Mathf.Min(Clearance(_dir, wanted, true), PlayerClearance(_dir, wanted));
             if (step < 0.0003f)
             {
                 if (!_blocked && hand.BloodGauge > 0.01f) Play(ProcAudio.Knock, 0.3f, 0.8f);
@@ -191,7 +187,8 @@ namespace Hyunwoo.ClaudeGame
             MovePusher(step, dt);
             _speedNow = step / dt;
             EmitNoise();
-            if (hand.BloodGauge <= 0.01f) OutOfBlood();
+            if (remaining - step <= 0.003f) Park();
+            else if (hand.BloodGauge <= 0.01f) OutOfBlood();
         }
 
         // 손에 피가 다 빠졌다. 그 자리에 선다.
@@ -224,14 +221,7 @@ namespace Hyunwoo.ClaudeGame
             if (body == null) return want;
             float radius = body.TryGetComponent(out CircleCollider2D circle) ? circle.radius * Mathf.Abs(body.transform.lossyScale.x) : 0.2f;
             int n = Physics2D.CircleCast(body.position, radius * 0.95f, dir, _filter, _hits, want + Skin);
-            float best = want;
-            for (int i = 0; i < n; i++)
-            {
-                Collider2D c = _hits[i].collider;
-                if (c == null || c.attachedRigidbody == body || c.transform.IsChildOf(transform) || _hits[i].distance <= 0.0001f) continue;
-                best = Mathf.Min(best, _hits[i].distance - Skin);
-            }
-            return Mathf.Max(0f, best);
+            return FreeDistance(n, want, body);
         }
 
         #endregion
@@ -245,9 +235,7 @@ namespace Hyunwoo.ClaudeGame
             if (away.sqrMagnitude < 0.0001f) away = interactor.transform.up;
             _dir = Mathf.Abs(away.x) >= Mathf.Abs(away.y) ? new Vector2(Mathf.Sign(away.x), 0f) : new Vector2(0f, Mathf.Sign(away.y));
 
-            float distance = shoveDistance;
-            if (bloodPerUnit > 0f) distance = Mathf.Min(distance, hand.BloodGauge / bloodPerUnit);
-            distance = Mathf.Min(distance, Clearance(_dir, distance, false));
+            float distance = Clearance(_dir, BloodLimitedDistance(shoveDistance), false);
             if (distance < 0.03f)
             {
                 // 막혀 있다. 피를 쓰지 않고 덜컹거리기만 한다.
@@ -276,9 +264,8 @@ namespace Hyunwoo.ClaudeGame
             _rollTime += dt;
             float k = Mathf.Clamp01(_rollTime / duration);
             float target = _rollDistance * (1f - (1f - k) * (1f - k));
-            float want = target - _rollDone;
-            if (bloodPerUnit > 0f) want = Mathf.Min(want, hand.BloodGauge / bloodPerUnit);
-            float step = Mathf.Min(want, Clearance(_dir, want, false));
+            float want = BloodLimitedDistance(target - _rollDone);
+            float step = Clearance(_dir, want, false);
             bool stopped = k >= 1f;
             if (want > 0.0005f && step < want * 0.5f)
             {
@@ -303,6 +290,12 @@ namespace Hyunwoo.ClaudeGame
 
         #region 공통
 
+        private float BloodLimitedDistance(float distance)
+        {
+            if (bloodPerUnit <= 0f) return distance;
+            return Mathf.Min(distance, hand.BloodGauge / bloodPerUnit);
+        }
+
         private void Move(float step)
         {
             transform.position += (Vector3)(_dir * step);
@@ -314,17 +307,22 @@ namespace Hyunwoo.ClaudeGame
         {
             Vector2 size = Vector2.Scale(_box.size, (Vector2)transform.lossyScale) - new Vector2(0.02f, 0.02f);
             int n = Physics2D.BoxCast(Center, size, transform.eulerAngles.z, dir, _filter, _hits, want + Skin);
-            float best = want;
-            for (int i = 0; i < n; i++)
+            Rigidbody2D ignore = ignorePusher && _pusher != null ? _pusher.Body : null;
+            return FreeDistance(n, want, ignore);
+        }
+
+        private float FreeDistance(int hitCount, float wanted, Rigidbody2D ignoredBody)
+        {
+            float free = wanted;
+            for (int i = 0; i < hitCount; i++)
             {
-                Collider2D c = _hits[i].collider;
-                if (c == null || c.transform.IsChildOf(transform)) continue;
-                if (ignorePusher && _pusher != null && c.attachedRigidbody != null && c.attachedRigidbody == _pusher.Body) continue;
-                // 처음부터 맞닿아 있는 것(옆 벽 따위)은 앞을 막지 않는다.
-                if (_hits[i].distance <= 0.0001f) continue;
-                best = Mathf.Min(best, _hits[i].distance - Skin);
+                RaycastHit2D hit = _hits[i];
+                if (hit.distance <= 0.0001f || hit.collider == null) continue;
+                if (hit.collider.transform.IsChildOf(transform)) continue;
+                if (ignoredBody != null && hit.rigidbody == ignoredBody) continue;
+                free = Mathf.Min(free, hit.distance - Skin);
             }
-            return Mathf.Max(0f, best);
+            return Mathf.Max(0f, free);
         }
 
         private float HalfLength(Vector2 dir)
@@ -342,10 +340,10 @@ namespace Hyunwoo.ClaudeGame
 
         private void UpdateWheels()
         {
-            if (_wheels == null) return;
-            float target = Mathf.Clamp01(_speedNow / Mathf.Max(0.05f, speed)) * wheelVolume;
+            if (_wheels == null || _wheels.clip == null) return;
+            float target = Moving ? wheelVolume : 0f;
             _wheels.volume = Mathf.MoveTowards(_wheels.volume, target, Time.fixedDeltaTime * 3f);
-            _wheels.pitch = wheelPitch * Mathf.Lerp(0.85f, 1.1f, Mathf.Clamp01(_speedNow / Mathf.Max(0.05f, speed)));
+            _wheels.pitch = wheelPitch;
             if (_wheels.volume > 0.001f && !_wheels.isPlaying)
             {
                 _wheels.time = Random.Range(0f, _wheels.clip.length * 0.8f);

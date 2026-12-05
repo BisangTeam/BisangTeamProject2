@@ -32,6 +32,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             AccessPanel();
             PlanBoard(c.Grid);
             ShiftBoard();
+            IntroPropArt();
             BuildHospitalArt(c);
             Zone2Art();
             Zone3Art(c.Grid);
@@ -129,18 +130,19 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Color32 plate = new(222, 220, 210, 255), dark = new(36, 40, 42, 255);
             Plate("sign_bay", "후문 반입실", dark, Amber, 1);
             Plate("sign_ante", "반입 전실 · 검수", dark, Amber, 1);
-            Plate("sign_storage", "물품·린넨 창고", dark, Amber, 1);
-            
+            Plate("sign_storage", "물품 창고", dark, Amber, 1);
+
             Plate("sign_fire_door", "직원 구역 · 병원 내부", SignRed, White, 1);
             Plate("sign_staff", "직원 전용 구역", SignGreen, White, 1);
-            Plate("sign_locker", "탈의·세면실", plate, Ink, 1);
+            Plate("sign_locker", "탈의실", plate, Ink, 1);
             Plate("sign_office", "직원 사무실", plate, Ink, 1);
             Plate("sign_rest", "직원 휴게실", plate, Ink, 1);
             Plate("sign_control", "관리실 · 출입 통제", dark, White, 1);
             Plate("sign_control_inside", "관리실", dark, White, 1);
             Plate("sign_hall_left", "← 메인 홀", plate, SignBlue, 1);
             Plate("sign_hall_right", "메인 홀 →", plate, SignBlue, 1);
-            Plate("sign_h1", "메인 홀 출입문  472", dark, White, 1);
+            // 중앙 홀 문 옆 번호판. 번호는 관리실 숫자판(HallDoorCode)·출입문 정기 점검 기록과 같다. 앞의 0까지 적는다.
+            Plate("sign_h1", HallDoorCode + " - 중앙 홀 연결 출입문", dark, White, 1);
             Plate("sign_reception", "안내", SignBlue, White, 1);
             Plate("sign_west", "서관 ←", plate, SignBlue, 1);
             Plate("sign_east", "동관 →", plate, SignBlue, 1);
@@ -178,44 +180,54 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 "반입 경로 외",
                 "출입 금지"
             }, 120, 152, false);
+            // 반입 전실 벽: 검수 순서만 적는다 (2026-12-05, "개체 반입 시 검수 생략" 두 줄은 이야기를 미리 알려 줘서 뺐다).
             Paper("notice_ante", "검수 순서", new[]
             {
                 "1. 외부 포장 제거",
                 "2. 수량 확인",
                 "3. 손 소독",
-                "4. 창고 입고",
-                "",
-                "개체 반입 시",
-                "검수 생략"
-            }, 104, 136, false);
-            Paper("notice_h1", "출입 통제 구역", new[]
+                "4. 창고 입고"
+            }, 104, 94, false);
+            // 중앙 홀 문 옆 벽: 기록물 '출입 통제 안내문' 그대로 (F로 읽으면 같은 글이 열린다). 예전 '출입 통제 구역'은 스포일러라 바꿨다.
+            Paper("notice_h1", "직원용 통로 출입 통제 안내", new[]
             {
-                "메인 홀 472번 문은",
-                "원격으로 잠겨 있다",
+                "직원용 통로와 중앙 홀",
+                "사이의 출입문은 보안상의",
+                "이유로 상시 잠금 상태를",
+                "유지합니다.",
                 "",
-                "해제는 관리실",
-                "출입 통제반에서",
+                "출입이 필요한 직원은",
+                "관리실에 개방을",
+                "요청해 주십시오.",
                 "",
-                "해제 후에는",
-                "통로를 비울 것"
-            }, 128, 152, true);
+                "해당 출입문의 개방 및",
+                "잠금은 관리실에서",
+                "원격으로 제어됩니다."
+            }, 156, 206, true);
         }
 
+        // 벽에 붙인 인쇄 안내문. 바탕은 종이 사진 결(PhotoSurface), 경계는 외곽선 대신 턱과 그늘, 위 모서리에 테이프 두 조각.
         private static void Paper(string name, string title, string[] lines, int w, int h, bool warning)
         {
-            var p = new PixelCanvas(w, h, name.GetHashCode());
-            p.Fill(PaperTone);
-            p.Mottle(0.06f, 10);
-            p.Noise(0.03f);
-            if (warning) p.Rect(0, h - 20, w, 20, SignRed);
+            int seed = name.GetHashCode();
+            PixelCanvas p = PhotoSurface(w, h, Mat.Card, PaperTone, seed, 0.3f, 0.15f);
+            if (warning) PhotoRect(p, 0, h - 20, w, 20, Mat.Paint, SignRed, seed + 1, 0.35f);
             HangulText.Draw(p, 6, h - 16, title, warning ? White : Ink);
-            if (!warning) p.Rect(6, h - 20, w - 12, 1, Ink);
+            if (!warning) ShadeRect(p, 6, h - 20, w - 12, 1, 0.35f);
             for (int i = 0; i < lines.Length; i++)
                 HangulText.Draw(p, 6, h - 36 - i * 14, lines[i], new Color32(52, 50, 48, 255), 0.95f);
-            p.Disc(w / 2f, h - 3f, 2f, new Color32(150, 40, 34, 255));
-            p.Frame(0, 0, w, h, new Color32(160, 154, 136, 255));
-            for (int i = 0; i < 2; i++) p.Stain(p.Rand(10, w - 10), p.Rand(10, h - 30), p.Rand(4, 9), new Color32(150, 130, 90, 255), 0.18f);
-            Save(p, name);
+            // 붙인 테이프 (반투명한 누런 띠)
+            for (int side = 0; side < 2; side++)
+            {
+                int tx = side == 0 ? 2 : w - 16;
+                for (int y = h - 7; y < h - 1; y++)
+                for (int x = tx; x < tx + 14; x++)
+                    p.Blend(x, y, new Color32(226, 214, 170, 255), 0.45f);
+            }
+            Relief(p, 0, 0, w, h, false, 0.1f);
+            for (int i = 0; i < 2; i++) p.Stain(p.Rand(10, w - 10), p.Rand(10, h - 30), p.Rand(4, 9), new Color32(150, 130, 90, 255), 0.16f);
+            GrimeUp(p, 0.12f, 0.2f);
+            SaveRaw(p, name);
         }
 
         #endregion
@@ -516,20 +528,23 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         #region 안내도
 
-        // 관리실 벽의 병원 내부 구역 안내도. 실제 격자를 그대로 줄여 그리므로 맵과 어긋나지 않는다.
+        // 관리실 벽의 내부 구역 안내도. 실제 격자를 그대로 줄여 그리므로 맵과 어긋나지 않는다.
+        // 도입부(설계 x 0~16, y 5~20)만 그린다. 메인 홀과 1구역은 이 안내도에 없다 (2026-12-05).
+        // 글자는 셋: 중앙 홀 문 오른쪽 "→ 메인 홀", 깨어나는 후문 반입실 왼쪽 "후문 →", 관리실 안 "관리실". 현 위치 표시는 없다.
+        private const int PlanX0 = 0, PlanX1 = 16, PlanY0 = 5, PlanY1 = 20;
+
         private static void PlanBoard(int[,] grid)
         {
-            // 제목이 잘리지 않게 판 너비는 제목과 평면 중 넓은 쪽에 맞추고, 평면은 가운데에 둔다.
-            // 도입부와 메인 홀만 그린다 (설계 x 0~32, y -1~20). 병원 나머지는 관리실 안내도에 없다.
-            const int cell = 4, pad = 6, header = 18;
-            const string title = "내부 구역 안내도";
-            const int areaW = 33, areaH = 22;
-            int mapW = areaW * cell, titleW = HangulText.Width(title);
-            int w = Mathf.Max(mapW, titleW) + pad * 2, h = areaH * cell + pad * 2 + header;
-            int ox = (w - mapW) / 2;
-            var p = new PixelCanvas(w, h, 6601);
-            p.Fill(new Color32(206, 202, 186, 255));
-            p.Mottle(0.04f, 12);
+            // 관리실 안쪽 너비(3칸)에 "관리실" 세 글자(33px)가 들어가게 칸을 11px로 잡는다.
+            const int cell = 11, pad = 6, header = 18, gap = 4;
+            const string title = "내부 구역 안내도", hallLabel = "→ 메인 홀", backLabel = "후문 →", controlLabel = "관리실";
+            int cols = PlanX1 - PlanX0 + 1, rows = PlanY1 - PlanY0 + 1;
+            int left = HangulText.Width(backLabel) + gap, right = HangulText.Width(hallLabel) + gap;
+            int mapW = cols * cell, titleW = HangulText.Width(title);
+            int w = Mathf.Max(left + mapW + right, titleW) + pad * 2, h = rows * cell + pad * 2 + header;
+            int ox = pad + left, oy = pad;
+            // 인쇄한 판: 종이 사진 결을 옅게
+            PixelCanvas p = PhotoSurface(w, h, Mat.Card, new Color32(206, 202, 186, 255), 6601, 0.28f, 0.12f);
             HangulText.Draw(p, (w - titleW) / 2, h - 14, title, Ink);
             static Color32 ZoneColor(IntroZone zone) => zone switch
             {
@@ -541,28 +556,40 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 IntroZone.Hall => new Color32(224, 220, 206, 255),
                 _ => new Color32(176, 178, 170, 255)
             };
-            for (int x = 0; x < areaW && x < _gridW; x++)
-            for (int y = 0; y < areaH && y < _gridH; y++)
+            // 설계 칸 (x, y) → 판 위 왼쪽 아래 픽셀. 위가 북쪽(설계 y 5).
+            Vector2Int Px(int x, int y) => new(ox + (x - PlanX0) * cell, oy + (PlanY1 - y) * cell);
+            for (int x = PlanX0; x <= PlanX1; x++)
+            for (int y = PlanY0; y <= PlanY1; y++)
             {
-                int v = grid[x, y];
+                Vector2Int u = Cell(x, y);
+                if (u.x < 0 || u.y < 0 || u.x >= _gridW || u.y >= _gridH) continue;
+                int v = grid[u.x, u.y];
                 if (v == Void) continue;
                 Color32 col = v >= WallBase ? new Color32(60, 60, 58, 255) : ZoneColor((IntroZone)v);
-                p.Rect(ox + x * cell, pad + y * cell, cell, cell, col);
+                Vector2Int at = Px(x, y);
+                p.Rect(at.x, at.y, cell, cell, col);
             }
             foreach (DoorSpec door in Doors)
             {
-                Vector2Int u = Cell(door.Cell.x, door.Cell.y);
-                if (u.x < 0 || u.x >= areaW || u.y < 0 || u.y >= areaH) continue;
+                if (door.Cell.x < PlanX0 || door.Cell.x > PlanX1 || door.Cell.y < PlanY0 || door.Cell.y > PlanY1) continue;
                 Color32 col = door.Look == IntroDoor.Hall ? SignRed : door.Look == IntroDoor.Heavy ? Amber : White;
                 if (door.Temp) col = new Color32(120, 120, 116, 255);
-                p.Rect(ox + u.x * cell, pad + u.y * cell, cell, cell, col);
+                Vector2Int at = Px(door.Cell.x, door.Cell.y);
+                p.Rect(at.x, at.y, cell, cell, col);
             }
-            // 현 위치 (관리실)
-            Vector2Int here = Cell(14, 16);
-            p.Disc(ox + here.x * cell + cell * 0.5f, pad + here.y * cell + cell * 0.5f, 2.6f, SignRed);
-            p.Frame(0, 0, w, h, new Color32(90, 86, 76, 255));
-            p.Noise(0.02f);
-            Save(p, "board_plan");
+
+            // 글자는 칸 한가운데 줄에 맞춘다 (글자 높이 약 9px).
+            int Baseline(float y0, float y1) => oy + Mathf.RoundToInt((PlanY1 + 1 - (y0 + y1) * 0.5f) * cell) - 5;
+            // 중앙 홀 연결 출입문 (16,9) 오른쪽
+            HangulText.Draw(p, Px(PlanX1, 9).x + cell + gap - 1, Baseline(9f, 10f), hallLabel, SignRed);
+            // 후문 반입실 (1~4 × 18~19) 왼쪽. 여기서 깨어난다.
+            HangulText.Draw(p, pad, Baseline(18f, 20f), backLabel, Ink);
+            // 관리실 (13~15 × 15~17) 안
+            HangulText.Centered(p, Px(13, 15).x + cell * 3 / 2, Baseline(15f, 18f), controlLabel, Ink);
+
+            Relief(p, 0, 0, w, h, false, 0.12f);
+            GrimeUp(p, 0.1f, 0.18f);
+            SaveRaw(p, "board_plan");
         }
 
         // 직원 사무실 화이트보드: 교대 시간표만 적혀 있다. 판 크기는 글줄에 맞춘다.
@@ -605,29 +632,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             p.Disc(5f, h - 5f, 2f, new Color32(200, 60, 50, 255));
             p.Disc(w - 6f, h - 5f, 2f, new Color32(60, 110, 190, 255));
             Save(p, "board_shift");
-        }
-
-        private static void ZoneBoard()
-        {
-            var p = new PixelCanvas(128, 80, 6602);
-            p.Fill(new Color32(36, 52, 72, 255));
-            p.Bevel(0, 0, 128, 80, 1.1f, 0.75f);
-            HangulText.Draw(p, 8, 62, "병원 안내", White);
-            p.Rect(8, 58, 112, 1, new Color32(150, 160, 170, 255));
-            (string text, Color32 tab)[] rows =
-            {
-                ("← 서관", new Color32(170, 120, 60, 255)),
-                ("→ 동관", new Color32(70, 130, 90, 255)),
-                ("↑ 북관 · 정문", new Color32(150, 70, 70, 255))
-            };
-            for (int i = 0; i < rows.Length; i++)
-            {
-                int y = 40 - i * 16;
-                p.Rect(8, y - 1, 6, 12, rows[i].tab);
-                HangulText.Draw(p, 18, y, rows[i].text, White);
-            }
-            p.Noise(0.02f);
-            Save(p, "board_zones");
         }
 
         #endregion

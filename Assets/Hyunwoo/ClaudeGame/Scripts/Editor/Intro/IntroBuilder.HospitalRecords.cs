@@ -17,7 +17,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             public RecordLinkSO B2Log, BloodStudy, Agreement, ControlTest, StopReport, SubjectTable, Accident, BreachRule;
             public RecordLinkSO DuctNote;
             public RecordLinkSO ExamDesk, RecoveryNote, OrSchedule, ChiefOrder, OfficeCircular, AnnexHandover, DutyLog, AnnexRule;
-            // 2026-12-04 초안 (IntroBuilder.MoreRecords.cs)
+
             public RecordLinkSO StoreMemo, Observation, StaffDoubt, WardLife;
             public RecordLinkSO ResearchPlan, SubjectWatch, ResearcherDiary, GovOrder, FinalGuide;
         }
@@ -219,11 +219,13 @@ $@"여기까지 기어 왔다. 아래에서 그것이 천장을 긁는다. 숨�
 
 손이 말을 듣지 않는다. 피가 다 빠졌다. 이것을 읽는 사람은 손에 피를 넣고 기어라. 서두르면 그것이 듣는다.");
             AddLink(h.DuctNote, Link("복도 끝 방화문", "꺾인 복도 맨 끝 동쪽 벽의 2구역 문이다. 문 바로 옆 벽에 숫자판이 있다."));
-            AddLink(h.DuctNote, Link("그 방", "2구역 문 너머의 환자 이송 통로다. 안쪽 벽의 문이 검사·처치부로 이어진다."));
-            UpdateGloss(h.DuctNote, "그 방", "2구역 문 너머의 연구동 전실이다. 안쪽 벽에 연구실 문이 있다.",
-                "2구역 문 너머의 환자 이송 통로다. 안쪽 벽의 문이 검사·처치부로 이어진다.");
+            // 2구역의 정식 이름은 중앙진료부다 (2026-12-05). 이미 만든 기록물의 옛 풀이도 그 자리에서 고친다.
+            const string RoomGloss = "2구역 문 너머의 환자 이송 통로다. 안쪽 벽의 문이 중앙진료부로 이어진다.";
+            AddLink(h.DuctNote, Link("그 방", RoomGloss));
+            UpdateGloss(h.DuctNote, "그 방", "2구역 문 너머의 연구동 전실이다. 안쪽 벽에 연구실 문이 있다.", RoomGloss);
+            UpdateGloss(h.DuctNote, "그 방", "2구역 문 너머의 환자 이송 통로다. 안쪽 벽의 문이 검사·처치부로 이어진다.", RoomGloss);
 
-            // ── 2구역 검사·처치부 (IntroBuilder.Zone2*.cs) ──
+            // ── 2구역 중앙진료부 (IntroBuilder.Zone2*.cs) ──
             h.ExamDesk = Rec(r, "H_22_ExamDesk", "검사 접수 대장", "cover_ledger",
 @"시각    접수 번호   검사            다음
 08:40   일반 31     흉부 X선        귀가
@@ -321,6 +323,105 @@ $@"여기까지 기어 왔다. 아래에서 그것이 천장을 긁는다. 숨�
                 UnityEditor.EditorUtility.SetDirty(record);
                 Report.AppendLine($"기록물 {record.name}: '{term}' 밑줄 풀이를 숫자판에 맞게 고쳤다.");
             }
+        }
+
+        private static void HospitalDrafts(IntroRecords r, HospitalRecordSet h)
+        {
+            // ── 1구역 ──
+            // 2구역 문 번호 쪽지(H_21)가 배선실 위 덕트에 있다는 것을 알려 준다. 문 바로 앞 병동 창고에 둔다.
+            h.StoreMemo = Rec(r, "H_30_StoreMemo", "병동 창고 메모", "cover_sticky",
+@"창고를 정리하다가 적어 둔다.
+
+어젯밤 이송팀 한 사람이 무언가에 쫓겨 배선실로 뛰어 들어갔다. 아침에 가 보니 조리대 옆 서쪽 벽 아래 환기구 철망이 헐겁게 걸쳐져 있었고, 그 밑에 피가 떨어져 있었다. 덕트 안으로 기어 들어간 것이다. 아직 나오지 않았다.
+
+그 사람은 복도 끝 방화문 번호를 외우고 있었다. 숫자판 앞에서 늘 그 사람이 눌렀다.
+
+환기구 철망은 손에 힘만 있으면 맨손으로도 뜯긴다. 덕트 안에서는 소리를 내면 안 된다.");
+            AddLink(h.StoreMemo, Link("배선실", "꺾인 복도 안쪽의 작은 방이다. 조리대와 냉장고가 있다. 문은 꺾인 복도의 내려가는 칸 쪽에 있다."));
+            AddLink(h.StoreMemo, Link("복도 끝 방화문", "이 창고 바로 옆, 꺾인 복도 맨 끝 동쪽 벽의 문이다. 문 옆 벽에 숫자판이 있다."));
+
+            h.Observation = Rec(r, "H_31_Observation", "환자 관찰 기록", "cover_chart",
+@"관찰 대상   105호에서 옮긴 환자 (이름은 비워 둔다)
+
+새벽 두 시. 불을 끈 병실에서 건너편 침대 밑에 떨어진 주삿바늘을 집었다. 손전등은 없었다.
+새벽 세 시. 복도 끝에서 나는 발소리를 듣고 몇 걸음인지 셌다. 나가 보니 맞았다.
+아침. 한쪽 손등의 혈관만 부어 있다. 그 손에만 피가 몰린 것처럼 보인다. 본인은 아프지 않다고 한다.
+
+담당의는 이 기록을 간호 기록지로 옮기지 말라고 했다.");
+
+            h.StaffDoubt = Rec(r, "H_32_StaffDoubt", "의료진 개인 메모", "cover_letter",
+@"누구에게 보여 주려고 쓰는 것은 아니다.
+
+이번 달에만 네 명이 전원됐다. 보호자에게 연락한 기록이 없다. 옮겨 간 병원 이름도 서류에 없다.
+이송 대장에 서명하는 사람은 매번 바뀌는데, 복도 끝 방화문 번호를 아는 사람은 늘 같은 몇 사람이다.
+
+내일 수간호사에게 물어볼 생각이다. 대답을 듣지 못하면 이 메모는 사물함에 넣어 둔다.");
+            AddLink(h.StaffDoubt, Link("이송 대장", "간호사실 책상 위의 환자 이송 대장이다. 병실, 행선지, 인계한 사람이 적혀 있다.", h.TransferBook,
+                "특수 검사 대상은 이송 통로로만 옮긴다."));
+
+            h.WardLife = Rec(r, "H_33_WardLife", "병동 소식지", "cover_brochure",
+@"병동 소식
+
+목요일 저녁마다 환자 휴게실에서 노래 시간을 연다. 103호 할아버지가 늘 첫 곡을 부르신다. 이번 주에는 106호에서 바둑판을 빌려 갔는데, 돌이 몇 개 모자란다고 한다.
+
+101호 할머니가 정원 쪽 창가 화분에 물을 주신다. 그 화분은 건드리지 말아 달라고 하셨다.
+
+면회는 저녁 일곱 시까지다. 정원 문은 해가 지면 닫는다. 다음 달에는 정원 나무에 작은 전구를 달 생각이다.");
+
+            // ── 3구역 (지하 연구 시설) ──
+            h.ResearchPlan = Rec(r, "H_34_ResearchPlan", "연구 계획서", "cover_spec",
+@"과제   혈액 배분의 외부 제어
+
+사람의 몸은 피를 필요한 기관에 나누어 보낸다. 이 연구는 그 배분을 몸 밖에서 정하는 방법을 찾는다. 피를 받은 기관은 능력이 오르고, 피가 빠진 기관은 거의 쓰지 못한다는 것은 앞선 처치에서 확인했다.
+
+1단계   피험체들에게 같은 혈액을 투여하고 기관마다 반응을 기록한다.
+2단계   중앙 제어 설비에서 신호를 보내 배분을 바꾼다.
+3단계   신호를 받는 피험체를 늘린다.
+
+피험체의 신원은 기록하지 않는다. 결과는 협약에 따라 을이 먼저 쓴다.");
+            AddLink(h.ResearchPlan, Link("중앙 제어 설비", "이 층 가장 안쪽, 설비 통로 끝의 중앙 제어 설비실에 있다."));
+            AddLink(h.ResearchPlan, Link("을", "연구비와 장비, 피험체 수급을 맡은 쪽이다. 협약서 사본에 정부 부처라고 적혀 있다.", h.Agreement,
+                "을은 정부 부처로서 연구 결과를 우선 사용할 권리를 가진다."));
+
+            h.SubjectWatch = Rec(r, "H_35_SubjectWatch", "실험체 관찰 기록", "cover_chart",
+@"관찰 대상   A-07 (격리실 시험)
+
+신호를 받는 동안에는 지시한 자리에 서 있다. 눈을 깜박이는 간격까지 일정하다.
+신호를 끊으면 고개를 들어 관찰창 쪽을 본다. 유리 너머 사람이 서 있는 쪽을 정확히 찾는다.
+다리에 피가 몰리면 격리실 끝에서 끝까지 두 걸음에 간다. 그럴 때는 관찰창 앞에 서지 않는다.
+
+소리를 내지 않으면 고개를 돌리지 않는다. 사물함 안에 숨은 연구원은 끝내 찾지 못했다. 대신 그 앞에서 오래 기다렸다.");
+            AddLink(h.SubjectWatch, Link("A-07", "수용 구역에 있던 피험체 번호다. 수용실 C에 있었다."));
+            AddLink(h.SubjectWatch, Link("관찰창", "실험 관찰실 동쪽 벽의 유리창이다. 너머가 격리실이다."));
+
+            h.ResearcherDiary = Rec(r, "H_36_ResearcherDiary", "연구원 개인 일지", "cover_labnote",
+@"오늘도 집에 연락하지 못했다. 위에서는 이 층이 없는 곳이어야 한다고 한다.
+
+피험체를 번호로만 부르는 데에도 이제 익숙해졌다. A-12는 아직 위층에서 반입을 기다린다. 같은 처치를 받은 A-07과 반응 곡선이 거의 겹친다고 한다. 깨어나면 무엇을 기억할지 모르겠다.
+
+중앙 제어 설비 앞에 서면 손이 떨린다. 신호를 넣으면 그 아이들은 우리가 정한 곳으로 걷는다. 그것을 치료라고 적은 보고서를 나는 몇 장이나 썼다.");
+            AddLink(h.ResearcherDiary, Link("A-12", "피험체 대조표에 적힌 번호다.", h.SubjectTable, "A-12     0412        1층 반입 대기. A-07과 같은 처치"));
+
+            h.GovOrder = Rec(r, "H_37_GovOrder", "정부 측 지시문", "cover_fax",
+@"수신   B2 연구 책임자
+
+제어 신호가 끊긴 상태를 오래 두지 않는다. 신호를 받지 않는 피험체는 시설 밖에서 통제할 수 없다.
+
+설비를 다시 켜는 일을 무엇보다 먼저 한다. 재가동은 중앙 제어 설비실 조작대에서 한다.
+수용 위반이 난 피험체는 회수 장치로 회수한다. 회수할 수 없으면 기록만 남긴다.
+
+협약에 따라 이 지시는 병원 측에 알리지 않는다.");
+            AddLink(h.GovOrder, Link("회수 장치", "내부 조종실 안쪽 조작대의 장치다. 회수 통로 차단문을 닫고 근처의 피험체를 불러들인다."));
+
+            h.FinalGuide = Rec(r, "H_38_FinalGuide", "최종 설비 작동 지침", "cover_manual",
+@"중앙 제어 설비 재가동 순서
+
+설비가 멈추면 조작대 화면에 '제어 신호 정지'가 뜬다. 주 전원이 살아 있으면 조작대에서 재가동 한 번으로 다시 켜진다. 켜지면 신호가 모든 피험체에게 다시 나간다.
+
+분전반 차단기는 건드리지 않는다. 3번 차단기를 내리면 설비가 예비 전원으로 넘어간다.
+
+비상 정지 레버는 쓰지 않는다. 레버를 끝까지 당기면 설비는 다시 켜지지 않는다.");
+            AddLink(h.FinalGuide, Link("비상 정지 레버", "분전반 옆의 붉은 레버다. 주 전원이 살아 있는 동안에는 잠겨 있다."));
         }
     }
 }

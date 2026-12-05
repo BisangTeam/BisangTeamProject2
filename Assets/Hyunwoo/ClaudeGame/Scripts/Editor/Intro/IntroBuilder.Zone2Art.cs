@@ -3,7 +3,7 @@ using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;
 
 namespace Hyunwoo.ClaudeGame.EditorTools
 {
-    // 2구역(검사·처치부) 그림. 평면은 IntroBuilder.Zone2Map.cs, 소품은 IntroBuilder.Zone2*.cs.
+    // 2구역(중앙진료부) 그림. 평면은 IntroBuilder.Zone2Map.cs, 소품은 IntroBuilder.Zone2*.cs.
     // 그림 방침(실사 로우폴리, 저장소 맨 위 AGENTS.md):
     //  · 벽은 사진 결을 깐다. 수술부는 연녹색 타일(wall_or), 증축 구역은 거푸집 자국이 남은 노출 콘크리트(wall_annex).
     //  · 큰 장비(MRI·CT·멸균기·세척기)는 상자에 붙일 앞면 그림이다. 스테인리스는 금속 사진(Metal.png)을 줄여 쓴다.
@@ -176,8 +176,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private static void Zone2Signs()
         {
             // 01 검사 대기·접수
-            Plate("sign_exam_wing", "검사·처치부", SignBlue, White, 1);
-            Plate("sign_exam_wing_big", "검사·처치부", SignBlue, White, 2);
+            Plate("sign_exam_wing", "중앙진료부", SignBlue, White, 1);
+            Plate("sign_exam_wing_big", "중앙진료부", SignBlue, White, 2);
             Plate("sign_exam_desk", "검사 접수", Cream, SignBlue, 1);
             Plate("sign_exam_wait", "검사 대기실", Cream, SignBlue, 1);
             Plate("sign_to_imaging", "영상의학과 ↑", Cream, SignBlue, 1);

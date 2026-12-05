@@ -12,7 +12,7 @@ using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;
 
 namespace Hyunwoo.ClaudeGame.EditorTools
 {
-    // 천장 위 환풍구 덕트를 깐다. 도입부 관리실 앞(튜토리얼), 메인 홀·1구역, 2구역 앞쪽, 2구역 안쪽(보관소 너머) 네 덩어리이고 서로 이어지지 않는다.
+    // 천장 위 환풍구 덕트를 깐다. 도입부 탈의실 → 관리실(튜토리얼), 메인 홀·1구역, 2구역 앞쪽, 2구역 안쪽(보관소 너머) 네 덩어리이고 서로 이어지지 않는다.
     //  · 덕트는 설계 칸 가운데를 잇는 한 줄 통로다 (덕트 한 칸 0.5유닛 = 1.05m, 설계 한 칸에 덕트 두 칸).
     //  · 입구는 방 벽 아래쪽 환기구 철망이다. 덕트 쪽 구멍 칸은 그 벽 칸 가운데에 있다 (벽 속으로 내려가는 수직 통로).
     //  · 철창(bars)이 박힌 구멍은 드나들 수 없고, 덕트 안에서 얼굴을 대고 방을 내다보기만 한다 (팀의 IronGrille 그림으로 짓는다).
@@ -37,12 +37,13 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         // 덕트 (설계 칸을 잇는 꺾은선)
         // 덕트는 두 덩어리로 나뉜다. 서로 이어지지 않는다 (잠긴 문·반드시 지나야 하는 곳을 덕트로 건너뛰지 않게).
-        //  1) 도입부 튜토리얼: 관리실 앞 통로 → 관리실 (관리실 문은 안에서 잠겨 있다). 메인 홀 서쪽 벽 철창으로 홀이 보인다.
-        //  2) 메인 홀 · 1구역: 472번 문을 지난 뒤. 빗장 지름길(S1, S2)과 2구역 문 너머는 철창으로만 보인다.
+        //  1) 도입부 튜토리얼: 탈의실 서쪽 벽 아래 → 직원 전실·관리실 앞 통로 위 → 관리실 (관리실 문은 안에서 잠겨 있다).
+        //     환기시설 보수 요청서에 적힌 그대로 두 방의 환기 통로가 이어져 있다. 메인 홀 서쪽 벽 철창으로 홀이 보인다.
+        //  2) 메인 홀 · 1구역: 014번 문을 지난 뒤. 빗장 지름길(S1, S2)과 2구역 문 너머는 철창으로만 보인다.
         private static readonly Vector2Int[][] VentDucts =
         {
             // ── 도입부 튜토리얼 ──
-            Run((12, 12), (16, 12), (16, 11)),     // 관리실 앞 통로 동쪽 벽 → 메인 홀 서쪽 벽 철창 (12줄 벽에는 안내판, 13줄 앞에는 자판기)
+            Run((0, 12), (16, 12), (16, 11)),      // 탈의실 서쪽 벽 → 관리실 앞 통로 위 → 메인 홀 서쪽 벽 철창
             Run((13, 12), (13, 14)),               // 관리실 북쪽 벽으로 내려간다
 
             // ── 메인 홀 ──
@@ -119,7 +120,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         // (101~106호는 벽마다 침대·옷장이 붙어 있어 내지 않고, 104·105호는 천장 철망만 둔다).
         private static readonly (int x, int y, char face, string room, bool bars)[] VentMouthSpecs =
         {
-            (12, 12, 'W', "관리실 앞 통로", false),
+            (0, 12, 'E', "탈의실", false),          // 덮개 고정 장치가 부서진 탈의실 환풍구. 여기서 바람 소리가 난다.
             (13, 14, 'S', "관리실", false),
             (16, 11, 'E', "메인 홀 (도입부 철창)", true),
 
@@ -413,7 +414,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
             var map = go.AddComponent<VentMap>();
-            map.raycastTarget = false;
 
             var miniSo = new SerializedObject(mini);
             S(map, "network", network);
@@ -479,7 +479,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         }
 
         // 덕트가 몇 덩어리로 나뉘는지, 덩어리마다 어느 방으로 내려가는지 적는다.
-        // 덩어리끼리는 이어지면 안 된다 (도입부 ↔ 메인 홀은 472번 문, 철창 너머는 잠긴 문·빗장 너머).
+        // 덩어리끼리는 이어지면 안 된다 (도입부 ↔ 메인 홀은 014번 문, 철창 너머는 잠긴 문·빗장 너머).
         private static void CheckVents(Ctx c, byte[] cells, List<VentMouth> mouths)
         {
             int open = cells.Count(v => v != (byte)VentNetwork.Cell.Solid);

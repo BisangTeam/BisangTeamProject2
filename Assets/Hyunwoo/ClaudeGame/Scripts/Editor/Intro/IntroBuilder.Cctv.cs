@@ -1,12 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Reflection;
 using Hyunwoo.HumanBodySystem;
 using Hyunwoo.Raycasting2D.Scripts;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.UI;
 using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;
 using Object = UnityEngine.Object;
 
@@ -55,7 +53,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             SaveFeed(NoSignal("CAM 04"), "feed_h1_6");
 
             SaveFeed(Feed("raw_cam01", "CAM 01", "후문 반입실", "03:26:50", RoomFallback(201)), "feed_cam01");
-            SaveFeed(Feed("raw_cam02", "CAM 02", "의료용품 창고", "03:26:51", RoomFallback(202)), "feed_cam02");
+            SaveFeed(Feed("raw_cam02", "CAM 02", "물품 창고", "03:26:51", RoomFallback(202)), "feed_cam02");
             SaveFeed(NoSignal("CAM 03"), "feed_cam03");
             SaveFeed(Off(), "feed_cam05");
         }
@@ -367,8 +365,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private static void Grab(string name)
         {
             var view = Object.FindAnyObjectByType<RaycastRenderer2D>();
-            var raw = view != null ? (RawImage)typeof(RaycastRenderer2D).GetField("rawImage", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(view) : null;
-            if (raw == null || raw.texture is not Texture2D texture)
+            Texture2D texture = view != null ? view.FrameTexture : null;
+            if (texture == null)
             {
                 Debug.LogWarning("레이캐스트 화면을 찾지 못함");
                 return;
@@ -395,8 +393,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         {
             var pulse = Object.FindAnyObjectByType<LowBloodPulse>(FindObjectsInactive.Include);
             if (pulse == null) return;
-            FieldInfo field = typeof(LowBloodPulse).GetField("<HeightOffset>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance);
-            field?.SetValue(pulse, offset);
+            pulse.SetCaptureHeight(offset);
         }
 
         private static void SetActiveByName(string name, bool active)
