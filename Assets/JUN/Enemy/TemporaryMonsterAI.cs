@@ -6,12 +6,12 @@ using UnityEngine.Tilemaps;
 
 namespace Jun.Enemies
 {
+    // 07의 뼈대. 판단·감각·길찾기는 TemporaryMonsterAI.Hospital.cs에 있다.
     public sealed partial class TemporaryMonsterAI : MonoBehaviour
     {
         public enum State { Wander, Chase, Investigate, Stalk, Notice, Search }
         public State CurrentState { get; private set; }
 
-        [SerializeField] private bool useHospitalSearch;
         [SerializeField] private PlayerInteractor player;
         [SerializeField] private Tilemap floor;
         [SerializeField] private LayerMask walls;
@@ -21,11 +21,7 @@ namespace Jun.Enemies
         [SerializeField, Min(.1f)] private float chaseSpeed = 1.45f;
         [SerializeField, Min(.1f)] private float closeRange = 1.1f;
         [SerializeField, Min(.1f)] private float sightRange = 4f;
-        [SerializeField, Range(0, 100), Tooltip("시야 안의 플레이어를 4초마다 추적할 확률(%)")]
-        private int chaseChance = 20;
-        [SerializeField, Min(.25f)] private float chaseSeconds = 2f;
 
-        private const float RollInterval = 4f, ChaseCooldown = 6f, NoticeSeconds = .35f;
         private static readonly Vector3Int[] Neighbors =
             { Vector3Int.right, Vector3Int.up, Vector3Int.left, Vector3Int.down };
         private readonly List<Vector3Int> reachable = new();
@@ -34,9 +30,6 @@ namespace Jun.Enemies
         private readonly RaycastHit2D[] hits = new RaycastHit2D[16];
         private PhysicsScene2D physicsScene;
         private EnemyVisual visual;
-        private Vector2 lastSeen;
-        private float nextLook, nextRoll, chaseUntil, chaseAllowedAt;
-        private bool noticing;
 
         // 선택 사항. 다른 씬의 진행 스크립트가 넣어 주면 이 안의 칸으로만 다닌다 (RealHyunzun_Main은 1구역).
         public System.Func<Vector2, bool> AllowPoint { get; set; }
@@ -45,17 +38,7 @@ namespace Jun.Enemies
         public void Place(Vector2 position, float calmSeconds)
         {
             transform.position = new Vector3(position.x, position.y, transform.position.z);
-            if (useHospitalSearch)
-            {
-                ResetHospitalPosition(calmSeconds);
-                return;
-            }
-            if (noticing) SetNoticing(false);
-            CurrentState = State.Wander;
-            route.Clear();
-            nextLook = 0f;
-            chaseAllowedAt = Time.time + calmSeconds;
-            nextRoll = chaseAllowedAt + RollInterval;
+            ResetHospitalPosition(calmSeconds);
         }
 
         private bool Allowed(Vector2 point) => AllowPoint == null || AllowPoint(point);
@@ -64,143 +47,12 @@ namespace Jun.Enemies
         {
             physicsScene = gameObject.scene.GetPhysicsScene2D();
             visual = GetComponentInChildren<EnemyVisual>();
-            if (useHospitalSearch) StartHospitalSearch();
+            StartHospitalSearch();
         }
 
-        private void OnEnable()
-        {
-            nextRoll = Time.time + RollInterval;
-            if (useHospitalSearch) NoiseBus.Heard += OnNoise;
-        }
+        private void OnEnable() => NoiseBus.Heard += OnNoise;
 
-        private void Update()
-        {
-            if (useHospitalSearch) StepHospitalSearch(Time.time, Time.deltaTime);
-            else Step(Time.time, Time.deltaTime);
-        }
-
-        private void Step(float now, float deltaTime)
-        {
-            if (!player || !floor || player.Locked || deltaTime <= 0f)
-            {
-                if (noticing && (!player || !floor || player.Locked)) SetNoticing(false);
-                if (CurrentState == State.Chase) EndChase(now);
-                nextRoll = now + RollInterval;
-                if (visual) visual.SetWalking(false);
-                return;
-            }
-
-            Vector2 position = transform.position;
-            if (now >= nextLook || (CurrentState == State.Chase && now >= chaseUntil))
-            {
-                nextLook = now + .2f;
-                ChooseRoute(position, now);
-            }
-            bool moved = route.Count > 0 && Move(position, deltaTime);
-            if (visual) visual.SetWalking(moved);
-        }
-
-        private void ChooseRoute(Vector2 position, float now)
-        {
-            Vector2 target = player.Body.position;
-            float distanceSq = (target - position).sqrMagnitude;
-            bool hidden = player.Hiding && player.Hiding.IsHidden;
-            float viewRange = Mathf.Max(closeRange, sightRange);
-            bool visible = !hidden && distanceSq <= viewRange * viewRange && !physicsScene.Linecast(position, target, walls);
-            bool roll = now >= nextRoll;
-            if (roll) nextRoll = now + RollInterval;
-
-            if (noticing || (CurrentState == State.Wander && visible && now >= chaseAllowedAt &&
-                (distanceSq <= closeRange * closeRange || (roll && Random.Range(0, 100) < chaseChance))))
-            {
-                if (!noticing && visual && visual.isActiveAndEnabled)
-                {
-                    lastSeen = target;
-                    route.Clear();
-                    SetNoticing(true);
-                    nextLook = now + NoticeSeconds;
-                    return;
-                }
-                SetNoticing(false);
-                if (!hidden)
-                {
-                    CurrentState = State.Chase;
-                    chaseUntil = now + chaseSeconds;
-                }
-            }
-            if (CurrentState == State.Chase)
-            {
-                if (visible) lastSeen = target;
-                if (now < chaseUntil && !hidden && (visible || (lastSeen - position).sqrMagnitude > .04f) &&
-                    FindRoute(position)) return;
-                EndChase(now);
-            }
-            if (route.Count == 0) FindRoute(position);
-        }
-
-        private void SetNoticing(bool active)
-        {
-            noticing = active;
-            if (visual) visual.SetNoticing(active);
-        }
-
-        private void EndChase(float now)
-        {
-            CurrentState = State.Wander;
-            chaseAllowedAt = now + ChaseCooldown;
-            nextRoll = chaseAllowedAt + RollInterval;
-            route.Clear();
-        }
-
-        private bool FindRoute(Vector2 position)
-        {
-            route.Clear();
-            var start = floor.WorldToCell(position);
-            if (!floor.HasTile(start)) return false;
-            bool chasing = CurrentState == State.Chase;
-            var goal = floor.WorldToCell(lastSeen);
-            if (chasing && floor.HasTile(goal) && (goal - start).sqrMagnitude <= 1 && Allowed(lastSeen) &&
-                CanTraverse(position, lastSeen, out _))
-            {
-                route.Push(lastSeen);
-                return true;
-            }
-
-            FindReachableCells(start, position, chasing ? goal : null);
-
-            if (chasing)
-            {
-                if (!previous.ContainsKey(goal)) return false;
-            }
-            else
-            {
-                if (reachable.Count < 2) return false;
-                // Breadth-first order puts the more distant destinations in the second half.
-                goal = reachable[Random.Range(reachable.Count / 2, reachable.Count)];
-            }
-            BuildRoute(goal, chasing ? lastSeen : null, position);
-            return true;
-        }
-
-        private bool Move(Vector2 position, float dt)
-        {
-            Vector2 goal = route.Peek();
-            float speed = CurrentState == State.Chase ? chaseSpeed : wanderSpeed;
-            Vector2 next = Vector2.MoveTowards(position, goal, speed * dt);
-            if (!floor.HasTile(floor.WorldToCell(next)) || !CanTraverse(position, next, out var door))
-            {
-                route.Clear();
-                return false;
-            }
-            if (door)
-            {
-                door.SetOpen(true);
-                return false;
-            }
-            transform.position = new Vector3(next.x, next.y, transform.position.z);
-            if (next == goal) route.Pop();
-            return next != position;
-        }
+        private void Update() => StepHospitalSearch(Time.time, Time.deltaTime);
 
         private bool CanTraverse(Vector2 from, Vector2 to, out RaycastDoor2D door)
         {
@@ -225,11 +77,9 @@ namespace Jun.Enemies
 
         private void OnDisable()
         {
-            if (useHospitalSearch) ResetHospitalSearch();
-            if (noticing) SetNoticing(false);
+            ResetHospitalSearch();
             CurrentState = State.Wander;
             route.Clear();
-            nextLook = chaseAllowedAt = 0f;
             if (visual) visual.SetWalking(false);
         }
     }

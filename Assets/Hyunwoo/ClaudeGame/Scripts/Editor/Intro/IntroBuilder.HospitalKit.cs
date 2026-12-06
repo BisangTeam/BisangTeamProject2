@@ -270,7 +270,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             var hiding = c.Player.GetComponent<HidingController2D>();
 
             c.H.Monster = enemy.GetComponent<TemporaryMonsterAI>();
-            S(c.H.Monster, "useHospitalSearch", true);
             S(c.H.Monster, "wanderSpeed", 0.9f);
             S(c.H.Monster, "chaseSpeed", 3.4f);
             S(c.H.Monster, "sightRange", 5.5f);
