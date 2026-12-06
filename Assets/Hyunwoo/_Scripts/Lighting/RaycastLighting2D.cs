@@ -59,6 +59,27 @@ namespace Hyunwoo._Scripts.Lighting
             return (1f - Mathf.SmoothStep(0f, 1f, t)) * _eyeVisibility;
         }
 
+        // 눈의 밝기만 바꾼 사본. 이미 그보다 밝으면 그대로 둔다 (환풍구 안처럼 눈에 피가 없어도 조금은 보이는 곳).
+        public RaycastLighting2D WithEyeVisibilityAtLeast(float eyeVisibility)
+        {
+            float floor = Mathf.LinearToGammaSpace(Mathf.Clamp01(eyeVisibility));
+            return floor <= _eyeVisibility
+                ? this
+                : new RaycastLighting2D(this, floor);
+        }
+
+        private RaycastLighting2D(RaycastLighting2D source, float gammaEyeVisibility)
+        {
+            DistanceDarknessEnabled = source.DistanceDarknessEnabled;
+            _startDistance = source._startDistance;
+            _endDistance = source._endDistance;
+            _sideBrightness = source._sideBrightness;
+            _ambient = source._ambient;
+            _eyeVisibility = gammaEyeVisibility;
+            _lights = source._lights;
+            _lightGrid = source._lightGrid;
+        }
+
         public float WallShade(Vector2 normal, float depth)
         {
             bool isSide = Mathf.Abs(normal.x) > 0.5f;

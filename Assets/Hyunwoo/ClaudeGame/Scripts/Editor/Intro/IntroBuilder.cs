@@ -448,7 +448,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             SceneManager.MoveGameObjectToScene(go, c.Scene);
             c.Director = go.AddComponent<IntroDirector>();
             go.AddComponent<AudioHub>();
-            go.AddComponent<BrainAnnotations>();
             go.AddComponent<HeartbeatAudio>();
             go.AddComponent<AreaNames>();
             // 문 번호·비밀번호를 넣는 숫자판 창. 맵 화면 가운데에 뜬다.
@@ -623,11 +622,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             GameObject directorGo = d.gameObject;
             const string organs = "Right/PlayerUI/Player Panel/Player/";
             GameObject heart = Find(c.Scene, organs + "Heart");
-
-            var brainLinks = directorGo.GetComponent<BrainAnnotations>();
-            S(brainLinks, "brain", Find(c.Scene, organs + "Brain").GetComponent<BrainModule>());
-            S(brainLinks, "font", Font());
-            SArray(brainLinks, "records", c.Records.All.Cast<Object>().ToList());
 
             S(directorGo.GetComponent<HeartbeatAudio>(), "heartbeat", heart.GetComponent<Heartbeat>());
 

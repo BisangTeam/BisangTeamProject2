@@ -77,7 +77,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Z2Vents(c, z);
             Z2Wire(c, z);
             Z2Areas(c, z);
-            Z2Brain(c, records);
             Z2Checks(c, z);
             BakeHospitalNavMesh(c, Z2NavMeshPath);
 
@@ -694,22 +693,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             return result;
         }
 
-        private static void Z2Brain(Ctx c, Z2RecordSet records)
-        {
-            var brain = c.Director.GetComponent<BrainAnnotations>();
-            if (brain == null) return;
-            var so = new SerializedObject(brain);
-            SerializedProperty list = so.FindProperty("records");
-            var have = new HashSet<Object>();
-            for (int i = 0; i < list.arraySize; i++) have.Add(list.GetArrayElementAtIndex(i).objectReferenceValue);
-            foreach (RecordLinkSO record in records.All)
-            {
-                if (have.Contains(record)) continue;
-                list.arraySize++;
-                list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = record;
-            }
-            so.ApplyModifiedPropertiesWithoutUndo();
-        }
 
         #endregion
 
