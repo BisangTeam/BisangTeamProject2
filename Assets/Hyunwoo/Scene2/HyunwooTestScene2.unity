@@ -451,10 +451,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42699d40678a6024c8970de1479d84c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::institution
-  _instRange: 2
   _pos: {fileID: 121303716}
   _isCon: 0
-  _isCon2: 0
   viscera: {fileID: 121303717}
 --- !u!1 &151498765
 GameObject:
@@ -674,7 +672,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.BloodPack.MouseDragAndMove
   insertBloodAmount: 50
   heartModule: {fileID: 1385264448}
+  inventory: {fileID: 0}
   canvasRect: {fileID: 1903432345}
+  hoverScale: 1.1
+  liquid: {fileID: 0}
 --- !u!114 &197767190
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -885,6 +886,7 @@ MonoBehaviour:
   image: {fileID: 2800000, guid: 534b16fdc271a074398070f7c818b347, type: 3}
   height: 1
   elevation: 0
+  document: {fileID: 0}
 --- !u!1 &245786637
 GameObject:
   m_ObjectHideFlags: 0
@@ -1073,6 +1075,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JanggiGuage
   bloodRect: {fileID: 280915789}
+  emptyOverlay: {fileID: 0}
+  visibleHeight: {x: 0, y: 1}
+  fillContrast: 1
   emptyPosY: 0
   fullPosY: 100
   fillDuration: 0.4
@@ -1224,6 +1229,8 @@ MonoBehaviour:
   height: 0.5
   elevation: 0.3
   twoSided: 0
+  swayAmplitude: 0
+  swayCyclesPerSecond: 0.6
 --- !u!1 &345904791
 GameObject:
   m_ObjectHideFlags: 0
@@ -1256,10 +1263,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeartGauge
   bloodRect: {fileID: 345904793}
-  emptyPosY: -100
-  fullPosY: 0
-  fillDuration: 0.4
-  fillEase: 6
 --- !u!224 &345904793
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1416,8 +1419,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 434009465}
-  - component: {fileID: 434009467}
   - component: {fileID: 434009466}
+  - component: {fileID: 434009468}
+  - component: {fileID: 434009467}
   m_Layer: 0
   m_Name: Ceiling Lamp
   m_TagString: Untagged
@@ -1508,12 +1512,30 @@ MonoBehaviour:
   m_GameObject: {fileID: 434009464}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.32
-  elevation: 0.68
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &434009468
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 434009464}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &447413739
 GameObject:
   m_ObjectHideFlags: 0
@@ -3379,6 +3401,7 @@ MonoBehaviour:
   playerMove: {fileID: 4000000010}
   raycastRenderer: {fileID: 4000000017}
   monster: {fileID: 962103372}
+  cabinetMotion: {fileID: 0}
   cabinetTurnSpeed: 50
   cabinetMaxTurnAngle: 15
   cabinetReturnSpeed: 60
@@ -3840,6 +3863,7 @@ MonoBehaviour:
   wantGaugeList: []
   gaugeUI: {fileID: 0}
   raycastRenderer: {fileID: 0}
+  smoothBloodVision: 0
 --- !u!114 &946273952
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3852,10 +3876,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42699d40678a6024c8970de1479d84c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::institution
-  _instRange: 2
   _pos: {fileID: 946273950}
   _isCon: 0
-  _isCon2: 0
   viscera: {fileID: 946273951}
 --- !u!1 &962103368
 GameObject:
@@ -3991,6 +4013,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   catchDistance: 0.42
+  gameOverOnCatch: 0
   hidingController: {fileID: 0}
   sightDistance: 6
 --- !u!114 &962103373
@@ -4008,6 +4031,7 @@ MonoBehaviour:
   image: {fileID: 2800000, guid: e93f19c5abfd4d88b68d221be253b59d, type: 3}
   height: 0.94
   elevation: 0
+  document: {fileID: 0}
 --- !u!1 &993964539
 GameObject:
   m_ObjectHideFlags: 0
@@ -4282,6 +4306,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JanggiGuage
   bloodRect: {fileID: 1163783275}
+  emptyOverlay: {fileID: 0}
+  visibleHeight: {x: 0, y: 1}
+  fillContrast: 1
   emptyPosY: 0
   fullPosY: 110
   fillDuration: 0.4
@@ -4419,9 +4446,9 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   interactionDistance: 1.6
-  doorPromptLabel: {fileID: 4000000033}
   raycastRenderer: {fileID: 4000000017}
   playerMove: {fileID: 0}
+  doorPromptLabel: {fileID: 4000000033}
   holdToPeekTime: 0.2
   peekFieldOfView: 30
 --- !u!1 &1319127012
@@ -4644,10 +4671,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.HumanBodySystem.HeartModule
   defaultGetBloodValue: 12.86
   delaySeconds: 1
-  maxGauge: 0
-  defaultBloodGague: 0
-  heartGauge: {fileID: 345904792}
-  heartVisual: {fileID: 0}
 --- !u!224 &1385264449
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4681,10 +4704,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 184c74fc2f0591d40943f00af2ab3b03, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Heart
-  _heartRange: 2
-  _lineTest: {fileID: 0}
   _pos: {fileID: 1385264449}
-  _isCl: 0
+  organs: []
 --- !u!114 &1385264451
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4697,6 +4718,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7299cecb732a8474fa6c2c77fb47bf59, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Heartbeat
+  restingBpm: 60
+  encounterBpm: 120
+  monster: {fileID: 0}
   firstScale: 1.15
   firstDuration: 0.1
   secondScale: 1.3
@@ -7168,6 +7192,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.RaycastPlayer2D
   MoveSpeed: 3
   turnSpeed: 120
+  backwardSpeedMultiplier: 0.7
   Walk: {fileID: 0}
 --- !u!58 &4000000011
 CircleCollider2D:
@@ -7369,6 +7394,9 @@ MonoBehaviour:
   floorTexture: {fileID: 2800000, guid: 9a9cfa8c1150782449ed915c6281cd71, type: 3}
   ceilingTexture: {fileID: 2800000, guid: dba3af5ce8bc63c40973a4c21d71d2db, type: 3}
   surfaceTileSize: 1
+  floorTilemap: {fileID: 0}
+  floorTextures: []
+  skyTextures: []
   fieldOfView: 80
   wallHeight: 1
   maxDistance: 30
@@ -7377,6 +7405,9 @@ MonoBehaviour:
   shadowEndDistance: 8
   sideWallBrightness: 0.8
   peekSlitWidth: 0.08
+  mirrorDownscale: 2
+  ambientBrightness: 1
+  lowBloodPulse: {fileID: 0}
 --- !u!4 &4000000018
 Transform:
   m_ObjectHideFlags: 0
@@ -7472,6 +7503,7 @@ MonoBehaviour:
   image: {fileID: 2800000, guid: c74401f9cc6fe794d8bef7f751f401dc, type: 3}
   height: 0.65
   elevation: 0
+  document: {fileID: 0}
 --- !u!1 &4000000024
 GameObject:
   m_ObjectHideFlags: 0
@@ -7519,6 +7551,7 @@ MonoBehaviour:
   image: {fileID: 2800000, guid: c91589872a180014d87bb8b016d8e375, type: 3}
   height: 0.9
   elevation: 0
+  document: {fileID: 0}
 --- !u!1 &4000000027
 GameObject:
   m_ObjectHideFlags: 0
@@ -7662,7 +7695,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: ''
+  m_Text: 
 --- !u!222 &4000000034
 CanvasRenderer:
   m_ObjectHideFlags: 0

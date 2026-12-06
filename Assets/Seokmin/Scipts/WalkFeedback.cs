@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using DG.Tweening;
+using System;
 
 public class WalkFeedback : MonoBehaviour
 {
@@ -17,6 +18,10 @@ public class WalkFeedback : MonoBehaviour
     private Rect _origin;
     private Tween _tween;
     private float _offset;
+    
+    public event Action OnBump;
+    
+    [SerializeField] private float minBumpSpeed = 2f;
 
     private void Awake()
     {
@@ -26,10 +31,23 @@ public class WalkFeedback : MonoBehaviour
     
     public void PlayBump()
     {
-        if (view == null) return;
+        Debug.Log("PlayBump 호출됨");
+
+        if (view == null)
+        {
+            Debug.Log("view가 연결되지 않음");
+            return;
+        }
 
         if (_bumpTween != null && _bumpTween.IsActive())
+        {
+            Debug.Log("이미 충돌 연출 실행 중");
             return;
+        }
+
+        Debug.Log("벽 충돌 이벤트 발생");
+        OnBump?.Invoke();
+
 
         _tween?.Kill();
         _tween = null;
@@ -39,24 +57,20 @@ public class WalkFeedback : MonoBehaviour
 
         Sequence sequence = DOTween.Sequence();
 
-        // 벽을 향해 빠르게 쏠림
         sequence.Append(
             DOTween.To(() => _bump, SetBump,
                     bumpStrength, bumpDuration * 0.18f)
                 .SetEase(Ease.InQuad)
         );
 
-        // 충돌 순간 정지
         sequence.AppendInterval(bumpDuration * 0.08f);
 
-        // 충격으로 강하게 뒤로 밀림
         sequence.Append(
             DOTween.To(() => _bump, SetBump,
                     -0.035f, bumpDuration * 0.2f)
                 .SetEase(Ease.OutExpo)
         );
 
-        // 원래 시야로 복귀
         sequence.Append(
             DOTween.To(() => _bump, SetBump,
                     0f, bumpDuration * 0.54f)
@@ -88,7 +102,6 @@ public class WalkFeedback : MonoBehaviour
 
         view.uvRect = rect;
 
-        // 충돌 순간 화면 어두워짐
         float impact = Mathf.Clamp01(
             Mathf.Max(0f, value) /
             Mathf.Max(bumpStrength, 0.0001f)
@@ -165,5 +178,16 @@ public class WalkFeedback : MonoBehaviour
         
         _bumpTween?.Kill();
         _bumpTween = null;
+    }
+    
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("Wall"))
+        {
+            if (collision.relativeVelocity.magnitude >= minBumpSpeed)
+            {
+                PlayBump();
+            }
+        }
     }
 }

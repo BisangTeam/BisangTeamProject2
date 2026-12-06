@@ -21,12 +21,20 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField, Range(0f, 1f)] private float underwaterVolume = 0.35f;
         [SerializeField, Range(200f, 4000f)] private float muffledCutoff = 700f;
 
+        [Header("숨어서 귀 기울이기")]
+        [Tooltip("숨어 있을 때 방 울림 크기 (평소 대비). 낮출수록 07의 숨소리·발소리가 또렷하다.")]
+        [SerializeField, Range(0f, 1f)] private float hiddenAmbience = 0.35f;
+        [Tooltip("숨어 있을 때 추격 배경음 크기 (평소 대비)")]
+        [SerializeField, Range(0f, 1f)] private float hiddenChase = 0.45f;
+
         [Header("멀리서 들리는 소리")]
         [SerializeField] private Transform listener;
         [SerializeField] private Vector2 distantInterval = new(28f, 55f);
         [SerializeField] private Transform[] distantPoints;
 
         private readonly List<AudioSource> _pool = new();
+        // 위치가 있는 효과음마다 저역 통과 필터. 07 소리는 거리로 높은 소리를 깎고(PlayShaped), 나머지는 늘 열어 둔다.
+        private readonly List<AudioLowPassFilter> _poolFilters = new();
         private readonly List<AudioSource> _flat = new();
         private AudioSource _ambience;
         private AudioSource _chase;
@@ -39,6 +47,8 @@ namespace Hyunwoo.ClaudeGame
         private int _flatCursor;
         private float _chaseTarget;
         private float _muffle;
+        private float _ambienceScale = 1f;
+        private float _listening;
 
         public AudioClip PageTurn => bank != null && bank.Paper != null ? bank.Paper : pageTurn;
         public bool DistantSounds { get; set; } = true;
@@ -48,6 +58,8 @@ namespace Hyunwoo.ClaudeGame
 
         // 사물함 같은 데 숨어 있으면 바깥 소리가 조금 막힌다.
         public bool Hidden { get; set; }
+        // 소리를 듣는 자리 (Map Player)
+        public Transform Listener => listener;
 
         private void Awake()
         {
@@ -59,7 +71,14 @@ namespace Hyunwoo.ClaudeGame
             _ambience.volume = ambienceVolume;
             _ambience.Play();
             for (int i = 0; i < 4; i++) _flat.Add(MakeSource("UI " + i, 0f));
-            for (int i = 0; i < 10; i++) _pool.Add(MakeSource("Spatial " + i, 1f));
+            for (int i = 0; i < 10; i++)
+            {
+                AudioSource spatial = MakeSource("Spatial " + i, 1f);
+                AudioLowPassFilter filter = spatial.gameObject.AddComponent<AudioLowPassFilter>();
+                filter.cutoffFrequency = 22000f;
+                _pool.Add(spatial);
+                _poolFilters.Add(filter);
+            }
             _chase = MakeLoop("Chase", bank != null ? bank.Chase : null);
             _underwater = MakeLoop("Underwater", bank != null ? bank.Underwater : null);
             _nextDistant = Time.time + Random.Range(distantInterval.x, distantInterval.y) * 0.5f;
@@ -67,8 +86,16 @@ namespace Hyunwoo.ClaudeGame
 
         private void Start()
         {
-            // 귀 필터는 전체 소리가 모이는 리스너에 단다.
-            var ear = FindAnyObjectByType<AudioListener>();
+            // 귀 필터는 전체 소리가 모이는 리스너에 단다. 꺼 둔 리스너(Main Camera·미니맵)에 달면 아무것도 걸러지지 않는다.
+            AudioListener ear = null;
+            if (listener != null && listener.TryGetComponent(out AudioListener own) && own.isActiveAndEnabled) ear = own;
+            if (ear == null)
+                foreach (AudioListener candidate in FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
+                    if (candidate.isActiveAndEnabled)
+                    {
+                        ear = candidate;
+                        break;
+                    }
             if (ear == null) return;
             if (!ear.TryGetComponent(out _earFilter)) _earFilter = ear.gameObject.AddComponent<AudioLowPassFilter>();
             _earFilter.cutoffFrequency = 22000f;
@@ -149,9 +176,12 @@ namespace Hyunwoo.ClaudeGame
         public AudioSource PlayAt(AudioClip clip, Vector2 position, float volume = 1f, float pitch = 1f, float maxDistance = 18f)
         {
             if (clip == null) return null;
-            AudioSource source = _pool[_cursor];
+            int slot = _cursor;
+            AudioSource source = _pool[slot];
             _cursor = (_cursor + 1) % _pool.Count;
             source.Stop();
+            _poolFilters[slot].cutoffFrequency = 22000f;
+            _lastSlot = slot;
             source.loop = false;
             source.transform.position = new Vector3(position.x, position.y, 0f);
             source.clip = clip;
@@ -161,6 +191,18 @@ namespace Hyunwoo.ClaudeGame
             source.Play();
             return source;
         }
+
+        // 거리감을 부르는 쪽이 정한 소리 (07 소리, DistanceFeel). 크기와 저역 통과 주파수를 그대로 쓰고,
+        // 유니티의 거리 감쇠는 끈다(아주 먼 maxDistance). 좌우 방향감만 유니티가 맡는다.
+        public AudioSource PlayShaped(AudioClip clip, Vector2 position, float volume, float pitch, float cutoff)
+        {
+            AudioSource source = PlayAt(clip, position, Mathf.Min(volume, 1f / Mathf.Max(0.01f, effectsVolume)), pitch, ShapedDistance);
+            if (source != null) _poolFilters[_lastSlot].cutoffFrequency = Mathf.Clamp(cutoff, 10f, 22000f);
+            return source;
+        }
+
+        private const float ShapedDistance = 400f;
+        private int _lastSlot;
 
         // 경보처럼 일정 시간 반복되는 소리. 끝나면 풀로 돌아간다.
         public AudioSource LoopAt(AudioClip clip, Vector2 position, float volume, float seconds, float maxDistance = 30f)
@@ -178,7 +220,14 @@ namespace Hyunwoo.ClaudeGame
             if (source != null && source.clip == clip) source.loop = false;
         }
 
-        public void SetAmbience(float volumeScale) => _ambience.volume = ambienceVolume * volumeScale;
+        public void SetAmbience(float volumeScale)
+        {
+            _ambienceScale = volumeScale;
+            ApplyAmbience();
+        }
+
+        private void ApplyAmbience() =>
+            _ambience.volume = ambienceVolume * _ambienceScale * Mathf.Lerp(1f, hiddenAmbience, _listening);
 
         // 07에게 쫓기면 1, 놓치고 찾는 동안은 조금, 평소엔 0
         public void SetChase(float level) => _chaseTarget = Mathf.Clamp01(level);
@@ -192,9 +241,12 @@ namespace Hyunwoo.ClaudeGame
         private void UpdateLayers()
         {
             float dt = Time.unscaledDeltaTime;
+            // 숨으면 바깥 소리 가운데 방 울림과 추격 음악부터 줄여, 귀(EarModule)로 07이 어디 있는지 가늠할 수 있게 한다.
+            _listening = Mathf.MoveTowards(_listening, Hidden ? 1f : 0f, dt * 1.2f);
+            ApplyAmbience();
             if (_chase != null)
             {
-                float target = _chaseTarget * chaseVolume;
+                float target = _chaseTarget * chaseVolume * Mathf.Lerp(1f, hiddenChase, _listening);
                 // 쫓길 때는 빨리 올라오고, 끝나면 천천히 빠진다.
                 _chase.volume = Mathf.MoveTowards(_chase.volume, target, dt * (target > _chase.volume ? 0.6f : 0.12f));
                 if (_chase.volume > 0.001f && !_chase.isPlaying)

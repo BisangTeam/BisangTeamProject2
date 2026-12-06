@@ -1,24 +1,18 @@
 using UnityEngine;
 
-public class MineMap : MineMapEvent
+public class MineMap : MonoBehaviour
 {
     private Camera _camera;
     public float ViewSize { get; private set; } = 2f;
     
     private void Awake()
     {
-        OnMineMapSize += MakeMineMap;
         _camera = GetComponent<Camera>();
     }
 
-    private void OnDestroy()
+    public void SetViewSize(float size)
     {
-        OnMineMapSize -=  MakeMineMap;
-    }
-
-    public override void MakeMineMap(float x)
-    {
-        ViewSize = Mathf.Max(0f, x);
+        ViewSize = Mathf.Max(0f, size);
         if (_camera.enabled) _camera.orthographicSize = Mathf.Max(0.01f, ViewSize);
     }
 }

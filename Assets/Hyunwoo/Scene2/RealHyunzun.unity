@@ -1203,6 +1203,7 @@ MonoBehaviour:
   bloodRect: {fileID: 280915789}
   emptyOverlay: {fileID: 280915792}
   visibleHeight: {x: 0.0037594, y: 0.9962406}
+  fillContrast: 1
   emptyPosY: 0
   fullPosY: 70.933334
   fillDuration: 0.4
@@ -2043,8 +2044,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 434009465}
-  - component: {fileID: 434009467}
   - component: {fileID: 434009466}
+  - component: {fileID: 434009468}
+  - component: {fileID: 434009467}
   m_Layer: 0
   m_Name: Ceiling Lamp
   m_TagString: Untagged
@@ -2135,13 +2137,30 @@ MonoBehaviour:
   m_GameObject: {fileID: 434009464}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.32
-  elevation: 0.68
-  document: {fileID: 0}
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &434009468
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 434009464}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &447413739
 GameObject:
   m_ObjectHideFlags: 0
@@ -5876,6 +5895,7 @@ MonoBehaviour:
     abillityValue: 1
   gaugeUI: {fileID: 280915790}
   raycastRenderer: {fileID: 4000000017}
+  smoothBloodVision: 0
 --- !u!114 &946273952
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6625,6 +6645,7 @@ MonoBehaviour:
   bloodRect: {fileID: 1163783275}
   emptyOverlay: {fileID: 1163783277}
   visibleHeight: {x: 0.024453, y: 0.988417}
+  fillContrast: 1
   emptyPosY: 0
   fullPosY: 93.12
   fillDuration: 0.4
@@ -6935,9 +6956,9 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   interactionDistance: 1.6
-  doorPromptLabel: {fileID: 4000000033}
   raycastRenderer: {fileID: 4000000017}
   playerMove: {fileID: 4000000010}
+  doorPromptLabel: {fileID: 4000000033}
   holdToPeekTime: 0.2
   peekFieldOfView: 30
 --- !u!1 &1287336103
@@ -6993,6 +7014,7 @@ MonoBehaviour:
   bloodRect: {fileID: 1287336104}
   emptyOverlay: {fileID: 1287336106}
   visibleHeight: {x: 0.0425777, y: 0.9493671}
+  fillContrast: 1
   emptyPosY: 0
   fullPosY: 104.28
   fillDuration: 0.4
@@ -8119,6 +8141,7 @@ MonoBehaviour:
   bloodRect: {fileID: 1757432374}
   emptyOverlay: {fileID: 1757432376}
   visibleHeight: {x: 0.2104762, y: 0.9085714}
+  fillContrast: 1
   emptyPosY: 0
   fullPosY: 94.92
   fillDuration: 0.4
@@ -8587,6 +8610,7 @@ MonoBehaviour:
   bloodRect: {fileID: 1933349046}
   emptyOverlay: {fileID: 1933349048}
   visibleHeight: {x: 0.0106101, y: 0.9982317}
+  fillContrast: 1
   emptyPosY: 0
   fullPosY: 169.65
   fillDuration: 0.4
@@ -8728,6 +8752,7 @@ MonoBehaviour:
   playerMove: {fileID: 4000000010}
   sprintSpeedMultiplier: 1.7
   sprintDrainMultiplier: 2
+  emptyTurnMultiplier: 0.45
 --- !u!1 &1980975344
 GameObject:
   m_ObjectHideFlags: 0
@@ -10310,6 +10335,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.RaycastPlayer2D
   MoveSpeed: 3
   turnSpeed: 120
+  backwardSpeedMultiplier: 0.7
   Walk: {fileID: 157019165}
 --- !u!58 &4000000011
 CircleCollider2D:
@@ -10515,6 +10541,9 @@ MonoBehaviour:
   floorTexture: {fileID: 2800000, guid: 683b78ddcd51dd0469590500d7f7743e, type: 3}
   ceilingTexture: {fileID: 2800000, guid: bcbc2fcf101209243b084025caffd924, type: 3}
   surfaceTileSize: 1
+  floorTilemap: {fileID: 0}
+  floorTextures: []
+  skyTextures: []
   fieldOfView: 80
   wallHeight: 1
   maxDistance: 30
@@ -10523,6 +10552,7 @@ MonoBehaviour:
   shadowEndDistance: 8
   sideWallBrightness: 0.8
   peekSlitWidth: 0.08
+  mirrorDownscale: 2
   ambientBrightness: 0.34
   lowBloodPulse: {fileID: 4210000001}
 --- !u!4 &4000000018
@@ -10818,7 +10848,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: ''
+  m_Text: 
 --- !u!222 &4000000034
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -11075,6 +11105,7 @@ MonoBehaviour:
   slots:
   - id: blood-pack
     quantity: 1
+    max: 0
     icon: {fileID: 197767187}
 --- !u!114 &4210000004
 MonoBehaviour:
@@ -11101,8 +11132,9 @@ GameObject:
   m_Component:
   - component: {fileID: 4210000021}
   - component: {fileID: 4210000022}
-  - component: {fileID: 4210000023}
   - component: {fileID: 4210000024}
+  - component: {fileID: 4210000026}
+  - component: {fileID: 4210000025}
   m_Layer: 0
   m_Name: Corridor Light - Steady
   m_TagString: Untagged
@@ -11141,22 +11173,6 @@ MonoBehaviour:
   radius: 2.45
   flicker: 0
   flickerSpeed: 4
---- !u!114 &4210000023
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4210000020}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.14
-  elevation: 0.83
-  document: {fileID: 0}
 --- !u!212 &4210000024
 SpriteRenderer:
   serializedVersion: 2
@@ -11216,6 +11232,39 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &4210000025
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4210000020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &4210000026
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4210000020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &4210000030
 GameObject:
   m_ObjectHideFlags: 0
@@ -11226,8 +11275,9 @@ GameObject:
   m_Component:
   - component: {fileID: 4210000031}
   - component: {fileID: 4210000032}
-  - component: {fileID: 4210000033}
   - component: {fileID: 4210000034}
+  - component: {fileID: 4210000036}
+  - component: {fileID: 4210000035}
   m_Layer: 0
   m_Name: Corridor Light - Flicker
   m_TagString: Untagged
@@ -11266,22 +11316,6 @@ MonoBehaviour:
   radius: 2.45
   flicker: 1
   flickerSpeed: 4
---- !u!114 &4210000033
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4210000030}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.14
-  elevation: 0.83
-  document: {fileID: 0}
 --- !u!212 &4210000034
 SpriteRenderer:
   serializedVersion: 2
@@ -11341,6 +11375,39 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &4210000035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4210000030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &4210000036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4210000030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &4210000040
 GameObject:
   m_ObjectHideFlags: 0
@@ -12262,6 +12329,10 @@ MonoBehaviour:
   images:
   - {fileID: 606760379}
   organ: 1
+  lineColor: {r: 1, g: 1, b: 1, a: 1}
+  organHoverAlpha: 0.8
+  restAlpha: 0
+  fadeSeconds: 0.06
 --- !u!114 &4811000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12277,6 +12348,10 @@ MonoBehaviour:
   images:
   - {fileID: 1121288150}
   organ: 1
+  lineColor: {r: 1, g: 1, b: 1, a: 1}
+  organHoverAlpha: 0.8
+  restAlpha: 0
+  fadeSeconds: 0.06
 --- !u!114 &4811000002
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12292,6 +12367,10 @@ MonoBehaviour:
   images:
   - {fileID: 13654659}
   organ: 1
+  lineColor: {r: 1, g: 1, b: 1, a: 1}
+  organHoverAlpha: 0.8
+  restAlpha: 0
+  fadeSeconds: 0.06
 --- !u!114 &4811000003
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12307,6 +12386,10 @@ MonoBehaviour:
   images:
   - {fileID: 1188245346}
   organ: 1
+  lineColor: {r: 1, g: 1, b: 1, a: 1}
+  organHoverAlpha: 0.8
+  restAlpha: 0
+  fadeSeconds: 0.06
 --- !u!114 &4811000004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12322,6 +12405,10 @@ MonoBehaviour:
   images:
   - {fileID: 910766213}
   organ: 1
+  lineColor: {r: 1, g: 1, b: 1, a: 1}
+  organHoverAlpha: 0.8
+  restAlpha: 0
+  fadeSeconds: 0.06
 --- !u!114 &4811000005
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12337,6 +12424,10 @@ MonoBehaviour:
   images:
   - {fileID: 4811000018}
   organ: 1
+  lineColor: {r: 1, g: 1, b: 1, a: 1}
+  organHoverAlpha: 0.8
+  restAlpha: 0
+  fadeSeconds: 0.06
 --- !u!114 &4811000006
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12352,6 +12443,10 @@ MonoBehaviour:
   images:
   - {fileID: 197767190}
   organ: 0
+  lineColor: {r: 1, g: 1, b: 1, a: 1}
+  organHoverAlpha: 0.8
+  restAlpha: 0
+  fadeSeconds: 0.06
 --- !u!114 &4811000007
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12368,6 +12463,10 @@ MonoBehaviour:
   - {fileID: 376297695}
   - {fileID: 992601954}
   organ: 0
+  lineColor: {r: 1, g: 1, b: 1, a: 1}
+  organHoverAlpha: 0.8
+  restAlpha: 0
+  fadeSeconds: 0.06
 --- !u!114 &4811000008
 MonoBehaviour:
   m_ObjectHideFlags: 0

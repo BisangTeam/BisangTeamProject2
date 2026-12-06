@@ -753,7 +753,7 @@ namespace Hyunwoo.ClaudeGame
         {
             _dying = true;
             LockPlayer(true);
-            if (hiding != null && hiding.IsHidden) hiding.TryHandleInteraction();
+            if (hiding != null) hiding.LeaveNow();
             if (AudioHub.Instance != null) AudioHub.Instance.Play2D(ProcAudio.Sting, 1f);
             if (AudioHub.Instance != null)
             {

@@ -150,6 +150,8 @@ namespace Hyunwoo.ClaudeGame
 
         public void SetFade(float alpha)
         {
+            // 씬을 내릴 때 07의 잡힘 연출(OnDisable)이 이미 지워진 암전 판을 부를 수 있다
+            if (_fade == null) return;
             Color c = _fade.color;
             c.a = alpha;
             _fade.color = c;

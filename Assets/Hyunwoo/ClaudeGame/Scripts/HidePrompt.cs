@@ -9,27 +9,6 @@ namespace Hyunwoo.ClaudeGame
     {
         [SerializeField] private string prompt = "숨기";
 
-        private HudOverlay _hud;
-        private PlayerInteractor _inside;
-
-        private void Start() => _hud = FindAnyObjectByType<HudOverlay>();
-
-        private void OnTriggerEnter2D(Collider2D other)
-        {
-            var interactor = other.GetComponentInParent<PlayerInteractor>();
-            if (interactor != null) _inside = interactor;
-        }
-
-        private void OnTriggerExit2D(Collider2D other)
-        {
-            if (_inside != null && other.GetComponentInParent<PlayerInteractor>() == _inside) _inside = null;
-        }
-
-        private void Update()
-        {
-            if (_inside == null || _hud == null || _inside.Locked || RaycastPaperView.IsReading) return;
-            if (_inside.Hiding != null && _inside.Hiding.IsHidden) return;
-            _hud.OfferPrompt("F  " + prompt);
-        }
+        public string Text => "F  " + prompt;
     }
 }

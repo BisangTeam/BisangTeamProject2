@@ -247,12 +247,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 117b983d458e4e8d951425577475d83b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.RaycastPlayer2D
-  wallMask:
-    serializedVersion: 2
-    m_Bits: 8
-  moveSpeed: 3
+  MoveSpeed: 3
   turnSpeed: 120
-  useKeyboardMovement: 1
+  backwardSpeedMultiplier: 0.7
+  Walk: {fileID: 0}
 --- !u!58 &318394683
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -346,7 +344,11 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   interactionDistance: 1.6
+  raycastRenderer: {fileID: 0}
+  playerMove: {fileID: 0}
   doorPromptLabel: {fileID: 374361411}
+  holdToPeekTime: 0.2
+  peekFieldOfView: 30
 --- !u!1 &374361409
 GameObject:
   m_ObjectHideFlags: 0
@@ -417,7 +419,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: ''
+  m_Text: 
 --- !u!222 &374361412
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -626,6 +628,8 @@ MonoBehaviour:
   height: 0.5
   elevation: 0.3
   twoSided: 0
+  swayAmplitude: 0
+  swayCyclesPerSecond: 0.6
 --- !u!1 &644101736
 GameObject:
   m_ObjectHideFlags: 0
@@ -673,6 +677,7 @@ MonoBehaviour:
   image: {fileID: 2800000, guid: c74401f9cc6fe794d8bef7f751f401dc, type: 3}
   height: 0.65
   elevation: 0
+  document: {fileID: 0}
 --- !u!1 &801594806
 GameObject:
   m_ObjectHideFlags: 0
@@ -891,8 +896,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1379366871}
-  - component: {fileID: 1379366873}
   - component: {fileID: 1379366872}
+  - component: {fileID: 1379366874}
+  - component: {fileID: 1379366873}
   m_Layer: 0
   m_Name: Ceiling Lamp
   m_TagString: Untagged
@@ -983,12 +989,30 @@ MonoBehaviour:
   m_GameObject: {fileID: 1379366870}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.32
-  elevation: 0.68
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &1379366874
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1379366870}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &1451473533
 GameObject:
   m_ObjectHideFlags: 0
@@ -1098,6 +1122,8 @@ MonoBehaviour:
   slideOffset: {x: 1.05, y: 0}
   openSpeed: 1.5
   startOpen: 0
+  canPeek: 0
+  canToggle: 1
 --- !u!114 &1451473537
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1187,7 +1213,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.RaycastRenderer2D
   player: {fileID: 318394681}
-  view: {fileID: 1653338496}
+  rawImage: {fileID: 0}
   wallMask:
     serializedVersion: 2
     m_Bits: 8
@@ -1203,12 +1229,20 @@ MonoBehaviour:
   floorTexture: {fileID: 2800000, guid: 9a9cfa8c1150782449ed915c6281cd71, type: 3}
   ceilingTexture: {fileID: 2800000, guid: dba3af5ce8bc63c40973a4c21d71d2db, type: 3}
   surfaceTileSize: 1
+  floorTilemap: {fileID: 0}
+  floorTextures: []
+  skyTextures: []
   fieldOfView: 80
   wallHeight: 1
   maxDistance: 30
-  ceilingColor: {r: 0.13, g: 0.17, b: 0.22, a: 1}
-  floorColor: {r: 0.24, g: 0.23, b: 0.22, a: 1}
-  wallColor: {r: 0.55, g: 0.73, b: 0.77, a: 1}
+  <ShadowStrength>k__BackingField: 1
+  shadowStartDistance: 2
+  shadowEndDistance: 8
+  sideWallBrightness: 0.8
+  peekSlitWidth: 0.08
+  mirrorDownscale: 2
+  ambientBrightness: 1
+  lowBloodPulse: {fileID: 0}
 --- !u!4 &1487593899
 Transform:
   m_ObjectHideFlags: 0
@@ -2513,6 +2547,7 @@ MonoBehaviour:
   image: {fileID: 2800000, guid: c91589872a180014d87bb8b016d8e375, type: 3}
   height: 0.9
   elevation: 0
+  document: {fileID: 0}
 --- !u!1 &1653338495
 GameObject:
   m_ObjectHideFlags: 0

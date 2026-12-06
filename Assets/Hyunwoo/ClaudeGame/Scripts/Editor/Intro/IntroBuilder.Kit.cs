@@ -28,6 +28,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private static Texture2D TeamWall(string file) => AssetDatabase.LoadAssetAtPath<Texture2D>(PropsTex + file + ".png");
         private static Texture2D Decor2(string file) => AssetDatabase.LoadAssetAtPath<Texture2D>(TexRoot + "Decor/" + file + ".png");
 
+        // 원선호가 디스코드 '선호-만든거'에 올린 그림을 벽 장식 크기로 잘라 줄인 것 (원본은 Assets/Seonho/04.Sprite/Tile/Decoration).
+        private static Texture2D SeonhoArt(string file) => AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "Seonho/" + file + ".png");
+
         #endregion
 
         #region 소품
@@ -107,11 +110,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         {
             Transform g = Group(c, "Potted Plant (화분)", x, y, 0f);
             Box(g, "Box_Pot", 0f, 0f, 0.34f, 0.34f, 0f, 0.36f, new Color32(160, 86, 56, 255), T("pot"), T("pot"), T("pot"), T("soil"));
-            var leaves = Go("Leaves", g, P(x, y));
-            var sprite = leaves.AddComponent<RaycastSprite2D>();
-            S(sprite, "image", T("plant"));
-            S(sprite, "height", 0.95f / Mpu);
-            S(sprite, "elevation", 0.3f / Mpu);
+            PotLeaves(g, "Leaves", LowPolyPlant.Kind.Bush, false, 0.3f, 0.7f, 0.34f, 4650 + Mathf.RoundToInt(x * 7f + y * 13f));
             Solid(g, 0.36f, 0.36f);
             return g;
         }
@@ -161,12 +160,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             return locker;
         }
 
-        private static GameObject HideDesk(Ctx c, float x, float y, float face, string name)
-        {
-            GameObject desk = Prop(c, RaycastPropKind.Desk, x, y, face, name + " (숨는 곳)");
-            AddHidingSpot(desk.transform, HidingSpotType.UnderDesk, 0f, 0.42f, 0.34f, 55f);
-            return desk;
-        }
+        // 책상 밑에 숨기는 2026-12-04에 뺐다. 대신 방마다 사물함을 둔다 (IntroBuilder.RoomLockers.cs).
 
         private static void AddHidingSpot(Transform owner, HidingSpotType type, float enterForward, float exitForward, float zoneSize, float fov)
         {
@@ -269,10 +263,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(light, "flicker", flicker);
             S(light, "flickerSpeed", speed);
             if (!sprite) return go;
-            var billboard = go.AddComponent<RaycastSprite2D>();
-            S(billboard, "image", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Hyunwoo/Raycasting2D/Textures/CeilingLamp.png"));
-            S(billboard, "height", 0.13f);
-            S(billboard, "elevation", 0.85f);
+            // 천장에 붙인 형광등 상자 (예전에는 늘 정면을 보는 등 그림 한 장이었다)
+            CeilingFixture(go, false);
             return go;
         }
 
@@ -330,5 +322,17 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         }
 
         #endregion
+
+        // 복도 벽 포스터: 손잡이 위 높이(바닥에서 약 1m)에 붙인다
+        private static void WallPoster(Ctx c, string tex, int wx, int wy, char face, float height = 0.38f, float elevation = 0.46f) =>
+            DecorFit(c, T(tex), wx, wy, face, 0f, elevation, height, "Poster " + tex);
+
+        // 병동 복도 벽 손잡이 (바닥에서 0.8m)
+        private static void Handrails(Ctx c, char face, params Vector2Int[] cells)
+        {
+            foreach (Vector2Int w in cells) Decor(c, T("handrail"), w.x, w.y, face, 0f, 0.38f, 1.0f, 0.035f, null, "Handrail (손잡이)");
+        }
+
+        private static void Tv(Ctx c, int wx, int wy, char face) => Decor(c, T("tv_off"), wx, wy, face, 0f, 0.62f, 0.36f, 0.225f, null, "TV (꺼짐)");
     }
 }

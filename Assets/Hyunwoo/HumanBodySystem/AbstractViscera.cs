@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
-using Hyunwoo.CoreLib;
-using Hyunwoo.CoreLib.ModuleSystem;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Hyunwoo.HumanBodySystem
 {
@@ -10,13 +9,16 @@ namespace Hyunwoo.HumanBodySystem
     public struct GaugeStruct
     {
         public float needBloodGauge;
-        public float abillityValue;
+        [FormerlySerializedAs("abillityValue")] public float abilityValue;
     }
 
-    public abstract class AbstractViscera : AbstractHumanBody, IModule, IAfterInitModule
+    public abstract class AbstractViscera : MonoBehaviour, IBloodReservoir
     {
+        [Header("기관별 혈액 최대치")]
+        [SerializeField, Min(0.01f)] private float maxGauge = 100f;
+
         [Header("게임 시작 시 기관별 혈액량")]
-        [SerializeField] private float defaultBloodGague;
+        [FormerlySerializedAs("defaultBloodGague"), SerializeField] private float startingBlood;
 
         [Header("1회 혈액 소모량")]
         [SerializeField, Min(0f)] protected float reduceGauge = 1f;
@@ -30,10 +32,25 @@ namespace Hyunwoo.HumanBodySystem
         [Header("Components")]
         [SerializeField] private JanggiGuage gaugeUI;
         
-        protected ModuleOwner _owner;
-        protected HeartModule _heartModule;
+        private HeartModule _heartModule;
+        private float _bloodGauge;
 
         private float _elapsed;
+        public float Capacity => maxGauge;
+        public float BloodGaugeRatio => Capacity > 0f ? BloodGauge / Capacity : 0f;
+        public event Action OnBloodGaugeChanged;
+        public float BloodGauge
+        {
+            get => _bloodGauge;
+            set
+            {
+                float previous = _bloodGauge;
+                _bloodGauge = Mathf.Clamp(value, 0f, Capacity);
+                if (!Mathf.Approximately(previous, _bloodGauge))
+                    OnBloodGaugeChanged?.Invoke();
+            }
+        }
+
         internal double HeartBeatsElapsed => _heartModule != null ? _heartModule.ElapsedBeats : 0d;
         internal double LastPulseBeat { get; private set; } = double.NegativeInfinity;
         public bool ConnectedToHeart => _heartModule != null && _heartModule.IsConnected(this);
@@ -46,16 +63,10 @@ namespace Hyunwoo.HumanBodySystem
             BloodGauge += value;
         }
 
-        public void PullOut(float value, out float blood)
-        {
-            blood = Mathf.Clamp(value, 0f, BloodGauge);
-            BloodGauge -= blood;
-        }
-        
         private void Start()
         {
             if (gaugeUI != null) OnBloodGaugeChanged += RefreshGauge;
-            BloodGauge = defaultBloodGague;
+            BloodGauge = startingBlood;
             RefreshGauge();
         }
         
@@ -85,44 +96,29 @@ namespace Hyunwoo.HumanBodySystem
             BloodSupplied?.Invoke();
         }
 
-        #region Implementation
-        
-        public void Work()
+        public void ApplyAbility()
         {
             if (wantGaugeList == null || wantGaugeList.Count == 0) return;
             float gauge = GetAbilityGauge();
-            for (int i = 0; i < wantGaugeList.Count; i++)
-            {
-                if (gauge <= wantGaugeList[i].needBloodGauge)
-                {
-                    WorkFunction(i, wantGaugeList[i].abillityValue);
-                    return;
-                }
-            }
-            
-            // 마지막 혈액 기준을 넘으면 가장 높은 단계의 능력을 사용한다.
-            int last = wantGaugeList.Count - 1;
-            WorkFunction(last, wantGaugeList[last].abillityValue);
+            int index = 0;
+            while (index < wantGaugeList.Count - 1 && gauge > wantGaugeList[index].needBloodGauge)
+                index++;
+            ApplyBloodStage(index, wantGaugeList[index].abilityValue);
         }
         
-        protected abstract void WorkFunction(int index, float abillityValue);
+        protected abstract void ApplyBloodStage(int index, float abilityValue);
 
-        public void Initialize(ModuleOwner owner)
+        internal void SetHeart(HeartModule heart)
         {
-            _owner = owner;
-        }
-        
-        public void AfterInit()
-        {
-            _heartModule = _owner.GetModule<HeartModule>();
+            _heartModule = heart;
         }
 
-        public override void ConnectionBlood()
+        public void ConnectionBlood()
         {
             if (_heartModule != null) _heartModule.Connect(this);
         }
 
-        public override void DisConnectionBlood()
+        public void DisConnectionBlood()
         {
             if (_heartModule != null) _heartModule.Disconnect(this);
             LastPulseBeat = double.NegativeInfinity;
@@ -132,6 +128,5 @@ namespace Hyunwoo.HumanBodySystem
             DisConnectionBlood();
             OnBloodGaugeChanged -= RefreshGauge;
         }
-        #endregion
     }
 }

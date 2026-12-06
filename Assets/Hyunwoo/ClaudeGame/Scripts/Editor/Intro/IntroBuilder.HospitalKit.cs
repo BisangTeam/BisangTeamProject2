@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Hyunwoo.Raycasting2D.Scripts;
+using Jun.Enemies;
 using NavMeshPlus.Components;
 using Seonho._01.Scripts.StereophonicSound;
 using UnityEditor;
@@ -8,6 +9,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Events;
 using UnityEngine.Tilemaps;
+using UnityEngine.UI;
 using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;
 
 namespace Hyunwoo.ClaudeGame.EditorTools
@@ -25,9 +27,16 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private sealed class HospitalCtx
         {
             public HospitalFlow Flow;
-            public StalkerAI Monster;
+            public TemporaryMonsterAI Monster;
+            public MonsterCapture Capture;
+            public MonsterSounds Sounds;
             public Transform Waypoints;
             public Transform WardWake;
+            public Transform Zone2Wake;              // 2구역에서 07이 깨어나는 곳 (IntroBuilder.Zone2.cs)
+            public ConsoleScreen ArchiveExitLamp;    // 보관소 비상문 잠금 표시등 (원격 개방 장치가 켠다)
+            public UseSpot Remote;                   // 증축 관제실 원격 개방 장치 (엘리베이터 호출을 잇는다)
+            public ElevatorArrival Lift;             // 2구역 전용 엘리베이터 (3구역 UndergroundFlow가 첫 추격을 잇는다)
+            public UseSpot LiftButton;               // 엘리베이터 칸 안 B2 버튼 (UndergroundFlow.Descend)
         }
 
         // 소품 발자국(m). 07이 소품을 뚫고 지나가지 않게 NavMesh에 구멍을 낸다.
@@ -50,8 +59,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         // 설계 영역 [x0, x1) × [y0, y1) → 유니티 월드 사각형
         private static Rect URect(float x0, float y0, float x1, float y1) => Rect.MinMaxRect(x0, Top + 1 - y1, x1, Top + 1 - y0);
-
-        private static Rect URectRoom(int x0, int y0, int x1, int y1) => URect(x0, y0, x1 + 1, y1 + 1);
 
         #endregion
 
@@ -214,45 +221,92 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             BuildMainHall(c);
             BuildZone1(c);
+            BuildZone2(c);
+            BuildZone3(c);
 
             SetupMonster(c);
             WireHospital(c);
         }
 
+        // 07은 JUN의 Enemy 1 프리팹이다 (움직임 TemporaryMonsterAI, 잡는 장면 MonsterCapture, 걷는 그림 EnemyVisual).
+        // 처음 한 번 Left/Enemy로 놓고, 다시 지을 때는 그대로 둔 채 연결만 다시 한다. 프리팹 연결은 끊지 않으므로 JUN이 프리팹을 고치면 따라온다.
+        // 움직임·시야 값은 프리팹 것을 쓴다. 여기서는 1구역 칸 정보와 잡는 장면 UI만 넣는다.
+        private const string EnemyPrefabPath = "Assets/JUN/Enemy/Enemy 1.prefab";
+
         private static void SetupMonster(Ctx c)
         {
-            GameObject watcher = Find(c.Scene, "Left/Watcher");
-            if (watcher == null)
+            Transform left = Find(c.Scene, "Left").transform;
+            Transform placed = left.Find("Enemy");
+            GameObject enemy = placed != null ? placed.gameObject : null;
+            if (enemy == null)
             {
-                Report.AppendLine("Left/Watcher가 없어 07을 연결하지 못했다.");
-                return;
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath);
+                if (prefab == null)
+                {
+                    Report.AppendLine(EnemyPrefabPath + "가 없어 07을 놓지 못했다.");
+                    return;
+                }
+                enemy = (GameObject)PrefabUtility.InstantiatePrefab(prefab, c.Scene);
+                enemy.name = "Enemy";
+                enemy.transform.SetParent(left, true);
             }
-            watcher.transform.position = c.H.WardWake.position;
+            enemy.transform.position = c.H.WardWake.position;
+
+            // 예전 07(StalkerAI)은 지운다. 계속 나던 숨소리(LoudPlace)는 새 07로 옮긴다.
+            Transform watcher = left.Find("Watcher");
+            if (watcher != null)
+            {
+                Transform oldLoud = watcher.Find("LoudPlace");
+                if (oldLoud != null && enemy.transform.Find("LoudPlace") == null)
+                {
+                    oldLoud.SetParent(enemy.transform, false);
+                    oldLoud.localPosition = new Vector3(0f, 0f, 0.1f);
+                }
+                Object.DestroyImmediate(watcher.gameObject);
+                Report.AppendLine("예전 07(Left/Watcher, StalkerAI)을 지우고 JUN의 Enemy 1로 바꿨다.");
+            }
+
+            var interactor = c.Player.GetComponent<PlayerInteractor>();
             var hiding = c.Player.GetComponent<HidingController2D>();
-            var chase = watcher.GetComponent<MonsterChase2D>();
-            if (chase != null)
-            {
-                S(chase, "hidingController", hiding);
-                S(chase, "wallMask", SightMask);
-                S(chase, "gameOverOnCatch", false);
-                S(hiding, "monster", chase);
-            }
 
-            var agent = watcher.GetComponent<NavMeshAgent>();
-            agent.radius = 0.16f;
-            agent.acceleration = 6f;
-            agent.angularSpeed = 360f;
-            agent.stoppingDistance = 0f;
+            c.H.Monster = enemy.GetComponent<TemporaryMonsterAI>();
+            S(c.H.Monster, "useHospitalSearch", true);
+            S(c.H.Monster, "wanderSpeed", 0.9f);
+            S(c.H.Monster, "chaseSpeed", 3.4f);
+            S(c.H.Monster, "sightRange", 5.5f);
+            S(c.H.Monster, "closeRange", 1.5f);
+            S(c.H.Monster, "player", interactor);
+            S(c.H.Monster, "floor", Find(c.Scene, "Left/Raycast Map/Bottom").GetComponent<Tilemap>());
+            // 중정 나무·덤불 뒤로는 보이지 않는다 (시선 가림 층은 트리거라 다니는 길은 막지 않는다).
+            S(c.H.Monster, "walls", SightMask);
+            // 침대·캐비닛·카운터 같은 소품 충돌체는 Default 층에 있다. 07이 가구를 뚫고 걷지 않게 지나가는 길만 막는다.
+            S(c.H.Monster, "blockers", 1 << 0);
 
-            c.H.Monster = Add<StalkerAI>(watcher);
-            S(c.H.Monster, "player", c.Player.transform);
-            S(c.H.Monster, "hiding", hiding);
-            S(c.H.Monster, "legacyChase", chase);
-            S(c.H.Monster, "wallMask", SightMask);
-            S(c.H.Monster, "waypointRoot", c.H.Waypoints);
-            // 속도·시야·청력 같은 값은 여기서 넣지 않는다. HospitalFlow가 플레이 때 EventTuning 에셋의 값을 넣어 준다.
+            c.H.Capture = enemy.GetComponent<MonsterCapture>();
+            S(c.H.Capture, "interactor", interactor);
+            S(c.H.Capture, "walls", SightMask);
+            S(c.H.Capture, "hand", Find(c.Scene, "Left/MapCanvas/Capture View/Grip").GetComponent<Animator>());
+            S(c.H.Capture, "face", Find(c.Scene, "Left/MapCanvas/Capture View/Face Viewport/Face Frame/Face").GetComponent<Animator>());
+            S(c.H.Capture, "monitor", Find(c.Scene, "Right/PlayerUI/Player Panel/Background/CRT Background").GetComponent<Image>());
 
-            Transform loudGo = watcher.transform.Find("LoudPlace");
+            // JUN의 07은 소리를 내지 않는다. 발소리·그르렁·발견·문 소리는 MonsterSounds가 낸다.
+            c.H.Sounds = Add<MonsterSounds>(enemy);
+
+            // 팀의 심장 박동(Heartbeat)과 사물함 숨기(HidingController2D)는 MonsterChase2D로 괴물이 보는지 잰다.
+            // 쫓지는 않게 꺼 둔 채(NavMeshAgent도 꺼 둠) 07의 눈으로만 쓴다. 보는 거리는 07의 시야와 같다.
+            var sensor = Add<MonsterChase2D>(enemy);
+            sensor.enabled = false;
+            var agent = enemy.GetComponent<NavMeshAgent>();
+            if (agent != null) agent.enabled = false;
+            S(sensor, "player", c.Player.transform);
+            S(sensor, "hidingController", hiding);
+            S(sensor, "wallMask", SightMask);
+            S(sensor, "gameOverOnCatch", false);
+            S(sensor, "sightDistance", new SerializedObject(c.H.Monster).FindProperty("sightRange").floatValue);
+            S(hiding, "monster", sensor);
+            S(Find(c.Scene, "Right/PlayerUI/Player Panel/Player/Heart").GetComponent<Heartbeat>(), "monster", sensor);
+
+            Transform loudGo = enemy.transform.Find("LoudPlace");
             if (loudGo != null)
             {
                 var source = loudGo.GetComponent<AudioSource>();
@@ -272,39 +326,46 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                     S(loudPos, "_audioMaxDistance", 12f);
                     S(loudPos, "_cornerVolume", 0.02f);
                 }
+                // 숨소리 거리감: LoudPos가 정한 크기·먹먹함 위에 멀수록 작고 둔해지게 한 번 더 건다 (2026-12-05).
+                var breath = Add<MonsterBreathDistance>(loudGo.gameObject);
+                S(breath, "sounds", c.H.Sounds);
+                S(breath, "listener", c.Player.transform);
             }
             // 도입부에서는 보이지 않는다. 병동에 들어서면 HospitalFlow가 깨운다.
-            watcher.SetActive(false);
+            enemy.SetActive(false);
         }
 
         private static void WireHospital(Ctx c)
         {
             HospitalFlow f = c.H.Flow;
             S(f, "playerBody", c.PlayerBody);
-            S(f, "playerMove", c.Player.GetComponent<PlayerMove>());
-            S(f, "interactor", c.Player.GetComponent<PlayerInteractor>());
-            S(f, "hiding", c.Player.GetComponent<HidingController2D>());
-            S(f, "hud", c.Hud);
             S(f, "view", c.View);
             S(f, "director", c.Director);
             S(f, "wallMask", SightMask);
             S(f, "monster", c.H.Monster);
+            S(f, "capture", c.H.Capture);
+            S(f, "sounds", c.H.Sounds);
             S(f, "waypointRoot", c.H.Waypoints);
             S(f, "wardWake", c.H.WardWake);
+            S(f, "zone2Wake", c.H.Zone2Wake);
 
             var so = new SerializedObject(f);
             // 1구역 전체 (메인 홀로 내려가는 입구 칸은 빼고)
             Rects(so, "zone1Area", URect(0, -17, 30, 5));
-            // 밝기: 중정 · 병실 복도 줄 · 중정 둘레와 서쪽·동쪽 방 · 메인 홀
-            Rects(so, "ambientRects",
-                URect(10, -3, 17, 3),
-                URect(0, -17, 30, -6),
-                URect(0, -6, 30, 5),
-                URect(16, 5, 35, 15));
+            // 2구역 (중앙진료부). 증축 구역과 엘리베이터 홀(x 63~)은 뺀다: 07은 그 안으로 들어가지 않는다.
+            Rects(so, "zone2Area", URect(30, -37, 63, 5));
+            // 밝기: 중정 · 병실 복도 줄 · 중정 둘레와 서쪽·동쪽 방 · 메인 홀, 그 뒤에 2구역 (먼저 맞는 것을 쓴다)
+            var rects = new List<Rect> { URect(10, -3, 17, 3), URect(0, -17, 30, -6), URect(0, -6, 30, 5), URect(16, 5, 35, 15) };
+            var values = new List<float> { 0.5f, 0.42f, 0.46f, 0.6f };
+            foreach ((Rect area, float level) in Zone2Ambient.Concat(Zone3Ambient))
+            {
+                rects.Add(area);
+                values.Add(level);
+            }
+            Rects(so, "ambientRects", rects.ToArray());
             SerializedProperty levels = so.FindProperty("ambientLevels");
-            float[] values = { 0.5f, 0.42f, 0.46f, 0.6f };
-            levels.arraySize = values.Length;
-            for (int i = 0; i < values.Length; i++) levels.GetArrayElementAtIndex(i).floatValue = values[i];
+            levels.arraySize = values.Count;
+            for (int i = 0; i < values.Count; i++) levels.GetArrayElementAtIndex(i).floatValue = values[i];
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

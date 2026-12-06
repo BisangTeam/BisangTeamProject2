@@ -6,13 +6,10 @@ namespace Hyunwoo.Raycasting2D.Scripts
     {
         public static void Draw(RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting,
             Texture2D floorTexture, Texture2D ceilingTexture, float surfaceTileSize, RaycastSurfaceMap floorMap = null,
-            RaycastSurfaceMap skyMap = null, int firstColumn = 0, int endColumn = -1, bool clear = true)
+            RaycastSurfaceMap skyMap = null,
+            IRaycastCeilingOverlay ceilingOverlay = null)
         {
-            // 거울에 비친 장면은 화면 일부 열만, 버퍼를 비우지 않고 그린다 (RaycastMirrorPass2D).
-            if (clear) resources.Clear();
-            int first = Mathf.Clamp(firstColumn, 0, view.Width);
-            int end = endColumn < 0 ? view.Width : Mathf.Clamp(endColumn, first, view.Width);
-
+            resources.Clear();
             Color32[] floorPixels = resources.GetTexturePixels(floorTexture);
             Color32[] ceilingPixels = resources.GetTexturePixels(ceilingTexture);
 
@@ -33,6 +30,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 Color32[] colors = isFloor ? floorPixels : ceilingPixels;
                 RaycastSurfaceMap rowMap = isFloor && tiledFloor ? floorMap : null;
                 bool skyRow = !isFloor && openSky;
+                // 천장 위에 다른 그림을 얹는다 (선택 사항, 환풍구 철망 따위). 없으면 예전과 같다.
+                IRaycastCeilingOverlay overlay = isFloor ? null : ceilingOverlay;
 
                 Vector2 ray = leftRay + rayStep * 0.5f;
                 float brightness = lighting.DistanceShade(depth);
@@ -44,20 +43,19 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 if (brightness <= 0f)
                 {
                     int rowStart = y * view.Width;
-                    for (int x = first; x < end; x++) resources.Depths[rowStart + x] = depth;
+                    for (int x = 0; x < view.Width; x++) resources.Depths[rowStart + x] = depth;
                     continue;
                 }
 
                 float place = 1f;
-                ray += rayStep * first;
-                for (int x = first; x < end; x++, ray += rayStep)
+                for (int x = 0; x < view.Width; x++, ray += rayStep)
                 {
                     if (depthSquared * ray.sqrMagnitude > maxDistanceSquared)
                         continue;
 
                     // 조명은 두 픽셀마다 한 번 계산해 옆 픽셀과 나눠 쓴다.
                     Vector2 worldPoint = view.Origin + ray * depth;
-                    if ((x & 1) == 0 || x == first) place = lighting.PlaceBrightness(worldPoint);
+                    if (x % 2 == 0) place = lighting.PlaceBrightness(worldPoint);
                     int index = y * view.Width + x;
                     if (skyRow && skyMap.TryGet(worldPoint, out Texture2D skyTexture, out Color32[] skyPixels))
                     {
@@ -67,7 +65,9 @@ namespace Hyunwoo.Raycasting2D.Scripts
                         resources.Pixels[index] = RaycastLighting2D.Shade(sky, brightness);
                         continue;
                     }
-                    Color32 color = sampler.Sample(worldPoint, tileSize, source, colors, rowMap);
+                    Color32 color = overlay != null && overlay.TryCeiling(worldPoint, out Color32 over)
+                        ? over
+                        : sampler.Sample(worldPoint, tileSize, source, colors, rowMap);
                     resources.Depths[index] = depth;
                     resources.Pixels[index] = RaycastLighting2D.Shade(color, brightness * place);
                 }

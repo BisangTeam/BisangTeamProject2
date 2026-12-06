@@ -74,9 +74,11 @@ namespace Hyunwoo.ClaudeGame
             UpdateFootsteps();
 
             bool hidden = hiding != null && hiding.IsHidden;
+            // 사물함에 들어가거나 나오는 동작 중에는 아무것도 고르지 않는다.
+            bool moving = hiding != null && hiding.IsBusy;
             _doorPrompt = null;
-            if (hidden && !Locked && hud != null && !RaycastPaperView.IsReading) hud.OfferPrompt("F  나가기");
-            if (Locked || _holding || hidden || RaycastPaperView.IsReading || Time.timeScale <= 0f)
+            if (hidden && !moving && !Locked && hud != null && !RaycastPaperView.IsReading) hud.OfferPrompt("F  나가기");
+            if (Locked || _holding || hidden || moving || RaycastPaperView.IsReading || Time.timeScale <= 0f)
             {
                 if ((Locked || _holding) && _doors != null) _doors.ConsumeInputThisFrame();
                 return;
@@ -153,10 +155,10 @@ namespace Hyunwoo.ClaudeGame
 
         private void UpdateHiddenCollider()
         {
-            bool hidden = hiding != null && hiding.IsHidden;
+            bool hidden = hiding != null && (hiding.IsHidden || hiding.IsBusy);
             if (hidden == _wasHidden) return;
             _wasHidden = hidden;
-            // 사물함 안으로 순간이동할 때 충돌체가 밀려나지 않게 잠시 끈다.
+            // 사물함 안으로 들어서거나 안에 있는 동안 충돌체가 사물함 밖으로 밀려나지 않게 끈다.
             if (bodyCollider != null) bodyCollider.enabled = !hidden;
         }
 

@@ -6,13 +6,11 @@ using Seonho._09.SO.Scripts;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 namespace Hyunwoo.ClaudeGame
 {
     // 뇌에 피가 돌면 열람 중인 기록물 본문의 지정 표현에 파란 밑줄을 긋고,
     // 마우스를 올리면 짧은 풀이나 이미 읽은 관련 기록의 원문을 보여 준다.
-    // 기존 RaycastPaperView는 건드리지 않고 열린 종이의 본문(TMP)만 바꾼다.
     public sealed class BrainAnnotations : MonoBehaviour
     {
         [SerializeField] private BrainModule brain;
@@ -25,62 +23,51 @@ namespace Hyunwoo.ClaudeGame
         private RecordLinkSO _current;
         private RectTransform _tip;
         private TextMeshProUGUI _tipText;
-        private Canvas _tipCanvas;
+        private bool _showingLinks;
+        private int _lastOpenCount;
 
         public bool Active => brain != null && brain.BloodGauge > activeBlood;
 
         private void Update()
         {
-            if (!RaycastPaperView.IsReading)
+            RaycastPaperView view = RaycastPaperView.OpenView;
+            if (view == null || view.gameObject.scene != gameObject.scene)
             {
+                HideTip();
+                _view = null;
                 _current = null;
-                HideTip();
                 return;
             }
 
-            if (_view == null || !_view.isActiveAndEnabled) FindView();
-            if (_body == null) return;
+            if (view != _view || view.OpenCount != _lastOpenCount)
+                BindDocument(view);
+            if (_current == null) return;
 
-            if (_current == null || (_body.text != _current.Writing && _body.text != Annotated(_current)))
-                _current = Match(_body.text);
-            if (_current == null)
+            bool showLinks = Active;
+            if (_showingLinks != showLinks)
             {
-                HideTip();
-                return;
-            }
-
-            string wanted = Active ? Annotated(_current) : _current.Writing;
-            if (_body.text != wanted)
-            {
+                _showingLinks = showLinks;
                 int page = _body.pageToDisplay;
-                _body.text = wanted;
+                _body.text = showLinks ? Annotated(_current) : _current.Writing;
                 _body.pageToDisplay = page;
             }
-
-            if (Active) UpdateTip();
+            if (showLinks && _body.isActiveAndEnabled) UpdateTip();
             else HideTip();
         }
 
-        private void FindView()
+        private void BindDocument(RaycastPaperView view)
         {
-            _view = FindAnyObjectByType<RaycastPaperView>();
-            _body = null;
-            if (_view == null) return;
-            foreach (TextMeshProUGUI text in _view.GetComponentsInChildren<TextMeshProUGUI>(true))
-                if (text.name == "Writing") _body = text;
-            // 열람 프리팹은 서식 태그를 끄고 있어서 밑줄·취소선이 글자로 보인다.
-            if (_body != null) _body.richText = true;
-            BuildTip();
-        }
-
-        private RecordLinkSO Match(string text)
-        {
-            foreach (RecordLinkSO record in records)
-            {
-                if (record == null) continue;
-                if (text == record.Writing || text == Annotated(record)) return record;
-            }
-            return null;
+            HideTip();
+            _view = view;
+            _lastOpenCount = view.OpenCount;
+            _current = view.Document as RecordLinkSO;
+            if (!records.Contains(_current)) _current = null;
+            _body = view.Body;
+            _tipText = view.Tooltip;
+            _tip = _tipText != null ? (RectTransform)_tipText.transform.parent : null;
+            if (_tipText != null && font != null) _tipText.font = font;
+            _showingLinks = false;
+            if (_current != null) _body.richText = true;
         }
 
         private readonly Dictionary<RecordLinkSO, string> _cache = new();
@@ -148,10 +135,16 @@ namespace Hyunwoo.ClaudeGame
             RecordLink link = _current.links[linkIndex];
             bool quoted = link.related != null && link.related != (DocumentWritingDataSO)_current &&
                           RecordLog.HasRead(link.related) && !string.IsNullOrEmpty(link.excerpt);
-            _tipText.text = quoted
+            string label = quoted
                 ? $"「{link.excerpt}」\n<size=80%><color=#{HospitalPalette.Hex(HospitalPalette.TileDark)}>— {link.related.Theme}</color></size>"
                 : link.gloss;
 
+            if (_tipText.text != label)
+            {
+                _tipText.text = label;
+                float height = _tipText.GetPreferredValues(label, _tip.rect.width - 32f, Mathf.Infinity).y;
+                _tip.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height + 24f);
+            }
             _tip.gameObject.SetActive(true);
             RectTransform parent = (RectTransform)_tip.parent;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, point, null, out Vector2 local);
@@ -163,40 +156,6 @@ namespace Hyunwoo.ClaudeGame
             if (_tip != null && _tip.gameObject.activeSelf) _tip.gameObject.SetActive(false);
         }
 
-        private void BuildTip()
-        {
-            if (_view == null) return;
-            if (_tip != null) Destroy(_tip.gameObject);
-            Canvas root = _view.GetComponentInParent<Canvas>();
-            if (root == null) return;
-            _tipCanvas = root.rootCanvas;
-
-            var go = new GameObject("Brain Tooltip", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
-            _tip = (RectTransform)go.transform;
-            _tip.SetParent(_tipCanvas.transform, false);
-            _tip.anchorMin = _tip.anchorMax = new Vector2(0.5f, 0.5f);
-            _tip.pivot = new Vector2(0f, 1f);
-            var image = go.GetComponent<Image>();
-            image.color = HospitalPalette.WithAlpha(HospitalPalette.Void, 0.94f);
-            image.raycastTarget = false;
-            var layout = go.GetComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(16, 16, 12, 12);
-            layout.childControlWidth = layout.childControlHeight = true;
-            var fitter = go.GetComponent<ContentSizeFitter>();
-            fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            var textGo = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(LayoutElement));
-            textGo.transform.SetParent(_tip, false);
-            _tipText = textGo.GetComponent<TextMeshProUGUI>();
-            if (font != null) _tipText.font = font;
-            _tipText.fontSize = 22f;
-            _tipText.color = HospitalPalette.Paper;
-            _tipText.raycastTarget = false;
-            _tipText.textWrappingMode = TextWrappingModes.Normal;
-            textGo.GetComponent<LayoutElement>().preferredWidth = 420f;
-            _tip.SetAsLastSibling();
-            go.SetActive(false);
-        }
+        private void OnDisable() => HideTip();
     }
 }

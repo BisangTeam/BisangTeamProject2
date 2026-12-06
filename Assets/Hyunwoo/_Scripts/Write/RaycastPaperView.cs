@@ -3,7 +3,6 @@ using Seonho._09.SO.Scripts;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.Experimental.Rendering;
 using UnityEngine.UI;
 
 namespace Hyunwoo.Raycasting2D.Scripts
@@ -15,9 +14,15 @@ namespace Hyunwoo.Raycasting2D.Scripts
         [SerializeField] private Color backdropTint = new Color(0.49f, 0.47f, 0.44f);
         [SerializeField] private TextMeshProUGUI noteTitle;
         [SerializeField] private TextMeshProUGUI noteBody;
+        [SerializeField] private TextMeshProUGUI tooltipText;
         [SerializeField] private HeldPaperMotion motion;
 
         private static RaycastPaperView _openView;
+        public static RaycastPaperView OpenView => _openView;
+        public DocumentWritingDataSO Document { get; private set; }
+        public int OpenCount { get; private set; }
+        public TextMeshProUGUI Body => noteBody;
+        public TextMeshProUGUI Tooltip => tooltipText;
         public static bool IsReading => _openView != null || ReadDocumentArchive.IsOpen;
 
         private readonly List<Sprite> _pages = new();
@@ -31,8 +36,6 @@ namespace Hyunwoo.Raycasting2D.Scripts
         private int _openedFrame;
         private Vector2? _pickupPoint;
         private bool _closing;
-        private Vector2[] _paperVertices;
-        private ushort[] _paperTriangles;
 
         public void Show(DocumentWritingDataSO data, RectTransform readingArea, Camera areaCamera, Vector2? pickupPoint = null)
         {
@@ -60,6 +63,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
             }
 
             _openView = this;
+            Document = data;
+            OpenCount++;
             _closing = false;
             _openedFrame = Time.frameCount;
             _pickupPoint = pickupPoint;
@@ -85,8 +90,6 @@ namespace Hyunwoo.Raycasting2D.Scripts
             paper.sprite = image;
             paper.color = showText ? backdropTint : Color.white;
             motion.FitPage(image, showText);
-            _paperVertices = image.vertices;
-            _paperTriangles = image.triangles;
             noteTitle.gameObject.SetActive(showText && !string.IsNullOrWhiteSpace(_heading));
             noteBody.gameObject.SetActive(showText && !string.IsNullOrWhiteSpace(noteBody.text));
             noteBody.pageToDisplay = 1;
@@ -142,59 +145,16 @@ namespace Hyunwoo.Raycasting2D.Scripts
             if (next >= 0 && next < _pages.Count) ShowPage(next, direction < 0);
         }
 
-        private bool ContainsDocument(Vector2 screenPoint)
+        private bool ContainsDocument(Vector2 point)
         {
             RectTransform sheet = paper.rectTransform;
-            if (!RectTransformUtility.RectangleContainsScreenPoint((RectTransform)sheet.parent, screenPoint)) return false;
-            if (ContainsText(noteTitle, screenPoint) || ContainsText(noteBody, screenPoint)) return true;
-            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(sheet, screenPoint, null, out Vector2 local) ||
-                !sheet.rect.Contains(local)) return false;
-
-            Sprite sprite = paper.sprite;
-            Vector2 uv = Rect.PointToNormalized(sheet.rect, local);
-            Vector2 pixel = Vector2.Scale(uv, sprite.rect.size);
-            Texture2D texture = sprite.texture;
-            if (!sprite.packed && texture.isReadable && !GraphicsFormatUtility.IsCrunchFormat(texture.format))
-            {
-                pixel += sprite.rect.min;
-                return texture.GetPixel(Mathf.FloorToInt(pixel.x), Mathf.FloorToInt(pixel.y)).a > 0.05f;
-            }
-
-            // 읽기 불가/아틀라스 스프라이트는 임포터가 만든 종이 윤곽선을 사용한다.
-            Vector2 point = (pixel - sprite.pivot) / sprite.pixelsPerUnit;
-            for (int i = 0; i < _paperTriangles.Length; i += 3)
-            {
-                Vector2 a = _paperVertices[_paperTriangles[i]];
-                Vector2 b = _paperVertices[_paperTriangles[i + 1]];
-                Vector2 c = _paperVertices[_paperTriangles[i + 2]];
-                float ab = Edge(a, b, point);
-                float bc = Edge(b, c, point);
-                float ca = Edge(c, a, point);
-                if ((ab >= 0f && bc >= 0f && ca >= 0f) || (ab <= 0f && bc <= 0f && ca <= 0f)) return true;
-            }
-            return false;
+            return RectTransformUtility.RectangleContainsScreenPoint((RectTransform)sheet.parent, point) &&
+                   (RectTransformUtility.RectangleContainsScreenPoint(sheet, point) ||
+                    ContainsTextArea(noteTitle, point) || ContainsTextArea(noteBody, point));
         }
 
-        private static bool ContainsText(TMP_Text text, Vector2 screenPoint)
-        {
-            if (!text.isActiveAndEnabled || text.canvasRenderer.GetInheritedAlpha() <= 0.01f ||
-                !RectTransformUtility.ScreenPointToLocalPointInRectangle(text.rectTransform, screenPoint, null, out Vector2 point))
-                return false;
-
-            TMP_TextInfo info = text.textInfo;
-            for (int i = 0; i < info.lineCount; i++)
-            {
-                TMP_LineInfo line = info.lineInfo[i];
-                if (line.visibleCharacterCount == 0 || info.characterInfo[line.firstCharacterIndex].pageNumber + 1 != text.pageToDisplay)
-                    continue;
-                if (point.x >= line.lineExtents.min.x && point.x <= line.lineExtents.max.x &&
-                    point.y >= line.descender && point.y <= line.ascender) return true;
-            }
-            return false;
-        }
-
-        private static float Edge(Vector2 a, Vector2 b, Vector2 point) =>
-            (b.x - a.x) * (point.y - a.y) - (b.y - a.y) * (point.x - a.x);
+        private static bool ContainsTextArea(TMP_Text text, Vector2 point) =>
+            text.isActiveAndEnabled && RectTransformUtility.RectangleContainsScreenPoint(text.rectTransform, point);
 
         public void Close()
         {

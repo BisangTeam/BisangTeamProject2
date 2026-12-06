@@ -5,33 +5,14 @@ using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;
 namespace Hyunwoo.ClaudeGame.EditorTools
 {
     // 방을 채우는 가구 묶음. 크기는 m, 위치는 설계 좌표, 앞(+up)이 face 쪽.
-    // 큰 가구는 Block(충돌체 + NavMesh 구멍), 손에 잡히는 작은 물건은 충돌체 없이 얇은 상자나 늘 플레이어를 보는 그림으로 둔다.
+    // 큰 가구는 Block(충돌체 + NavMesh 구멍), 손에 잡히는 작은 물건은 충돌체 없이 작은 상자나 저폴리 메시(MeshProp)로 둔다.
+    // 그림 방침(실사 로우폴리, AGENTS.md): 머그잔·꽃병 같은 작은 물건도 늘 플레이어를 보는 빌보드(RaycastSprite2D)로 세우지 않는다.
+    // 빌보드를 세우던 Standee·Standing 도우미는 2026-12-04에 지웠다. 다시 만들지 않는다.
     // 상자 수가 곧 그리는 비용이라 가구 하나는 되도록 상자 하나로 만들고, 앞면 그림으로 모양을 낸다.
     public static partial class IntroBuilder
     {
         private static readonly Color32 WoodC = new(120, 86, 56, 255);
         private static readonly Color32 WhiteC = new(206, 204, 196, 255);
-
-        // 부모 기준 로컬 위치(m)에 세운 그림
-        private static RaycastSprite2D Standee(Transform parent, string name, Texture2D tex, float lx, float ly, float heightM, float elevationM)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = new Vector3(lx / Mpu, ly / Mpu, 0f);
-            var sprite = go.AddComponent<RaycastSprite2D>();
-            S(sprite, "image", tex);
-            S(sprite, "height", heightM / Mpu);
-            S(sprite, "elevation", elevationM / Mpu);
-            return sprite;
-        }
-
-        // 설계 좌표에 바로 세운 그림 (충돌체 없음)
-        private static Transform Standing(Ctx c, string name, string tex, float x, float y, float heightM, float elevationM = 0f)
-        {
-            Transform g = Group(c, name, x, y, 0f);
-            Standee(g, "Image", T(tex), 0f, 0f, heightM, elevationM);
-            return g;
-        }
 
         #region 책장·선반
 
@@ -67,13 +48,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             return Block(c, name ?? label, x, y, face, w, d, h, T(front), sideTex, top);
         }
 
-        // 벽에 단 선반 (1.3m 높이, 책 몇 권). 충돌체 없음. (x, y)는 벽에서 0.1m 떨어진 자리.
-        private static void WallShelf(Ctx c, float x, float y, float face)
-        {
-            Transform g = Group(c, "Wall Shelf (벽 선반)", x, y, face);
-            Box(g, "Box_Shelf", 0f, 0f, 0.9f, 0.2f, 1.3f, 0.3f, WoodC, T("wall_shelf_books"), T("wood_light"), T("wood_light"), T("wood_light"));
-        }
-
         #endregion
 
         #region 화분
@@ -85,7 +59,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Texture2D pot = T(grayPot ? "pot_gray" : "pot_white");
             float size = palm ? 0.46f : 0.4f;
             Box(g, "Box_Pot", 0f, 0f, size, size, 0f, 0.42f, WhiteC, pot, pot, pot, T("soil"));
-            Standee(g, "Leaves", T(palm ? "plant_palm" : "plant_tall"), 0f, 0f, palm ? 1.3f : 1.7f, 0.36f);
+            int seed = 4600 + Mathf.RoundToInt(x * 7f + y * 13f);
+            if (palm) PotLeaves(g, "Leaves", LowPolyPlant.Kind.Bush, false, 0.38f, 1.05f, 0.4f, seed);
+            else PotLeaves(g, "Leaves", LowPolyPlant.Kind.YoungTree, false, 0.32f, 1.35f, 0.4f, seed);
             Solid(g, size, size);
             return g;
         }
@@ -95,7 +71,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         {
             Transform g = Group(c, "Dead Plant (말라 죽은 화분)", x, y, 0f);
             Box(g, "Box_Pot", 0f, 0f, 0.32f, 0.32f, 0f, 0.32f, new Color32(160, 86, 56, 255), T("pot"), T("pot"), T("pot"), T("soil"));
-            Standee(g, "Leaves", T("plant_dead"), 0f, 0f, 0.8f, 0.26f);
+            PotLeaves(g, "Leaves", LowPolyPlant.Kind.Bush, true, 0.2f, 0.45f, 0.3f, 4690 + Mathf.RoundToInt(x * 7f + y * 13f));
             Solid(g, 0.34f, 0.34f);
             return g;
         }
@@ -144,14 +120,23 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                             T("wood_dark"));
                         break;
                     case Thing.Mug:
-                        Standee(g, "Mug", T("mug"), lx, -0.02f, 0.1f, top);
+                        // 도기 머그잔: 원기둥 메시(위는 식은 커피)와 옆 손잡이
+                        MeshProp(Child(g, "Mug", lx, -0.02f), "mesh_mug", LowPolyProp.Kind.Cylinder, new Vector3(0.085f, 0f, 0.1f), top, 1f, 8,
+                            new Vector2(1f, 1f));
+                        Box(g, "Box_MugHandle", lx + 0.05f, -0.02f, 0.022f, 0.012f, top + 0.025f, 0.05f, WhiteC, T("scope_body"), T("scope_body"),
+                            T("scope_body"), T("scope_body"));
                         break;
                     case Thing.Lamp:
-                        Standee(g, "Desk Lamp", T("desk_lamp"), lx, -0.18f, 0.42f, top);
+                        // 받침과 대는 상자, 갓은 원뿔대 메시
+                        Box(g, "Box_LampBase", lx, -0.18f, 0.15f, 0.15f, top, 0.03f, DarkC, dark, dark, dark, dark);
+                        Box(g, "Box_LampArm", lx, -0.2f, 0.025f, 0.025f, top + 0.03f, 0.3f, DarkC, dark, dark, dark, dark);
+                        MeshProp(Child(g, "Desk Lamp Shade", lx, -0.16f), "mesh_desk_lamp", LowPolyProp.Kind.Shade,
+                            new Vector3(0.22f, 0.08f, 0.13f), top + 0.25f, 1.6f, 8);
                         break;
                     case Thing.Plant:
                         Box(g, "Box_SmallPot", lx, -0.15f, 0.13f, 0.13f, top, 0.11f, WhiteC, T("pot_white"), T("pot_white"), T("pot_white"), T("soil"));
-                        Standee(g, "Small Plant", T("plant_small"), lx, -0.15f, 0.22f, top + 0.08f);
+                        PotLeaves(g, "Small Plant", LowPolyPlant.Kind.Bush, false, 0.1f, 0.2f, top + 0.1f, 4700 + Mathf.RoundToInt((x + lx) * 7f + y * 13f),
+                            lx, -0.15f);
                         break;
                     case Thing.Pc:
                     case Thing.PcOff:
@@ -162,16 +147,36 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                         Box(g, "Box_Phone", lx, -0.1f, 0.2f, 0.18f, top, 0.07f, DarkC, T("phone_desk"), dark, dark, dark);
                         break;
                     case Thing.Vase:
-                        Standee(g, "Vase", T("vase"), lx, -0.15f, 0.32f, top);
+                        // 유리 꽃병(어깨와 목이 있는 원기둥 메시)에 시든 꽃 (마른 잎 저폴리 식물)
+                        MeshProp(Child(g, "Vase", lx, -0.15f), "mesh_vase", LowPolyProp.Kind.Cylinder, new Vector3(0.12f, 0f, 0.24f), top, 1f, 8,
+                            new Vector2(0.62f, 0.42f));
+                        PotLeaves(g, "Dried Flowers", LowPolyPlant.Kind.Bush, true, 0.1f, 0.18f, top + 0.21f,
+                            4720 + Mathf.RoundToInt((x + lx) * 7f + y * 13f), lx, -0.15f);
                         break;
                     case Thing.Microscope:
-                        Standee(g, "Microscope", T("microscope"), lx, -0.12f, 0.4f, top);
+                        // 현미경: 크림색 법랑 받침·기둥·머리, 검은 재물대와 접안경, 쇠 대물렌즈 (상자 여섯)
+                        Texture2D enamel = T("scope_body"), black = T("scope_dark"), chrome = T("scope_chrome");
+                        Box(g, "Box_ScopeBase", lx, -0.12f, 0.16f, 0.2f, top, 0.035f, WhiteC, enamel, enamel, enamel, enamel);
+                        Box(g, "Box_ScopeArm", lx, -0.2f, 0.05f, 0.05f, top + 0.035f, 0.27f, WhiteC, enamel, enamel, enamel, enamel);
+                        Box(g, "Box_ScopeStage", lx, -0.11f, 0.12f, 0.11f, top + 0.12f, 0.012f, DarkC, black, black, black, black);
+                        Box(g, "Box_ScopeObjective", lx, -0.11f, 0.025f, 0.025f, top + 0.18f, 0.06f, MetalC, chrome, chrome, chrome, chrome);
+                        Box(g, "Box_ScopeHead", lx, -0.15f, 0.06f, 0.09f, top + 0.24f, 0.07f, WhiteC, enamel, enamel, enamel, enamel);
+                        Box(g, "Box_ScopeEyepiece", lx, -0.12f, 0.03f, 0.03f, top + 0.31f, 0.07f, DarkC, black, black, black, black);
                         break;
                     case Thing.Glassware:
-                        Standee(g, "Glassware", T("glassware"), lx, -0.12f, 0.24f, top);
+                        // 비커, 삼각 플라스크, 갈색 시약병 (유리 원기둥 메시)
+                        MeshProp(Child(g, "Beaker", lx - 0.08f, -0.1f), "mesh_beaker", LowPolyProp.Kind.Cylinder, new Vector3(0.08f, 0f, 0.1f), top, 1f, 8,
+                            new Vector2(1f, 1f));
+                        MeshProp(Child(g, "Flask", lx + 0.03f, -0.14f), "mesh_flask", LowPolyProp.Kind.Cylinder, new Vector3(0.1f, 0f, 0.17f), top, 1f, 8,
+                            new Vector2(0.42f, 0.28f));
+                        MeshProp(Child(g, "Reagent Bottle", lx + 0.12f, -0.1f), "mesh_bottle_brown", LowPolyProp.Kind.Cylinder,
+                            new Vector3(0.06f, 0f, 0.13f), top, 1f, 7, new Vector2(0.7f, 0.42f));
                         break;
                     case Thing.Tubes:
-                        Standee(g, "Tube Rack", T("tube_rack"), lx, -0.08f, 0.14f, top);
+                        // 시험관 꽂이: 흰 플라스틱 받침 상자와 시험관 줄 (투명 바탕 그림을 얇은 상자에)
+                        Texture2D rack = T("rack_white"), tubes = T("rack_tubes");
+                        Box(g, "Box_TubeRack", lx, -0.08f, 0.2f, 0.07f, top, 0.055f, WhiteC, rack, rack, rack, T("rack_white_top"));
+                        Box(g, "Box_Tubes", lx, -0.08f, 0.19f, 0.014f, top + 0.005f, 0.11f, WhiteC, tubes, tubes, tubes);
                         break;
                     case Thing.Sharps:
                         Box(g, "Box_Sharps", lx, -0.15f, 0.18f, 0.14f, top, 0.24f, new Color32(214, 182, 54, 255), T("sharps"), T("sharps"), T("sharps"),
@@ -192,11 +197,22 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 look, look, PropTex("metal_dark"), carve: false);
         }
 
-        private static void WetFloorSign(Ctx c, float x, float y) => Standing(c, "Wet Floor Sign (미끄럼 주의)", "wet_floor", x, y, 0.62f);
+        // 접어 세운 노란 판 두 장 (폭 0.3 m, 키 0.62 m, 발을 벌린 너비 0.26 m)
+        private static void WetFloorSign(Ctx c, float x, float y)
+        {
+            // 앞판이 복도를 따라 (서쪽에서 오는 사람 쪽) 보이게 돌린다.
+            Transform g = Group(c, "Wet Floor Sign (미끄럼 주의)", x, y, 78f);
+            MeshProp(g.gameObject, "mesh_wet_floor", LowPolyProp.Kind.AFrame, new Vector3(0.3f, 0.26f, 0.62f), 0f);
+        }
 
+        // 흰 몸통 상자 위에 파란 물통 (원기둥)
         private static Transform WaterCooler(Ctx c, float x, float y)
         {
-            Transform g = Standing(c, "Water Cooler (정수기)", "water_cooler", x, y, 1.3f);
+            Transform g = Group(c, "Water Cooler (정수기)", x, y, 0f);
+            Texture2D side = T("water_cooler_side");
+            Box(g, "Box_Body", 0f, 0f, 0.32f, 0.32f, 0f, 0.95f, WhiteC, T("water_cooler_front"), side, side, T("water_cooler_top"));
+            MeshProp(Child(g, "Bottle", 0f, 0f), "mesh_cooler_bottle", LowPolyProp.Kind.Cylinder, new Vector3(0.27f, 0f, 0.44f), 0.95f,
+                sides: 10, shoulder: new Vector2(0.72f, 0.3f));
             Solid(g, 0.36f, 0.36f);
             return g;
         }
@@ -220,19 +236,35 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             return g;
         }
 
+        // 철제 스탠드 옷걸이: 십자 받침, 기둥, 갈고리. 흰 가운 한 벌이 걸려 있다.
         private static Transform CoatRack(Ctx c, float x, float y)
         {
-            Transform g = Standing(c, "Coat Rack (가운 걸이)", "coat_rack", x, y, 1.8f);
+            Transform g = Group(c, "Coat Rack (가운 걸이)", x, y, 30f);
+            Texture2D dark = PropTex("metal_dark");
+            Box(g, "Box_FootA", 0f, 0f, 0.5f, 0.05f, 0f, 0.04f, DarkC, dark, dark, dark, dark);
+            Box(g, "Box_FootB", 0f, 0f, 0.05f, 0.5f, 0f, 0.04f, DarkC, dark, dark, dark, dark);
+            Box(g, "Box_Pole", 0f, 0f, 0.04f, 0.04f, 0.04f, 1.74f, DarkC, dark, dark, dark, dark);
+            Box(g, "Box_HooksA", 0f, 0f, 0.32f, 0.025f, 1.66f, 0.025f, DarkC, dark, dark, dark, dark);
+            Box(g, "Box_HooksB", 0f, 0f, 0.025f, 0.32f, 1.62f, 0.025f, DarkC, dark, dark, dark, dark);
+            Texture2D gownSide = T("gown_side");
+            // 가운: 아래 몸판이 넓고 어깨는 좁다
+            Box(g, "Box_Gown", 0.04f, 0.15f, 0.46f, 0.1f, 0.6f, 0.78f, WhiteC, T("gown_front"), T("gown_front"), gownSide, gownSide);
+            Box(g, "Box_GownShoulders", 0.04f, 0.15f, 0.34f, 0.12f, 1.38f, 0.24f, WhiteC, T("gown_side"), T("gown_side"), gownSide, gownSide);
             Solid(g, 0.36f, 0.36f);
             return g;
         }
 
-        // 산소통·가스통 몇 개를 벽에 세워 둔다
+        // 산소통·가스통 몇 개를 벽에 세워 둔다 (원기둥 메시)
         private static Transform Cylinders(Ctx c, float x, float y, float face, bool oxygen, int count)
         {
             Transform g = Group(c, oxygen ? "Oxygen Tanks (산소통)" : "Gas Cylinders (가스통)", x, y, face);
             for (int i = 0; i < count; i++)
-                Standee(g, "Cylinder " + i, T(oxygen ? "o2_tank" : "gas_cylinder"), (i - (count - 1) * 0.5f) * 0.24f, 0f, oxygen ? 1.25f : 1.45f, 0f);
+            {
+                GameObject tank = Child(g, "Cylinder " + i, (i - (count - 1) * 0.5f) * 0.24f, 0f);
+                tank.transform.localRotation = Quaternion.Euler(0f, 0f, i * 67f);
+                MeshProp(tank, oxygen ? "mesh_o2_tank" : "mesh_gas_tank", LowPolyProp.Kind.Cylinder,
+                    new Vector3(oxygen ? 0.18f : 0.22f, 0f, oxygen ? 1.25f : 1.45f), 0f, sides: 8, shoulder: new Vector2(0.8f, 0.28f));
+            }
             Solid(g, 0.26f * count, 0.26f);
             return g;
         }
@@ -245,13 +277,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static Transform Wardrobe(Ctx c, float x, float y, float face) =>
             Block(c, "Wardrobe (옷장)", x, y, face, 0.9f, 0.55f, 1.95f, T("wardrobe"), T("wood_light"), T("wood_light"));
-
-        private static Transform HeightScale(Ctx c, float x, float y)
-        {
-            Transform g = Standing(c, "Height Scale (신장계)", "scale", x, y, 1.85f);
-            Solid(g, 0.4f, 0.4f);
-            return g;
-        }
 
         private static Transform MagazineRack(Ctx c, float x, float y, float face) =>
             Block(c, "Magazine Rack (잡지꽂이)", x, y, face, 0.6f, 0.3f, 0.45f, T("magazine_rack"), T("wood_dark"), T("wood_dark"), carve: false);

@@ -14,7 +14,7 @@ namespace Hyunwoo.HumanBodySystem
             BloodGauge -= bloodPerMark;
         }
 
-        protected override void WorkFunction(int index, float abilityValue)
+        protected override void ApplyBloodStage(int index, float abilityValue)
         {
             _markAbilityEnabled = abilityValue > 0f;
         }

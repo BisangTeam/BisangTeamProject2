@@ -8,12 +8,52 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 {
     // 1구역 가운데 중정 (설계 x 10~16, y -3~2). 천장 대신 밤하늘이 보인다.
     // 양옆(x 9, 17)은 막힌 벽이고 중정 쪽 면에는 바랜 바깥벽 그림을 붙였다.
-    // 위(y -3)와 아래(y 3)는 유리 벽이다. 복도 쪽에서는 거울로 보이고(RaycastMirror2D), 중정 안에서는 복도가 비쳐 보인다.
+    // 위(y -3)와 아래(y 3)는 유리 벽이다. 복도 쪽은 고정된 유리 표면을 보고, 중정 안에서는 복도가 비쳐 보인다.
     // 유리 벽마다 미닫이 유리문이 하나씩 있다 (위 x 12, 아래 x 14). 유리는 벽 레이어라 07과 플레이어 모두 건너편을 보지 못한다.
     // 오래 손을 안 댄 정원이다. 돌 화단에 큰 나무, 저절로 자란 어린 나무 넷, 유리와 벽을 따라 사람 키를 넘는 덤불, 그 사이 웃자란 풀.
+    // 그림 방침(실사 로우폴리, AGENTS.md)에 따라 나무·덤불·풀은 저폴리 입체(LowPolyPlant)이고 그림은 사진에서 왔다 (IntroBuilder.GardenArt.cs).
+    // 식물마다 몸이 들어가는 상자를 정해 두고, 그 상자가 벽·유리에서 6 cm 넘게 떨어지도록 줄인다 (CourtRoom). 그래서 벽 너머로 삐져나오지 않는다.
     public static partial class IntroBuilder
     {
         private static readonly Vector2 CourtTree = new(13.25f, -0.15f);
+
+        // 정원 안쪽 (설계 좌표). 벽·유리 선에서 0.06칸 들어온 자리.
+        private const float CourtX0 = 10.06f, CourtX1 = 16.94f, CourtY0 = -2.94f, CourtY1 = 2.94f;
+
+        // 식물 상자(설계 x·y 반지름)가 정원 안에 들도록 줄인다.
+        private static Vector2 CourtRoom(float x, float y, float rx, float ry) =>
+            new(Mathf.Min(rx, x - CourtX0, CourtX1 - x), Mathf.Min(ry, y - CourtY0, CourtY1 - y));
+
+        // 저폴리 식물 하나. radius는 맵 단위(로컬 x·y), 키와 띄운 높이는 미터. alongY면 긴 쪽(로컬 x)이 설계 y를 따라 눕는다.
+        private static Transform Plant(Ctx c, string name, LowPolyPlant.Kind kind, string atlas, float x, float y, Vector2 radius, float heightM,
+            int seed, float elevationM = 0f, bool alongY = false, Transform parent = null)
+        {
+            Transform g = Group(c, name, x, y, alongY ? 90f : 0f, parent);
+            var mesh = g.gameObject.AddComponent<RaycastMesh2D>();
+            S(mesh, "texture", T(atlas));
+            var plant = g.gameObject.AddComponent<LowPolyPlant>();
+            S(plant, "kind", (int)kind);
+            S(plant, "radius", radius);
+            S(plant, "height", heightM / Mpu);
+            S(plant, "elevation", elevationM / Mpu);
+            S(plant, "seed", seed);
+            S(plant, "tile", kind == LowPolyPlant.Kind.BigTree ? 0.5f : 0.4f);
+            return g;
+        }
+
+        // 정원등: 철 기둥 위에 젖빛 유리 등갓. 상자 넷.
+        private static Transform GardenLamp(Ctx c, string name, float x, float y, bool lit)
+        {
+            Transform g = Group(c, name, x, y, 0f);
+            Texture2D metal = T("garden_metal"), glass = T(lit ? "garden_lamp_glass" : "garden_lamp_glass_off");
+            var dark = new Color32(40, 42, 40, 255);
+            Box(g, "Box_Foot", 0f, 0f, 0.16f, 0.16f, 0f, 0.08f, dark, metal, metal, metal, metal);
+            Box(g, "Box_Post", 0f, 0f, 0.07f, 0.07f, 0.08f, 0.9f, dark, metal, metal, metal, metal);
+            Box(g, "Box_Glass", 0f, 0f, 0.2f, 0.2f, 0.98f, 0.2f, new Color32(220, 200, 160, 255), glass, glass, glass, metal);
+            Box(g, "Box_Cap", 0f, 0f, 0.27f, 0.27f, 1.18f, 0.04f, dark, metal, metal, metal, metal);
+            Solid(g, 0.16f, 0.16f);
+            return g;
+        }
 
         private static void BuildCourtyard(Ctx c)
         {
@@ -34,9 +74,12 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Box(bed, "Box_Bed", 0f, 0f, 2.6f, 2.6f, 0f, 0.45f, new Color32(112, 110, 102, 255), stone, stone, stone, T("planter_soil"));
             Solid(bed, 2.6f, 2.6f);
             Carve(bed.gameObject, 2.6f, 2.6f);
-            Standee(bed, "Big Tree (큰 나무)", T("tree_big"), 0f, 0f, 5.6f, 0.42f);
+            Plant(c, "Big Tree (큰 나무)", LowPolyPlant.Kind.BigTree, "plant_atlas_green", CourtTree.x, CourtTree.y, new Vector2(1.4f, 1.4f), 5.6f, 4101,
+                0.45f, parent: bed);
+            int bedSeed = 4110;
             foreach (Vector2 k in new[] { new Vector2(-0.95f, -0.9f), new Vector2(0.9f, -0.95f), new Vector2(-0.9f, 0.95f), new Vector2(0.95f, 0.9f) })
-                Standee(bed, "Bed Grass", T("grass_low"), k.x, k.y, 0.38f, 0.42f);
+                Plant(c, "Bed Grass", LowPolyPlant.Kind.Grass, "grass_card_2", CourtTree.x + k.x / Mpu, CourtTree.y - k.y / Mpu, new Vector2(0.09f, 0.09f),
+                    0.4f, bedSeed++, 0.45f, parent: bed);
             Lamp(c.Lights, CourtTree.x, CourtTree.y, 0.45f, 4.0f, false, false, name: "Courtyard Moonlight (달빛)");
 
             // ── 위 문에서 나무 서쪽을 돌아 아래 문으로 가는 디딤돌 (몇 개는 풀에 묻혔다) ──
@@ -54,29 +97,42 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             // ── 반쯤 묻힌 벤치, 버려진 휠체어, 정원등 ──
             F(c, RaycastPropKind.Bench, 10.13f, -0.2f, FaceE, "Courtyard Bench (정원 벤치)");
             F(c, RaycastPropKind.Wheelchair, 10.75f, 1.05f, FaceS + 40f, "Wheelchair (중정, 버려짐)");
-            Standing(c, "Garden Lamp (정원등)", "garden_lamp", 15.6f, 0.3f, 1.15f);
+            GardenLamp(c, "Garden Lamp (정원등)", 15.6f, 0.3f, true);
             Lamp(c.Lights, 15.6f, 0.3f, 0.26f, 2.0f, true, false, 1.5f, "Garden Lamp Light");
-            Standing(c, "Garden Lamp (정원등, 꺼짐)", "garden_lamp", 11.4f, -2.35f, 1.15f);
+            GardenLamp(c, "Garden Lamp (정원등, 꺼짐)", 11.4f, -2.35f, false);
 
-            // ── 덤불: 유리와 벽을 따라 둘러 자랐다. 두 유리문 앞은 비어 있다 ──
-            (string tex, float x, float y, float h)[] bushes =
+            // ── 덤불: 유리와 벽을 따라 둘러 자랐다. 두 유리문 앞(위 x 12~13, 아래 x 14~15)은 비어 있다 ──
+            // rx·ry는 설계 x·y 방향 반지름(칸). 생울타리(hedge)는 긴 쪽이 rx다. 벽 쪽 생울타리는 alongY로 세로로 눕힌다.
+            (bool hedge, bool dry, float x, float y, float h, float rx, float ry)[] bushes =
             {
-                ("bush_tall_1", 10.45f, -2.55f, 2.2f), ("hedge_wild", 11.35f, -2.6f, 1.5f), ("bush_tall_2", 13.75f, -2.55f, 1.9f),
-                ("hedge_wild", 14.9f, -2.6f, 1.4f), ("bush_tall_1", 16.4f, -2.5f, 2.3f),
-                ("bush_tall_2", 10.4f, -1.0f, 1.9f), ("hedge_wild", 10.45f, 0.75f, 1.5f),
-                ("hedge_wild", 16.55f, -1.1f, 1.6f), ("bush_tall_1", 16.5f, 0.9f, 2.1f),
-                ("hedge_wild", 10.5f, 2.55f, 1.5f), ("bush_tall_2", 11.75f, 2.5f, 1.8f), ("hedge_wild", 15.7f, 2.6f, 1.4f),
-                ("bush_tall_2", 16.45f, 2.45f, 1.9f),
-                ("bush", 14.6f, -1.2f, 0.9f), ("bush_tall_2", 15.2f, 1.3f, 1.4f), ("bush", 11.5f, 0.2f, 0.85f)
+                (false, false, 10.45f, -2.55f, 2.2f, 0.45f, 0.45f), (true, false, 11.35f, -2.6f, 1.5f, 0.5f, 0.34f),
+                (false, true, 13.75f, -2.55f, 1.9f, 0.42f, 0.42f), (true, false, 14.9f, -2.6f, 1.4f, 0.6f, 0.34f),
+                (false, false, 16.4f, -2.5f, 2.3f, 0.5f, 0.5f),
+                (false, true, 10.4f, -1.0f, 1.9f, 0.45f, 0.45f), (true, false, 10.45f, 0.75f, 1.5f, 0.39f, 0.6f),
+                (true, true, 16.55f, -1.1f, 1.6f, 0.39f, 0.6f), (false, false, 16.5f, 0.9f, 2.1f, 0.45f, 0.45f),
+                (true, false, 10.5f, 2.55f, 1.5f, 0.5f, 0.39f), (false, true, 11.75f, 2.5f, 1.8f, 0.42f, 0.42f),
+                (true, false, 15.7f, 2.6f, 1.4f, 0.5f, 0.34f), (false, true, 16.45f, 2.45f, 1.9f, 0.48f, 0.48f),
+                (false, false, 14.6f, -1.2f, 0.9f, 0.4f, 0.35f), (false, true, 15.2f, 1.3f, 1.4f, 0.4f, 0.4f),
+                (false, false, 11.5f, 0.2f, 0.85f, 0.38f, 0.34f)
             };
-            foreach (var b in bushes) Standing(c, "Bush (덤불)", b.tex, b.x, b.y, b.h);
+            int seed = 4200;
+            foreach (var b in bushes)
+            {
+                Vector2 room = CourtRoom(b.x, b.y, b.rx, b.ry);
+                bool alongY = b.hedge && room.y > room.x;
+                Vector2 radius = alongY ? new Vector2(room.y, room.x) : room;
+                Plant(c, "Bush (덤불)", b.hedge ? LowPolyPlant.Kind.Hedge : LowPolyPlant.Kind.Bush, b.dry ? "plant_atlas_dry" : "plant_atlas_green",
+                    b.x, b.y, radius, b.h, seed++, 0f, alongY);
+            }
 
-            (string tex, float x, float y, float h)[] trees =
+            (bool dry, float x, float y, float h)[] trees =
             {
-                ("tree_young_1", 11.05f, -1.75f, 3.6f), ("tree_young_2", 15.85f, -1.85f, 3.9f),
-                ("tree_young_2", 11.2f, 1.55f, 3.2f), ("tree_young_1", 15.95f, 1.7f, 3.4f)
+                (false, 11.05f, -1.75f, 3.6f), (true, 15.85f, -1.85f, 3.9f),
+                (true, 11.2f, 1.55f, 3.2f), (false, 15.95f, 1.7f, 3.4f)
             };
-            foreach (var t in trees) Standing(c, "Young Tree (어린 나무)", t.tex, t.x, t.y, t.h);
+            foreach (var t in trees)
+                Plant(c, "Young Tree (어린 나무)", LowPolyPlant.Kind.YoungTree, t.dry ? "plant_atlas_dry" : "plant_atlas_green", t.x, t.y,
+                    CourtRoom(t.x, t.y, 0.8f, 0.8f), t.h, seed++);
 
             // ── 시야 가림: 큰 나무 밑동과 덤불이 가장 빽빽한 두 곳 ──
             // Ignore Raycast 층 트리거라 렌더러·상호작용 레이캐스트는 지나가고, 07과 HospitalFlow의 시야 검사(SightMask)에만 걸린다.
@@ -92,10 +148,11 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 (new Vector2(11.4f, -2.35f), 0.3f), (new Vector2(12.5f, -2.75f), 0.45f), (new Vector2(14.5f, 2.75f), 0.45f)
             };
             foreach (Vector2 p in path) avoid.Add((p, 0.28f));
-            foreach (var b in bushes) avoid.Add((new Vector2(b.x, b.y), b.tex == "bush" ? 0.3f : 0.42f));
+            foreach (var b in bushes) avoid.Add((new Vector2(b.x, b.y), Mathf.Max(b.rx, b.ry) * 0.85f));
             foreach (var t in trees) avoid.Add((new Vector2(t.x, t.y), 0.3f));
             var rng = new System.Random(4021);
-            string[] kinds = { "grass_tall_1", "grass_tall_2", "grass_tall_3", "grass_tall_1", "grass_low" };
+            // 풀 판 그림(초록, 반쯤 마름, 거의 마름)과 키(m). 낮은 풀은 마지막 하나.
+            string[] kinds = { "grass_card_1", "grass_card_2", "grass_card_3", "grass_card_1", "grass_card_2" };
             float[] heights = { 0.95f, 0.9f, 0.75f, 0.95f, 0.42f };
             int planted = 0;
             for (float gy = -2.75f; gy <= 2.75f; gy += 0.62f)
@@ -111,12 +168,15 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 if (blocked) continue;
                 int k = rng.Next(0, kinds.Length);
                 float scale = 0.85f + (float)rng.NextDouble() * 0.3f;
-                Standing(c, "Tall Grass (풀)", kinds[k], at.x, at.y, heights[k] * scale);
+                float spread = k == kinds.Length - 1 ? 0.1f : 0.15f;
+                Plant(c, "Tall Grass (풀)", LowPolyPlant.Kind.Grass, kinds[k], at.x, at.y, CourtRoom(at.x, at.y, spread, spread), heights[k] * scale,
+                    seed++);
                 planted++;
             }
             // 디딤돌 틈으로도 풀이 올라왔다
             foreach (int i in new[] { 1, 4, 8 })
-                Standing(c, "Low Grass (디딤돌 틈)", "grass_low", path[i].x + 0.18f, path[i].y - 0.1f, 0.3f);
+                Plant(c, "Low Grass (디딤돌 틈)", LowPolyPlant.Kind.Grass, "grass_card_2", path[i].x + 0.18f, path[i].y - 0.1f, new Vector2(0.08f, 0.08f),
+                    0.3f, seed++);
             Report.AppendLine($"중정: 풀 {planted}포기, 덤불 {bushes.Length}, 어린 나무 {trees.Length}, 거울 유리 벽 둘(문 하나씩)");
 
             // ── 떨어진 잎 ──
@@ -130,14 +190,14 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         // 설계 y = lineY 경계를 따라 x0~x1에 세우는 거울 유리 벽. corridor는 복도가 있는 쪽 (-1 위, +1 아래).
         // 문 칸(doorX ~ doorX+1)에는 미닫이 유리문을 달고, slideEast면 동쪽 유리 앞으로 밀려 열린다.
-        // 유리는 벽 레이어의 얇은 충돌체다. 복도 쪽 면이 앞면이라 거울로 그려지고, 뒷면(중정 쪽)에서는 그리지 않아 비쳐 보인다.
-        // 창틀(기둥, 아래·위 띠)은 복도 쪽에 상자로 세운다. 거울에도 비치고, 중정에서는 유리 너머로 보인다.
+        // 유리는 벽 레이어의 얇은 충돌체다. 복도 쪽에는 고정된 앞면 텍스처를 그린다. 중정 쪽에서는 유리 너머가 보인다.
+        // 창틀(기둥, 아래·위 띠)은 복도 쪽에 상자로 세운다. 중정에서는 유리 너머로 창틀이 보인다.
         private static void MirrorGlassLine(Ctx c, string name, int x0, int x1, int lineY, int corridor, int doorX, bool slideEast)
         {
             float angle = corridor < 0 ? 0f : 180f;
             float lineU = Top + 1 - lineY;
             Vector2 toCorridor = corridor < 0 ? Vector2.up : Vector2.down;
-            Texture2D glass = T("glass"), frame = T("window_frame");
+            Texture2D glass = SeonhoArt("window"), frame = T("window_frame");
             Color32 frameC = new(186, 184, 172, 255);
 
             GlassPane(c, name + " 서쪽", x0, doorX, lineU, angle);
@@ -204,7 +264,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             go.tag = "Wall";
             var box = go.AddComponent<BoxCollider2D>();
             box.size = new Vector2(x1 - x0, 0.04f);
-            S(go.AddComponent<RaycastWallSurface2D>(), "image", T("glass"));
+            S(go.AddComponent<RaycastWallSurface2D>(), "image", SeonhoArt("window"));
             go.AddComponent<RaycastMirror2D>();
             var block = go.AddComponent<NavMeshObstacle>();
             block.shape = NavMeshObstacleShape.Box;

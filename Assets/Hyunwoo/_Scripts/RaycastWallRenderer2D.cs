@@ -11,8 +11,6 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
         private ContactFilter2D _filter;
 
-        private readonly Color32 _defaultColor = new Color32(0, 0, 0, 255); 
-
         public void SetTileTextures(WallTexture[] wallTextures)
         {
             _tileTextures.Clear();
@@ -26,15 +24,12 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
         public void Draw(RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting,
             LayerMask wallMask, Tilemap wallTilemap, Texture2D defaultWallTexture,
-            RaycastDoor2D peekDoor = null, float slitWidth = 0.08f, RaycastMirrorPass2D mirrors = null)
+            RaycastDoor2D peekDoor = null, float slitWidth = 0.08f)
         {
             Physics2D.SyncTransforms();
 
             _filter.SetLayerMask(wallMask);
             _filter.useTriggers = false;
-            // 씬에 거울(RaycastMirror2D)이 없으면 아래 거울 검사는 모두 건너뛴다.
-            bool anyMirror = mirrors != null && RaycastMirror2D.Active.Count > 0;
-
             for (int x = 0; x < view.Width; x++)
             {
                 Vector2 direction = view.GetDirection(x);
@@ -59,8 +54,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
                         hitCollider.GetComponentInParent<RaycastDoor2D>() == peekDoor)
                         continue;
 
-                    // 거울 유리를 뒤에서 보면 맑은 유리다. 그 너머를 그린다.
-                    if (anyMirror && RaycastMirror2D.SeeThrough(hitCollider, direction))
+                    // 투명 관찰창은 양쪽에서, 코팅 유리는 안쪽에서만 통과한다.
+                    if (RaycastMirror2D.SeeThrough(hitCollider, direction))
                         continue;
 
                     if (_hits[i].distance < nearestDistance)
@@ -73,128 +68,63 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 RaycastHit2D visibleHit = nearestIndex >= 0 ? _hits[nearestIndex] : default;
                 resources.WallHits[x] = visibleHit;
                 if (nearestIndex < 0) continue;
-                // 거울 앞면: 자리만 잡아 두고, 비친 장면은 RaycastMirrorPass2D가 나중에 채운다.
-                if (anyMirror && mirrors.TryRecord(x, visibleHit, direction, view, resources)) continue;
                 DrawColumn(x, visibleHit, resources, view, lighting, wallTilemap, defaultWallTexture);
             }
-        }
-
-        // 거울에서 꺾인 광선 한 열. start(거울 위의 점)에서 view(거울에 비춘 가상 카메라)의 열 방향으로 쏜다.
-        // 깊이는 가상 카메라 기준이라 거울까지 온 거리와 이어진다. 다른 거울은 비치지 않는다 (겹친 반사는 그리지 않는다).
-        public void DrawReflected(RaycastRenderResources resources, RaycastView2D view, RaycastLighting2D lighting,
-            LayerMask wallMask, Tilemap wallTilemap, Texture2D defaultWallTexture, int x, Vector2 start)
-        {
-            _filter.SetLayerMask(wallMask);
-            _filter.useTriggers = false;
-            Vector2 direction = view.GetDirection(x);
-            int hitCount = Physics2D.Raycast(start + direction * 0.002f, direction, _filter, _hits, view.MaxDistance);
-
-            int nearestIndex = -1;
-            float nearestDistance = float.MaxValue;
-            for (int i = 0; i < hitCount; i++)
-            {
-                Collider2D hitCollider = _hits[i].collider;
-                if (hitCollider == null || RaycastMirror2D.TryGet(hitCollider, out _)) continue;
-                if (_hits[i].distance < nearestDistance)
-                {
-                    nearestDistance = _hits[i].distance;
-                    nearestIndex = i;
-                }
-            }
-
-            RaycastHit2D visibleHit = nearestIndex >= 0 ? _hits[nearestIndex] : default;
-            resources.WallHits[x] = visibleHit;
-            if (nearestIndex >= 0)
-                DrawColumn(x, visibleHit, resources, view, lighting, wallTilemap, defaultWallTexture);
         }
 
         private void DrawColumn(int x, RaycastHit2D hit, RaycastRenderResources resources, RaycastView2D view,
             RaycastLighting2D lighting, Tilemap wallTilemap, Texture2D defaultWallTexture)
         {
-            DrawStruct drawStruct = DrawStruct.CalculateDrawStruct(hit, view);
+            // 광선 길이 대신 정면 방향 거리를 쓰면 화면 가장자리의 벽도 휘지 않는다.
+            float depth = Mathf.Max(0.01f, Vector2.Dot(hit.point - view.Origin, view.Forward));
+            float scale = view.PixelLength / depth;
+            float height = view.WallHeight * scale;
+            float bottom = view.Horizon - view.EyeHeight * scale;
+            int firstRow = Mathf.Clamp(Mathf.CeilToInt(bottom - 0.5f), 0, view.Height);
+            int endRow = Mathf.Clamp(Mathf.CeilToInt(bottom + height - 0.5f), 0, view.Height);
 
-            Texture2D source = GetWallTexture(hit, wallTilemap, defaultWallTexture, out float u);
-            Color32[] sourcePixels = resources.GetTexturePixels(source);
-
-            float shade = lighting.WallShade(hit.normal, drawStruct.Depth) * lighting.PlaceBrightness(hit.point);
-
-            DrawColumnPixels(resources, view, drawStruct, source, sourcePixels, x, u, shade);
-        }
-        
-        private void DrawColumnPixels(RaycastRenderResources resources, RaycastView2D view, DrawStruct drawStruct,
-            Texture2D source, Color32[] sourcePixels, int x, float u, float shade)
-        {
-            int textureX = sourcePixels != null ? Mathf.Min((int)(u * source.width), source.width - 1) : 0;
-
-            for (int y = drawStruct.First; y < drawStruct.End; y++)
+            Texture2D texture = GetWallTexture(hit, wallTilemap, defaultWallTexture, out float u);
+            Color32[] pixels = resources.GetTexturePixels(texture);
+            int textureX = pixels != null ? Mathf.Min((int)(u * texture.width), texture.width - 1) : 0;
+            float brightness = lighting.WallShade(hit.normal, depth) * lighting.PlaceBrightness(hit.point);
+            for (int y = firstRow; y < endRow; y++)
             {
-                Color32 color = GetColor(drawStruct, source, sourcePixels, textureX, y);
-
+                Color32 color = Color.black;
+                if (pixels != null)
+                {
+                    float v = (y + 0.5f - bottom) / height;
+                    int textureY = Mathf.Clamp((int)(v * texture.height), 0, texture.height - 1);
+                    color = pixels[textureY * texture.width + textureX];
+                }
                 int index = y * view.Width + x;
-
-                resources.Pixels[index] = RaycastLighting2D.Shade(color, shade);
-                resources.Depths[index] = drawStruct.Depth;
+                resources.Pixels[index] = RaycastLighting2D.Shade(color, brightness);
+                resources.Depths[index] = depth;
             }
         }
 
-        private Color32 GetColor(DrawStruct drawStruct, Texture2D source, Color32[] sourcePixels, int textureX, int y)      
+        private Texture2D GetWallTexture(RaycastHit2D hit, Tilemap tilemap, Texture2D fallback, out float u)
         {
-            Color32 color = _defaultColor;
-
-            if (sourcePixels != null)
+            // 문과 유리는 타일 대신 충돌체에 붙은 표면 이미지를 쓴다.
+            if (hit.collider.TryGetComponent(out RaycastWallSurface2D surface))
             {
-                float v = (y + 0.5f - drawStruct.Bottom) / drawStruct.Height;
-                int textureY = Mathf.Clamp((int)(v * source.height), 0, source.height - 1);
-
-                color = sourcePixels[textureY * source.width + textureX];
+                u = surface.GetTextureU(hit.point, hit.normal);
+                return surface.Image != null ? surface.Image : fallback;
             }
 
-            return color;
-        }
+            if (hit.collider.TryGetComponent(out Tilemap hitMap)) tilemap = hitMap;
+            if (tilemap == null)
+            {
+                u = 0f;
+                return fallback;
+            }
 
-        private Texture2D GetWallTexture(RaycastHit2D hit, Tilemap tilemap, Texture2D defaultWallTexture, out float u)
-        {
-            if (IsDetectDoor(hit, defaultWallTexture, out u, out Texture2D texture))
-                return texture;
-
-            if (hit.collider.TryGetComponent(out Tilemap hitMap))
-                tilemap = hitMap;
             Vector3Int cell = tilemap.WorldToCell(hit.point - hit.normal * 0.001f);
-
-            Texture2D source = CalculateWallTexture(tilemap, defaultWallTexture, cell);
-
-            u = CalculateU(hit, tilemap, cell);
-
-            return source;
-        }
-
-        private bool IsDetectDoor(RaycastHit2D hit, Texture2D defaultWallTexture, out float u, out Texture2D texture)
-        {
-            if (!hit.collider.TryGetComponent(out RaycastWallSurface2D surface))
-            {
-                u = 0;
-                texture = defaultWallTexture;
-                return false;
-            }
-
-            u = surface.GetTextureU(hit.point, hit.normal);
-            texture = surface.Image != null ? surface.Image : defaultWallTexture;
-            return true;
-        }
-
-        private Texture2D CalculateWallTexture(Tilemap tilemap, Texture2D defaultWallTexture, Vector3Int cell)
-        {
             TileBase tile = tilemap.GetTile(cell);
-
-            Texture2D source = defaultWallTexture;
-
-            if (tile != null && _tileTextures.TryGetValue(tile, out Texture2D tileTexture))
-                source = tileTexture;
-
-            return source;
+            u = CalculateU(hit, tilemap, cell);
+            return tile != null && _tileTextures.TryGetValue(tile, out Texture2D texture) ? texture : fallback;
         }
 
-        private float CalculateU(RaycastHit2D hit, Tilemap tilemap, Vector3Int cell)
+        private static float CalculateU(RaycastHit2D hit, Tilemap tilemap, Vector3Int cell)
         {
             Vector2 corner = tilemap.CellToWorld(cell);
 

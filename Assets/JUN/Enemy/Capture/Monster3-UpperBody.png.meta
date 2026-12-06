@@ -1,0 +1,429 @@
+fileFormatVersion: 2
+guid: 7f952d724e7a9a44b973887ffb534779
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 131403708848547371
+    second: Monster3-UpperBody_0
+  - first:
+      213: 6109546136673666193
+    second: Monster3-UpperBody_1
+  - first:
+      213: -838027536737398156
+    second: Monster3-UpperBody_2
+  - first:
+      213: 5777061290742194818
+    second: Monster3-UpperBody_3
+  - first:
+      213: 7072056177583117558
+    second: Monster3-UpperBody_4
+  - first:
+      213: -7992214168875653206
+    second: Monster3-UpperBody_5
+  - first:
+      213: 8747013430097494730
+    second: Monster3-UpperBody_6
+  - first:
+      213: 6471161182947434575
+    second: Monster3-UpperBody_7
+  - first:
+      213: -7176002158849530586
+    second: Monster3-UpperBody_8
+  - first:
+      213: 2864303598631538528
+    second: Monster3-UpperBody_9
+  - first:
+      213: -7940014901448154548
+    second: Monster3-UpperBody_10
+  - first:
+      213: -1350430185084040040
+    second: Monster3-UpperBody_11
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Monster3-UpperBody_0
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 1017
+        width: 32
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b26261c1af6d2d100800000000000000
+      internalID: 131403708848547371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Monster3-UpperBody_1
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 1016
+        width: 511
+        height: 264
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1944b4f67d779c450800000000000000
+      internalID: 6109546136673666193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Monster3-UpperBody_2
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 1086
+        width: 28
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47295c8356abe54f0800000000000000
+      internalID: -838027536737398156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Monster3-UpperBody_3
+      rect:
+        serializedVersion: 2
+        x: 535
+        y: 1055
+        width: 13
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2822950c2ae3c2050800000000000000
+      internalID: 5777061290742194818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Monster3-UpperBody_4
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 1097
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f4d278cf9df42260800000000000000
+      internalID: 7072056177583117558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Monster3-UpperBody_5
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 1095
+        width: 15
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa7a257de83f51190800000000000000
+      internalID: -7992214168875653206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Monster3-UpperBody_6
+      rect:
+        serializedVersion: 2
+        x: 650
+        y: 1040
+        width: 77
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac2488afe52a36970800000000000000
+      internalID: 8747013430097494730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Monster3-UpperBody_7
+      rect:
+        serializedVersion: 2
+        x: 712
+        y: 1087
+        width: 43
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f40e0e96fce2ec950800000000000000
+      internalID: 6471161182947434575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Monster3-UpperBody_8
+      rect:
+        serializedVersion: 2
+        x: 753
+        y: 1031
+        width: 54
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 625665e7e08b96c90800000000000000
+      internalID: -7176002158849530586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Monster3-UpperBody_9
+      rect:
+        serializedVersion: 2
+        x: 772
+        y: 1047
+        width: 323
+        height: 219
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06f4e4d72fc00c720800000000000000
+      internalID: 2864303598631538528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Monster3-UpperBody_10
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 1073
+        width: 41
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c42efdfd3866fc190800000000000000
+      internalID: -7940014901448154548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Monster3-UpperBody_11
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1199
+        height: 1020
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89cc91cc6ee424de0800000000000000
+      internalID: -1350430185084040040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Monster3-UpperBody_0: 131403708848547371
+      Monster3-UpperBody_1: 6109546136673666193
+      Monster3-UpperBody_10: -7940014901448154548
+      Monster3-UpperBody_11: -1350430185084040040
+      Monster3-UpperBody_2: -838027536737398156
+      Monster3-UpperBody_3: 5777061290742194818
+      Monster3-UpperBody_4: 7072056177583117558
+      Monster3-UpperBody_5: -7992214168875653206
+      Monster3-UpperBody_6: 8747013430097494730
+      Monster3-UpperBody_7: 6471161182947434575
+      Monster3-UpperBody_8: -7176002158849530586
+      Monster3-UpperBody_9: 2864303598631538528
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

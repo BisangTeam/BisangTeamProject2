@@ -1,0 +1,545 @@
+using System.Collections;
+using System.Collections.Generic;
+using Hyunwoo.HumanBodySystem;
+using Hyunwoo.Raycasting2D.Scripts;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+namespace Hyunwoo.ClaudeGame
+{
+    // 2구역 끝 엘리베이터부터 지하 연구부(3구역) 엔딩까지 (RealHyunzun_Main). 목표 HUD는 없다. 소리, 불빛, 장치 화면으로만 알린다.
+    //  · 첫 추격: 증축 관제실의 원격 개방 장치가 엘리베이터를 부르면(ElevatorArrival.onCalled) 잠시 뒤 07이 보관소 비상문을 부수고 나온다.
+    //    엘리베이터가 올라오는 동안 버티다가 칸 안에 들어서면 문이 닫히고 추격이 끝난다. 07은 문을 몇 번 두드리다 물러난다.
+    //    잡히면 증축 관제실로 돌아가고, 잠시 뒤 07이 같은 자리에서 다시 나온다.
+    //  · 칸 안의 B2 버튼은 문이 닫힌 뒤에야 듣는다(진행 표시 zone3_ready). 누르면 화면이 검은 채 내려가 지하 승강장에서 문이 열린다.
+    //  · 지하에서는 처음에 07이 나오지 않는다. 어두운 수용 구역 안쪽에 닿으면 수용실 C 문이 안에서 부서지고 마지막 추격이 시작된다.
+    //    동시에 회수 통로 문이 열리고, 통로에 붉은 유도등이 켜지고, 내부 조종실에서 사이렌이 운다 (수용 위반 대응 수칙 H_19 그대로).
+    //    잡히면 수용 구역 입구로 돌아가고, 다시 안쪽에 닿으면 07이 다시 나온다.
+    //  · 내부 조종실의 회수 장치를 켜면 뒤쪽 차단문이 닫히고, 불이 한 번 꺼졌다 켜지는 사이 07이 사라진다. 화면에 '실험체 회수'가 뜨고
+    //    잠시 뒤 설비 통로 문이 열린다.
+    //  · 최종 설비실: 조작대의 '설비 재가동'을 누르면 일반 엔딩(외부 제어). 3번 차단기를 내려 예비 전원으로 넘긴 뒤 비상 정지 레버를
+    //    당기면 히든 엔딩(연결 차단). 뇌에 피가 있는지는 보지 않는다. 플레이어가 그 자리에서 한 행동만 본다.
+    public sealed class UndergroundFlow : MonoBehaviour
+    {
+        public const string BoardedFlag = "zone3_ready";
+        public const string BreachFlag = "b2_breach";
+        public const string ReserveFlag = "b2_reserve";
+
+        [Header("연결")]
+        [SerializeField] private HospitalFlow flow;
+        [SerializeField] private IntroDirector director;
+        [SerializeField] private Rigidbody2D playerBody;
+
+        [Header("엘리베이터 첫 추격 (2구역)")]
+        [SerializeField] private ElevatorArrival lift;
+        [Tooltip("1층 전용 엘리베이터 문")]
+        [SerializeField] private StoryGate liftDoor;
+        [Tooltip("07이 부수고 나오는 문 (보관소 비상문)")]
+        [SerializeField] private StoryGate liftBurstDoor;
+        [Tooltip("07이 나오는 자리 (보관소 비상문 안쪽)")]
+        [SerializeField] private Transform liftFrom;
+        [Tooltip("엘리베이터를 부른 뒤 잡히면 돌아가는 곳")]
+        [SerializeField] private Transform liftCheckpoint;
+        [Tooltip("엘리베이터 칸 (유니티 좌표). 도착한 뒤 여기 들어서면 문이 닫힌다")]
+        [SerializeField] private Rect liftCar;
+        [Tooltip("첫 추격 동안 07이 다니는 곳 (엘리베이터 칸과 문 칸은 뺀다)")]
+        [SerializeField] private Rect[] liftArea;
+
+        [Header("내려가기")]
+        [SerializeField] private Transform b2Arrival;
+        [SerializeField] private StoryGate b2Door;
+        [SerializeField] private Transform b2Checkpoint;
+        [Tooltip("지하 엘리베이터 칸 안의 층 표시 (0 = 1층, 1 = B1, 2 = B2)")]
+        [SerializeField] private ConsoleScreen b2Indicator;
+
+        [Header("지하 마지막 추격")]
+        [Tooltip("여기(유니티 좌표)에 닿으면 07이 나온다. 수용 구역 안쪽")]
+        [SerializeField] private Rect holdingTrigger;
+        [SerializeField] private Rect[] b2Area;
+        [Tooltip("07이 나오는 자리 (수용실 C 안)")]
+        [SerializeField] private Transform b2From;
+        [SerializeField] private StoryGate cellDoor;
+        [Tooltip("회수 통로 문. 수용 위반이 나면 저절로 열린다")]
+        [SerializeField] private StoryGate passageDoor;
+        [SerializeField] private GameObject[] guideLights;
+        [SerializeField] private AudioSource siren;
+        [Tooltip("전실 안쪽 문. 수용 위반이 나면 등 뒤에서 닫혀 잠기고, 잡혀서 전실로 돌아가면 다시 열린다")]
+        [SerializeField] private StoryGate holdingDoor;
+        [Tooltip("수용 위반이 나면 끄는 것 (수용실 C 안 숨소리 따위)")]
+        [SerializeField] private GameObject[] offOnBreach;
+
+        [Header("회수 (내부 조종실)")]
+        [Tooltip("회수 통로 차단문. 회수 장치를 켜면 닫힌다")]
+        [SerializeField] private StoryGate shutter;
+        [Tooltip("0 대기, 1 수용 위반, 2 실험체 회수")]
+        [SerializeField] private ConsoleScreen recallScreen;
+        [SerializeField] private StoryGate plantDoor;
+        [SerializeField] private Transform controlCheckpoint;
+
+        [Header("최종 설비")]
+        [Tooltip("0 주 전원, 1 예비 전원, 2 재가동 · 신호 송출, 3 외부 제어 연결 차단")]
+        [SerializeField] private ConsoleScreen finalScreen;
+        [SerializeField] private BreakerSwitch[] breakers;
+        [Tooltip("1번 차단기가 끄는 설비실 천장등")]
+        [SerializeField] private GameObject[] roomLights;
+        [Tooltip("예비 전원으로 넘어가면 켜지는 붉은 등")]
+        [SerializeField] private GameObject[] reserveLights;
+        [SerializeField] private AudioSource machineHum;
+        [Tooltip("2번 차단기가 끄는 환기 소리")]
+        [SerializeField] private AudioSource ventilation;
+        [Tooltip("재가동하면 켜지는 화면들 (0 꺼짐, 1 신호)")]
+        [SerializeField] private ConsoleScreen[] signalScreens;
+        [Tooltip("일반 엔딩에서 몸이 걸어 나가는 곳 (설비실 문 칸). 이 점의 위쪽(up)이 문을 지나가는 방향이다")]
+        [SerializeField] private Transform normalExit;
+        [Tooltip("일반 엔딩에서 몸이 지나가는 문 (설비실 문). 플레이어가 닫아 두었으면 몸이 문 앞에 멈춰 연다")]
+        [SerializeField] private RaycastDoor2D exitDoor;
+
+        private enum Lift { Idle, Waiting, Chasing, Boarded, Down }
+        private enum BasementEncounter { Waiting, Chasing, Recalled }
+
+        private Lift _lift = Lift.Idle;
+        private BasementEncounter _basement = BasementEncounter.Waiting;
+        private bool _ending;
+
+        private EventTuning T => director != null ? director.Tuning : EventTuning.Fallback;
+        private Underground U => T.underground;
+        private HudOverlay Hud => director != null ? director.Hud : HudOverlay.Instance;
+
+        private void Start()
+        {
+            if (flow != null) flow.ScriptedRespawn += OnScriptedRespawn;
+            foreach (BreakerSwitch breaker in breakers)
+                if (breaker != null) breaker.Pulled += OnBreaker;
+            SetActive(guideLights, false);
+            SetActive(reserveLights, false);
+            if (siren != null)
+            {
+                siren.clip = ProcAudio.Alarm;
+                siren.loop = true;
+                siren.playOnAwake = false;
+            }
+            if (machineHum != null)
+            {
+                machineHum.clip = ProcAudio.PowerHum;
+                machineHum.loop = true;
+                machineHum.Play();
+            }
+            // 회수 통로 차단문은 처음에 열려 있다. 회수 장치가 닫는다.
+            if (shutter != null)
+            {
+                shutter.Unlock(false);
+                shutter.Door.RestoreOpen(true);
+            }
+            if (recallScreen != null) recallScreen.Show(0);
+            if (finalScreen != null) finalScreen.Show(0);
+            if (b2Indicator != null) b2Indicator.Show(0);
+            foreach (ConsoleScreen screen in signalScreens)
+                if (screen != null) screen.Show(0);
+        }
+
+        private void OnDestroy()
+        {
+            if (flow != null) flow.ScriptedRespawn -= OnScriptedRespawn;
+            foreach (BreakerSwitch breaker in breakers)
+                if (breaker != null) breaker.Pulled -= OnBreaker;
+        }
+
+        private void Update()
+        {
+            if (playerBody == null || _ending) return;
+            Vector2 player = playerBody.position;
+            if ((_lift is Lift.Waiting or Lift.Chasing) && lift != null && lift.Arrived && liftCar.Contains(player)) Board();
+            if (_lift == Lift.Down && _basement == BasementEncounter.Waiting && holdingTrigger.Contains(player) && !VentCrawler.Inside)
+                StartCoroutine(StartB2Chase());
+        }
+
+        #region 첫 추격과 엘리베이터
+
+        // ElevatorArrival.onCalled. 엘리베이터가 올라오기 시작했다.
+        public void OnElevatorCalled()
+        {
+            if (_lift != Lift.Idle) return;
+            _lift = Lift.Waiting;
+            if (director != null && liftCheckpoint != null) director.SetCheckpoint(liftCheckpoint);
+            StartCoroutine(LiftChaseAfter(T.liftChase.delay, true));
+        }
+
+        private IEnumerator LiftChaseAfter(float seconds, bool burst)
+        {
+            yield return new WaitForSeconds(seconds);
+            if (_lift is not (Lift.Waiting or Lift.Chasing) || flow == null || flow.InScriptedChase) yield break;
+            if (burst && liftBurstDoor != null) liftBurstDoor.Unlock(true);
+            _lift = Lift.Chasing;
+            flow.BeginScriptedChase(T.liftChase, liftArea, liftFrom != null ? (Vector2)liftFrom.position : playerBody.position, burst);
+        }
+
+        private void Board()
+        {
+            bool chasing = _lift == Lift.Chasing;
+            _lift = Lift.Boarded;
+            StartCoroutine(BoardRoutine(chasing));
+        }
+
+        private IEnumerator BoardRoutine(bool chasing)
+        {
+            if (liftDoor != null)
+            {
+                liftDoor.Door.SetOpen(false);
+                if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.ShutterSlam, liftDoor.transform.position, 0.5f, 1.25f);
+            }
+            if (chasing && flow != null && flow.Monster != null) flow.Monster.Hold(U.liftBangSeconds + 1f);
+            yield return new WaitForSeconds(0.9f);
+            if (liftDoor != null) liftDoor.Lock("");
+            StoryFlags.Raise(BoardedFlag);
+            if (!chasing || flow == null)
+            {
+                if (flow != null && flow.InScriptedChase) flow.EndScriptedChase(true);
+                yield break;
+            }
+            // 닫힌 문을 몇 번 두드리다 물러난다.
+            Vector2 at = liftDoor != null ? (Vector2)liftDoor.transform.position : playerBody.position;
+            for (float t = 0f; t < U.liftBangSeconds; t += 0.8f)
+            {
+                U.liftBang.PlayAt(ProcAudio.DoorBang, at, 0.08f);
+                yield return new WaitForSeconds(Random.Range(0.6f, 1.0f));
+            }
+            flow.EndScriptedChase(true);
+        }
+
+        // 칸 안의 B2 버튼. 문이 닫힌 뒤에만 눌린다 (UseSpot의 진행 표시 zone3_ready).
+        public void Descend()
+        {
+            if (_lift != Lift.Boarded) return;
+            _lift = Lift.Down;
+            StartCoroutine(DescendRoutine());
+        }
+
+        private IEnumerator DescendRoutine()
+        {
+            director.HoldPlayer(true);
+            if (flow != null && flow.InScriptedChase) flow.EndScriptedChase(true);
+            Vector2 car = playerBody.position;
+            if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Clunk, car, 0.7f, 0.8f);
+            yield return new WaitForSeconds(0.6f);
+            U.descent.PlayAt(ProcAudio.EngineAway, car);
+            if (AudioHub.Instance != null) AudioHub.Instance.LoopAt(ProcAudio.Rumble, car, U.descent.volume, U.descendSeconds, 10f);
+            if (Hud != null) yield return Hud.FadeTo(1f, 1.6f);
+
+            // 검은 화면 동안 지하 칸으로 옮긴다.
+            Teleport(b2Arrival);
+            if (director != null && b2Checkpoint != null) director.SetCheckpoint(b2Checkpoint);
+            if (flow != null) flow.EnterZone3();
+            float rest = Mathf.Max(1f, U.descendSeconds - 3.2f);
+            if (b2Indicator != null) b2Indicator.Show(1);
+            if (AudioHub.Instance != null) AudioHub.Instance.LoopAt(ProcAudio.Rumble, playerBody.position, U.descent.volume * 0.8f, rest, 10f);
+            yield return new WaitForSeconds(rest * 0.5f);
+            if (b2Indicator != null) b2Indicator.Show(2);
+            yield return new WaitForSeconds(rest * 0.5f);
+            if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Accept, playerBody.position, 0.6f, 0.7f);
+            if (Hud != null) yield return Hud.FadeTo(0f, 1.6f);
+            if (b2Door != null)
+            {
+                b2Door.Unlock(true);
+                if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.ShutterSlam, b2Door.transform.position, 0.4f, 1.3f);
+            }
+            director.HoldPlayer(false);
+        }
+
+        private void Teleport(Transform point)
+        {
+            if (point == null || playerBody == null) return;
+            playerBody.position = point.position;
+            playerBody.rotation = point.eulerAngles.z;
+            playerBody.transform.SetPositionAndRotation(point.position, point.rotation);
+            playerBody.linearVelocity = Vector2.zero;
+            playerBody.angularVelocity = 0f;
+            Physics2D.SyncTransforms();
+        }
+
+        #endregion
+
+        #region 지하 마지막 추격과 회수
+
+        private IEnumerator StartB2Chase()
+        {
+            _basement = BasementEncounter.Chasing;
+            ScriptedChase chase = T.b2Chase;
+            yield return new WaitForSeconds(chase.delay);
+            if (_basement != BasementEncounter.Chasing || flow == null) yield break;
+            // 처음 한 번: 수용 위반. 회수 통로가 열리고 유도등과 사이렌이 켜진다.
+            if (!StoryFlags.Has(BreachFlag))
+            {
+                StoryFlags.Raise(BreachFlag);
+                if (passageDoor != null) passageDoor.Unlock(true);
+                SetActive(guideLights, true);
+                if (siren != null)
+                {
+                    siren.volume = U.sirenVolume;
+                    siren.Play();
+                }
+                if (recallScreen != null) recallScreen.Show(1);
+                SetActive(offOnBreach, false);
+            }
+            // 전실로 돌아가는 문이 등 뒤에서 닫힌다. 회수 통로 쪽으로만 갈 수 있다.
+            if (holdingDoor != null && !holdingDoor.Locked)
+            {
+                holdingDoor.Lock("");
+                if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.ShutterSlam, holdingDoor.transform.position, 0.6f, 1.1f);
+            }
+            if (cellDoor != null) cellDoor.Unlock(true);
+            flow.BeginScriptedChase(chase, b2Area, b2From != null ? (Vector2)b2From.position : playerBody.position, true);
+        }
+
+        private void OnScriptedRespawn()
+        {
+            if (_lift == Lift.Chasing)
+            {
+                // 증축 관제실로 돌아갔다. 07은 보관소 비상문 안쪽에 서 있다가 잠시 뒤 다시 나온다.
+                StartCoroutine(LiftChaseAfter(T.liftChase.rehunt, false));
+                // BeginScriptedChase를 다시 부를 수 있게 지금 추격은 끝낸다 (07은 치우지 않는다).
+                flow.EndScriptedChase(false);
+                return;
+            }
+            if (_basement == BasementEncounter.Chasing)
+            {
+                // 수용 구역 입구로 돌아갔다. 07은 치우고, 다시 안쪽에 닿으면 수용실 C에서 다시 나온다.
+                _basement = BasementEncounter.Waiting;
+                flow.EndScriptedChase(true);
+                if (holdingDoor != null) holdingDoor.Unlock(true);
+            }
+        }
+
+        // 내부 조종실 회수 장치 (진행 표시 b2_breach가 있어야 눌린다).
+        public void Recall()
+        {
+            if (_basement == BasementEncounter.Recalled) return;
+            _basement = BasementEncounter.Recalled;
+            StartCoroutine(RecallRoutine());
+        }
+
+        private IEnumerator RecallRoutine()
+        {
+            if (shutter != null)
+            {
+                shutter.Lock("");
+                U.shutterSlam.PlayAt(ProcAudio.ShutterSlam, shutter.transform.position);
+                NoiseBus.Emit(shutter.transform.position, 4f);
+            }
+            // 불이 한 번 꺼졌다 켜지는 사이 07이 사라진다. 쓰러지거나 죽는 모습은 보이지 않는다.
+            if (Hud != null) Hud.SetFade(0.92f);
+            if (flow != null) flow.EndScriptedChase(true);
+            if (siren != null) siren.Stop();
+            SetActive(guideLights, false);
+            U.recallHum.PlayAt(ProcAudio.PowerDown, playerBody.position);
+            yield return new WaitForSeconds(0.45f);
+            if (Hud != null) Hud.SetFade(0f);
+            if (recallScreen != null) recallScreen.Show(2);
+            if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Accept, recallScreen != null ? (Vector2)recallScreen.transform.position : playerBody.position, 0.7f, 0.8f);
+            if (director != null && controlCheckpoint != null) director.SetCheckpoint(controlCheckpoint);
+            yield return new WaitForSeconds(U.plantDoorDelay);
+            if (plantDoor != null)
+            {
+                plantDoor.Unlock(true);
+                if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Clunk, plantDoor.transform.position, 0.9f, 0.8f);
+            }
+        }
+
+        #endregion
+
+        #region 최종 설비와 엔딩
+
+        private void OnBreaker(BreakerSwitch breaker)
+        {
+            if (_ending || breaker == null) return;
+            switch (breaker.Number)
+            {
+                case 1:
+                    // 설비실 천장등. 화면 불빛만 남는다.
+                    SetActive(roomLights, false);
+                    if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.LightPop, breaker.transform.position, 0.6f);
+                    break;
+                case 2:
+                    if (ventilation != null) ventilation.Stop();
+                    break;
+                case 3:
+                    // 주 전원이 끊기고 예비 전원으로 넘어간다. 그때부터 비상 정지 레버가 풀린다 (정지 경위서 H_16).
+                    StoryFlags.Raise(ReserveFlag);
+                    if (finalScreen != null) finalScreen.Show(1);
+                    SetActive(reserveLights, true);
+                    if (machineHum != null) machineHum.pitch = 0.8f;
+                    if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.PowerDown, breaker.transform.position, 0.7f, 1.2f);
+                    break;
+            }
+        }
+
+        // 조작대 '설비 재가동'. 최종 설비 작동 지침이 시키는 대로 한다.
+        public void Reactivate()
+        {
+            if (_ending) return;
+            _ending = true;
+            StartCoroutine(NormalEnding());
+        }
+
+        // 비상 정지 레버. 3번 차단기를 내린 뒤에만 움직이고, 손에 피가 넉넉해야 끝까지 당긴다.
+        public void CutLink()
+        {
+            if (_ending) return;
+            _ending = true;
+            StartCoroutine(HiddenEnding());
+        }
+
+        private IEnumerator NormalEnding()
+        {
+            director.HoldPlayer(true);
+            if (Hud != null) Hud.Suppressed = true;
+            if (finalScreen != null) finalScreen.Show(2);
+            foreach (ConsoleScreen screen in signalScreens)
+                if (screen != null) screen.Show(1);
+            if (machineHum != null) machineHum.pitch = 1.15f;
+            if (AudioHub.Instance != null) AudioHub.Instance.Play2D(ProcAudio.PowerUp, 0.9f);
+            yield return new WaitForSeconds(2f);
+
+            // 신호가 들어온다. 꽂아 둔 혈관이 저절로 빠지고, 설비가 정한 순서로 다시 꽂힌다.
+            foreach (institution socket in director.Sockets)
+            {
+                if (socket == null || !socket.HasVessel) continue;
+                socket.IsRelease();
+                yield return new WaitForSeconds(0.35f);
+            }
+            yield return new WaitForSeconds(0.9f);
+            Connect(director.LegSocket);
+            yield return new WaitForSeconds(0.45f);
+            Connect(director.EyeSocket);
+            yield return new WaitForSeconds(0.45f);
+            Connect(director.HandSocket);
+
+            // 몸은 문 앞(방 쪽) → 문 칸 → 설비 통로 순서로 걷는다. 곧장 한 방향으로 밀면 비스듬히 선 자리에서 문틀에 걸린다.
+            Vector2 exit = normalExit != null ? (Vector2)normalExit.position : playerBody.position + (Vector2)playerBody.transform.up * 2f;
+            Vector2 through = normalExit != null ? (Vector2)normalExit.up : (Vector2)playerBody.transform.up;
+            Vector2 doorstep = exit - through * 0.75f;
+            float startAngle = playerBody.rotation;
+            Vector2 toStep = doorstep - playerBody.position;
+            float targetAngle = AngleOf(toStep.sqrMagnitude > 0.01f ? toStep : through);
+            for (float t = 0f; t < 5f; t += Time.fixedDeltaTime)
+            {
+                float k = t / 5f;
+                Pull(director.BrainSocket, 0f, k);
+                Pull(director.EarSocket, 0f, k);
+                Pull(director.LegSocket, 100f, k);
+                Pull(director.EyeSocket, 100f, k);
+                Pull(director.HandSocket, 100f, k);
+                if (t > 2f)
+                    playerBody.MoveRotation(Mathf.LerpAngle(startAngle, targetAngle, Mathf.SmoothStep(0f, 1f, (t - 2f) / 3f)));
+                yield return new WaitForFixedUpdate();
+            }
+            yield return WalkTo(doorstep, 4f);
+            // 플레이어가 설비실 문을 닫아 두었으면 문 앞에서 멈춰 손으로 연다.
+            if (exitDoor != null && !exitDoor.IsOpen)
+            {
+                yield return TurnTo(AngleOf(through), 0.8f);
+                yield return new WaitForSeconds(0.35f);
+                exitDoor.SetOpen(true);
+                for (float t = 0f; t < 1.6f && !exitDoor.IsOpen; t += Time.deltaTime)
+                    yield return null;
+            }
+            yield return WalkTo(exit, 2f);
+            // 문을 지나 설비 통로로 나가는 동안 화면이 꺼진다.
+            if (AudioHub.Instance != null) AudioHub.Instance.SetAmbience(0f);
+            Coroutine fade = Hud != null ? StartCoroutine(Hud.FadeTo(1f, 2.2f)) : null;
+            yield return WalkTo(exit + through * 1.4f, 2.2f);
+            if (fade != null) yield return fade;
+            yield return new WaitForSeconds(1.2f);
+            yield return EndCard("신호 수신 정상");
+        }
+
+        private IEnumerator HiddenEnding()
+        {
+            director.HoldPlayer(true);
+            if (Hud != null) Hud.Suppressed = true;
+            if (finalScreen != null) finalScreen.Show(3);
+            if (AudioHub.Instance != null) AudioHub.Instance.Play2D(ProcAudio.PowerDown, 0.9f);
+            if (machineHum != null) machineHum.Stop();
+            if (ventilation != null) ventilation.Stop();
+            SetActive(roomLights, false);
+            yield return new WaitForSeconds(1.4f);
+            // 예비 전원까지 끊긴다. 붉은 등이 하나씩 꺼진다.
+            foreach (GameObject lamp in reserveLights)
+            {
+                if (lamp == null) continue;
+                lamp.SetActive(false);
+                if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.LightPop, lamp.transform.position, 0.4f, 0.8f);
+                yield return new WaitForSeconds(0.5f);
+            }
+            if (AudioHub.Instance != null) AudioHub.Instance.SetAmbience(0.2f);
+            yield return new WaitForSeconds(2.5f);
+            // 혈관은 플레이어가 꽂아 둔 그대로다. 잠깐 몸을 돌려 볼 수 있다.
+            director.HoldPlayer(false);
+            yield return new WaitForSeconds(4f);
+            director.HoldPlayer(true);
+            if (Hud != null) yield return Hud.FadeTo(1f, 2.6f);
+            yield return new WaitForSeconds(1.2f);
+            yield return EndCard("외부 신호 없음");
+        }
+
+        // 엔딩 이름 같은 제목 카드는 띄우지 않는다. 설비 화면에 뜨던 한 줄과 다시 시작하는 키만 남긴다.
+        private IEnumerator EndCard(string line)
+        {
+            if (Hud != null) Hud.HoldCaption(line, "R  처음부터");
+            yield return new WaitUntil(() => Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame);
+#if UNITY_EDITOR
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(gameObject.scene.path,
+                new LoadSceneParameters(LoadSceneMode.Single));
+#else
+            SceneManager.LoadScene(gameObject.scene.path);
+#endif
+        }
+
+        // 엔딩에서 몸이 저절로 걷는다. 목표 쪽으로 돌면서 다가가고, 무엇에 막혀 못 가면 시간이 다 될 때 그만둔다.
+        private IEnumerator WalkTo(Vector2 target, float maxSeconds, float speed = 0.9f)
+        {
+            for (float t = 0f; t < maxSeconds; t += Time.fixedDeltaTime)
+            {
+                Vector2 to = target - playerBody.position;
+                float distance = to.magnitude;
+                if (distance < 0.05f) yield break;
+                playerBody.MoveRotation(Mathf.MoveTowardsAngle(playerBody.rotation, AngleOf(to), 240f * Time.fixedDeltaTime));
+                playerBody.MovePosition(Vector2.MoveTowards(playerBody.position, target, speed * Time.fixedDeltaTime));
+                yield return new WaitForFixedUpdate();
+            }
+        }
+
+        private IEnumerator TurnTo(float angle, float maxSeconds)
+        {
+            for (float t = 0f; t < maxSeconds && Mathf.Abs(Mathf.DeltaAngle(playerBody.rotation, angle)) > 1f; t += Time.fixedDeltaTime)
+            {
+                playerBody.MoveRotation(Mathf.MoveTowardsAngle(playerBody.rotation, angle, 240f * Time.fixedDeltaTime));
+                yield return new WaitForFixedUpdate();
+            }
+        }
+
+        // 몸의 앞(transform.up)이 dir을 보게 하는 회전값
+        private static float AngleOf(Vector2 dir) => Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
+
+        private static void Connect(institution socket)
+        {
+            if (socket != null && !socket.HasVessel) socket.ConnectToHeart(Camera.main);
+        }
+
+        private static void Pull(institution socket, float target, float amount)
+        {
+            if (socket == null) return;
+            AbstractViscera organ = socket.Organ;
+            organ.BloodGauge = Mathf.Lerp(organ.BloodGauge, target, amount * 0.08f + 0.02f);
+        }
+
+        #endregion
+
+        private static void SetActive(IEnumerable<GameObject> targets, bool active)
+        {
+            if (targets == null) return;
+            foreach (GameObject target in targets)
+                if (target != null) target.SetActive(active);
+        }
+    }
+}

@@ -251,8 +251,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             // 수술실
             Prop(c, RaycastPropKind.OperatingTable, 42.5f, 39.5f, 0f);
-            Billboard(c, "Surgical Lamp", DecorDir + "surgical_lamp.png", 42.5f, 39.5f, 0.12f, 0.8f);
-            Billboard(c, "Dressing Trolley", "Assets/Hyunwoo/Raycasting2D/Textures/HospitalFurniture/DressingTrolley.png", 41.1f, 38.3f, 0.36f, 0f);
+            // 무영등과 드레싱 카트는 저폴리 입체다 (그림 방침: 실사 로우폴리, AGENTS.md). 예전에는 빌보드 한 장이었다.
+            LowPolyFixtures.SurgicalLamp(Go("Surgical Lamp", c.Props, new Vector2(42.5f, 39.5f)).transform, true);
+            LowPolyFixtures.DressingTrolley(Go("Dressing Trolley", c.Props, new Vector2(41.1f, 38.3f), 15f).transform);
             Prop(c, RaycastPropKind.Desk, 44.885f, 41.2f, 90f, "OR Side Desk");
             Paper(c, c.Records.Surgery, 44.88f, 41.2f, DeskTop, "paper_form", Sheet, 92f);
             Prop(c, RaycastPropKind.Sink, 40.6f, 37.08f, 0f);
@@ -299,15 +300,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Prop(c, RaycastPropKind.BodyBag, 41.5f, 30.5f, 0f, "Body Bag", new Vector2(1f, 1f), 0.69f);
             Locker(c, 42.907f, 29.4f, 90f, true);
             Lamp(c.Powered, 40.5f, 31.5f, 0.6f, 1.8f, false);
-        }
-
-        private static void Billboard(Ctx2 c, string name, string texture, float x, float y, float height, float elevation)
-        {
-            GameObject go = Go(name, c.Props, new Vector2(x, y));
-            var sprite = go.AddComponent<RaycastSprite2D>();
-            S(sprite, "image", AssetDatabase.LoadAssetAtPath<Texture2D>(texture));
-            S(sprite, "height", height);
-            S(sprite, "elevation", elevation);
         }
 
         // 벽 금고: 번호를 맞추면 문이 사라지고 출입 카드와 마지막 기록이 드러난다.

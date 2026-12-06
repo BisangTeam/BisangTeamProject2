@@ -5,8 +5,9 @@ using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;
 namespace Hyunwoo.ClaudeGame.EditorTools
 {
     // 1구역: 내과 병동과 중정 (설계 x 0~29, y -17~4). 평면과 문은 IntroBuilder.HospitalMap.cs, 중정은 IntroBuilder.Garden.cs.
-    // 메인 홀 (20,5) 유리문 → 간호사실 앞 → 중정 둘레 복도 → 서쪽 방화문 → 긴 병실 복도 → 동쪽 끝 2구역 문.
-    // 병실 복도 위로 6인실 셋, 아래로 4인실 셋. 병실 복도와 중정 둘레는 서쪽 방화문과 직원 통로 두 군데로 이어져 고리를 이룬다.
+    // 메인 홀 (20,5) 유리문 → 간호사실 앞 → 중정 둘레 복도 → 서쪽 방화문 → 긴 병실 복도 → 꺾인 복도 → 2구역 문 (29,-8).
+    // 병실 복도 위로 6인실 셋, 아래로 4인실 셋. 103호와 목욕실을 지나면 복도는 막히고 위로 꺾여, 린넨실·오물처리실 앞을 지나
+    // 아래로 다시 꺾였다가 동쪽 끝 2구역 문에 닿는다 (ㄹ자). 병실 복도와 중정 둘레는 서쪽 방화문과 직원 통로 두 군데로 이어져 고리를 이룬다.
     // 철문 S1·S2는 한쪽에서만 빗장을 풀 수 있다. 숨을 곳은 사물함이다 (복도 벽감 셋, 린넨실, 103호, 창고, 투약 준비실, 당직실, 탈의실).
     public static partial class IntroBuilder
     {
@@ -27,6 +28,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             BuildNurseStation(c);
             BuildCourtyard(c);
             Zone1Flow(c);
+            // 액자·프린터·전화·들것·휠체어 (메인 홀 접수대 프린터와 정문 휠체어도 여기서 붙인다)
+            BuildGimmicks(c);
+            // 2구역 문 숫자판과 그 너머 연구동 전실 (IntroBuilder.LabAnte.cs)
+            BuildLabAnte(c);
         }
 
         #region 병실
@@ -59,12 +64,25 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private static void Drip(Ctx c, int x0, float row, bool west) =>
             Prop(c, RaycastPropKind.IVStand, west ? x0 + 0.2f : x0 + 2.8f, row + 0.36f, 0f, "IV Stand");
 
+        // 북쪽 바깥벽 창 두 짝 (설계 벽 칸 wx, wy의 남쪽 면). broken이면 오른쪽 짝 유리가 깨져 있고 위험 테이프를 둘러 놓았다.
+        private static void OuterWindows(Ctx c, int wx, int wy, bool broken = false)
+        {
+            Decor(c, SeonhoArt("window"), wx, wy, 'S', -0.21f, 0.36f, 0.4f, 0.4f, null, "Window");
+            Decor(c, SeonhoArt(broken ? "window_broken" : "window"), wx, wy, 'S', 0.21f, 0.36f, 0.4f, 0.4f, null,
+                broken ? "Window (깨짐)" : "Window");
+            if (!broken) return;
+            // 창보다 살짝 앞에 띄워 창 그림에 가려지지 않게 한다.
+            GameObject tape = Decor(c, SeonhoArt("caution_tape"), wx, wy, 'S', 0.21f, 0.47f, 0.56f, 0.16f, null, "Caution Tape (깨진 창)");
+            if (tape != null) tape.transform.position += tape.transform.up * 0.01f;
+        }
+
         // 6인실 (x0 ~ x0+2, y -16 ~ -13). 문은 남쪽 가운데 (x0+1, -12), 북쪽은 바깥벽 창.
         private static void BuildSixBedWards(Ctx c)
         {
             foreach (int x0 in new[] { 5, 9, 13 })
             {
-                Decor(c, TeamWall("01_window_normal"), x0 + 1, -17, 'S', 0f, 0.36f, 0.8f, 0.42f);
+                // 102호(넘어진 의자·핏자국)만 창 한 짝이 깨져 있다
+                OuterWindows(c, x0 + 1, -17, broken: x0 == 9);
                 F(c, RaycastPropKind.Sink, x0 + 2.62f, -12.125f, FaceN, "Ward Sink");
                 Bin(c, x0 + 2.2f, -12.11f, 0f, true);
             }
@@ -154,12 +172,17 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             (string tex, int x, int y, char face)[] signs =
             {
                 ("sign_dayroom2", 3, -12, 'S'), ("sign_101", 7, -12, 'S'), ("sign_102", 11, -12, 'S'), ("sign_103", 15, -12, 'S'),
-                ("sign_linen2", 19, -12, 'S'), ("sign_dirty", 23, -12, 'S'), ("sign_equip_w", 27, -12, 'S'),
                 ("sign_104", 5, -10, 'N'), ("sign_105", 9, -10, 'N'), ("sign_106", 13, -10, 'N'), ("sign_bath", 17, -10, 'N'),
-                ("sign_staff_corr", 21, -10, 'N'), ("sign_pantry", 24, -10, 'N'), ("sign_store_w", 28, -10, 'N')
+                ("sign_linen2", 19, -14, 'S')
             };
             foreach (var s in signs) DoorSign(c, s.tex, s.x, s.y, s.face, -0.25f);
-            DecorFit(c, T("sign_staff_only"), 19, -10, 'N', 0.2f, 0.72f, 0.11f);
+            // 꺾인 복도의 문 이름판: 문 쪽으로 붙인다 (E/W 면은 +가 설계 아래쪽)
+            DoorSign(c, "sign_dirty", 21, -14, 'S', 0.25f);
+            DoorSign(c, "sign_equip_w", 23, -14, 'S', 0.25f);
+            DoorSign(c, "sign_pantry", 22, -11, 'E', 0.25f);
+            DoorSign(c, "sign_store_w", 24, -10, 'W', -0.25f);
+            DoorSign(c, "sign_staff_corr", 22, -9, 'E', 0.25f);
+            DecorFit(c, T("sign_staff_only"), 22, -9, 'E', 0.25f, 0.56f, 0.11f);
 
             // 병실 문 위 호출등. 103호만 켜져 있다.
             foreach ((int x, int y, char face, bool lit) in new[]
@@ -172,60 +195,75 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             // ── 손잡이 ──
             Handrails(c, 'S', new(3, -12), new(4, -12), new(5, -12), new(7, -12), new(9, -12), new(11, -12), new(12, -12), new(13, -12),
-                new(15, -12), new(17, -12), new(19, -12), new(20, -12), new(21, -12), new(23, -12), new(24, -12), new(25, -12), new(27, -12));
+                new(15, -12));
             Handrails(c, 'N', new(2, -10), new(3, -10), new(5, -10), new(6, -10), new(7, -10), new(9, -10), new(10, -10), new(11, -10),
-                new(13, -10), new(15, -10), new(17, -10), new(18, -10), new(21, -10), new(22, -10), new(24, -10), new(26, -10), new(28, -10));
+                new(13, -10), new(15, -10), new(17, -10));
+            // 꺾인 복도: 위 칸(y -13), 내려가는 칸(x 23), 아래 칸(y -8)
+            Handrails(c, 'S', new(17, -14), new(19, -14), new(21, -14), new(23, -14), new(24, -9), new(25, -9), new(26, -9), new(27, -9));
+            Handrails(c, 'N', new(18, -12), new(19, -12), new(20, -12), new(21, -12), new(23, -7), new(24, -7), new(25, -7), new(26, -7),
+                new(28, -7));
+            Handrails(c, 'E', new(22, -11), new(22, -9));
+            Handrails(c, 'W', new(24, -12), new(24, -10), new(24, -9));
 
             // ── 벽 ──
             WallPoster(c, "poster_fall", 4, -12, 'S');
-            WallPoster(c, "frame_lake", 12, -12, 'S', 0.3f, 0.5f);
-            WallPoster(c, "bulletin", 20, -12, 'S', 0.34f);
-            WallPoster(c, "poster_waste", 24, -12, 'S');
-            Decor(c, Decor2("hydrant"), 25, -12, 'S', 0f, 0.2f, 0.26f, 0.42f);
-            WallPoster(c, "extinguisher_box", 28, -12, 'S', 0.4f, 0.25f);
-            Decor(c, TeamWall("18_exit_sign"), 28, -12, 'S', 0.3f, 0.88f, 0.22f, 0.1f);
             WallPoster(c, "sanitizer", 2, -10, 'N', 0.2f, 0.48f);
-            WallPoster(c, "poster_quiet", 6, -10, 'N');
-            WallPoster(c, "frame_flower", 10, -10, 'N', 0.32f, 0.5f);
+            WallPoster(c, "poster_visit", 6, -10, 'N', 0.3f, 0.5f);
             WallPoster(c, "aed_box", 15, -10, 'N', 0.3f, 0.45f);
-            WallPoster(c, "poster_hands", 18, -10, 'N');
-            WallPoster(c, "phone_wall", 22, -10, 'N', 0.24f, 0.45f);
-            WallPoster(c, "poster_donate", 26, -10, 'N');
-            Decor(c, TeamWall("27_decal_mold_water_damage"), 17, -12, 'S', 0f, 0.62f, 0.5f, 0.36f);
+            // 액자와 벽 전화(22,-12)는 IntroBuilder.Gimmicks.cs에서 건다.
+            Decor(c, TeamWall("27_decal_mold_water_damage"), 16, -12, 'S', 0f, 0.62f, 0.5f, 0.36f);
             // 서쪽 끝: 방화문으로 들어오면 정면에 보인다
             DecorFit(c, T("sign_ward_rooms"), 1, -12, 'S', 0f, 0.74f, 0.12f);
+            // 동쪽 끝: 길게 오던 복도가 소화전 앞에서 막힌다. 길은 왼쪽(북쪽)으로 꺾인다.
+            Decor(c, SeonhoArt("hydrant"), 18, -11, 'W', 0f, 0.2f, 0.29f, 0.42f);
+            // 꺾인 복도 벽
+            WallPoster(c, "bulletin", 20, -12, 'N', 0.34f);
+            WallPoster(c, "poster_touched", 21, -12, 'N');
+            WallPoster(c, "poster_hands", 24, -7, 'N');
+            WallPoster(c, "poster_cough", 25, -9, 'S', 0.24f, 0.56f);
+            // 2구역 문 옆: 소화기함과 비상구 표시
+            WallPoster(c, "extinguisher_box", 28, -9, 'S', 0.4f, 0.25f);
+            Decor(c, TeamWall("18_exit_sign"), 28, -9, 'S', 0.3f, 0.88f, 0.22f, 0.1f);
 
             // ── 복도 물건: 한쪽 벽에만 붙여 가운데를 비운다 ──
             WaterCooler(c, 1.2f, -10.89f);
             Bin(c, 1.6f, -10.89f, 0f, false);
-            Block(c, "Linen Cart (린넨 카트)", 10.5f, -10.15f, FaceN, 1.0f, 0.55f, 1.1f, T("crate_linen"), PropTex("metal_dark"), T("crate_linen"));
+            // 102호 문 앞 들것(IntroBuilder.Gimmicks.cs)과 엇갈리게 놓는다. 마주 보면 사람이 지나갈 틈이 없다.
+            Block(c, "Linen Cart (린넨 카트)", 9.45f, -10.15f, FaceN, 1.0f, 0.55f, 1.1f, T("crate_linen"), PropTex("metal_dark"), T("crate_linen"));
             Block(c, "Medication Cart (투약 카트)", 12.5f, -10.87f, FaceS, 0.6f, 0.45f, 0.95f, T("drawers_white"), PropTex("locker_side"),
                 PropTex("metal_top"));
             DeskThings(c, 12.5f, -10.87f, FaceS, 0.95f, (Thing.Sharps, -0.12f), (Thing.Papers, 0.12f));
-            F(c, RaycastPropKind.Stretcher, 22.0f, -10.18f, FaceE, "Stretcher (병실 복도)");
-            Bin(c, 21.6f, -10.87f, 0f, true);
             WetFloorSign(c, 16.25f, -10.55f);
             F(c, RaycastPropKind.Wheelchair, 14.5f, -9.22f, FaceN, "Wheelchair (벽감)");
+            // 꺾인 복도: 위 칸에 휴지통, 아래 칸 남쪽 벽에 버려진 들것
+            Bin(c, 21.45f, -12.87f, 0f, true);
+            F(c, RaycastPropKind.Stretcher, 25.4f, -7.18f, FaceE, "Stretcher (병실 복도)");
 
-            // 벽감 사물함 셋: 복도에서 쫓길 때 몸을 숨길 곳
+            // 벽감 사물함 셋: 복도에서 쫓길 때 몸을 숨길 곳 (병실 복도, 꺾인 복도 위 칸, 아래 칸)
             HideLocker(c, 8.5f, -11.86f, FaceS, "Locker (병실 복도 벽감 1)");
-            HideLocker(c, 16.5f, -11.86f, FaceS, "Locker (병실 복도 벽감 2)");
-            HideLocker(c, 25.5f, -9.14f, FaceN, "Locker (병실 복도 벽감 3)");
+            HideLocker(c, 20.5f, -13.86f, FaceS, "Locker (병실 복도 벽감 2)");
+            HideLocker(c, 27.5f, -6.14f, FaceN, "Locker (병실 복도 벽감 3)");
 
-            // 동쪽 끝으로 끌려간 자국
-            FloorDecal(c, T("blood_drag"), 27.3f, -10.5f, 90f, 0.7f, 2.0f);
-            FloorDecal(c, T("blood_drops"), 25.4f, -10.6f, 40f, 0.6f, 0.6f);
+            // 모퉁이마다 떨어진 핏방울, 2구역 문 앞까지 끌려간 자국
+            FloorDecal(c, T("blood_drops"), 22.6f, -12.6f, 10f, 0.5f, 0.5f);
+            FloorDecal(c, T("blood_drops"), 23.45f, -10.3f, 120f, 0.5f, 0.5f);
+            FloorDecal(c, T("blood_drops"), 24.6f, -7.6f, 40f, 0.6f, 0.6f);
+            FloorDecal(c, T("blood_drag"), 27.3f, -7.5f, 90f, 0.7f, 2.0f);
 
-            float[] lamps = { 2.5f, 6.0f, 9.5f, 13.0f, 16.5f, 20.0f, 23.5f, 27.0f };
+            float[] lamps = { 2.5f, 6.0f, 9.5f, 13.0f, 16.5f };
             foreach (float x in lamps)
-                Lamp(c.Lights, x, -10.5f, 0.34f, 2.2f, x is 16.5f or 27.0f, speed: 3.5f, name: "Ward Corridor Lamp");
+                Lamp(c.Lights, x, -10.5f, 0.34f, 2.2f, x is 16.5f, speed: 3.5f, name: "Ward Corridor Lamp");
+            // 꺾인 복도는 등이 드문드문하다. 모퉁이 너머는 어둡다.
+            foreach ((float x, float y, bool flicker) in new[] { (18.6f, -12.5f, false), (22.0f, -12.5f, true), (23.5f, -10.4f, false),
+                         (25.6f, -7.5f, false), (28.1f, -7.5f, true) })
+                Lamp(c.Lights, x, y, 0.3f, 2.0f, flicker, speed: 3.5f, name: "Ward Corridor Lamp");
             Ambient(c, "Ward Air (병실 복도 환기구)", 14.5f, -10.5f, ProcLoopClip.AirVent, 0.2f, 8f);
+            Ambient(c, "Ward Air (꺾인 복도 환기구)", 23.5f, -11.0f, ProcLoopClip.AirVent, 0.16f, 6f);
 
             // ── 서쪽 연결 복도 (방화문 → 병실 복도) ──
             Handrails(c, 'E', new(0, -10), new(0, -9), new(0, -8), new(0, -7));
             Handrails(c, 'W', new(2, -9), new(2, -7));
             WallPoster(c, "extinguisher_box", 2, -8, 'W', 0.4f, 0.25f);
-            WallPoster(c, "frame_flower", 0, -8, 'E', 0.32f, 0.5f);
             Lamp(c.Lights, 1.5f, -8.5f, 0.3f, 1.8f, false, name: "Ward Link Lamp");
         }
 
@@ -236,7 +274,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private static void BuildNorthRooms(Ctx c)
         {
             // ── 환자 휴게실 (x 1~3, y -16~-13) ──
-            Decor(c, TeamWall("01_window_normal"), 2, -17, 'S', 0f, 0.36f, 0.8f, 0.42f);
+            OuterWindows(c, 2, -17);
             F(c, RaycastPropKind.Bench, 1.13f, -14.3f, FaceE, "Dayroom Sofa (소파)");
             LowTable(c, 1.75f, -14.3f, FaceE);
             DeskThings(c, 1.75f, -14.3f, FaceE, 0.42f, (Thing.Papers, -0.15f), (Thing.Mug, 0.2f));
@@ -247,43 +285,41 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Chair(c, 3.45f, -13.8f, FaceS);
             Chair(c, 2.85f, -13.15f, FaceE + 20f);
             DeskThings(c, 3.45f, -13.25f, 0f, 0.72f, (Thing.Books, -0.1f), (Thing.Vase, 0.2f));
+            Paper(c, c.Records.Hospital.WardLife, 3.28f, -13.38f, 0.72f, "paper_sheet", Sheet, 8f);
             MagazineRack(c, 1.25f, -12.14f, FaceN);
-            WallPoster(c, "frame_lake", 0, -15, 'E', 0.3f, 0.5f);
             Lamp(c.Lights, 2.5f, -14.2f, 0.3f, 2.3f, false, name: "Dayroom Lamp");
 
-            // ── 린넨실 (x 17~19): 사물함 둘. 안쪽 것만 문이 제대로 닫힌다 ──
+            // ── 린넨실 (x 17~19, y -16~-15): 꺾인 복도 북쪽. 사물함 둘. 안쪽 것만 문이 제대로 닫힌다 ──
             Bookcase(c, Case.Medical, 17.11f, -15.4f, FaceE, "Linen Shelf (린넨 선반)");
             Bookcase(c, Case.Medical, 17.11f, -14.85f, FaceE, "Linen Shelf (린넨 선반)");
-            Block(c, "Linen Stack (접은 시트)", 17.11f, -13.8f, FaceE, 0.9f, 0.4f, 0.9f, T("crate_linen"), T("crate_linen"), T("crate_linen"));
+            Block(c, "Linen Stack (접은 시트)", 18.35f, -15.8f, FaceS, 0.9f, 0.4f, 0.9f, T("crate_linen"), T("crate_linen"), T("crate_linen"));
             HideLocker(c, 19.86f, -15.62f, FaceW, "Locker 린넨실 (안쪽)");
             Locker(c, 19.86f, -15.38f, FaceW, false, "Locker 린넨실 (문 쪽, 문짝이 휘었다)");
-            Hamper(c, 17.16f, -12.13f, FaceN);
-            Hamper(c, 19.62f, -12.13f, FaceN);
-            Block(c, "Linen Cart (린넨 카트)", 18.5f, -14.0f, 15f, 1.0f, 0.55f, 1.1f, T("crate_linen"), PropTex("metal_dark"), T("crate_linen"));
-            Lamp(c.Lights, 18.5f, -14.6f, 0.24f, 1.8f, true, speed: 2.5f, name: "Linen Lamp");
+            Hamper(c, 17.38f, -14.13f, FaceN);
+            Hamper(c, 19.7f, -14.13f, FaceN);
+            Lamp(c.Lights, 18.5f, -15.0f, 0.24f, 1.8f, true, speed: 2.5f, name: "Linen Lamp");
 
-            // ── 오물처리실 (x 21~23) ──
+            // ── 오물처리실 (x 21~23, y -16~-15) ──
             Block(c, "Slop Sink (오물 싱크)", 21.6f, -15.84f, FaceS, 0.9f, 0.6f, 0.9f, PropTex("sink_front"), PropTex("sink_front"), PropTex("sink_top"));
             Block(c, "Bedpan Washer (변기 세척기)", 22.85f, -15.82f, FaceS, 0.6f, 0.65f, 1.5f, PropTex("machine_side"), PropTex("machine_side"),
                 PropTex("metal_top"));
-            Bookcase(c, Case.Medical, 21.11f, -14.4f, FaceE);
-            Bin(c, 23.8f, -14.6f, FaceW, true);
-            Bin(c, 23.8f, -14.15f, FaceW, true);
-            Bin(c, 23.8f, -13.7f, FaceW, true);
-            Block(c, "Waste Cart (폐기물 운반 카트)", 21.35f, -12.6f, FaceE, 0.7f, 0.6f, 1.0f, T("bin_med"), T("bin_med"), PropTex("metal_dark"));
-            Decor(c, TeamWall("21_warning_biohazard"), 22, -17, 'S', 0.3f, 0.5f, 0.2f, 0.2f);
-            WallPoster(c, "poster_waste", 24, -14, 'W');
+            Bookcase(c, Case.Medical, 21.11f, -15.2f, FaceE);
+            Bin(c, 23.8f, -15.2f, FaceW, true);
+            Bin(c, 23.8f, -14.75f, FaceW, true);
+            Block(c, "Waste Cart (폐기물 운반 카트)", 21.42f, -14.52f, FaceE, 0.7f, 0.6f, 1.0f, T("bin_med"), T("bin_med"), PropTex("metal_dark"));
+            Decor(c, SeonhoArt("biohazard"), 22, -17, 'S', 0.3f, 0.48f, 0.17f, 0.22f);
+            WallPoster(c, "poster_handrub", 24, -15, 'W');
             FloorDecal(c, T("puddle"), 21.9f, -15.2f, 20f, 0.8f, 0.6f);
             Ambient(c, "Drip (오물처리실 싱크)", 21.6f, -15.6f, ProcLoopClip.WaterDrip, 0.3f, 3.5f);
-            Lamp(c.Lights, 22.5f, -14.2f, 0.22f, 1.7f, false, name: "Dirty Utility Lamp");
+            Lamp(c.Lights, 22.5f, -15.0f, 0.22f, 1.7f, false, name: "Dirty Utility Lamp");
 
-            // ── 장비 보관실 (x 25~28) ──
+            // ── 장비 보관실 (x 25~28, y -16~-13): 문은 꺾인 복도 위 칸 동쪽 끝 (24,-13) ──
             F(c, RaycastPropKind.Stretcher, 26.0f, -15.81f, FaceE, "Stretcher (보관)");
             F(c, RaycastPropKind.Stretcher, 26.0f, -15.45f, FaceE, "Stretcher (보관)");
             F(c, RaycastPropKind.Wheelchair, 28.62f, -15.6f, FaceW, "Wheelchair (보관)");
             F(c, RaycastPropKind.Wheelchair, 28.62f, -15.15f, FaceW, "Wheelchair (보관)");
             Cylinders(c, 27.4f, -15.86f, FaceS, true, 3);
-            foreach (Vector2 at in new[] { new Vector2(25.3f, -13.25f), new Vector2(25.55f, -13.0f), new Vector2(25.28f, -12.75f) })
+            foreach (Vector2 at in new[] { new Vector2(27.35f, -12.3f), new Vector2(27.6f, -12.55f), new Vector2(27.3f, -12.8f) })
                 Prop(c, RaycastPropKind.IVStand, at.x, at.y, 0f, "IV Stand (보관)");
             Bookcase(c, Case.Medical, 28.88f, -13.9f, FaceW);
             Transform monitor = Block(c, "Spare Monitor Cart (예비 모니터)", 28.75f, -12.6f, FaceW, 0.4f, 0.4f, 0.95f, PropTex("console_side"));
@@ -298,46 +334,51 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static void BuildSouthRooms(Ctx c)
         {
-            // ── 샤워·목욕실 (x 15~18, y -9~-7) ──
-            Block(c, "Bathtub (욕조)", 18.8f, -7.8f, FaceW, 1.7f, 0.75f, 0.55f, PropTex("sink_front"), PropTex("sink_front"), PropTex("sink_top"));
-            Prop(c, RaycastPropKind.Curtain, 18.56f, -7.8f, FaceW, "Bath Curtain (욕조 커튼)", new Vector2(1.7f, 0.1f));
-            F(c, RaycastPropKind.Sink, 17.6f, -8.875f, FaceS, "Bath Sink");
+            // ── 샤워·목욕실 (x 15~17, y -9~-7) ──
+            Block(c, "Bathtub (욕조)", 17.8f, -7.6f, FaceW, 1.7f, 0.75f, 0.55f, PropTex("sink_front"), PropTex("sink_front"), PropTex("sink_top"));
+            Prop(c, RaycastPropKind.Curtain, 17.56f, -7.6f, FaceW, "Bath Curtain (욕조 커튼)", new Vector2(1.7f, 0.1f));
+            F(c, RaycastPropKind.Sink, 15.78f, -8.875f, FaceS, "Bath Sink");
             Block(c, "Shower Chair (목욕 의자)", 15.35f, -6.45f, FaceE, 0.45f, 0.45f, 0.48f, PropTex("metal_dark"), PropTex("metal_dark"), T("stool_top"));
             Prop(c, RaycastPropKind.Curtain, 15.5f, -7.05f, FaceN, "Shower Curtain", new Vector2(2.0f, 0.1f));
             Hamper(c, 15.25f, -8.85f, FaceS);
-            Decor(c, TeamWall("20_nurse_call_button"), 19, -8, 'W', 0.1f, 0.42f, 0.08f, 0.1f);
+            Decor(c, SeonhoArt("nurse_call"), 18, -8, 'W', 0.1f, 0.4f, 0.07f, 0.11f);
             FloorDecal(c, T("puddle"), 16.4f, -6.6f, 0f, 0.8f, 0.6f);
-            FloorDecal(c, T("puddle"), 18.1f, -7.2f, 80f, 0.6f, 0.5f);
+            FloorDecal(c, T("puddle"), 16.95f, -7.3f, 80f, 0.6f, 0.5f);
             Ambient(c, "Drip (샤워·목욕실)", 15.6f, -6.4f, ProcLoopClip.WaterDrip, 0.4f, 4f);
-            Lamp(c.Lights, 17.0f, -7.6f, 0.22f, 1.8f, true, speed: 7f, name: "Bath Lamp");
+            Lamp(c.Lights, 16.5f, -7.6f, 0.22f, 1.8f, true, speed: 7f, name: "Bath Lamp");
 
-            // ── 직원 통로 (x 20, y -9~-6): 병실 복도 ↔ 직원 복도 ──
-            CrateBox(c, 20.86f, -8.4f, FaceW, "Boxes (통로)", false);
-            Block(c, "Cleaning Cart (청소 카트)", 20.84f, -6.75f, FaceW, 0.5f, 0.6f, 0.95f, T("bin_gray"), PropTex("metal_dark"), PropTex("metal_top"));
-            Prop(c, RaycastPropKind.Pipe, 20.12f, -8.85f, 0f, "Pipe");
-            Decor(c, TeamWall("13_vent"), 19, -7, 'E', 0f, 0.7f, 0.3f, 0.2f);
-            Lamp(c.Lights, 20.5f, -7.6f, 0.2f, 1.5f, true, speed: 2f, name: "Staff Passage Lamp");
-
-            // ── 배선실 (x 22~24) ──
-            Block(c, "Meal Cart (배식 카트)", 22.22f, -7.6f, FaceE, 0.55f, 0.85f, 1.35f, PropTex("cabinet_front"), PropTex("locker_side"),
+            // ── 배선실 (x 19~21, y -11~-10): 꺾인 복도 안쪽. 문은 내려가는 칸 서쪽 (22,-10) ──
+            // 서쪽 벽 아래(18,-11)는 덕트로 들어가는 환기구다 (2구역 문 번호 쪽지가 두 칸 안쪽에 있다). 조리대는 그 앞을 비워 동쪽으로 붙인다.
+            Block(c, "Pantry Counter (조리대)", 20.27f, -10.7f, FaceS, 1.8f, 0.6f, 0.9f, PropTex("desk_drawers"), PropTex("desk_side"), PropTex("metal_top"));
+            DeskThings(c, 20.27f, -10.7f, FaceS, 0.9f, (Thing.Mug, -0.3f), (Thing.Papers, 0.3f));
+            // 환기구로 기어 들어간 사람이 흘린 피 (병동 창고 메모 H_30)
+            FloorDecal(c, T("blood_drops"), 19.78f, -9.86f, 30f, 0.42f, 0.42f);
+            FloorDecal(c, T("blood_drops"), 20.6f, -9.55f, 140f, 0.36f, 0.36f);
+            Block(c, "Pantry Fridge (냉장고)", 21.55f, -10.69f, FaceS, 0.55f, 0.6f, 1.7f, T("cooler_front"), T("cooler_side"), T("cooler_top"));
+            Block(c, "Meal Cart (배식 카트)", 19.5f, -9.45f, FaceN, 0.55f, 0.85f, 1.35f, PropTex("cabinet_front"), PropTex("locker_side"),
                 PropTex("metal_top"));
-            Block(c, "Pantry Counter (조리대)", 23.6f, -6.16f, FaceN, 1.8f, 0.6f, 0.9f, PropTex("desk_drawers"), PropTex("desk_side"), PropTex("metal_top"));
-            DeskThings(c, 23.6f, -6.16f, FaceN, 0.9f, (Thing.Mug, -0.3f), (Thing.Papers, 0.3f));
-            Block(c, "Pantry Fridge (냉장고)", 24.75f, -6.17f, FaceN, 0.55f, 0.6f, 1.7f, T("cooler_front"), T("cooler_side"), T("cooler_top"));
-            WaterCooler(c, 24.78f, -8.78f);
-            Bin(c, 22.25f, -8.8f, 0f, false);
-            Decor(c, Decor2("board_calendar"), 24, -10, 'S', -0.1f, 0.42f, 0.36f, 0.3f);
-            Ambient(c, "Pantry Fridge Hum (배선실 냉장고)", 24.75f, -6.2f, ProcLoopClip.PowerHum, 0.16f, 3f);
-            Lamp(c.Lights, 23.5f, -7.6f, 0.26f, 1.8f, false, name: "Pantry Lamp");
+            Bin(c, 20.3f, -9.15f, 0f, false);
+            // 조리대 위 서쪽 벽. 벽 너머는 병실 복도가 막힌 끝이다.
+            Decor(c, Decor2("board_calendar"), 20, -12, 'S', 0.1f, 0.5f, 0.36f, 0.3f);
+            Ambient(c, "Pantry Fridge Hum (배선실 냉장고)", 21.55f, -10.7f, ProcLoopClip.PowerHum, 0.16f, 3f);
+            Lamp(c.Lights, 20.5f, -10.0f, 0.26f, 1.8f, false, name: "Pantry Lamp");
 
-            // ── 병동 창고 (x 26~28) ──
-            Bookcase(c, Case.Medical, 28.88f, -8.5f, FaceW);
-            Bookcase(c, Case.Archive, 28.87f, -7.55f, FaceW);
-            CrateBox(c, 27.3f, -6.25f, FaceN, "Crate (창고)", true);
-            CrateBox(c, 26.3f, -6.27f, 10f, "Boxes (창고)", false);
-            CrateBox(c, 26.35f, -6.85f, -20f, "Boxes (창고)", false);
-            HideLocker(c, 26.14f, -8.6f, FaceE, "Locker 병동 창고");
-            Lamp(c.Lights, 27.5f, -7.8f, 0.2f, 1.6f, true, speed: 1.5f, name: "Ward Store Lamp");
+            // ── 직원 통로 (x 19~21, y -8~-7): 꺾인 복도 (22,-8) ↔ 직원 복도 (20,-6). 상자를 쌓아 둔 뒷방 ──
+            CrateBox(c, 19.35f, -7.62f, FaceE, "Boxes (통로)", false);
+            Block(c, "Cleaning Cart (청소 카트)", 21.55f, -6.38f, FaceN, 0.5f, 0.6f, 0.95f, T("bin_gray"), PropTex("metal_dark"), PropTex("metal_top"));
+            Prop(c, RaycastPropKind.Pipe, 19.12f, -6.12f, 0f, "Pipe");
+            Decor(c, SeonhoArt("vent"), 18, -7, 'E', 0f, 0.7f, 0.32f, 0.16f);
+            Lamp(c.Lights, 20.5f, -7.0f, 0.2f, 1.5f, true, speed: 2f, name: "Staff Passage Lamp");
+
+            // ── 병동 창고 (x 25~28, y -11~-10): 문은 내려가는 칸 동쪽 (24,-11) ──
+            Bookcase(c, Case.Medical, 26.3f, -10.88f, FaceS);
+            Bookcase(c, Case.Archive, 26.85f, -10.87f, FaceS);
+            CrateBox(c, 27.3f, -9.25f, FaceN, "Crate (창고)", true);
+            Paper(c, c.Records.Hospital.StoreMemo, 27.22f, -9.3f, 0.93f, "paper_memo", Sheet, 14f);
+            CrateBox(c, 26.2f, -9.27f, 10f, "Boxes (창고)", false);
+            CrateBox(c, 25.55f, -9.3f, -20f, "Boxes (창고)", false);
+            HideLocker(c, 28.86f, -10.3f, FaceW, "Locker 병동 창고");
+            Lamp(c.Lights, 27.0f, -10.0f, 0.2f, 1.6f, true, speed: 1.5f, name: "Ward Store Lamp");
         }
 
         #endregion
@@ -354,9 +395,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Handrails(c, 'S', new(3, -6), new(4, -6), new(6, -6), new(7, -6), new(9, -6), new(10, -6), new(14, -6), new(15, -6), new(17, -6));
             WallPoster(c, "poster_flu", 5, -6, 'S');
             WallPoster(c, "bulletin", 8, -6, 'S', 0.34f);
-            WallPoster(c, "poster_smoke", 16, -6, 'S');
+            WallPoster(c, "poster_flu_wash", 16, -6, 'S');
             WallPoster(c, "extinguisher_box", 17, -6, 'S', 0.4f, 0.25f);
-            Decor(c, Decor2("hydrant"), 4, -4, 'N', 0f, 0.2f, 0.26f, 0.42f);
+            Decor(c, SeonhoArt("hydrant"), 4, -4, 'N', 0f, 0.2f, 0.29f, 0.42f);
             SupplyCabinet(c, 3.35f, -4.885f, FaceS, true, "Supply Cabinet (비품함)");
             SupplyCabinet(c, 3.61f, -4.885f, FaceS, true, "Supply Cabinet (비품함)");
             F(c, RaycastPropKind.Stretcher, 5.5f, -4.82f, FaceE, "Stretcher (정원 복도)");
@@ -374,7 +415,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             DoorSign(c, "sign_rehab", 7, 3, 'E', 0.3f);
             Handrails(c, 'W', new(9, -2), new(9, -1), new(9, 0), new(9, 1), new(9, 2));
             Handrails(c, 'E', new(7, 0), new(7, 1));
-            WallPoster(c, "frame_lake", 9, -1, 'W', 0.3f, 0.5f);
             WallPoster(c, "poster_hands", 7, 1, 'E');
             SupplyCabinet(c, 8.885f, -3.55f, FaceW, true, "Supply Cabinet (비품함)");
             F(c, RaycastPropKind.Stretcher, 8.18f, 0.8f, FaceN, "Stretcher (중정 서쪽 복도)");
@@ -383,7 +423,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             // ── 동쪽 복도 RR (x 18) ──
             Handrails(c, 'E', new(17, -2), new(17, -1), new(17, 1), new(17, 2));
-            WallPoster(c, "poster_donate", 17, 0, 'E');
+            WallPoster(c, "poster_mpox", 17, 0, 'E');
             WallPoster(c, "sanitizer", 19, -2, 'W', 0.2f, 0.48f);
             WallPoster(c, "aed_box", 19, 1, 'W', 0.3f, 0.45f);
             Block(c, "Linen Cart (린넨 카트)", 18.85f, -0.6f, FaceW, 1.0f, 0.55f, 1.1f, T("crate_linen"), PropTex("metal_dark"), T("crate_linen"));
@@ -395,11 +435,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             DecorFit(c, T("sign_court"), 15, 5, 'N', 0f, 0.74f, 0.13f);
             DecorFit(c, T("notice_court"), 13, 5, 'N', 0f, 0.38f, 0.36f);
             Handrails(c, 'N', new(8, 5), new(9, 5), new(10, 5), new(16, 5), new(17, 5), new(18, 5));
-            WallPoster(c, "poster_quiet", 10, 5, 'N');
-            WallPoster(c, "frame_flower", 17, 5, 'N', 0.32f, 0.5f);
+            WallPoster(c, "poster_visit", 10, 5, 'N', 0.3f, 0.5f);
             F(c, RaycastPropKind.Bench, 11.8f, 4.875f, FaceN, "Bench (중정 앞)");
             PlantTall(c, 9.25f, 4.78f, false);
-            F(c, RaycastPropKind.Wheelchair, 16.7f, 4.72f, FaceN + 30f, "Wheelchair (정원 복도)");
+            F(c, RaycastPropKind.Wheelchair, 17.32f, 4.7f, FaceN + 30f, "Wheelchair (정원 복도)");
             foreach (Vector2 at in new[] { new Vector2(9.0f, 4.5f), new Vector2(12.5f, 3.9f), new Vector2(16.0f, 3.9f), new Vector2(18.6f, 4.5f) })
                 Lamp(c.Lights, at.x, at.y, 0.32f, 2.2f, false, name: "Court Corridor Lamp (아래)");
 
@@ -419,11 +458,13 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             // ── 철문 빗장 ──
             // S1: 직원 복도 쪽에서만 풀 수 있다. 풀면 정원 복도 위와 바로 이어진다.
-            UseSpot s1 = Use(c, "철문 S1 빗장 (직원 복도)", 20.55f, -4.5f, "빗장 풀기", null, 1.0f, doneFlag: "zone1_bolt_s1", noise: 4f);
+            UseSpot s1 = Use(c, "철문 S1 빗장 (직원 복도)", 20.55f, -4.5f, "손으로 빗장 풀기", null, 1.0f, doneFlag: "zone1_bolt_s1", noise: 4f);
+            NeedsHand(c, s1);
             S(s1, "opensDoor", true);
             OnUseBool(s1, "onUsed", c.Gates[DoorSteelStaff].Unlock, true);
             // S2: 물리치료실 쪽에서만 풀 수 있다. 풀면 정원 복도 아래와 바로 이어진다.
-            UseSpot s2 = Use(c, "철문 S2 빗장 (물리치료실)", 6.45f, 4.5f, "빗장 풀기", null, 1.0f, doneFlag: "zone1_bolt_s2", noise: 4f);
+            UseSpot s2 = Use(c, "철문 S2 빗장 (물리치료실)", 6.45f, 4.5f, "손으로 빗장 풀기", null, 1.0f, doneFlag: "zone1_bolt_s2", noise: 4f);
+            NeedsHand(c, s2);
             S(s2, "opensDoor", true);
             OnUseBool(s2, "onUsed", c.Gates[DoorSteelRehab].Unlock, true);
         }
@@ -453,9 +494,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Chair(c, 6.08f, -1.8f, FaceW);
             Chair(c, 6.08f, -1.38f, FaceW - 20f);
             DeskThings(c, 5.55f, -1.6f, FaceE, DeskTop, (Thing.PcOff, -0.3f), (Thing.Papers, 0.3f));
+            Paper(c, c.Records.Hospital.Observation, 5.66f, -1.55f, DeskTop, "paper_clipboard", Sheet, 84f);
             Bookcase(c, Case.Dark, 5.6f, -2.89f, FaceS);
             Plant(c, 6.78f, -0.22f);
-            WallPoster(c, "frame_flower", 4, -2, 'E', 0.32f, 0.5f);
             Lamp(c.Lights, 5.9f, -1.6f, 0.26f, 1.6f, false, name: "Counsel Lamp");
 
             // ── 물리치료실 (x 1~6, y 1~4): 처치실 문과 철문 S2 ──
@@ -484,7 +525,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Decor(c, PropTex("mirror"), 0, 2, 'E', 0f, 0.05f, 0.9f, 0.85f, null, "Gait Mirror (보행 거울)");
             Decor(c, PropTex("mirror"), 0, 3, 'E', 0f, 0.05f, 0.9f, 0.85f, null, "Gait Mirror (보행 거울)");
             WallPoster(c, "poster_fall", 3, 0, 'S');
-            Decor(c, TeamWall("14_wall_clock"), 5, 0, 'S', 0f, 0.78f, 0.15f, 0.15f);
+            Decor(c, SeonhoArt("clock"), 5, 0, 'S', 0f, 0.78f, 0.15f, 0.15f);
             Lamp(c.Lights, 2.6f, 2.5f, 0.3f, 2.4f, false, name: "Rehab Lamp");
             Lamp(c.Lights, 5.2f, 2.8f, 0.26f, 2.2f, true, speed: 3f, name: "Rehab Lamp");
         }
@@ -537,6 +578,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             DeskThings(c, 27.5f, 1.16f, FaceS, 0.9f, (Thing.Mug, 0.3f), (Thing.Plant, -0.4f));
             Block(c, "Small Fridge (소형 냉장고)", 28.7f, 1.17f, FaceS, 0.55f, 0.55f, 0.85f, T("cooler_front"), T("cooler_side"), T("cooler_top"));
             Block(c, "Lounge Table", 26.9f, 3.4f, 0f, 0.8f, 0.8f, 0.72f, PropTex("desk_side"), PropTex("desk_side"), PropTex("desk_top"));
+            Paper(c, c.Records.Hospital.StaffDoubt, 26.85f, 3.38f, 0.72f, "paper_memo", Sheet, 32f);
             Chair(c, 26.9f, 2.9f, FaceN + 160f);
             Chair(c, 27.35f, 3.55f, FaceW);
             Tv(c, 27, 5, 'N');
@@ -565,11 +607,12 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Chair(c, 23.2f, 1.6f, FaceN);
             DeskThings(c, 23.2f, 1.17f, FaceS, DeskTop, (Thing.Pc, -0.3f), (Thing.Mug, 0.4f));
             Paper(c, c.Records.Hospital.NurseLog, 23.15f, 1.22f, DeskTop, "paper_clipboard", Sheet, 10f);
+            Paper(c, c.Records.Hospital.TransferBook, 22.8f, 1.12f, DeskTop, "paper_folder", Sheet, -14f);
             F(c, RaycastPropKind.FileCabinet, 20.17f, 1.25f, FaceE, "Chart Rack (차트 꽂이)");
             Bookcase(c, Case.Binders, 24.3f, 1.11f, FaceS);
             DecorFit(c, T("board_ward"), 23, 0, 'S', 0f, 0.42f, 0.34f, "Ward Board (병동 현황)");
             DecorFit(c, T("sign_nurse2"), 24, 0, 'S', 0f, 0.8f, 0.13f);
-            Decor(c, TeamWall("14_wall_clock"), 20, 0, 'S', 0f, 0.78f, 0.15f, 0.15f);
+            Decor(c, SeonhoArt("clock"), 20, 0, 'S', 0f, 0.78f, 0.15f, 0.15f);
             CrashCart(c, 20.14f, 3.4f, FaceE);
             BloodPack(c, 20.14f, 3.4f, 0.99f, 35f);
 
@@ -591,8 +634,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static void Zone1Flow(Ctx c)
         {
-            // 07은 병실 복도 동쪽 끝, 2구역 문 앞에서 깨어난다. 메인 홀 쪽 입구에서 가장 먼 곳이다.
-            c.H.WardWake = Point(c.Points, "Ward Wake (07이 깨어나는 곳)", 27.5f, -10.5f);
+            // 07은 꺾인 복도 끝, 2구역 문 앞에서 깨어난다. 메인 홀 쪽 입구에서 가장 먼 곳이다.
+            c.H.WardWake = Point(c.Points, "Ward Wake (07이 깨어나는 곳)", 27.5f, -7.5f);
 
             Checkpoint(c, "1구역 입구 (간호사실 앞)", 20.5f, 4.3f, 1.0f, 0.6f, new Vector2(20.5f, 3.9f), FaceN, c.H.Flow.EnterZone1);
             Checkpoint(c, "병실 복도 (서쪽 방화문)", 1.5f, -7.0f, 1.0f, 0.5f, new Vector2(1.5f, -7.6f), FaceN);
@@ -600,14 +643,15 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Checkpoint(c, "정원 복도 동쪽", 18.5f, -1.8f, 1.0f, 0.5f, new Vector2(18.5f, -1.8f), FaceN);
 
             Waypoints(c, "Zone1",
-                // 병실 복도
+                // 병실 복도와 꺾인 복도
                 new Vector2(2.5f, -10.5f), new Vector2(7.0f, -10.5f), new Vector2(11.5f, -10.5f), new Vector2(16.0f, -10.5f),
-                new Vector2(20.5f, -10.5f), new Vector2(24.5f, -10.5f), new Vector2(28.0f, -10.5f), new Vector2(1.5f, -8.5f),
+                new Vector2(17.5f, -12.5f), new Vector2(20.5f, -12.5f), new Vector2(23.5f, -12.5f), new Vector2(23.5f, -10.0f),
+                new Vector2(25.0f, -7.5f), new Vector2(28.0f, -7.5f), new Vector2(1.5f, -8.5f),
                 // 병실과 방
                 new Vector2(6.5f, -14.2f), new Vector2(10.5f, -14.2f), new Vector2(14.5f, -14.2f), new Vector2(4.5f, -7.6f),
-                new Vector2(8.5f, -7.6f), new Vector2(12.5f, -7.6f), new Vector2(2.5f, -14.8f), new Vector2(18.5f, -13.2f),
-                new Vector2(22.5f, -13.6f), new Vector2(27.0f, -14.0f), new Vector2(16.8f, -7.9f), new Vector2(23.5f, -7.8f),
-                new Vector2(27.3f, -7.9f), new Vector2(20.5f, -7.6f),
+                new Vector2(8.5f, -7.6f), new Vector2(12.5f, -7.6f), new Vector2(2.5f, -14.8f), new Vector2(18.5f, -14.8f),
+                new Vector2(22.5f, -14.7f), new Vector2(27.0f, -14.0f), new Vector2(16.5f, -7.9f), new Vector2(20.6f, -9.8f),
+                new Vector2(27.0f, -10.1f), new Vector2(20.5f, -7.3f),
                 // 중정 둘레와 중정
                 new Vector2(3.0f, -4.5f), new Vector2(8.5f, -4.5f), new Vector2(13.0f, -3.6f), new Vector2(17.5f, -4.5f),
                 new Vector2(8.5f, -1.0f), new Vector2(8.5f, 2.5f), new Vector2(18.5f, -1.0f), new Vector2(18.5f, 2.5f),

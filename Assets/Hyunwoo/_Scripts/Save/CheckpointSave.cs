@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Hyunwoo.CoreLib.ModuleSystem;
 using Hyunwoo.HumanBodySystem;
 using Hyunwoo.Raycasting2D.Scripts;
 using UnityEngine;
@@ -29,7 +28,7 @@ namespace Hyunwoo.Save
         {
             _body = GetComponent<Rigidbody2D>();
             _inventory = GetComponent<PlayerInventory>();
-            _organs = heart.GetComponentInParent<ModuleOwner>().GetComponentsInChildren<AbstractViscera>(true);
+            _organs = heart.GetComponentInParent<Hyunwoo.Player.Player>().GetComponentsInChildren<AbstractViscera>(true);
             foreach (GameObject root in gameObject.scene.GetRootGameObjects())
             {
                 _points.AddRange(root.GetComponentsInChildren<CheckpointPoint>(true));
@@ -105,7 +104,7 @@ namespace Hyunwoo.Save
                 {
                     id = id,
                     blood = organ.BloodGauge,
-                    connected = organ.TryGetComponent(out institution socket) && socket.HasVessel
+                    connected = organ.TryGetComponent(out institution socket) && socket.Connected
                 });
             }
             _data.items = _inventory.Capture();

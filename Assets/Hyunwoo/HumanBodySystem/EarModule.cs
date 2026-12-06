@@ -7,7 +7,7 @@ namespace Hyunwoo.HumanBodySystem
     {
         [SerializeField] private LoudPos loudPos;
 
-        protected override void WorkFunction(int index, float abillityValue)
+        protected override void ApplyBloodStage(int index, float abilityValue)
         {
             loudPos.EarBlood = BloodGaugeRatio;
         }

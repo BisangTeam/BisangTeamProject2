@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: H_32_StaffDoubt
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "\uC758\uB8CC\uC9C4 \uAC1C\uC778 \uBA54\uBAA8"
+  <Writing>k__BackingField: "\uB204\uAD6C\uC5D0\uAC8C \uBCF4\uC5EC \uC8FC\uB824\uACE0
+    \uC4F0\uB294 \uAC83\uC740 \uC544\uB2C8\uB2E4.\n\n\uC774\uBC88 \uB2EC\uC5D0\uB9CC
+    \uB124 \uBA85\uC774 \uC804\uC6D0\uB410\uB2E4. \uBCF4\uD638\uC790\uC5D0\uAC8C
+    \uC5F0\uB77D\uD55C \uAE30\uB85D\uC774 \uC5C6\uB2E4. \uC62E\uACA8 \uAC04 \uBCD1\uC6D0
+    \uC774\uB984\uB3C4 \uC11C\uB958\uC5D0 \uC5C6\uB2E4.\n\uC774\uC1A1 \uB300\uC7A5\uC5D0
+    \uC11C\uBA85\uD558\uB294 \uC0AC\uB78C\uC740 \uB9E4\uBC88 \uBC14\uB00C\uB294\uB370,
+    \uBCF5\uB3C4 \uB05D \uBC29\uD654\uBB38 \uBC88\uD638\uB97C \uC544\uB294 \uC0AC\uB78C\uC740
+    \uB298 \uAC19\uC740 \uBA87 \uC0AC\uB78C\uC774\uB2E4.\n\n\uB0B4\uC77C \uC218\uAC04\uD638\uC0AC\uC5D0\uAC8C
+    \uBB3C\uC5B4\uBCFC \uC0DD\uAC01\uC774\uB2E4. \uB300\uB2F5\uC744 \uB4E3\uC9C0
+    \uBABB\uD558\uBA74 \uC774 \uBA54\uBAA8\uB294 \uC0AC\uBB3C\uD568\uC5D0 \uB123\uC5B4
+    \uB454\uB2E4."
+  <Paper>k__BackingField: {fileID: 21300000, guid: 1334e9c159ffcfa40875f1b87d11b137, type: 3}
+  <Image>k__BackingField: []
+  links:
+  - term: "\uC774\uC1A1 \uB300\uC7A5"
+    gloss: "\uAC04\uD638\uC0AC\uC2E4 \uCC45\uC0C1 \uC704\uC758 \uD658\uC790 \uC774\uC1A1
+      \uB300\uC7A5\uC774\uB2E4. \uBCD1\uC2E4, \uD589\uC120\uC9C0, \uC778\uACC4\uD55C
+      \uC0AC\uB78C\uC774 \uC801\uD600 \uC788\uB2E4."
+    related: {fileID: 11400000, guid: 950971f5a9350e04bbeae001bdd04be8, type: 2}
+    excerpt: "\uD2B9\uC218 \uAC80\uC0AC \uB300\uC0C1\uC740 \uC774\uC1A1 \uD1B5\uB85C\uB85C\uB9CC
+      \uC62E\uAE34\uB2E4."

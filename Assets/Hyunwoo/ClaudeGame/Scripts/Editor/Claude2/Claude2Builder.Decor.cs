@@ -121,19 +121,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             p.Bevel(0, 0, 40, 56);
             p.Save(DecorDir + "hydrant.png", false);
 
-            // 수술등: 아래에서 올려다본 원판
-            p = new PixelCanvas(48, 24, 4041);
-            p.Fill(Clear);
-            for (int y = 0; y < 24; y++)
-            for (int x = 0; x < 48; x++)
-            {
-                float dx = (x - 23.5f) / 23f, dy = (y - 11.5f) / 11f;
-                if (dx * dx + dy * dy > 1f) continue;
-                p.Set(x, y, dx * dx + dy * dy > 0.7f ? SteelM : new Color32(226, 230, 220, 255));
-            }
-            foreach (var (x, y) in new[] { (16, 12), (24, 12), (32, 12), (20, 7), (28, 7), (20, 17), (28, 17) })
-                p.Disc(x, y, 2.4f, new Color32(250, 246, 220, 255));
-            p.Save(DecorDir + "surgical_lamp.png", false);
+            // 수술등은 저폴리 메시다 (LowPolyFixtures.SurgicalLamp). 아래에서 올려다본 원판 빌보드는 지웠다.
 
             // 보일러 동체
             p = new PixelCanvas(64, 48, 4042);

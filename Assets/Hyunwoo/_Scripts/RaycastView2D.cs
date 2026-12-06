@@ -32,23 +32,14 @@ namespace Hyunwoo.Raycasting2D.Scripts
             Horizon = height * 0.5f;
         }
 
-        private RaycastView2D(RaycastView2D source, Vector2 origin, Vector2 forward, Vector2 right)
+        // 같은 자리·방향에서 벽 높이와 눈높이만 바꾼 카메라 (환풍구 안처럼 낮은 공간에서 기어갈 때).
+        public RaycastView2D WithHeights(float wallHeight, float eyeHeight) => new(this, wallHeight, eyeHeight);
+
+        private RaycastView2D(RaycastView2D source, float wallHeight, float eyeHeight)
         {
             this = source;
-            Origin = origin;
-            Forward = forward;
-            Right = right;
-        }
-
-        // 거울 면(점, 법선)에 비춘 가상 카메라. 열마다의 광선이 원래 광선을 거울에 꺾은 방향과 같고,
-        // 깊이도 거울까지 간 거리와 거울에서 꺾여 간 거리를 이은 값과 같다.
-        public RaycastView2D Reflected(Vector2 planePoint, Vector2 planeNormal)
-        {
-            Vector2 n = planeNormal.normalized;
-            Vector2 origin = Origin - 2f * Vector2.Dot(Origin - planePoint, n) * n;
-            Vector2 forward = Forward - 2f * Vector2.Dot(Forward, n) * n;
-            Vector2 right = Right - 2f * Vector2.Dot(Right, n) * n;
-            return new RaycastView2D(this, origin, forward, right);
+            WallHeight = wallHeight;
+            EyeHeight = eyeHeight;
         }
 
         public Vector2 GetDirection(int column)

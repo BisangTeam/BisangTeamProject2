@@ -218,29 +218,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             p.Text(4, 18, "FUEL", Ink);
             p.Save(PropDir + "gen_tank.png", false);
 
-            // 계기판: 0 꺼짐, 1~4 연료 눈금
-            for (int state = 0; state <= 4; state++)
-            {
-                p = new PixelCanvas(48, 40, 2210 + state);
-                p.Fill(new Color32(40, 46, 44, 255));
-                p.Bevel(0, 0, 48, 40);
-                p.Disc(16, 20, 11, state == 0 ? new Color32(120, 118, 104, 255) : new Color32(222, 214, 184, 255));
-                p.Ring(16, 20, 11, SteelD, 1f);
-                for (int i = 0; i <= 4; i++)
-                {
-                    float a = Mathf.Lerp(200f, -20f, i / 4f) * Mathf.Deg2Rad;
-                    p.Set(16 + Mathf.RoundToInt(Mathf.Cos(a) * 9f), 20 + Mathf.RoundToInt(Mathf.Sin(a) * 9f), i == 0 ? SignRed : Ink);
-                }
-                float value = state == 0 ? 0f : (state - 0.5f) / 4f;
-                float angle = Mathf.Lerp(200f, -20f, value) * Mathf.Deg2Rad;
-                p.Line(16, 20, 16 + Mathf.RoundToInt(Mathf.Cos(angle) * 8f), 20 + Mathf.RoundToInt(Mathf.Sin(angle) * 8f), SignRed);
-                p.Text(9, 9, "E   F", state == 0 ? new Color32(60, 60, 56, 255) : Ink);
-                p.Disc(37, 28, 3, state == 0 ? new Color32(60, 40, 36, 255) : new Color32(111, 211, 154, 255));
-                p.Disc(37, 16, 3, state == 1 ? new Color32(206, 44, 38, 255) : new Color32(60, 40, 36, 255));
-                p.Rect(32, 5, 10, 4, SteelM);
-                p.Noise(0.03f);
-                p.Save(PropDir + "gen_panel_" + state + ".png", false);
-            }
+            // 계기판(gen_panel_0~4)은 사진 재질로 그린다 (IntroBuilder.PropPhotoArt)
         }
 
         #endregion
@@ -249,53 +227,12 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static void FuelProps()
         {
-            var p = new PixelCanvas(48, 64, 2301);
-            p.Fill(new Color32(44, 70, 110, 255));
-            p.Mottle(0.1f, 8);
-            foreach (int y in new[] { 14, 46 }) { p.Rect(0, y, 48, 3, new Color32(30, 48, 76, 255)); p.Rect(0, y + 3, 48, 1, new Color32(80, 110, 150, 255)); }
-            for (int x = 0; x < 48; x++) p.Scale(x, 0, 1f);
-            for (int x = 0; x < 48; x++)
-            {
-                float k = 0.75f + 0.4f * Mathf.Sin(Mathf.PI * x / 47f);
-                for (int y = 0; y < 64; y++) p.Scale(x, y, k);
-            }
-            p.Rect(12, 24, 24, 15, PaperTone);
-            HangulText.Centered(p, 24, 27, "경유", Ink);
-            p.Rect(22, 34, 4, 4, SignRed);
-            for (int i = 0; i < 8; i++) p.Drip(p.Rand(1, 47), p.Rand(40, 63), p.Rand(8, 24), RustC, 0.45f);
-            p.Scratches(18, 0.2f);
-            p.Save(PropDir + "drum_side.png", false);
-
-            p = new PixelCanvas(32, 32, 2302);
-            p.Fill(new Color32(44, 70, 110, 255));
-            p.Ring(16, 16, 14, new Color32(30, 48, 76, 255), 1f);
-            p.Disc(22, 10, 3, SteelD);
-            p.Disc(9, 21, 2, SteelD);
-            p.Stain(14, 16, 6, new Color32(30, 26, 20, 255), 0.5f);
-            p.Save(PropDir + "drum_top.png", false);
-
-            p = new PixelCanvas(32, 40, 2303);
-            p.Fill(new Color32(150, 40, 34, 255));
-            p.Mottle(0.08f, 6);
-            p.Line(4, 6, 28, 30, new Color32(110, 28, 24, 255));
-            p.Line(28, 6, 4, 30, new Color32(110, 28, 24, 255));
-            p.Bevel(1, 1, 30, 34);
-            p.Rect(6, 34, 20, 4, new Color32(110, 28, 24, 255));
-            p.Scratches(10, 0.2f);
-            p.Save(PropDir + "can_front.png", false);
-
-            p = new PixelCanvas(16, 40, 2304);
-            p.Fill(new Color32(130, 34, 30, 255));
-            p.Mottle(0.08f, 6);
-            p.Save(PropDir + "can_side.png", false);
-
-            p = new PixelCanvas(32, 16, 2305);
-            p.Fill(new Color32(130, 34, 30, 255));
-            p.Rect(4, 6, 10, 4, SteelD);
-            p.Save(PropDir + "can_top.png", false);
+            // 드럼통(drum_side·drum_top)과 기름통(can_front·can_side·can_top), 자판기, 밸브, 바퀴, 계기판은
+            // 사진 재질로 그린다 (그림 방침: 실사 로우폴리, AGENTS.md). 병원 맵과 같이 쓰는 그림이라 한곳에 모았다.
+            IntroBuilder.PropPhotoArt();
 
             // 특수의료사업단 운반 상자
-            p = new PixelCanvas(64, 48, 2306);
+            var p = new PixelCanvas(64, 48, 2306);
             p.Fill(new Color32(120, 112, 84, 255));
             for (int y = 0; y < 48; y += 8) p.Rect(0, y, 64, 1, new Color32(92, 84, 60, 255));
             p.Mottle(0.1f, 6);
@@ -423,44 +360,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             p.Frame(0, 0, 32, 32, SteelL);
             p.Save(PropDir + "mirror.png", false);
 
-            p = new PixelCanvas(32, 32, 2508);
-            p.Fill(Clear);
-            p.Ring(16, 16, 14, new Color32(30, 30, 30, 255), 1f);
-            p.Ring(16, 16, 13, new Color32(40, 40, 40, 255), 1f);
-            p.Ring(16, 16, 11, SteelL, 1f);
-            for (int i = 0; i < 8; i++)
-            {
-                float a = i * Mathf.PI / 4f;
-                p.Line(16, 16, 16 + Mathf.RoundToInt(Mathf.Cos(a) * 11f), 16 + Mathf.RoundToInt(Mathf.Sin(a) * 11f), SteelM);
-            }
-            p.Disc(16, 16, 2, SteelD);
-            p.Save(PropDir + "wheel.png", false);
-
-            p = new PixelCanvas(48, 96, 2509);
-            p.Fill(new Color32(150, 40, 34, 255));
-            p.Rect(4, 34, 30, 56, new Color32(30, 36, 40, 255));
-            for (int row = 0; row < 5; row++)
-            for (int col = 0; col < 4; col++)
-            {
-                Color32 can = ((row + col) % 3) switch { 0 => new Color32(170, 60, 50, 255), 1 => new Color32(60, 110, 150, 255), _ => new Color32(190, 170, 70, 255) };
-                p.Rect(6 + col * 7, 38 + row * 10, 5, 7, can);
-                p.Rect(6 + col * 7, 37 + row * 10, 5, 1, SteelL);
-            }
-            p.RectBlend(4, 34, 30, 56, new Color32(140, 160, 170, 255), 0.18f);
-            p.Line(6, 88, 30, 40, new Color32(200, 210, 214, 255), 0.25f);
-            p.Rect(37, 60, 8, 20, new Color32(30, 30, 30, 255));
-            for (int y = 62; y < 78; y += 3) p.Rect(39, y, 4, 1, SteelL);
-            p.Rect(6, 6, 34, 12, new Color32(30, 30, 30, 255));
-            p.Rect(4, 22, 36, 8, White);
-            HangulText.Centered(p, 22, 23, "음료", SignRed);
-            p.Mottle(0.06f, 8);
-            p.Scratches(16, 0.2f);
-            p.Save(PropDir + "vending_front.png", false);
-
-            p = new PixelCanvas(40, 96, 2510);
-            p.Fill(new Color32(130, 34, 30, 255));
-            p.Mottle(0.08f, 8);
-            p.Save(PropDir + "vending_side.png", false);
+            // 바퀴(wheel)와 자판기(vending_front·vending_side)는 IntroBuilder.PropPhotoArt (FuelProps에서 부른다)
         }
 
         #endregion
@@ -469,21 +369,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static void MiscProps()
         {
-            // 밸브 손잡이: 돌아가는 네 장면
-            for (int f = 0; f < 4; f++)
-            {
-                var p = new PixelCanvas(32, 32, 2601 + f);
-                p.Fill(Clear);
-                p.Ring(16, 16, 13, new Color32(150, 40, 34, 255), 1f);
-                p.Ring(16, 16, 12, new Color32(170, 50, 40, 255), 1f);
-                for (int i = 0; i < 4; i++)
-                {
-                    float a = (i * 90f + f * 22.5f) * Mathf.Deg2Rad;
-                    p.Line(16, 16, 16 + Mathf.RoundToInt(Mathf.Cos(a) * 12f), 16 + Mathf.RoundToInt(Mathf.Sin(a) * 12f), new Color32(150, 40, 34, 255));
-                }
-                p.Disc(16, 16, 3, SteelD);
-                p.Save(PropDir + "valve_" + f + ".png", false);
-            }
+            // 밸브 손잡이(valve_0~3)는 IntroBuilder.PropPhotoArt (FuelProps에서 부른다)
 
             var safe = new PixelCanvas(40, 40, 2610);
             safe.Fill(new Color32(52, 66, 58, 255));

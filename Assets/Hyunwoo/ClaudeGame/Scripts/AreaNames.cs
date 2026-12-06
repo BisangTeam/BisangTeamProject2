@@ -40,6 +40,8 @@ namespace Hyunwoo.ClaudeGame
         private void Update()
         {
             if (player == null || HudOverlay.Instance == null || Time.timeScale <= 0f) return;
+            // 환풍구 안에서는 아래층 방 이름을 띄우지 않는다 (VentCrawler가 처음 한 번 '환풍구'를 띄운다).
+            if (VentCrawler.Inside) return;
             string here = NameAt(player.position);
             if (here == _current) return;
             _current = here;
