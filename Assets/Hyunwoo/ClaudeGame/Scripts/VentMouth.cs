@@ -22,6 +22,9 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private Transform peekPoint;
         [Tooltip("방에서 보이는 철창. 내다보는 동안은 눈앞이라 끄고 화면에 창살을 따로 그린다")]
         [SerializeField] private GameObject barsLook;
+        [Tooltip("철망·구멍을 바닥 높이(0)에서 얼마나 올렸는지 (유닛). 철창을 내다볼 때 눈높이와 창살 높이도 같이 오른다")]
+        [SerializeField, Min(0f)] private float openingLift;
+        public float OpeningLift => openingLift;
 
         public Vector2 VentPoint => ventPoint;
         public Vector2 RoomPoint => roomPoint != null ? (Vector2)roomPoint.position : (Vector2)transform.position;
