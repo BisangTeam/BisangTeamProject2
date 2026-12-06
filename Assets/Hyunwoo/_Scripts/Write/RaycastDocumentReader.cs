@@ -64,8 +64,6 @@ namespace Hyunwoo._Scripts.Write
             }
             RectTransform readingArea = panelParent != null ? panelParent : (RectTransform)transform;
             _panel.Show(document, readingArea, camera, pickupPoint);
-            if (RaycastPaperView.IsReading && TryGetComponent(out ReadDocumentArchive archive))
-                archive.Remember(document);
         }
 
         private void Update()

@@ -65,6 +65,9 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField, Range(0f, 0.5f)] private float ambient = 0.08f;
         [Tooltip("눈에 피가 가득할 때 덕트 안 기본 밝기. 눈의 피만큼 ambient에서 이 값으로 밝아진다 (어둠에 눈이 익는다)")]
         [SerializeField, Range(0f, 1f)] private float eyeAmbient = 0.7f;
+        [Tooltip("눈에 피가 하나도 없어도 덕트 안에서는 눈의 피가 이 비율만큼 있는 것처럼 보인다. " +
+                 "0.4면 앞쪽 바닥과 덕트 윤곽만 희미하게 보인다 (0.35는 거의 깜깜, 0.45는 바닥이 또렷하다. 2026-12-06 게임 화면으로 맞춤)")]
+        [SerializeField, Range(0f, 0.6f)] private float blindSight = 0.4f;
         [Tooltip("아래 방 빛이 철망·구멍으로 새어 드는 세기")]
         [SerializeField, Range(0f, 3f)] private float leak = 1.1f;
         [SerializeField, Min(0.1f)] private float leakRadius = 1.4f;
@@ -338,11 +341,15 @@ namespace Hyunwoo.ClaudeGame
             Color32[] roomPixels = resources.GetTexturePixels(roomTexture);
             float roomTile = this.view != null ? Mathf.Max(0.01f, this.view.SurfaceTileSize) : 1f;
 
+            // 환풍구는 눈에 피를 대지 않아도 다닐 수 있게 만든 길이다 (기획). 눈의 피가 없어도 blindSight만큼은 보인다.
+            float sight = this.view != null ? Mathf.InverseLerp(EyeVisibilityEmpty, 1f, this.view.EyeVisibility) : 1f;
+            sight = Mathf.Max(sight, blindSight);
+            lighting = lighting.WithEyeVisibilityAtLeast(Mathf.Lerp(EyeVisibilityEmpty, 1f, blindSight));
+
             LightSources(view.Origin, lighting);
             // 눈에 피가 찰수록 어둠 속 덕트가 보인다. 먼 곳은 방에서처럼 눈의 어둠 세기(DistanceShade)가 따로 가린다.
             // 화면은 어두운 색을 디더링으로 검게 눌러서, 눈에 피가 조금만 들어도 먼저 크게 밝아지게 한다.
-            // 눈의 피 0: 깜깜, 15: 발밑만, 25: 가까운 벽, 50: 덕트가 읽힌다, 100: 또렷하다.
-            float sight = this.view != null ? Mathf.InverseLerp(EyeVisibilityEmpty, 1f, this.view.EyeVisibility) : 1f;
+            // 눈의 피 0(=blindSight 0.4): 앞쪽 바닥만 겨우, 50: 덕트가 읽힌다, 100: 또렷하다.
             _ambientNow = Mathf.Lerp(ambient, Mathf.Max(ambient, eyeAmbient), Mathf.Pow(sight, 0.4f));
 
             int w = view.Width, h = view.Height;

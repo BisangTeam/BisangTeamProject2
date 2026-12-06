@@ -32,7 +32,16 @@ namespace Jun.Enemies
                                                "녹음한 비명은 얼굴이 닿는 순간 뚝 끊으면 조각처럼 들린다. 0이면 그 순간 끊는다.")]
         private float shriekUnderStatic = .55f;
 
+        [Header("덮친 방향 (선택)")]
+        [SerializeField, Tooltip("켜면 잡힌 순간 괴물이 플레이어 앞쪽(frontAngle 안)에 있을 때 손 장면 없이 바로 얼굴이 덮친다. " +
+                                 "뒤나 옆에서 잡혔을 때만 손에 붙들려 괴물 쪽으로 돌아선다 (늘 180°가 아니라 괴물이 있는 쪽으로). " +
+                                 "꺼 두면 예전과 같다. JUN RealHyunzun_Main은 빌더 메뉴 '메인 홀·포스터 손보기'가 켠다.")]
+        private bool faceFromFront;
+        [SerializeField, Range(10f, 120f), Tooltip("플레이어가 보는 방향에서 이 각도 안에 괴물이 있으면 '앞에서 왔다'로 친다")]
+        private float frontAngle = 60f;
+
         private AudioSource staticSource;
+        private float turnBy = 180f;
         private float soundVolume = 1f;
 
         private static readonly int Emergency = Shader.PropertyToID("_EmergencyAmount");
@@ -100,8 +109,31 @@ namespace Jun.Enemies
             crt.CopyPropertiesFromMaterial(originalMonitor);
             monitor.material = crt;
             screen.material = snow;
+
+            // 플레이어 앞(transform.up)에서 괴물까지의 각도. +면 왼쪽.
+            Vector2 toMonster = (Vector2)transform.position - interactor.Body.position;
+            Vector2 forward = Quaternion.Euler(0f, 0f, heading) * Vector2.up;
+            float bearing = toMonster.sqrMagnitude > .0001f ? Vector2.SignedAngle(forward, toMonster) : 180f;
+            turnBy = 180f;
+            if (faceFromFront)
+            {
+                if (Mathf.Abs(bearing) <= frontAngle)
+                {
+                    // 앞에서 덮쳤다: 손 없이 바로 괴물 쪽을 정면으로 보고 얼굴 장면으로.
+                    Face(heading + bearing);
+                    StartFace();
+                    return true;
+                }
+                turnBy = bearing;
+            }
             Play(hand, gripSound);
             return true;
+        }
+
+        private void Face(float angle)
+        {
+            interactor.Body.rotation = angle;
+            interactor.transform.rotation = Quaternion.Euler(0f, 0f, angle);
         }
 
         private void SetInput(bool allow)
@@ -134,13 +166,17 @@ namespace Jun.Enemies
         {
             float progress = hand.GetCurrentAnimatorStateInfo(0).normalizedTime;
             float turn = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.4f, .8f, progress));
-            float angle = heading + 180f * turn;
-            interactor.Body.rotation = angle;
-            interactor.transform.rotation = Quaternion.Euler(0f, 0f, angle);
+            Face(heading + turnBy * turn);
             if (AudioHub.Instance) AudioHub.Instance.SetAmbience(1f - .94f * turn);
             if (progress < 1f) return;
 
             hand.gameObject.SetActive(false);
+            StartFace();
+        }
+
+        private void StartFace()
+        {
+            if (AudioHub.Instance) AudioHub.Instance.SetAmbience(.06f);
             if (billboard) billboard.enabled = false;
             backdrop.enabled = true;
             AudioListener.pause = true;

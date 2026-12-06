@@ -304,6 +304,50 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             return sky;
         }
 
+        // 홀 창 너머 밤 (2026-12-06): 도시 불빛에 물든 흐린 하늘(푸른 회색), 먼 건물 줄, 아래쪽 화단 덤불, 가로등 번짐.
+        // 480×270 디더링에서 검게 눌리지 않을 만큼 밝게 둔다 (어두운 남색은 검은 구멍처럼 보였다).
+        private static PixelCanvas HallNight(int w, int h, int seed, float glowX)
+        {
+            PixelCanvas sky = PhotoSurface(w, h, Mat.Ceramic, Rgb(104, 112, 126), seed, 0.3f);
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                float t = y / (float)(h - 1);
+                sky.Scale(x, y, 0.8f + 0.35f * t);
+                float glow = SoftEllipse(x + 0.5f, y + 0.5f, glowX * w, h * 0.42f, w * 0.18f, h * 0.24f);
+                if (glow > 0f) sky.Blend(x, y, Rgb(168, 160, 142), 0.22f * glow * glow);
+            }
+            // 먼 건물 줄 (콘크리트 사진을 어둡게): 높이가 들쭉날쭉한 띠, 창 몇 개에 불
+            PixelCanvas far = PhotoSurface(w, h, Mat.Paint, Rgb(86, 90, 100), seed + 5, 0.4f);
+            var rng = new System.Random(seed);
+            int bx = 0;
+            while (bx < w)
+            {
+                int bw = 6 + rng.Next(10), top = (int)(h * (0.42f + 0.16f * (float)rng.NextDouble()));
+                for (int x = bx; x < Mathf.Min(w, bx + bw); x++)
+                for (int y = 0; y < top; y++)
+                    sky.Set(x, y, far.Get(x, y));
+                for (int k = 0; k < 2; k++)
+                {
+                    int wx = bx + 1 + rng.Next(Mathf.Max(1, bw - 2)), wy = 4 + rng.Next(Mathf.Max(1, top - 6));
+                    if (wx < w - 1 && wy < h - 1) sky.RectBlend(wx, wy, 2, 1, Rgb(190, 168, 112), 0.55f);
+                }
+                bx += bw + rng.Next(3);
+            }
+            // 화단 덤불 (담쟁이 잎 사진을 어둡게)
+            PixelCanvas bush = Photo(LeafPhoto, w, h, Rgb(60, 68, 54), new Rect(0.1f + seed % 5 * 0.12f, 0.2f, 0.4f, 0.5f), seed + 1);
+            Grade(bush, 0.8f, 0.45f, new Color(0.8f, 0.9f, 0.85f));
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                Color32 b = bush.Get(x, y);
+                float line = h * (0.2f + 0.06f * Mathf.Sin(x * 0.35f + seed));
+                if (b.a < 40 || y > line) continue;
+                sky.Blend(x, y, new Color32(b.r, b.g, b.b, 255), 0.9f);
+            }
+            return sky;
+        }
+
         // 유리에 비친 실내 불빛 (비스듬한 옅은 띠)과 얼룩
         private static void GlassSheen(PixelCanvas p, int x0, int y0, int w, int h, int seed)
         {
@@ -316,7 +360,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 for (int k = 0; k < 2 + b; k++)
                 {
                     int x = x0 + (int)(start + (y - y0) * 0.45f) % Mathf.Max(1, w) + k;
-                    if (x < x0 + w) p.Blend(x, y, Rgb(196, 204, 206), 0.07f);
+                    if (x < x0 + w) p.Blend(x, y, Rgb(196, 204, 206), 0.035f);
                 }
             }
             PixelCanvas dust = PhotoSurface(w, h, Mat.Card, Rgb(128, 128, 128), seed + 3, 1.4f);
@@ -329,34 +373,47 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         {
             Color32 alu = Rgb(150, 152, 150);
 
-            // 창 한 칸 (2.1 m × 1.5 m, 창턱 0.5 m 위): 알루미늄 틀, 가운데 세로 창살, 유리 너머 밤
+            // 창 유리 한 장 (2026-12-06 다시 그림: 1.6 m × 1.3 m, 창턱 0.85 m). 틀·가운데 살·창턱은 상자(HallWindow)라 그림은 유리만 그린다.
+            // 예전 그림은 밤 바깥이 너무 어두워 480×270 디더링에서 새까만 구멍이 됐고, 베이지 롤 블라인드는 분홍·노랑으로 깨졌다.
+            // 그래서 바깥은 도시 불빛에 물든 흐린 밤(푸른 회색)으로 밝히고, 유리에 실내 형광등이 비친 띠를 얹는다. 블라인드는 회백색 가로 살.
             for (int v = 0; v < 3; v++)
             {
-                PixelCanvas win = PhotoSurface(64, 46, Mat.Metal, alu, 8301 + v, 0.5f);
-                foreach (int px in new[] { 2, 33 })
-                {
-                    PixelCanvas pane = NightOutside(29, 42, 8310 + v * 7 + px, px < 10 ? 0.7f : 0.2f);
-                    if (v == 2)
+                const int w = 52, h = 42;
+                PixelCanvas glass = HallNight(w, h, 8301 + v * 13, v == 1 ? 0.25f : 0.72f);
+                // 유리에 비친 천장 형광등: 위쪽에 옅은 가로 띠 둘
+                foreach (int row in new[] { h - 9, h - 15 })
+                    for (int x = 3; x < w - 3; x++)
                     {
-                        // 반쯤 내린 롤 블라인드 (베이지 천)
-                        PixelCanvas blind = PhotoSurface(29, 17, Mat.Card, Rgb(184, 172, 146), 8330 + px, 0.6f);
-                        Paste(pane, blind, 0, 25);
-                        ShadeRect(pane, 0, 25, 29, 1, 0.7f);
-                        PhotoRect(pane, 0, 24, 29, 1, Mat.Metal, Rgb(170, 168, 160), 8340 + px);
+                        glass.Blend(x, row, Rgb(214, 218, 212), 0.2f);
+                        glass.Blend(x, row - 1, Rgb(214, 218, 212), 0.08f);
                     }
-                    Paste(win, pane, px, 2);
-                    GlassSheen(win, px, 2, 29, 42, 8350 + v * 11 + px);
-                    Relief(win, px - 1, 1, 31, 44, true, 0.16f);
+                if (v == 2)
+                {
+                    // 반쯤 내린 가로 블라인드 (알루미늄 살 2 px + 틈 1 px). 아래 막대는 조금 더 두껍다.
+                    const int top = h, bottom = 22;
+                    PixelCanvas slats = PhotoSurface(w, top - bottom, Mat.Plastic, Rgb(168, 170, 166), 8333, 0.55f);
+                    for (int y = 0; y < top - bottom; y++)
+                    for (int x = 0; x < w; x++)
+                    {
+                        Color32 s = slats.Get(x, y);
+                        if (y % 3 == 0) s = Rgb(s.r * 6 / 10, s.g * 6 / 10, s.b * 6 / 10); // 살 사이 틈 (그늘)
+                        else if (y % 3 == 2) s = Rgb(Mathf.Min(255, s.r + 14), Mathf.Min(255, s.g + 14), Mathf.Min(255, s.b + 14)); // 살 윗면
+                        glass.Set(x, bottom + y, s);
+                    }
+                    PhotoRect(glass, 0, bottom - 2, w, 2, Mat.Metal, Rgb(150, 152, 150), 8336);
+                    ShadeRect(glass, 0, bottom - 3, w, 1, 0.72f);
                 }
-                Relief(win, 0, 0, 64, 46, false, 0.12f);
-                SaveRaw(win, v == 2 ? "window_night_blind" : "window_night" + (v == 0 ? "" : "_b"));
+                GlassSheen(glass, 0, 0, w, h, 8350 + v * 11);
+                GrimeUp(glass, 0.12f, 0.18f);
+                Soften(glass, 0.18f);
+                SaveRaw(glass, v == 2 ? "window_night_blind" : "window_night" + (v == 0 ? "" : "_b"));
             }
 
             // 자동 유리문 한 짝 (2.1 m 칸, 1.95 m 높이): 알루미늄 틀, 유리 너머 바람막이 공간과 바깥 문, 가운데 고무 패킹
             for (int leaf = 0; leaf < 2; leaf++)
             {
                 PixelCanvas door = PhotoSurface(64, 60, Mat.Metal, alu, 8360 + leaf, 0.5f);
-                PixelCanvas beyond = NightOutside(58, 52, 8362 + leaf, leaf == 0 ? 0.8f : 0.1f);
+                PixelCanvas beyond = HallNight(58, 52, 8362 + leaf, leaf == 0 ? 0.8f : 0.1f); // 창과 같은 밤 (예전 NightOutside는 디더링 뒤 새까맸다)
                 // 바람막이 공간 바닥(아래)과 바깥 문틀(세로 줄 둘)이 희미하게 보인다
                 PhotoRect(beyond, 0, 0, 58, 8, Mat.Rubber, Rgb(40, 40, 38), 8364 + leaf);
                 foreach (int fx in leaf == 0 ? new[] { 6, 40 } : new[] { 17, 51 })

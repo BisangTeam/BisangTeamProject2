@@ -24,7 +24,7 @@ namespace Hyunwoo._Scripts.Write
         public int OpenCount { get; private set; }
         public TextMeshProUGUI Body => noteBody;
         public TextMeshProUGUI Tooltip => tooltipText;
-        public static bool IsReading => _openView != null || ReadDocumentArchive.IsOpen;
+        public static bool IsReading => _openView != null;
 
         private readonly List<Sprite> _pages = new();
         private bool _hasTranscription;
