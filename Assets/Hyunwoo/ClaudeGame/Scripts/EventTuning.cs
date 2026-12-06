@@ -5,7 +5,7 @@ namespace Hyunwoo.ClaudeGame
 {
     // RealHyunzun_Main의 연출 이벤트(큰 소리, 07이 튀어나오는 순간)와 07이 나오는 때를 한곳에서 조절한다.
     // IntroDirector와 HospitalFlow, 그리고 07에 붙은 MonsterSounds·MonsterPresence가 이 값을 읽는다.
-    // 07의 움직임·시야·잡는 장면은 JUN의 Enemy 1 프리팹(TemporaryMonsterAI, MonsterCapture) 값을 쓴다. 여기서 바꾸지 않는다.
+    // 07의 움직임·시야·잡는 장면은 JUN의 Enemy 1 프리팹(MonsterFSM, MonsterCapture) 값을 쓴다. 여기서 바꾸지 않는다.
     // 에셋이라서 플레이 중에 바꿔도 바로 반영되고, 플레이를 멈춰도 바꾼 값이 남는다. 씬을 다시 빌드해도 지워지지 않는다.
     [CreateAssetMenu(fileName = "EventTuning", menuName = "Claude Game/Event Tuning")]
     public sealed class EventTuning : ScriptableObject
@@ -315,7 +315,7 @@ namespace Hyunwoo.ClaudeGame
         [Tune("다시 깨어난 뒤 봐주는 시간 (초)")] public float respawnGrace = 5f;
     }
 
-    // 07이 쫓을 때의 세기. HospitalFlow가 구역에 들어설 때마다 07(TemporaryMonsterAI)에 넣는다.
+    // 07이 쫓을 때의 세기. HospitalFlow가 구역에 들어설 때마다 07(MonsterFSM)에 넣는다.
     // 07의 쫓는 최고 속도는 '쫓는 최저 속도'와 '플레이어가 지금 낼 수 있는 달리기 속도 × 배율' 가운데 큰 쪽이다.
     // 다리 피가 가득일 때 플레이어의 달리기는 초당 2.9칸쯤이다.
     [Serializable]

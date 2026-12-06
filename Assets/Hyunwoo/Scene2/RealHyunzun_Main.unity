@@ -11178,6 +11178,7 @@ MonoBehaviour:
   barred: 1
   peekPoint: {fileID: 922757373}
   barsLook: {fileID: 956998945}
+  openingLift: 0
 --- !u!1 &52702969
 GameObject:
   m_ObjectHideFlags: 0
@@ -20572,6 +20573,7 @@ MonoBehaviour:
   barred: 1
   peekPoint: {fileID: 852304062}
   barsLook: {fileID: 1637899279}
+  openingLift: 0
 --- !u!1 &96807301
 GameObject:
   m_ObjectHideFlags: 0
@@ -22805,6 +22807,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &108594509
 GameObject:
   m_ObjectHideFlags: 0
@@ -31571,6 +31574,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &148270161
 GameObject:
   m_ObjectHideFlags: 0
@@ -35246,6 +35250,7 @@ MonoBehaviour:
   bumpStrength: 0.06
   bumpDuration: 0.2
   bumpDarkness: 0.2
+  minBumpSpeed: 2
 --- !u!1 &157436625
 GameObject:
   m_ObjectHideFlags: 0
@@ -37181,6 +37186,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &167371143
 GameObject:
   m_ObjectHideFlags: 0
@@ -46067,6 +46073,7 @@ MonoBehaviour:
   barred: 1
   peekPoint: {fileID: 910263500}
   barsLook: {fileID: 1817626818}
+  openingLift: 0
 --- !u!1 &205874177
 GameObject:
   m_ObjectHideFlags: 0
@@ -64272,6 +64279,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &295840549
 GameObject:
   m_ObjectHideFlags: 0
@@ -69157,6 +69165,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &318548519
 GameObject:
   m_ObjectHideFlags: 0
@@ -70297,6 +70306,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &323429987
 GameObject:
   m_ObjectHideFlags: 0
@@ -90460,6 +90470,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &383325438
 GameObject:
   m_ObjectHideFlags: 0
@@ -96468,6 +96479,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &412485542
 GameObject:
   m_ObjectHideFlags: 0
@@ -104695,6 +104707,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &451407373
 GameObject:
   m_ObjectHideFlags: 0
@@ -120745,6 +120758,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &527983635
 GameObject:
   m_ObjectHideFlags: 0
@@ -147862,6 +147876,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &582166368
 GameObject:
   m_ObjectHideFlags: 0
@@ -148506,6 +148521,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &583836152
 GameObject:
   m_ObjectHideFlags: 0
@@ -150828,6 +150844,14 @@ MonoBehaviour:
     y: 48
     width: 12
     height: 10
+  liftChaseDelay: -1
+  rushVia: {fileID: 0}
+  grateFront: {fileID: 0}
+  breakDoor: {fileID: 0}
+  breakFront: {fileID: 0}
+  breakBlocker: {fileID: 0}
+  rushSpeed: 6.5
+  breakHits: 3
   b2Arrival: {fileID: 566358544}
   b2Door: {fileID: 787551658}
   b2Checkpoint: {fileID: 2056464206}
@@ -151882,7 +151906,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.HeartbeatAudio
   heartbeat: {fileID: 1385264451}
-  stalker: {fileID: 0}
   enemy: {fileID: 995064928}
   calmVolume: 0.12
   nearVolume: 0.7
@@ -151899,55 +151922,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 519593223f5693149b484fa46fb0ce83, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.BrainAnnotations
-  brain: {fileID: 712734240}
-  activeBlood: 15
-  font: {fileID: 11400000, guid: 22e44f86bcaab624baeb785ef3375a70, type: 2}
-  records:
-  - {fileID: 11400000, guid: e95158a170fb18548aa300788e95a967, type: 2}
-  - {fileID: 11400000, guid: 93c70c85048ad8d45bee230f72e01503, type: 2}
-  - {fileID: 11400000, guid: 7c1df678e9e515d4aab34d690cc33370, type: 2}
-  - {fileID: 11400000, guid: 841992894d3304c4ebec0cdffd9213cf, type: 2}
-  - {fileID: 11400000, guid: 75bad22e03d973a42b4640f357e933ba, type: 2}
-  - {fileID: 11400000, guid: d0667058c74552640a5ca2a405261dd9, type: 2}
-  - {fileID: 11400000, guid: 9175e0e5c62d8e440938761a920ecd35, type: 2}
-  - {fileID: 11400000, guid: 3093652799c638f4585ac03f1e3b750b, type: 2}
-  - {fileID: 11400000, guid: e315054dfbd308f49a19808057f2d967, type: 2}
-  - {fileID: 11400000, guid: f187c126b1faf6940ad4b7f58ebc4326, type: 2}
-  - {fileID: 11400000, guid: 3fcca0a5106e0ce4e85a5a7f07fd114d, type: 2}
-  - {fileID: 11400000, guid: 8ff60d85cac45a74590eb3ec88118ffe, type: 2}
-  - {fileID: 11400000, guid: 950971f5a9350e04bbeae001bdd04be8, type: 2}
-  - {fileID: 11400000, guid: 9c5128905fce5184e9156a95b274791b, type: 2}
-  - {fileID: 11400000, guid: 0006f91bf2a4bdb4181439110138c602, type: 2}
-  - {fileID: 11400000, guid: c0eee7b485656c2408253ec7b30dc01d, type: 2}
-  - {fileID: 11400000, guid: 2738aed1e3d593549b018be525d37b59, type: 2}
-  - {fileID: 11400000, guid: a4c7de4b5080c3746bd92ab0b2c5009e, type: 2}
-  - {fileID: 11400000, guid: a7037240be520bf4799768e95a7157ab, type: 2}
-  - {fileID: 11400000, guid: 6cfb30bed1b1fa2408003b7cdba6375e, type: 2}
-  - {fileID: 11400000, guid: 800c5a3a55e6369468a4f6d62dd95aec, type: 2}
-  - {fileID: 11400000, guid: 6e7f9003b096cd0429818e5ebbff35b7, type: 2}
-  - {fileID: 11400000, guid: 89a2dcbe8adaebc419cff089760db230, type: 2}
-  - {fileID: 11400000, guid: 215366f08395ebf4d9f53f6b1573b4f6, type: 2}
-  - {fileID: 11400000, guid: 62327a0388d2d834fa354b55ccead96d, type: 2}
-  - {fileID: 11400000, guid: dcfb8376158c0864e9d3977a41df076a, type: 2}
-  - {fileID: 11400000, guid: c1d33b3e97f35b64b97ccfc73901974a, type: 2}
-  - {fileID: 11400000, guid: 47eb6931911728e4496f0ed35e0b62de, type: 2}
-  - {fileID: 11400000, guid: 48a851dbef8de684b8b1b9eac323e4df, type: 2}
-  - {fileID: 11400000, guid: 12dc36c3bc17a924b8c67b5a29114616, type: 2}
-  - {fileID: 11400000, guid: ad169811d837491469e063c7e121a52d, type: 2}
-  - {fileID: 11400000, guid: 705526bdc95e05147bcfd5e0c1763377, type: 2}
-  - {fileID: 11400000, guid: 215e626a44d4ec0478bb0342a84eae11, type: 2}
-  - {fileID: 11400000, guid: 8dba1782e84c8a045a4ff7a5133dbaa4, type: 2}
-  - {fileID: 11400000, guid: b35c865ad56c98242bf2309179836727, type: 2}
-  - {fileID: 11400000, guid: 4659077b352a420489fe8e953226f01b, type: 2}
-  - {fileID: 11400000, guid: a55fcad11ac584941a0deedbf072f881, type: 2}
-  - {fileID: 11400000, guid: 352d26a4b90ee6d4cb82f6262a21f20c, type: 2}
-  - {fileID: 11400000, guid: a7429dcaecc1c1f43b83d59875699e10, type: 2}
-  - {fileID: 11400000, guid: a7dd948ecba88ea4baaa0c7903d5f0a6, type: 2}
-  - {fileID: 11400000, guid: 697a235e41656774ba8f00331e07ba87, type: 2}
-  - {fileID: 11400000, guid: d5207193c7972ba4a89bbb665dd68d60, type: 2}
-  - {fileID: 11400000, guid: 5b6873d39e4291c499f9222d838caf7e, type: 2}
-  - {fileID: 11400000, guid: cace81bcf29ff1d4c8477a68eed2499a, type: 2}
-  - {fileID: 11400000, guid: d6e86e368c3d0d244a34ea0d825b23ce, type: 2}
 --- !u!114 &596365865
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -156212,6 +156186,7 @@ MonoBehaviour:
   barred: 1
   peekPoint: {fileID: 223796892}
   barsLook: {fileID: 2064761397}
+  openingLift: 0
 --- !u!1 &615926958
 GameObject:
   m_ObjectHideFlags: 0
@@ -158549,6 +158524,7 @@ MonoBehaviour:
   barred: 1
   peekPoint: {fileID: 1333505852}
   barsLook: {fileID: 952273793}
+  openingLift: 0
 --- !u!1 &627104535
 GameObject:
   m_ObjectHideFlags: 0
@@ -188744,6 +188720,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &671945889
 GameObject:
   m_ObjectHideFlags: 0
@@ -192486,6 +192463,10 @@ MonoBehaviour:
   monster: {fileID: 995064928}
   hearRange: 9
   fullEarBlood: 40
+  brain: {fileID: 0}
+  outsideEarBlood: 25
+  outsideBrainBlood: 25
+  outsideRange: 4
 --- !u!222 &690188710
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -200545,6 +200526,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &726853062
 GameObject:
   m_ObjectHideFlags: 0
@@ -227918,6 +227900,7 @@ MonoBehaviour:
   barred: 1
   peekPoint: {fileID: 140608606}
   barsLook: {fileID: 8602408}
+  openingLift: 0
 --- !u!1 &858886070
 GameObject:
   m_ObjectHideFlags: 0
@@ -235614,6 +235597,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &901119910
 GameObject:
   m_ObjectHideFlags: 0
@@ -240227,6 +240211,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &925802315
 GameObject:
   m_ObjectHideFlags: 0
@@ -252314,6 +252299,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &979534436
 GameObject:
   m_ObjectHideFlags: 0
@@ -255698,6 +255684,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3465198931874685863, guid: ab32ae9fe979e42499c2d6e98801bfc6, type: 3}
+      propertyPath: vent
+      value: 
+      objectReference: {fileID: 4210000008}
+    - target: {fileID: 3465198931874685863, guid: ab32ae9fe979e42499c2d6e98801bfc6, type: 3}
+      propertyPath: floor
+      value: 
+      objectReference: {fileID: 659238381}
+    - target: {fileID: 3465198931874685863, guid: ab32ae9fe979e42499c2d6e98801bfc6, type: 3}
+      propertyPath: player
+      value: 
+      objectReference: {fileID: 4210000005}
+    - target: {fileID: 3465198931874685863, guid: ab32ae9fe979e42499c2d6e98801bfc6, type: 3}
+      propertyPath: walls.m_Bits
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 3465198931874685863, guid: ab32ae9fe979e42499c2d6e98801bfc6, type: 3}
+      propertyPath: blockers.m_Bits
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4294398232371355150, guid: ab32ae9fe979e42499c2d6e98801bfc6, type: 3}
       propertyPath: face
       value: 
@@ -255813,15 +255819,15 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
 --- !u!114 &995064928 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5806844547742782827, guid: ab32ae9fe979e42499c2d6e98801bfc6, type: 3}
+  m_CorrespondingSourceObject: {fileID: 3465198931874685863, guid: ab32ae9fe979e42499c2d6e98801bfc6, type: 3}
   m_PrefabInstance: {fileID: 995064925}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 995064927}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 56857cdf6528b2343962024a0a631f8e, type: 3}
+  m_Script: {fileID: 11500000, guid: 2127a1ea670b8054f9b8f24dc531d901, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Jun.Enemies.TemporaryMonsterAI
+  m_EditorClassIdentifier: Assembly-CSharp::Jun.Enemies.MonsterFSM
 --- !u!114 &995064929 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4294398232371355150, guid: ab32ae9fe979e42499c2d6e98801bfc6, type: 3}
@@ -255923,7 +255929,6 @@ MonoBehaviour:
   lookUpRange: 2.4
   suspicion: 7
   scratchRange: 0.75
-  lostTrailSearch: 5
   barsNotice: 1.3
   barsPatience: 1.6
 --- !u!1 &995231797
@@ -264924,6 +264929,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.CarryCount
   inventory: {fileID: 4210000003}
   itemId: blood-pack
+  stackOf: {fileID: 0}
+  stackShift: {x: -0.42, y: 0.06}
 --- !u!114 &1038569335
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -264966,7 +264973,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -316598,6 +316605,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &1280710733
 GameObject:
   m_ObjectHideFlags: 0
@@ -327060,6 +327068,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &1330804883
 GameObject:
   m_ObjectHideFlags: 0
@@ -334332,6 +334341,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &1361822174
 GameObject:
   m_ObjectHideFlags: 0
@@ -337685,6 +337695,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &1382595285
 GameObject:
   m_ObjectHideFlags: 0
@@ -341314,6 +341325,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &1400408881
 GameObject:
   m_ObjectHideFlags: 0
@@ -342283,6 +342295,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &1404306241
 GameObject:
   m_ObjectHideFlags: 0
@@ -379536,6 +379549,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &1573136211
 GameObject:
   m_ObjectHideFlags: 0
@@ -382633,6 +382647,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &1585091390
 GameObject:
   m_ObjectHideFlags: 0
@@ -390738,6 +390753,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &1616925803
 GameObject:
   m_ObjectHideFlags: 0
@@ -400292,6 +400308,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &1661933929
 GameObject:
   m_ObjectHideFlags: 0
@@ -409442,6 +409459,7 @@ MonoBehaviour:
   grateFromBelow: {fileID: 2800000, guid: b285747243e1a404e953f56b804f0498, type: 3}
   ambient: 0.08
   eyeAmbient: 0.7
+  blindSight: 0.4
   leak: 1.1
   leakRadius: 1.4
   roomBelowBrightness: 0.9
@@ -409644,6 +409662,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &1698693091
 GameObject:
   m_ObjectHideFlags: 0
@@ -413858,6 +413877,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &1722052752
 GameObject:
   m_ObjectHideFlags: 0
@@ -425158,6 +425178,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &1778733765
 GameObject:
   m_ObjectHideFlags: 0
@@ -433954,6 +433975,7 @@ MonoBehaviour:
   barred: 1
   peekPoint: {fileID: 268826579}
   barsLook: {fileID: 2140235299}
+  openingLift: 0
 --- !u!1 &1822696625
 GameObject:
   m_ObjectHideFlags: 0
@@ -438981,6 +439003,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &1854226739
 GameObject:
   m_ObjectHideFlags: 0
@@ -439651,6 +439674,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &1857257189
 GameObject:
   m_ObjectHideFlags: 0
@@ -444432,6 +444456,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &1877863858
 GameObject:
   m_ObjectHideFlags: 0
@@ -445834,6 +445859,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &1884861014
 GameObject:
   m_ObjectHideFlags: 0
@@ -468190,6 +468216,7 @@ MonoBehaviour:
   barred: 0
   peekPoint: {fileID: 0}
   barsLook: {fileID: 0}
+  openingLift: 0
 --- !u!1 &1989571618
 GameObject:
   m_ObjectHideFlags: 0
@@ -516316,7 +516343,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlayerSounds
   move: {fileID: 0}
   hiding: {fileID: 0}
-  stalker: {fileID: 0}
   enemy: {fileID: 995064928}
   runVolume: 0.5
   tiredVolume: 0.15
@@ -516655,6 +516681,8 @@ MonoBehaviour:
   plunger: {fileID: 992601953}
   barrel: {fileID: 376297694}
   capacity: 50
+  inventory: {fileID: 0}
+  itemId: syringe
 --- !u!114 &4811000009
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -516667,7 +516695,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2886140ae37343c1bf397cf1c26723e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.ReadDocumentArchive
-  font: {fileID: 11400000, guid: 22e44f86bcaab624baeb785ef3375a70, type: 2}
 --- !u!114 &4811000018 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1004, guid: 2c6280fdb5d24511838a858bde3e00ae, type: 3}

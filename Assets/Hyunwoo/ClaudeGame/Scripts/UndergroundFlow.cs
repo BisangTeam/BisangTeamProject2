@@ -203,7 +203,7 @@ namespace Hyunwoo.ClaudeGame
             while (flow.Capturing) yield return null;
             if (!first) yield return new WaitForSeconds(0.8f);
             if (_lift is not (Lift.Waiting or Lift.Chasing) || flow.InScriptedChase) yield break;
-            TemporaryMonsterAI monster = flow.Monster;
+            MonsterFSM monster = flow.Monster;
             if (monster == null) yield break;
             _lift = Lift.Chasing;
             if (liftBurstDoor != null) liftBurstDoor.Unlock(true);
@@ -259,14 +259,14 @@ namespace Hyunwoo.ClaudeGame
             if (_lift == Lift.Chasing && flow.InScriptedChase && monster.isActiveAndEnabled) monster.Hunt(0f);
         }
 
-        private static void Freeze(TemporaryMonsterAI monster, Vector2 at)
+        private static void Freeze(MonsterFSM monster, Vector2 at)
         {
             monster.Place(at, 9999f);
             monster.Hold(9999f);
         }
 
         // 07을 직접 옮긴다 (판단은 Freeze로 멈춰 둔 채). abort가 참이 되면 멈춘다.
-        private IEnumerator Run(TemporaryMonsterAI monster, EnemyVisual visual, Vector2 to, System.Func<bool> abort, float speedScale = 1f)
+        private IEnumerator Run(MonsterFSM monster, EnemyVisual visual, Vector2 to, System.Func<bool> abort, float speedScale = 1f)
         {
             while (monster != null && monster.isActiveAndEnabled)
             {

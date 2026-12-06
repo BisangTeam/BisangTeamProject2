@@ -29,7 +29,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         private sealed class HospitalCtx
         {
             public HospitalFlow Flow;
-            public TemporaryMonsterAI Monster;
+            public MonsterFSM Monster;
             public MonsterCapture Capture;
             public MonsterSounds Sounds;
             public Transform Waypoints;
@@ -230,7 +230,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             WireHospital(c);
         }
 
-        // 07은 JUN의 Enemy 1 프리팹이다 (움직임 TemporaryMonsterAI, 잡는 장면 MonsterCapture, 걷는 그림 EnemyVisual).
+        // 07은 JUN의 Enemy 1 프리팹이다 (움직임 MonsterFSM, 잡는 장면 MonsterCapture, 걷는 그림 EnemyVisual).
         // 처음 한 번 Left/Enemy로 놓고, 다시 지을 때는 그대로 둔 채 연결만 다시 한다. 프리팹 연결은 끊지 않으므로 JUN이 프리팹을 고치면 따라온다.
         // 움직임·시야 값은 프리팹 것을 쓴다. 여기서는 1구역 칸 정보와 잡는 장면 UI만 넣는다.
         private const string EnemyPrefabPath = "Assets/JUN/Enemy/Enemy 1.prefab";
@@ -271,11 +271,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             var interactor = c.Player.GetComponent<PlayerInteractor>();
             var hiding = c.Player.GetComponent<HidingController2D>();
 
-            c.H.Monster = enemy.GetComponent<TemporaryMonsterAI>();
-            S(c.H.Monster, "wanderSpeed", 0.9f);
+            c.H.Monster = enemy.GetComponent<MonsterFSM>();
             S(c.H.Monster, "chaseSpeed", 3.4f);
-            S(c.H.Monster, "sightRange", 5.5f);
-            S(c.H.Monster, "closeRange", 1.5f);
             S(c.H.Monster, "player", interactor);
             S(c.H.Monster, "floor", Find(c.Scene, "Left/Raycast Map/Bottom").GetComponent<Tilemap>());
             // 중정 나무·덤불 뒤로는 보이지 않는다 (시선 가림 층은 트리거라 다니는 길은 막지 않는다).
@@ -303,7 +300,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(sensor, "hidingController", hiding);
             S(sensor, "wallMask", SightMask);
             S(sensor, "gameOverOnCatch", false);
-            S(sensor, "sightDistance", new SerializedObject(c.H.Monster).FindProperty("sightRange").floatValue);
+            S(sensor, "sightDistance", 5.5f);
             S(hiding, "monster", sensor);
             S(Find(c.Scene, "Right/PlayerUI/Player Panel/Player/Heart").GetComponent<Heartbeat>(), "monster", sensor);
 

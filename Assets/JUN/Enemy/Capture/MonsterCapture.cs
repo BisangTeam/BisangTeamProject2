@@ -49,7 +49,7 @@ namespace Jun.Enemies
         private RawImage screen;
         private Image backdrop;
         private CaptureHeartbeatTrace lastBeat;
-        private TemporaryMonsterAI movement;
+        private MonsterFSM movement;
         private AudioSource sound;
         private RaycastSprite2D billboard;
         private EventSystem input;
@@ -66,7 +66,7 @@ namespace Jun.Enemies
 
         private void Awake()
         {
-            movement = GetComponent<TemporaryMonsterAI>();
+            movement = GetComponent<MonsterFSM>();
             screen = hand.GetComponentInParent<RawImage>(true);
             backdrop = face.GetComponentInParent<Image>(true);
             lastBeat = monitor.GetComponentInParent<Canvas>().GetComponentInChildren<CaptureHeartbeatTrace>(true);
@@ -86,7 +86,7 @@ namespace Jun.Enemies
             Vector2 player = interactor.Body.position, enemy = transform.position;
             if ((player - enemy).sqrMagnitude > reach * reach) playedForContact = false;
             else if (!playedForContact && (!movement || !movement.isActiveAndEnabled ||
-                movement.CurrentState == TemporaryMonsterAI.State.Chase) && !Physics2D.Linecast(player, enemy, walls))
+                movement.CurrentState == MonsterFSM.State.Chase && !movement.Staring) && !Physics2D.Linecast(player, enemy, walls))
                 TryCapture();
         }
 

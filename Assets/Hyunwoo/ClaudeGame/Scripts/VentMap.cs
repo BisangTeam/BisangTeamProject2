@@ -24,7 +24,7 @@ namespace Hyunwoo.ClaudeGame
 
         [Header("귀로 듣는 07")]
         [SerializeField] private EarModule ear;
-        [SerializeField] private TemporaryMonsterAI monster;
+        [SerializeField] private MonsterFSM monster;
         [Tooltip("귀에 피가 넉넉할 때 07의 걸음이 들리는 거리 (유닛)")]
         [SerializeField, Min(1f)] private float hearRange = 9f;
         [Tooltip("귀의 피가 이만큼 이상이면 다 들린다")]
@@ -185,11 +185,11 @@ namespace Hyunwoo.ClaudeGame
             Hear(at, monster.Hunting ? 1.2f : 0.8f);
         }
 
-        private void OnMonsterState(TemporaryMonsterAI.State before, TemporaryMonsterAI.State after)
+        private void OnMonsterState(MonsterFSM.State before, MonsterFSM.State after)
         {
             if (monster == null) return;
             // 으르렁거림·포효는 더 멀리서도 들린다.
-            if (after is TemporaryMonsterAI.State.Chase or TemporaryMonsterAI.State.Notice or TemporaryMonsterAI.State.Search)
+            if (after is MonsterFSM.State.Chase or MonsterFSM.State.Search)
                 Hear(monster.transform.position, 1.8f);
         }
 

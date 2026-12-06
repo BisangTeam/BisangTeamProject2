@@ -7,16 +7,16 @@ using UnityEngine;
 
 namespace Hyunwoo.ClaudeGame
 {
-    // JUN의 07(TemporaryMonsterAI)에 소리를 붙인다. 움직임은 건드리지 않고, 하는 짓을 보고 소리만 낸다.
+    // JUN의 07(MonsterFSM)에 소리를 붙인다. 움직임은 건드리지 않고, 하는 짓을 보고 소리만 낸다.
     //  · 걸으면 발소리. 쫓을 때는 크고 보폭이 길고 바닥을 찍는 쿵 소리가 겹쳐 멀리서도 뛰어오는 것이 들린다. 등 뒤로 다가올 때는 작다.
     //  · 눈이 마주치면 발견 소리. 등 뒤에서 덮치거나 다시 찾았을 때도 내지만 6초 안에 또 내지는 않는다.
-    //  · 멈춰 서서 귀를 기울이면 냄새 맡는 소리, 숨을 곳을 들여다보면 덜컹, 숨은 플레이어를 찾으면 쾅.
+    //  · 멈춰 서서 귀를 기울이면 냄새 맡는 소리.
     //  · 놓치고 물러날 때 길게 울부짖는다. 그 밖에 쫓지 않을 때 가끔 그르렁.
     //  · 앞을 막은 문을 밀어 열면 문 부딪히는 소리.
     //  · 거리감 (2026-12-05): 모든 소리가 멀수록 작고 높은 소리가 깎여 둔하게, 벽 너머면 더 먹먹하게 들린다 (DistanceFeel).
     //    귀에 피가 가득해도 멀리 있는 07은 멀게 들린다. 귀의 피는 들리는 끝 거리만 늘린다.
     // 계속 나는 숨소리는 자식 LoudPlace(ProcLoop)가 낸다 (거리감은 MonsterBreathDistance). 값은 EventTuning의 '07 소리' (HospitalFlow가 넣어 준다).
-    [RequireComponent(typeof(TemporaryMonsterAI))]
+    [RequireComponent(typeof(MonsterFSM))]
     public sealed class MonsterSounds : MonoBehaviour
     {
         [SerializeField, Min(0.1f)] private float stride = 0.8f;
@@ -29,7 +29,7 @@ namespace Hyunwoo.ClaudeGame
         public int WallMask => wallMask;
 
         private static EnemySoundTuning _fallback;
-        private TemporaryMonsterAI _ai;
+        private MonsterFSM _ai;
         private readonly List<RaycastDoor2D> _closedNear = new();
         private Vector3 _last;
         private float _walked;
@@ -38,7 +38,7 @@ namespace Hyunwoo.ClaudeGame
 
         private EnemySoundTuning T => Tuning ?? (_fallback ??= new EnemySoundTuning());
 
-        private void Awake() => _ai = GetComponent<TemporaryMonsterAI>();
+        private void Awake() => _ai = GetComponent<MonsterFSM>();
 
         private void OnEnable()
         {
@@ -48,8 +48,6 @@ namespace Hyunwoo.ClaudeGame
             _nextGrowl = Time.time + Random.Range(T.growlEvery.x, T.growlEvery.y) * 0.5f;
             _ai.StateChanged += OnStateChanged;
             _ai.Listening += OnListening;
-            _ai.SpotChecked += OnSpotChecked;
-            _ai.Found += OnFound;
             _ai.GaveUp += OnGaveUp;
         }
 
@@ -57,8 +55,6 @@ namespace Hyunwoo.ClaudeGame
         {
             _ai.StateChanged -= OnStateChanged;
             _ai.Listening -= OnListening;
-            _ai.SpotChecked -= OnSpotChecked;
-            _ai.Found -= OnFound;
             _ai.GaveUp -= OnGaveUp;
         }
 
@@ -69,10 +65,10 @@ namespace Hyunwoo.ClaudeGame
             AudioHub hub = AudioHub.Instance;
             if (hub == null) return;
             Vector2 at = transform.position;
-            TemporaryMonsterAI.State state = _ai.CurrentState;
+            MonsterFSM.State state = _ai.CurrentState;
 
             Steps(hub, at, state);
-            bool quiet = state is TemporaryMonsterAI.State.Chase or TemporaryMonsterAI.State.Notice or TemporaryMonsterAI.State.Stalk;
+            bool quiet = state == MonsterFSM.State.Chase;
             if (!quiet && Time.time >= _nextGrowl)
             {
                 _nextGrowl = Time.time + Random.Range(T.growlEvery.x, T.growlEvery.y);
@@ -83,19 +79,13 @@ namespace Hyunwoo.ClaudeGame
             Doors(at);
         }
 
-        private void OnStateChanged(TemporaryMonsterAI.State before, TemporaryMonsterAI.State now)
+        private void OnStateChanged(MonsterFSM.State before, MonsterFSM.State now)
         {
-            Vector2 at = transform.position;
-            if (now == TemporaryMonsterAI.State.Notice)
-            {
-                _nextSpotted = Time.time + 6f;
-                T.spotted.PlayFar(ProcAudio.Spotted, at, T.distance, wallMask, 0.05f, LoudCall);
-            }
-            else if (now == TemporaryMonsterAI.State.Chase && before != TemporaryMonsterAI.State.Notice && Time.time >= _nextSpotted)
-            {
-                _nextSpotted = Time.time + 6f;
-                T.spotted.PlayFar(ProcAudio.Spotted, at, T.distance, wallMask, 0.05f, LoudCall);
-            }
+            // 노려보며 쫓기 시작하면 늘 내고, 노려보지 않고 곧장 쫓으면(수색 중 다시 찾았을 때) 6초에 한 번만 낸다.
+            if (now != MonsterFSM.State.Chase) return;
+            if (!_ai.Staring && Time.time < _nextSpotted) return;
+            _nextSpotted = Time.time + 6f;
+            T.spotted.PlayFar(ProcAudio.Spotted, transform.position, T.distance, wallMask, 0.05f, LoudCall);
         }
 
         private void OnListening()
@@ -105,37 +95,26 @@ namespace Hyunwoo.ClaudeGame
             _nextGrowl = Mathf.Max(_nextGrowl, Time.time + 3f);
         }
 
-        private void OnSpotChecked(HidingSpot2D spot)
-        {
-            if (spot != null) T.spotRattle.PlayFar(ProcAudio.Rattle, spot.transform.position, T.distance, wallMask, 0.05f);
-        }
-
-        private void OnFound(HidingSpot2D spot)
-        {
-            Vector2 at = spot != null ? (Vector2)spot.transform.position : (Vector2)transform.position;
-            T.spotSlam.PlayFar(ProcAudio.Slam, at, T.distance, wallMask, 0.04f, LoudCall);
-        }
-
         private void OnGaveUp()
         {
             T.giveUp.PlayFar(ProcAudio.Roar, transform.position, T.distance, wallMask, 0.04f, LoudCall);
             _nextGrowl = Time.time + Random.Range(T.growlEvery.x, T.growlEvery.y);
         }
 
-        private void Steps(AudioHub hub, Vector2 at, TemporaryMonsterAI.State state)
+        private void Steps(AudioHub hub, Vector2 at, MonsterFSM.State state)
         {
             float moved = Vector2.Distance(at, _last);
             _last = at;
             // 다른 자리로 옮겨진 것은 걸음이 아니다.
             if (moved > 1f || moved < 0.0001f) return;
-            bool chasing = state == TemporaryMonsterAI.State.Chase;
+            bool chasing = state == MonsterFSM.State.Chase;
             // 소리 난 곳으로 확인하러 갈 때도 걷지 않고 달려간다.
-            bool rushing = chasing || state == TemporaryMonsterAI.State.Investigate;
+            bool rushing = chasing || state == MonsterFSM.State.Investigate;
             _walked += moved;
             if (_walked < (chasing ? stride * 1.35f : stride)) return;
             _walked = 0f;
             if (T.stepVolume <= 0f) return;
-            float volume = T.stepVolume * (chasing ? 1.8f : rushing ? 1.3f : state == TemporaryMonsterAI.State.Stalk ? 0.75f : 1f);
+            float volume = T.stepVolume * (chasing ? 1.8f : rushing ? 1.3f : 1f);
 
             // 거리에 따른 크기와 둔해짐은 거리감(DistanceFeel)이 정한다: 거리가 두 배면 절반 가까이로 작아지고,
             // 멀수록 높은 소리가 깎여 쿵쿵 낮게만 들리고, 벽 너머면 더 작고 먹먹하다. 걷는 발소리는 더 빨리 작아지고,

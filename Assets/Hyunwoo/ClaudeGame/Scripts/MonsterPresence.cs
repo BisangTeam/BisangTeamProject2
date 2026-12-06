@@ -11,7 +11,7 @@ namespace Hyunwoo.ClaudeGame
     //  · 07 근처 전등이 흔들린다. 가까울수록 자주 꺼지고, 쫓을 때는 더 넓게 흔들린다 (RaycastLight2D.Disturbance).
     //  · 왼쪽 화면(JUN의 LeftViewSignal)이 07이 가까울수록 지직거린다. 눈이 마주치는 순간 추적 띠가 한 번 굴러간다.
     // 값은 EventTuning의 '07이 가까울 때' (HospitalFlow가 넣어 준다). 07이 꺼지면 전등과 화면을 되돌린다.
-    [RequireComponent(typeof(TemporaryMonsterAI))]
+    [RequireComponent(typeof(MonsterFSM))]
     public sealed class MonsterPresence : MonoBehaviour
     {
         [SerializeField, Tooltip("비워 두면 씬에서 찾는다")] private LeftViewSignal signal;
@@ -19,7 +19,7 @@ namespace Hyunwoo.ClaudeGame
         public EnemyPresence Tuning { get; set; }
 
         private static EnemyPresence _fallback;
-        private TemporaryMonsterAI _ai;
+        private MonsterFSM _ai;
         private Func<Vector2, float, float> _disturb;
         private Vector2 _at;
         private float _rage;
@@ -29,7 +29,7 @@ namespace Hyunwoo.ClaudeGame
 
         private void Awake()
         {
-            _ai = GetComponent<TemporaryMonsterAI>();
+            _ai = GetComponent<MonsterFSM>();
             _disturb = Disturb;
             if (signal == null) signal = FindFirstObjectByType<LeftViewSignal>(FindObjectsInactive.Include);
         }
@@ -68,9 +68,9 @@ namespace Hyunwoo.ClaudeGame
             signal.Interference = level;
         }
 
-        private void OnStateChanged(TemporaryMonsterAI.State before, TemporaryMonsterAI.State now)
+        private void OnStateChanged(MonsterFSM.State before, MonsterFSM.State now)
         {
-            if (now != TemporaryMonsterAI.State.Notice || T.noticeRoll <= 0f) return;
+            if (now != MonsterFSM.State.Chase || !_ai.Staring || T.noticeRoll <= 0f) return;
             _burstUntil = Time.time + 0.45f;
             if (signal != null) signal.Roll();
         }
