@@ -37,6 +37,8 @@ namespace Hyunwoo.HumanBodySystem
 
         private float _elapsed;
         public float Capacity => maxGauge;
+        internal float NaturalDrainPerSecond => reduceGauge / Mathf.Max(0.05f, updateTime);
+        internal bool FirstBeatPending { get; set; }
         public float BloodGaugeRatio => Capacity > 0f ? BloodGauge / Capacity : 0f;
         public event Action OnBloodGaugeChanged;
         public float BloodGauge
@@ -86,8 +88,13 @@ namespace Hyunwoo.HumanBodySystem
             if (gaugeUI != null) gaugeUI.Gauge = 100f * BloodGaugeRatio;
         }
 
-        internal void ReceiveFromHeart(float share, double? pulseStart)
+        internal void ReceiveFromHeart(float share, double? pulseStart, float firstBeatBonus)
         {
+            if (FirstBeatPending && firstBeatBonus > 0f)
+            {
+                share += firstBeatBonus;
+                FirstBeatPending = false;
+            }
             if (share <= 0f || BloodGauge >= Capacity) return;
             BloodGauge += share;
             // 연결 직후 첫 혈류를 바로 보여주고, 이후에는 심장의 큰 박동에 맞춘다.
@@ -113,14 +120,22 @@ namespace Hyunwoo.HumanBodySystem
             _heartModule = heart;
         }
 
+        internal void SetDrainRelativeTo(AbstractViscera reference, float ratio)
+        {
+            updateTime = reference.updateTime;
+            reduceGauge = reference.reduceGauge * ratio;
+        }
+
         public void ConnectionBlood()
         {
-            if (_heartModule != null) _heartModule.Connect(this);
+            if (_heartModule != null && _heartModule.Connect(this))
+                FirstBeatPending = true;
         }
 
         public void DisConnectionBlood()
         {
             if (_heartModule != null) _heartModule.Disconnect(this);
+            FirstBeatPending = false;
             LastPulseBeat = double.NegativeInfinity;
         }
         protected virtual void OnDestroy()

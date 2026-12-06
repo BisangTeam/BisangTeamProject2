@@ -236282,6 +236282,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b2e3ba8faa24bdc9414f0190f156d23, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.HumanBodySystem.HeartModule
+  twoOrganNetGainPerSecond: 4.5
   defaultGetBloodValue: 25
   delaySeconds: 1
 --- !u!224 &1385264449
@@ -316584,6 +316585,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Player.Player
   playerInput: {fileID: 11400000, guid: 9d9f05045a64fd44f94f5627d91bf421, type: 2}
   raycastPlayer2D: {fileID: 4000000010}
+  earAndBrainDrainRatio: 0.8
 --- !u!1 &1915425588
 GameObject:
   m_ObjectHideFlags: 0
