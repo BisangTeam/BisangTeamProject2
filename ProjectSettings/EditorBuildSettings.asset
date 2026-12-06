@@ -6,20 +6,8 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 8c9cfa26abfee488c85f1582747f6a02
-  - enabled: 1
-    path: Assets/Hyunwoo/Scene2/HyunwooTestScene2.unity
-    guid: fe4f7b951d0ed584484ae7cb3f463b41
-  - enabled: 1
-    path: Assets/PSW/Mission/Example/MissionDemo.unity
-    guid: 8e291aa6fb1d478f8e824bd5dbb20b13
-  - enabled: 1
-    path: Assets/Hyunwoo/Scene2/RealHyunzun.unity
-    guid: b485703c12079e540966ceae222018d1
-  - enabled: 1
-    path: Assets/Hyunwoo/Scene2/RealHyunzun_Mission.unity
-    guid: d0971295346c49d190ee51a344a72d67
+    path: Assets/JUN/Scene/RealHyunzun_Main.unity
+    guid: 84e531c0cc1b99c438f05ba4d98c894f
   m_configObjects:
     com.unity.input.settings: {fileID: 11400000, guid: bc459d8ebd36f8944b6e9f7579e6107f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
