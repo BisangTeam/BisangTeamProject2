@@ -1,4 +1,5 @@
 using System.Collections;
+using Hyunwoo._Scripts.Save;
 using Hyunwoo._Scripts.Write;
 using Hyunwoo.HumanBodySystem;
 using Hyunwoo.Raycasting2D.Scripts;
@@ -14,6 +15,9 @@ namespace Hyunwoo.BloodPack
         [SerializeField] private RectTransform plunger;
         [SerializeField] private RectTransform barrel;
         [InspectorName("주사기 용량"), SerializeField, Min(1f)] private float capacity = 25f;
+        [Tooltip("있으면 주사기를 소지품으로 쓴다: 한 번 주사하면 하나 줄고, 남은 것이 없으면 숨는다. 비우면 예전처럼 한 번 쓰고 사라진다")]
+        [SerializeField] private PlayerInventory inventory;
+        [SerializeField] private string itemId = "syringe";
 
         // 기존 주사기 스프라이트에서 약실과 바늘 끝이 차지하는 위치.
         private const float ChamberBottom = 0.30f;
@@ -106,6 +110,18 @@ namespace Hyunwoo.BloodPack
                 yield return Slide(start, 0.15f);
                 if (_hasInjected)
                 {
+                    if (inventory != null)
+                    {
+                        // 다 쓴 주사기 하나를 버리고, 남은 것이 있으면 새 주사기가 제자리에 온다.
+                        _hasInjected = false;
+                        _source = null;
+                        BloodGauge = 0f;
+                        _rect.anchoredPosition = _home;
+                        _rect.localRotation = _homeRotation;
+                        _busy = false;
+                        inventory.TryConsume(itemId);
+                        yield break;
+                    }
                     gameObject.SetActive(false);
                     yield break;
                 }

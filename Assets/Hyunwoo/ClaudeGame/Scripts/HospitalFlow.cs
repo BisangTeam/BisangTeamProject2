@@ -73,7 +73,9 @@ namespace Hyunwoo.ClaudeGame
         // 소리 크기, 07이 나오는 때는 IntroDirector에 연결된 EventTuning 에셋에서 읽는다.
         private EventTuning T => director != null ? director.Tuning : EventTuning.Fallback;
 
-        private bool Capturing => capture != null && capture.Capturing;
+        public bool Capturing => capture != null && capture.Capturing;
+        // 연출 동안 07의 상태와 상관없이 추격 음악을 깐다 (엘리베이터 첫 추격).
+        public bool ForceChaseMusic { get; set; }
         private bool Hunting => monster.isActiveAndEnabled &&
                                 (monster.Hunting || monster.CurrentState == TemporaryMonsterAI.State.Stalk);
 
@@ -206,7 +208,7 @@ namespace Hyunwoo.ClaudeGame
         #region 연출 추격
 
         // 07을 from에 세우고 area 안에서만 쫓게 한다. chase.stare만큼 노려본 뒤 달려든다. 놓쳐도 trackSeconds 동안은 어디 있는지 안다.
-        public void BeginScriptedChase(ScriptedChase chase, Rect[] area, Vector2 from, bool loud = true)
+        public void BeginScriptedChase(ScriptedChase chase, Rect[] area, Vector2 from, bool loud = true, bool hunt = true)
         {
             if (monster == null || chase == null) return;
             _scripted = chase;
@@ -217,7 +219,7 @@ namespace Hyunwoo.ClaudeGame
             monster.ApplyPressure(chase.pressure);
             monster.Place(from, 0f);
             if (loud) chase.burst.PlayAt(ProcAudio.DoorBang, from);
-            StartCoroutine(HuntNextFrame(chase.stare));
+            if (hunt) StartCoroutine(HuntNextFrame(chase.stare));
         }
 
         // 켠 바로 그 프레임에는 07의 Start가 아직 돌지 않았다. 한 프레임 뒤에 달려들게 한다.
@@ -284,6 +286,7 @@ namespace Hyunwoo.ClaudeGame
                 if (monster.Hunting) level = T.chaseMusic.chase;
                 else if (monster.CurrentState == TemporaryMonsterAI.State.Search) level = T.chaseMusic.search;
             }
+            if (ForceChaseMusic) level = Mathf.Max(level, T.chaseMusic.chase);
             SetMusic(level);
         }
 

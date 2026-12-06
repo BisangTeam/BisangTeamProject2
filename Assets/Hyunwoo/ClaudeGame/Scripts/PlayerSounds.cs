@@ -54,6 +54,7 @@ namespace Hyunwoo.ClaudeGame
             // 숨찬 소리는 되감지 않는다. 다 들으면 그때 지친 만큼의 자리에서 다시 튼다 (Pant).
             if (_tired != null) _tired.loop = false;
             _hidden = Loop("Held Breath", bank.BreathingFast);
+            if (_hidden != null) _hidden.pitch = 0.9f;
         }
 
         private AudioSource Loop(string sourceName, AudioClip clip)
@@ -111,7 +112,8 @@ namespace Hyunwoo.ClaudeGame
             if (_tired == null) return;
             float strength = Mathf.Sqrt(Mathf.Clamp01(tired));
             float target = strength * tiredVolume;
-            _tired.pitch = Mathf.Lerp(0.95f, 1.07f, strength);
+            // 남자 숨소리 파일을 조금 낮춰 튼다 (예전 파일은 톤이 높아 여자 숨처럼 들렸다).
+            _tired.pitch = Mathf.Lerp(0.88f, 0.96f, strength);
             _tired.volume = Mathf.MoveTowards(_tired.volume, target, (target > _tired.volume ? 0.9f : 0.35f) * dt);
             if (_tired.volume > 0.001f && !_tired.isPlaying)
             {
