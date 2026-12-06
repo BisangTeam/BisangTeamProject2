@@ -210,7 +210,7 @@ namespace Hyunwoo.ClaudeGame
             if (view != null)
             {
                 view.SceneOverride = null;
-                view.EyeHeightOverride = peekEye;
+                view.EyeHeightOverride = peekEye + mouth.OpeningLift;
                 view.SetHideView(peekFieldOfView, 0f);
                 view.AfterDraw -= DrawBars; // 다른 쪽(증기 SteamVeil)도 이 훅을 쓰므로 덮어쓰지 않고 더한다.
                 view.AfterDraw += DrawBars;
@@ -449,6 +449,7 @@ namespace Hyunwoo.ClaudeGame
             Vector2 baseForward = Dir(_peek.RoomFacing);
             var baseRight = new Vector2(baseForward.y, -baseForward.x);
             float eye = v.EyeHeight;
+            float lift = _peek.OpeningLift, openBottom = OpenBottom + lift, openTop = OpenTop + lift;
             var frame = new Color32(12, 11, 10, 255);
             for (int x = 0; x < w; x++)
             {
@@ -476,7 +477,7 @@ namespace Hyunwoo.ClaudeGame
                 {
                     int index = y * w + x;
                     float z = eye + (y + 0.5f - v.Horizon) * perPixel;
-                    if (z < OpenBottom || z > OpenTop || jamb)
+                    if (z < openBottom || z > openTop || jamb)
                     {
                         pixels[index] = Darken(pixels[index], frame, 0.9f);
                         continue;
@@ -484,7 +485,7 @@ namespace Hyunwoo.ClaudeGame
                     if (!onBar) continue;
                     Color32 behind = pixels[index];
                     Color32 iron = bar != null
-                        ? bar[Mathf.Min((int)((z - OpenBottom) / (OpenTop - OpenBottom) * barTexture.height), barTexture.height - 1) * barTexture.width +
+                        ? bar[Mathf.Min((int)((z - openBottom) / (openTop - openBottom) * barTexture.height), barTexture.height - 1) * barTexture.width +
                               Mathf.Min((int)(u * barTexture.width), barTexture.width - 1)]
                         : new Color32(60, 56, 52, 255);
                     float rim = Mathf.Abs(u - 0.5f) > 0.36f ? 0.22f : 0.04f;
