@@ -1,0 +1,50 @@
+using UnityEngine;
+
+namespace Hyunwoo._Scripts.RenderCore
+{
+    public readonly struct RaycastView2D
+    {
+        public readonly int Width;
+        public readonly int Height;
+        public readonly Vector2 Origin;
+        public readonly Vector2 Forward;
+        public readonly Vector2 Right;
+        public readonly float HalfPlaneWidth;
+        public readonly float PixelLength;
+        public readonly float WallHeight;
+        public readonly float EyeHeight;
+        public readonly float MaxDistance;
+        public readonly float Horizon;
+
+        public RaycastView2D(Transform player, int width, int height, float fieldOfView,
+            float wallHeight, float maxDistance, float heightOffset = 0f)
+        {
+            Width = width;
+            Height = height;
+            Origin = player.position;
+            Forward = player.up;
+            Right = player.right;
+            HalfPlaneWidth = Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad);
+            PixelLength = width / (2f * HalfPlaneWidth);
+            WallHeight = wallHeight;
+            EyeHeight = Mathf.Clamp(wallHeight * 0.5f + heightOffset, wallHeight * 0.01f, wallHeight * 0.99f);
+            MaxDistance = maxDistance;
+            Horizon = height * 0.5f;
+        }
+
+        public RaycastView2D WithHeights(float wallHeight, float eyeHeight) => new(this, wallHeight, eyeHeight);
+
+        private RaycastView2D(RaycastView2D source, float wallHeight, float eyeHeight)
+        {
+            this = source;
+            WallHeight = wallHeight;
+            EyeHeight = eyeHeight;
+        }
+
+        public Vector2 GetDirection(int column)
+        {
+            float screenX = ((column + 0.5f) / Width * 2f - 1f) * HalfPlaneWidth;   
+            return (Forward + Right * screenX).normalized;
+        }
+    }
+}

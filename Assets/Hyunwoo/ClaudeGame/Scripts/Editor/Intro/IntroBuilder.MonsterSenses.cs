@@ -1,4 +1,6 @@
 using System.Linq;
+using Hyunwoo._Scripts.Gameplay;
+using Hyunwoo._Scripts.RenderCore;
 using Hyunwoo.Raycasting2D.Scripts;
 using Jun.Display;
 using Jun.Enemies;

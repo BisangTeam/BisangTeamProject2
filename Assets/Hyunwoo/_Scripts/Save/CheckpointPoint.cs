@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Hyunwoo.Save
+namespace Hyunwoo._Scripts.Save
 {
     [RequireComponent(typeof(BoxCollider2D))]
     public sealed class CheckpointPoint : MonoBehaviour

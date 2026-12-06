@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: Z2N_02_Recovery
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "\uD68C\uBCF5\uC2E4 \uC778\uACC4\uC7A5"
+  <Writing>k__BackingField: "2\uBC88 \uCE68\uB300\uB294 \uB9C8\uCDE8\uC5D0\uC11C
+    \uAE6C \uB4A4\uB85C \uB9E5\uC774 \uB450 \uBC88\uC529 \uB6F4\uB2E4. \uBAA8\uB2C8\uD130\uAC00
+    \uACE0\uC7A5 \uB09C \uC904 \uC54C\uACE0 \uBC14\uAFE8\uB294\uB370 \uC0C8 \uBAA8\uB2C8\uD130\uB3C4
+    \uAC19\uC740 \uBAA8\uC591\uC744 \uADF8\uB838\uB2E4.\n\n\uC218\uC220 \uC900\uBE44\uC2E4
+    \uCABD \uBB38\uC740 \uC5B4\uC81C\uBD80\uD130 \uAC78\uC1E0\uB97C \uAC78\uC5B4
+    \uB450\uC5C8\uB2E4. \uADF8\uCABD\uC73C\uB85C\uB294 \uC544\uBB34\uB3C4 \uB4E4\uC774\uC9C0
+    \uB9D0\uB77C\uB294 \uC9C0\uC2DC\uAC00 \uB0B4\uB824\uC654\uB2E4. \uBB3C\uD488\uC740
+    \uC57D\uD488 \uC900\uBE44\uC2E4\uC744 \uAC70\uCCD0 \uB4E4\uC5EC\uC628\uB2E4.\n\n\uBC24\uC5D0
+    \uBCBD \uC544\uB798 \uD658\uAE30\uAD6C\uC5D0\uC11C \uAE01\uB294 \uC18C\uB9AC\uAC00
+    \uB098\uB3C4 \uB4E4\uC5EC\uB2E4\uBCF4\uC9C0 \uC54A\uB294\uB2E4. \uD658\uAE30\uAD6C\uAC00
+    \uC218\uC220 \uC900\uBE44\uC2E4\uACFC \uC774\uC5B4\uC838 \uC788\uC5B4\uC11C \uADF8\uCABD
+    \uC18C\uB9AC\uAC00 \uB118\uC5B4\uC628\uB2E4."
+  <Paper>k__BackingField: {fileID: 21300000, guid: 1334e9c159ffcfa40875f1b87d11b137, type: 3}
+  <Image>k__BackingField: []
+  links:
+  - term: "\uBCBD \uC544\uB798 \uD658\uAE30\uAD6C"
+    gloss: "\uD68C\uBCF5\uC2E4 \uB0A8\uCABD \uBCBD \uC544\uB798 \uD658\uAE30\uAD6C\uB2E4.
+      \uBCBD \uC18D \uB355\uD2B8\uAC00 \uC218\uC220 \uC900\uBE44\uC2E4\uACFC \uB0B4\uC2DC\uACBD\uC2E4\uB85C
+      \uAC08\uB77C\uC9C4\uB2E4."
+    related: {fileID: 0}
+    excerpt: 

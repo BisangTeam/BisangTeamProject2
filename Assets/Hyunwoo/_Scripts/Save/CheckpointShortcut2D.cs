@@ -1,8 +1,9 @@
+using Hyunwoo._Scripts.Write;
 using Hyunwoo.Raycasting2D.Scripts;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Hyunwoo.Save
+namespace Hyunwoo._Scripts.Save
 {
     [RequireComponent(typeof(CheckpointDevice), typeof(BoxCollider2D))]
     public sealed class CheckpointShortcut2D : MonoBehaviour

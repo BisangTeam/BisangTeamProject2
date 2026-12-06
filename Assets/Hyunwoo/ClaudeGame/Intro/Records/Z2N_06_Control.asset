@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: Z2N_06_Control
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "\uC81C\uC5B4\uC2E4 \uCD9C\uC785"
+  <Writing>k__BackingField: "\uC81C\uC5B4\uC2E4 \uBB38\uC740 \uC9C0\uB09C\uC8FC\uC5D0
+    \uC548\uCABD\uC5D0\uC11C \uBB34\uC5B8\uAC00 \uB118\uC5B4\uC9C0\uBA74\uC11C \uB9C9\uD614\uB2E4.
+    \uBC14\uAE65\uC5D0\uC11C\uB294 \uC5F4 \uC218 \uC5C6\uB2E4. \uB0A8\uCABD \uBCBD\uC740
+    \uACE0\uC815 \uCCA0\uCC3D\uC774\uB77C \uBCF5\uB3C4\uC5D0\uC11C \uC548\uC774 \uB4E4\uC5EC\uB2E4\uBCF4\uC77C
+    \uBFD0\uC774\uB2E4.\n\n\uC2DC\uC124\uD300\uC774 \uC62C \uB54C\uAE4C\uC9C0\uB294
+    \uC57D\uD488 \uC900\uBE44\uC2E4 \uBCBD \uC544\uB798 \uD658\uAE30\uAD6C\uB85C
+    \uB4DC\uB098\uB4E0\uB2E4. \uB36E\uAC1C \uB098\uC0AC\uB294 \uD480\uC5B4 \uB450\uC5C8\uB2E4.
+    \uB355\uD2B8\uAC00 \uC9E7\uC544\uC11C \uC870\uAE08\uB9CC \uAE30\uC5B4\uAC00\uBA74
+    \uC81C\uC5B4\uC2E4 \uCABD \uB36E\uAC1C\uAC00 \uB098\uC628\uB2E4.\n\n\uB4E4\uC5B4\uAC08
+    \uB54C\uB294 \uACA9\uB9AC\uC2E4 \uC55E \uBCF5\uB3C4\uC5D0 \uC544\uBB34\uB3C4
+    \uC5C6\uB294\uC9C0 \uBA3C\uC800 \uBCF8\uB2E4. \uCCA0\uCC3D \uB108\uBA38\uB85C
+    \uC81C\uC5B4\uC2E4\uC774 \uBCF4\uC774\uB294 \uB9CC\uD07C \uC800\uCABD\uC5D0\uC11C\uB3C4
+    \uC81C\uC5B4\uC2E4\uC774 \uBCF4\uC778\uB2E4."
+  <Paper>k__BackingField: {fileID: 21300000, guid: 1334e9c159ffcfa40875f1b87d11b137, type: 3}
+  <Image>k__BackingField: []
+  links:
+  - term: "\uC57D\uD488 \uC900\uBE44\uC2E4 \uBCBD \uC544\uB798 \uD658\uAE30\uAD6C"
+    gloss: "\uC57D\uD488 \uC900\uBE44\uC2E4 \uB3D9\uCABD \uBCBD \uC544\uB798 \uB36E\uAC1C\uB2E4.
+      \uC9E7\uC740 \uB355\uD2B8 \uB108\uBA38\uAC00 \uC81C\uC5B4\uC2E4\uC774\uB2E4."
+    related: {fileID: 0}
+    excerpt: 

@@ -1,3 +1,4 @@
+using Hyunwoo._Scripts.RenderObjects;
 using Hyunwoo.Raycasting2D.Scripts;
 using UnityEngine;
 using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;

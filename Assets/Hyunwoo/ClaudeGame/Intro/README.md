@@ -836,32 +836,32 @@ NavMesh(`Intro/NavMesh/NavMesh-Hospital.asset`)는 지금 07이 쓰지 않지만
 
 | 파일 | 내용 |
 |---|---|
-| `Hyunwoo/_Scripts/PlayerMove.cs` | S(뒤로) 이동 속도 배율 `backwardSpeedMultiplier` (기본 0.7), `TurnSpeedMultiplier` |
+| `Hyunwoo/_Scripts/Gameplay/PlayerMove.cs` | S(뒤로) 이동 속도 배율 `backwardSpeedMultiplier` (기본 0.7), `TurnSpeedMultiplier` |
 | `Hyunwoo/HumanBodySystem/LegModule.cs` | 다리 혈액 단계에 맞춰 A/D 회전 속도 배율 (가장 낮을 때 0.45, 가장 높을 때 1) |
 | `Hyunwoo/BloodPack/MedicalHover.cs` | 테두리를 새로 만들었다. 마우스를 올리면 실루엣 바깥에 저해상도 한 픽셀짜리 흰 선(`HoverOutline.shader`, `HoverOutlineMesh.cs`, `Resources/HoverOutline.mat`). 예전 UGUI `Outline` 두 겹은 없앴다 (모든 씬) |
 | `Hyunwoo/Scene2/LowResCameraOutput.cs` | 화면 크기로 그린 UI가 저해상도 한 칸에 몇 픽셀씩 들어가는지를 셰이더 전역값 `_LowResPixelGrid`로 알린다 |
-| `Hyunwoo/_Scripts/RaycastDoor2D.cs` | `SetOpenAmount`: 꺼 둔 문을 다른 스크립트가 조금씩 움직일 때 쓴다 (무거운 문) |
+| `Hyunwoo/_Scripts/Gameplay/RaycastDoor2D.cs` | `SetOpenAmount`: 꺼 둔 문을 다른 스크립트가 조금씩 움직일 때 쓴다 (무거운 문) |
 | `Hyunwoo/ClaudeGame/Scripts/HudOverlay.cs` | `crtOverlays`: 암전 중에는 CRT 격자를 끈다. 상호작용 안내 띠를 글자 길이에 맞춘다 |
 | `Hyunwoo/ClaudeGame/Scripts/PlayerInteractor.cs`, `SupplyPickup.cs`, `UseSpot.cs` | 잠긴 문·혈액팩·장치 메시지가 비어 있으면 띄우지 않는다 |
-| `Hyunwoo/_Scripts/RaycastObjectRenderer2D.cs` | 벽 장식이 좌우로 뒤집혀 그려지던 것을 바로잡음 (모든 씬). 거울에 비친 장면을 그릴 때 자르는 면을 받는 `Draw`를 하나 늘렸고, 비친 스프라이트는 좌우를 뒤집어 그린다 |
-| `Hyunwoo/_Scripts/RaycastWallDecoration2D.cs` | `Configure(그림, 너비, 높이, 바닥에서 높이)`, `SetSway(세기, 빠르기)`: 다른 스크립트가 벽 장식의 그림과 흔들림을 바꿀 때 쓴다 (액자, 벽 전화). 부르지 않으면 전과 같다 |
+| `Hyunwoo/_Scripts/RenderObjects/RaycastObjectRenderer2D.cs` | 벽 장식이 좌우로 뒤집혀 그려지던 것을 바로잡음 (모든 씬). 거울에 비친 장면을 그릴 때 자르는 면을 받는 `Draw`를 하나 늘렸고, 비친 스프라이트는 좌우를 뒤집어 그린다 |
+| `Hyunwoo/_Scripts/RenderObjects/RaycastWallDecoration2D.cs` | `Configure(그림, 너비, 높이, 바닥에서 높이)`, `SetSway(세기, 빠르기)`: 다른 스크립트가 벽 장식의 그림과 흔들림을 바꿀 때 쓴다 (액자, 벽 전화). 부르지 않으면 전과 같다 |
 | `Hyunwoo/ClaudeGame/Scripts/FacingInteractable.cs` | `FocusPoint`를 덮어쓸 수 있게 했다. 들것은 미는 방향 반대쪽 끝(손잡이)을 봐야 민다 |
 | `Hyunwoo/ClaudeGame/Scripts/ProcAudio.cs` | 합성음 셋: `WheelRoll`, `PrinterRun`, `PhoneCall` |
-| `Hyunwoo/_Scripts/RaycastRenderer2D.cs`, `RaycastFloorRenderer2D.cs` | `skyTextures`: 바닥 타일과 하늘 그림을 짝지어 두면 그 타일 위 천장 자리에 하늘을 그린다. 하늘 깊이는 가장 멀게 적어서 키 큰 나무가 천장 높이에서 잘리지 않는다. 비워 두면 전과 같다 (이 씬은 중앙 정원 한 칸만 쓴다) |
-| `Hyunwoo/_Scripts/RaycastMirror2D.cs` (새 파일) | 한쪽에서만 비치는 거울 유리. 벽 층의 얇은 BoxCollider2D에 붙인다. 앞면(`transform.up` 쪽)에서 보면 그쪽 장면이 비치고, 뒤에서 보면 맑은 유리처럼 너머가 보인다. `tint`, `glassColor`로 유리 색을 고른다 |
+| `Hyunwoo/_Scripts/RenderCore/RaycastRenderer2D.cs`, `RaycastFloorRenderer2D.cs` | `skyTextures`: 바닥 타일과 하늘 그림을 짝지어 두면 그 타일 위 천장 자리에 하늘을 그린다. 하늘 깊이는 가장 멀게 적어서 키 큰 나무가 천장 높이에서 잘리지 않는다. 비워 두면 전과 같다 (이 씬은 중앙 정원 한 칸만 쓴다) |
+| `Hyunwoo/_Scripts/Surfaces/RaycastMirror2D.cs` (새 파일) | 한쪽에서만 비치는 거울 유리. 벽 층의 얇은 BoxCollider2D에 붙인다. 앞면(`transform.up` 쪽)에서 보면 그쪽 장면이 비치고, 뒤에서 보면 맑은 유리처럼 너머가 보인다. `tint`, `glassColor`로 유리 색을 고른다 |
 | `Hyunwoo/_Scripts/RaycastMirrorPass2D.cs`, `RaycastClip2D.cs` (새 파일) | 거울에 비친 장면을 그리는 패스. 벽 패스가 거울 앞면에 닿은 열을 모아, 거울 면에 비춘 가상 카메라로 보조 버퍼에 바닥·벽·상자·스프라이트를 그린 뒤 유리 자리에 옮긴다. `RaycastClip2D`는 그때 거울 앞쪽만 남기는 자르는 면과 열 범위다. 거울에 비친 거울은 다시 비추지 않는다 |
-| `Hyunwoo/_Scripts/RaycastView2D.cs` | `Reflected(점, 법선)`: 거울 면에 비춘 가상 카메라 |
-| `Hyunwoo/_Scripts/RaycastRenderResources.cs` | 화면에 내보내지 않는 보조 버퍼 (`ResizeOffscreen`, `ClearColumns`). 텍스처 픽셀 캐시는 원래 버퍼와 나눠 쓴다 |
-| `Hyunwoo/_Scripts/RaycastRenderer2D.cs`, `RaycastWallRenderer2D.cs`, `RaycastFloorRenderer2D.cs` | 거울 패스를 끼워 넣었다. 벽 패스는 거울 앞면을 만나면 자리만 잡아 두고, 뒷면이면 지나쳐서 너머를 그린다. 벽에 `DrawReflected`, 바닥에 일부 열만 그리는 길을 늘렸다 |
+| `Hyunwoo/_Scripts/RenderCore/RaycastView2D.cs` | `Reflected(점, 법선)`: 거울 면에 비춘 가상 카메라 |
+| `Hyunwoo/_Scripts/RenderCore/RaycastRenderResources.cs` | 화면에 내보내지 않는 보조 버퍼 (`ResizeOffscreen`, `ClearColumns`). 텍스처 픽셀 캐시는 원래 버퍼와 나눠 쓴다 |
+| `Hyunwoo/_Scripts/RenderCore/RaycastRenderer2D.cs`, `RaycastWallRenderer2D.cs`, `RaycastFloorRenderer2D.cs` | 거울 패스를 끼워 넣었다. 벽 패스는 거울 앞면을 만나면 자리만 잡아 두고, 뒷면이면 지나쳐서 너머를 그린다. 벽에 `DrawReflected`, 바닥에 일부 열만 그리는 길을 늘렸다 |
 | `Seokmin/Scipts/RaycastBoxRenderer2D.cs` (석민 님 파일) | 자르는 면(`RaycastClip2D`)을 받는 `Draw`를 하나 늘렸다. 원래 `Draw`는 그대로 있고 자르지 않는 값을 넘겨 같은 결과를 낸다 |
 
-| `Hyunwoo/_Scripts/RaycastSceneHooks.cs` (새 파일), `RaycastRenderer2D.cs`, `RaycastFloorRenderer2D.cs` | `SceneOverride`: 넣어 두면 그 프레임의 방 대신 다른 공간을 그린다 (환풍구 안). `CeilingOverlay`: 천장 픽셀 자리에 다른 그림을 얹는다 (천장 철망). 렌더러의 `FloorMap`, `FloorTexture`, `SurfaceTileSize`를 읽을 수 있게 했다 (철망 너머 방 바닥). 둘 다 비워 두면 전과 같다 |
-| `Hyunwoo/_Scripts/RaycastMesh2D.cs`, `RaycastMeshRenderer2D.cs` (새 파일) | 레이캐스트 화면에 그리는 입체(삼각형 메시). 벽·상자를 그린 깊이 버퍼에 맞춰 가려지고, 장소 밝기와 거리 어둠을 받는다. 거울에도 비친다. 씬에 하나도 없으면 아무것도 하지 않는다. 07의 입체 몸에 썼는데, 07이 JUN의 그림으로 돌아가서 지금 이 씬에서는 쓰지 않는다 |
-| `Hyunwoo/_Scripts/RaycastSprite2D.cs`, `RaycastObjectRenderer2D.cs` | `DrawnByMesh`: 입체가 대신 그리는 빌보드는 건너뛴다. 기본값은 꺼져 있다 |
-| `Hyunwoo/_Scripts/RaycastView2D.cs` | `WithHeights(벽 높이, 눈높이)`: 같은 자리에서 벽 높이와 눈높이만 바꾼 카메라 (덕트 철망으로 내려다본 07) |
-| `Hyunwoo/_Scripts/RaycastRenderer2D.cs` | `VisiblePixels`: 그 스프라이트가 이번 프레임 화면에 밝게 찍힌 픽셀 수 (07 눈 맞춤) |
-| `Hyunwoo/_Scripts/RaycastRenderer2D.cs` | `EyeHeightOverride`: 넣어 두면 그 눈높이로 그린다 (철창에 얼굴을 대고 바닥 가까이에서 내다볼 때). `AfterDraw`: 장면을 다 그린 뒤, 화면에 내보내기 직전에 불린다 (철창 창살을 화면에 덧그린다). 둘 다 비워 두면 전과 같다 |
-| `Hyunwoo/_Scripts/RaycastLight2D.cs` | `Disturbance`: 넣어 두면 모든 전등 밝기에 곱한다 (07 근처 전등 깜빡임). 비워 두면 전과 같다 |
+| `Hyunwoo/_Scripts/RenderCore/RaycastSceneHooks.cs` (새 파일), `RaycastRenderer2D.cs`, `RaycastFloorRenderer2D.cs` | `SceneOverride`: 넣어 두면 그 프레임의 방 대신 다른 공간을 그린다 (환풍구 안). `CeilingOverlay`: 천장 픽셀 자리에 다른 그림을 얹는다 (천장 철망). 렌더러의 `FloorMap`, `FloorTexture`, `SurfaceTileSize`를 읽을 수 있게 했다 (철망 너머 방 바닥). 둘 다 비워 두면 전과 같다 |
+| `Hyunwoo/_Scripts/RenderObjects/RaycastMesh2D.cs`, `RaycastMeshRenderer2D.cs` (새 파일) | 레이캐스트 화면에 그리는 입체(삼각형 메시). 벽·상자를 그린 깊이 버퍼에 맞춰 가려지고, 장소 밝기와 거리 어둠을 받는다. 거울에도 비친다. 씬에 하나도 없으면 아무것도 하지 않는다. 07의 입체 몸에 썼는데, 07이 JUN의 그림으로 돌아가서 지금 이 씬에서는 쓰지 않는다 |
+| `Hyunwoo/_Scripts/RenderObjects/RaycastSprite2D.cs`, `RaycastObjectRenderer2D.cs` | `DrawnByMesh`: 입체가 대신 그리는 빌보드는 건너뛴다. 기본값은 꺼져 있다 |
+| `Hyunwoo/_Scripts/RenderCore/RaycastView2D.cs` | `WithHeights(벽 높이, 눈높이)`: 같은 자리에서 벽 높이와 눈높이만 바꾼 카메라 (덕트 철망으로 내려다본 07) |
+| `Hyunwoo/_Scripts/RenderCore/RaycastRenderer2D.cs` | `VisiblePixels`: 그 스프라이트가 이번 프레임 화면에 밝게 찍힌 픽셀 수 (07 눈 맞춤) |
+| `Hyunwoo/_Scripts/RenderCore/RaycastRenderer2D.cs` | `EyeHeightOverride`: 넣어 두면 그 눈높이로 그린다 (철창에 얼굴을 대고 바닥 가까이에서 내다볼 때). `AfterDraw`: 장면을 다 그린 뒤, 화면에 내보내기 직전에 불린다 (철창 창살을 화면에 덧그린다). 둘 다 비워 두면 전과 같다 |
+| `Hyunwoo/_Scripts/Lighting/RaycastLight2D.cs` | `Disturbance`: 넣어 두면 모든 전등 밝기에 곱한다 (07 근처 전등 깜빡임). 비워 두면 전과 같다 |
 | `PSW/JangGi/JanggiGuage.cs` (PSW 님 파일) | '혈액 대비'(`fillContrast`, `FillContrast`): 피가 든 장기에서 빈 부분 덮개 알파에 곱한다. 기본값 1은 원래와 똑같아서 다른 씬은 그대로다. Main 씬은 IntroDirector가 EventTuning의 '장기에 찬 피 또렷함' 값을 넣어 준다 |
 | `JUN/Enemy/TemporaryMonsterAI.cs` (JUN 님 파일) | 07 움직임을 다시 짠 것 말고 환풍구용으로 `Concealed`(덕트 안 플레이어는 안 보인다), `Hold(초)`(그 자리에 서 있기), `StateChanged` 이벤트, `Hunting`을 늘렸다. 부르지 않으면 하는 일이 없다 |
 | `ClaudeGame/Scripts/TemporaryMonsterAI.Hospital.cs` | `LoseTrail(자리, 초)`: 환풍구로 사라진 플레이어를 그 구멍 앞에서 잠깐 뒤지다 포기한다 (2026-12-04) |
@@ -871,10 +871,10 @@ NavMesh(`Intro/NavMesh/NavMesh-Hospital.asset`)는 지금 07이 쓰지 않지만
 | `ClaudeGame/Scripts/SupplyPickup.cs` | 칸이 가득이면 줍지 않고 "더 들 수 없다"를 띄운다 |
 | `ClaudeGame/Scripts/UseSpot.cs` | `hand`, `needHandBlood`, `handBloodCost`: 손힘으로 푸는 걸쇠·빗장. 비우면 전과 같다 |
 | `ClaudeGame/Scripts/HudOverlay.cs` | `SetFade`가 이미 지워진 암전 그림을 건드리지 않는다 (플레이를 멈출 때 `MonsterCapture.OnDisable`에서 나던 오류) |
-| `Hyunwoo/_Scripts/RaycastView2D.cs` | `Downscaled(배수)`: 같은 카메라를 작은 화면으로 (거울 장면) |
+| `Hyunwoo/_Scripts/RenderCore/RaycastView2D.cs` | `Downscaled(배수)`: 같은 카메라를 작은 화면으로 (거울 장면) |
 | `Hyunwoo/_Scripts/RaycastMirrorPass2D.cs`, `RaycastRenderer2D.cs` | 거울 장면을 `mirrorDownscale`(기본 2) 해상도로 그린다. 유리 앞면에 닿은 열만 거울로 친다 (2026-12-04) |
 | `Seokmin/Scipts/RaycastBoxRenderer2D.cs` (석민 님 파일) | 화면에서 차지할 칸이 모두 더 가까운 것에 가린 상자는 그리지 않는다. 축 계산을 거리로 거른 뒤로 미뤘다. 그리는 결과는 같고 빨라지기만 한다 (2026-12-04) |
-| `Hyunwoo/_Scripts/RaycastMesh2D.cs`, `RaycastMeshRenderer2D.cs` | `MinZ`·`MaxZ`(기본 끝없음): 메시 높이 범위. 렌더러가 가림 검사를 그 높이의 줄로 좁힌다. `LowPolyPlant`, `LowPolyProp`이 적는다 |
+| `Hyunwoo/_Scripts/RenderObjects/RaycastMesh2D.cs`, `RaycastMeshRenderer2D.cs` | `MinZ`·`MaxZ`(기본 끝없음): 메시 높이 범위. 렌더러가 가림 검사를 그 높이의 줄로 좁힌다. `LowPolyPlant`, `LowPolyProp`이 적는다 |
 
 거울 관련 바뀐 곳은 씬에 `RaycastMirror2D`가 하나도 없으면 모두 건너뛰어서, 다른 씬은 예전과 똑같이 그린다.
 

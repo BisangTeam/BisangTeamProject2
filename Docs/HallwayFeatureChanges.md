@@ -19,10 +19,10 @@
 
 | 파일 | 기능 | 전체 줄 | 주요 코드 |
 |---|---|---:|---|
-| [RaycastLight2D.cs](../Assets/Hyunwoo/_Scripts/RaycastLight2D.cs) | 2 | 1–64 | 9줄 밝기·반경·깜빡임 설정 · 16줄 월드 좌표와의 거리로 빛의 세기 계산 · 39줄 같은 씬에서 현재 시야에 닿는 조명을 수집하고 이번 프레임의 깜빡임 세기 계산 · 58줄 인스펙터에서 선택한 조명의 범위 표시 |
-| [LowBloodPulse.cs](../Assets/Hyunwoo/_Scripts/LowBloodPulse.cs) | 4 | 1–71 | 9줄 실제 심장·박동 애니메이션과 미리보기 설정 · 24줄 큰 박동 이벤트 구독 · 37줄 혈액 부족 정도와 박동 경과 시간으로 시점 높이 변화량 계산 · 50줄 Input System의 마우스 좌표로 테스트 슬라이더 드래그 처리 · 64줄 미리보기 수치와 슬라이더 표시 |
+| [RaycastLight2D.cs](../Assets/Hyunwoo/_Scripts/Lighting/RaycastLight2D.cs) | 2 | 1–64 | 9줄 밝기·반경·깜빡임 설정 · 16줄 월드 좌표와의 거리로 빛의 세기 계산 · 39줄 같은 씬에서 현재 시야에 닿는 조명을 수집하고 이번 프레임의 깜빡임 세기 계산 · 58줄 인스펙터에서 선택한 조명의 범위 표시 |
+| [LowBloodPulse.cs](../Assets/Hyunwoo/_Scripts/Gameplay/LowBloodPulse.cs) | 4 | 1–71 | 9줄 실제 심장·박동 애니메이션과 미리보기 설정 · 24줄 큰 박동 이벤트 구독 · 37줄 혈액 부족 정도와 박동 경과 시간으로 시점 높이 변화량 계산 · 50줄 Input System의 마우스 좌표로 테스트 슬라이더 드래그 처리 · 64줄 미리보기 수치와 슬라이더 표시 |
 | [HandModule.cs](../Assets/Hyunwoo/HumanBodySystem/HandModule.cs) | 5 | 1–17 | 8줄 손이 표식을 사용할 수 있는지 공개 · 10–14줄 장기별 혈액 단계의 능력값에 따라 사용 가능 여부 갱신 |
-| [WallMarker2D.cs](../Assets/Hyunwoo/_Scripts/WallMarker2D.cs) | 5·10 | 1–146 | 11줄 저장할 벽·접촉 좌표·법선 정의 · 40줄 찍은 순서로 표식 보관 · 63줄 M 키 입력 · 69줄 도달 거리와 첫 충돌 판정 · 90–97줄 실제 접촉점과 법선을 타일맵 좌표로 변환 · 101줄 해당 위치에 새 프리팹 배치 · 111줄 겹친 항목도 전부 저장 · 118줄 순서대로 복구 · 134줄 이전 저장 형식의 벽면 중앙 복구 |
+| [WallMarker2D.cs](../Assets/Hyunwoo/_Scripts/Gameplay/WallMarker2D.cs) | 5·10 | 1–146 | 11줄 저장할 벽·접촉 좌표·법선 정의 · 40줄 찍은 순서로 표식 보관 · 63줄 M 키 입력 · 69줄 도달 거리와 첫 충돌 판정 · 90–97줄 실제 접촉점과 법선을 타일맵 좌표로 변환 · 101줄 해당 위치에 새 프리팹 배치 · 111줄 겹친 항목도 전부 저장 · 118줄 순서대로 복구 · 134줄 이전 저장 형식의 벽면 중앙 복구 |
 | [CheckpointPoint.cs](../Assets/Hyunwoo/_Scripts/Save/CheckpointPoint.cs) | 10 | 1–25 | 8줄 지점 고정 ID · 13줄 플레이어가 진입하면 저장 요청 · 19줄 불러온 위치에서 빠져나간 뒤 같은 지점에 다시 저장할 수 있게 처리 |
 | [CheckpointSave.cs](../Assets/Hyunwoo/_Scripts/Save/CheckpointSave.cs) | 10 | 1–142 | 29줄 플레이어·장기·장치·저장 지점 수집, 임무의 시작 상태 준비 · 45줄 장치·표식·혈액·혈관·아이템 복구 후 지점 위치와 방향 적용 · 78줄 저장 요청과 재시작 직후 중복 진입 처리 · 88줄 같은 프레임의 아이템·임무 처리가 끝나면 저장 · 96줄 장기별 상태와 씬별 장치·표식을 묶어 파일 기록 · 130줄 지점 저장·불러오기 결과 표시 |
 | [CheckpointData.cs](../Assets/Hyunwoo/_Scripts/Save/CheckpointData.cs) | 10 | 1–53 | 8줄 파일 버전·마지막 씬/지점·심장·장기·소지품 · 22줄 장기 ID, 혈액량, 혈관 연결 여부 · 30줄 아이템 ID와 수량 · 37줄 장치 ID와 사용 여부 · 44줄 씬별 임무·목표 횟수·장치·벽면 표식 |
@@ -38,14 +38,14 @@
 
 | 파일 | 기능 | 수정된 줄 | 변경 내용 |
 |---|---|---|---|
-| [RaycastRenderer2D.cs](../Assets/Hyunwoo/_Scripts/RaycastRenderer2D.cs) | 2·4 | 2, 44–48, 71–72, 74 | 프레임마다 조명을 재사용 가능한 목록에 모아 모든 그리기 함수에 전달한다. 심장 반응이 계산한 높이 변화량을 1인칭 시점에 더한다. |
-| [RaycastLighting2D.cs](../Assets/Hyunwoo/_Scripts/RaycastLighting2D.cs) | 2 | 1, 12–13, 17–18, 24–34 | 장소의 기본 밝기와 주변 조명 세기를 더해 0~1로 제한한다. 기존 거리별 어둠과 벽면 방향별 밝기는 각 렌더러에서 이 값과 곱한다. |
-| [RaycastWallRenderer2D.cs](../Assets/Hyunwoo/_Scripts/RaycastWallRenderer2D.cs) | 2·5 | 40, 55, 96–97 | 40줄에서 화면 열마다 가장 가까운 벽의 충돌 결과를 보관한다. 55줄에서 벽의 조도를 계산하고 96줄에서 실제 맞은 타일맵의 텍스처를 선택한다. |
-| [RaycastRenderResources.cs](../Assets/Hyunwoo/_Scripts/RaycastRenderResources.cs) | 5 | 16, 26, 33 | 가로 한 줄당 벽 충돌 결과 하나를 담는 배열을 재사용한다. 렌더 해상도의 가로 크기가 달라지면 버퍼 크기도 다시 맞춘다. |
-| [RaycastFloorRenderer2D.cs](../Assets/Hyunwoo/_Scripts/RaycastFloorRenderer2D.cs) | 2·4 | 39, 56–57, 62, 70, 72 (기존 55줄 삭제) | 바닥과 천장의 각 픽셀에 해당하는 월드 좌표에서 조도를 구한다. 바닥은 눈까지의 높이, 천장은 눈에서 천장까지의 거리로 투영한다. 텍스처를 읽을 수 없는 면은 검은색으로 그린다. |
-| [RaycastObjectRenderer2D.cs](../Assets/Hyunwoo/_Scripts/RaycastObjectRenderer2D.cs) | 2·3·4·5 | 23, 57–58, 67–68, 70, 72–76, 95, 101, 133–134, 148, 151–157, 161, 164, 169–176 | 벽을 그린 직후 손자국을 찍은 순서대로 포갠다. 해당 벽면이 보이는 열에서만 손자국을 그려 모서리에서 공중에 뜨지 않는다. 빌보드와 일반 장식은 조명과 눈높이를 반영하고 흔들리는 장식은 아래쪽 행일수록 더 크게 움직인다. |
-| [RaycastWallDecoration2D.cs](../Assets/Hyunwoo/_Scripts/RaycastWallDecoration2D.cs) | 3·5 | 13–15, 25–37 | 손자국이 붙은 오브젝트, 레이가 맞은 면의 법선과 평면 위치를 확인한다. 일반 장식은 설정한 진폭과 초당 왕복 횟수로 흔들린다. |
-| [RaycastView2D.cs](../Assets/Hyunwoo/_Scripts/RaycastView2D.cs) | 4 | 15, 19, 29 | EyeHeight를 추가하고 기본 벽 높이의 절반에 시점 오프셋을 더한다. 시점은 바닥과 천장 사이로 제한한다. |
+| [RaycastRenderer2D.cs](../Assets/Hyunwoo/_Scripts/RenderCore/RaycastRenderer2D.cs) | 2·4 | 2, 44–48, 71–72, 74 | 프레임마다 조명을 재사용 가능한 목록에 모아 모든 그리기 함수에 전달한다. 심장 반응이 계산한 높이 변화량을 1인칭 시점에 더한다. |
+| [RaycastLighting2D.cs](../Assets/Hyunwoo/_Scripts/Lighting/RaycastLighting2D.cs) | 2 | 1, 12–13, 17–18, 24–34 | 장소의 기본 밝기와 주변 조명 세기를 더해 0~1로 제한한다. 기존 거리별 어둠과 벽면 방향별 밝기는 각 렌더러에서 이 값과 곱한다. |
+| [RaycastWallRenderer2D.cs](../Assets/Hyunwoo/_Scripts/Surfaces/RaycastWallRenderer2D.cs) | 2·5 | 40, 55, 96–97 | 40줄에서 화면 열마다 가장 가까운 벽의 충돌 결과를 보관한다. 55줄에서 벽의 조도를 계산하고 96줄에서 실제 맞은 타일맵의 텍스처를 선택한다. |
+| [RaycastRenderResources.cs](../Assets/Hyunwoo/_Scripts/RenderCore/RaycastRenderResources.cs) | 5 | 16, 26, 33 | 가로 한 줄당 벽 충돌 결과 하나를 담는 배열을 재사용한다. 렌더 해상도의 가로 크기가 달라지면 버퍼 크기도 다시 맞춘다. |
+| [RaycastFloorRenderer2D.cs](../Assets/Hyunwoo/_Scripts/Surfaces/RaycastFloorRenderer2D.cs) | 2·4 | 39, 56–57, 62, 70, 72 (기존 55줄 삭제) | 바닥과 천장의 각 픽셀에 해당하는 월드 좌표에서 조도를 구한다. 바닥은 눈까지의 높이, 천장은 눈에서 천장까지의 거리로 투영한다. 텍스처를 읽을 수 없는 면은 검은색으로 그린다. |
+| [RaycastObjectRenderer2D.cs](../Assets/Hyunwoo/_Scripts/RenderObjects/RaycastObjectRenderer2D.cs) | 2·3·4·5 | 23, 57–58, 67–68, 70, 72–76, 95, 101, 133–134, 148, 151–157, 161, 164, 169–176 | 벽을 그린 직후 손자국을 찍은 순서대로 포갠다. 해당 벽면이 보이는 열에서만 손자국을 그려 모서리에서 공중에 뜨지 않는다. 빌보드와 일반 장식은 조명과 눈높이를 반영하고 흔들리는 장식은 아래쪽 행일수록 더 크게 움직인다. |
+| [RaycastWallDecoration2D.cs](../Assets/Hyunwoo/_Scripts/RenderObjects/RaycastWallDecoration2D.cs) | 3·5 | 13–15, 25–37 | 손자국이 붙은 오브젝트, 레이가 맞은 면의 법선과 평면 위치를 확인한다. 일반 장식은 설정한 진폭과 초당 왕복 횟수로 흔들린다. |
+| [RaycastView2D.cs](../Assets/Hyunwoo/_Scripts/RenderCore/RaycastView2D.cs) | 4 | 15, 19, 29 | EyeHeight를 추가하고 기본 벽 높이의 절반에 시점 오프셋을 더한다. 시점은 바닥과 천장 사이로 제한한다. |
 | [DrawStruct.cs](../Assets/Hyunwoo/_Scripts/DrawStruct.cs) | 4 | 27 | 벽 세로줄의 밑단을 실제 눈높이로 계산해 벽·바닥·빌보드가 같은 시점에서 움직인다. |
 | [HeartModule.cs](../Assets/Hyunwoo/HumanBodySystem/HeartModule.cs) | 4·10 | 17, 28 | 최대 저장량의 기본값을 100으로 잡고 BloodGaugeRatio를 공개한다. 심장 부족 반응이 현재 저장량을 최대량으로 나눈 비율을 읽는다. |
 | [HeartBeat.cs](../Assets/PSW/JangGi/Heart/HeartBeat.cs) | 4 | 6, 34, 42 | 6줄에 StrongBeat 이벤트를 추가했다. 34줄에서 두 번째 큰 박동이 최고점에 도달할 때 한 번 호출한다. 42줄은 파일 끝 줄바꿈이다. |
@@ -54,7 +54,7 @@
 | [MissionDataSO.cs](../Assets/PSW/Quest/MissionDataSO.cs) | 10 | 27–28, 32 | 27–28줄에 저장용 고정 ID를 추가했다. 기존 자산에 ID가 없을 때는 해당 자산의 이름으로 찾는다. 32줄은 파일 끝 줄바꿈이다. |
 | [MissionManager.cs](../Assets/PSW/Quest/MissionManager.cs) | 10 | 9–11, 44, 47–62, 71–72 | 시작 임무부터 연결된 목록에서 저장 ID를 찾고, UI나 임무 시작 이벤트를 보내기 전에 목표별 횟수를 복원한다. 모든 임무를 마친 상태도 복구한다. |
 | [MissionTrigger2D.cs](../Assets/PSW/Mission/MissionTrigger2D.cs) | 10 | 2, 20, 47–49, 54–55, 66 | 차단기의 개별 사용 상태를 저장 장치에 기록하고, 불러온 뒤 같은 차단기로 횟수를 또 올리는 입력을 차단한다. |
-| [RaycastDoor2D.cs](../Assets/Hyunwoo/_Scripts/RaycastDoor2D.cs) | 10 | 26, 89–95 | 움직이고 있는 문은 목표 열림 상태를 기록한다. RestoreOpen이 불러오기 시 문짝을 해당 위치에 즉시 배치한다. |
+| [RaycastDoor2D.cs](../Assets/Hyunwoo/_Scripts/Gameplay/RaycastDoor2D.cs) | 10 | 26, 89–95 | 움직이고 있는 문은 목표 열림 상태를 기록한다. RestoreOpen이 불러오기 시 문짝을 해당 위치에 즉시 배치한다. |
 | [Heart.cs](../Assets/Seokmin/Scipts/Heart.cs) | 5·10 | 15, 24 | 혈관을 복구할 때 쓸 실제 심장 연결점 BloodAnchor를 공개한다. 마우스가 연결된 경우에만 드래그 시작 입력을 읽는다. |
 | [institution.cs](../Assets/Seokmin/Scipts/institution.cs) | 5·10 | 17–18, 27, 68, 72–93 | 장기와 연결 여부를 공개한다. 수동 드래그와 세이브 복구가 동일한 AttachLine을 사용해 혈관 끝 위치와 심장의 혈액 분배 구독을 함께 복구한다. 마우스가 없는 프레임에는 입력 처리를 건너뛴다. |
 | [LineTest.cs](../Assets/Seokmin/Scipts/LineTest.cs) | 5·10 | 50–51, 58, 61 | 마우스가 연결된 경우에만 놓기와 드래그 위치를 읽도록 수정했다. 마우스 없는 Windows 테스트에서도 이미 연결된 혈관은 계속 갱신된다. |

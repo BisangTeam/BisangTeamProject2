@@ -1,4 +1,5 @@
 using System;
+using Hyunwoo._Scripts.Lighting;
 using Hyunwoo.Raycasting2D.Scripts;
 using Jun.Display;
 using Jun.Enemies;

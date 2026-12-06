@@ -48,9 +48,9 @@
 | 파일 | 내용 |
 |---|---|
 | `Seokmin/Scipts/RaycastBoxRenderer2D.cs` | 박스 면에 주변 조명(PlaceBrightness)을 곱함. 어두운 곳에서 침대가 혼자 밝던 문제. 눈높이를 `view.EyeHeight`로 맞춤 |
-| `Hyunwoo/_Scripts/RaycastRenderer2D.cs` | 선택 항목 `floorTilemap`/`floorTextures`(비우면 예전과 같음), `AmbientBrightness` 프로퍼티 |
-| `Hyunwoo/_Scripts/RaycastFloorRenderer2D.cs` | 타일별 바닥 텍스처, 거리 어둠 너머 줄 건너뛰기, 조명 두 픽셀마다 계산 (바닥 렌더 약 30ms → 21ms, 에디터 기준) |
-| `Hyunwoo/_Scripts/RaycastSurfaceMap.cs` | 새 파일. 바닥 타일맵을 칸 배열로 풀어 둔다 |
+| `Hyunwoo/_Scripts/RenderCore/RaycastRenderer2D.cs` | 선택 항목 `floorTilemap`/`floorTextures`(비우면 예전과 같음), `AmbientBrightness` 프로퍼티 |
+| `Hyunwoo/_Scripts/Surfaces/RaycastFloorRenderer2D.cs` | 타일별 바닥 텍스처, 거리 어둠 너머 줄 건너뛰기, 조명 두 픽셀마다 계산 (바닥 렌더 약 30ms → 21ms, 에디터 기준) |
+| `Hyunwoo/_Scripts/Surfaces/RaycastSurfaceMap.cs` | 새 파일. 바닥 타일맵을 칸 배열로 풀어 둔다 |
 
 ## 알아 둘 것
 

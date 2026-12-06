@@ -1,3 +1,5 @@
+using Hyunwoo._Scripts.Lighting;
+using Hyunwoo._Scripts.RenderCore;
 using UnityEngine;
 
 namespace Hyunwoo.Raycasting2D.Scripts

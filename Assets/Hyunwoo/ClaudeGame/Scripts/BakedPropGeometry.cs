@@ -1,4 +1,5 @@
 using System;
+using Hyunwoo._Scripts.RenderObjects;
 using UnityEngine;
 using Hyunwoo.Raycasting2D.Scripts;
 

@@ -2,7 +2,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Hyunwoo.Raycasting2D.Scripts
+namespace Hyunwoo._Scripts.Write
 {
     [RequireComponent(typeof(Image), typeof(RectMask2D))]
     public sealed class HeldPaperMotion : MonoBehaviour
@@ -11,7 +11,6 @@ namespace Hyunwoo.Raycasting2D.Scripts
         [SerializeField] private CanvasGroup transcription;
         [SerializeField, Min(0.01f)] private float riseDuration = 0.55f;
         [SerializeField, Min(0.01f)] private float fallDuration = 0.32f;
-        [Tooltip("화면 아래로 종이가 완전히 빠진 위치에 더하는 거리 (Canvas 단위)")]
         [SerializeField, Min(0f)] private float extraTravel = 24f;
         [SerializeField, Range(-15f, 15f)] private float pickupAngle = -4f;
         [SerializeField, Range(-20f, 20f)] private float readingAngle = 7f;

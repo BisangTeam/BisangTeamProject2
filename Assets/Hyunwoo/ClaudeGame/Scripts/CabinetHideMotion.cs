@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Hyunwoo._Scripts.RenderCore;
 using Hyunwoo.Raycasting2D.Scripts;
 using UnityEngine;
 

@@ -1,4 +1,5 @@
 using System.Collections;
+using Hyunwoo._Scripts.RenderObjects;
 using Hyunwoo.ClaudeGame;
 using Hyunwoo.Raycasting2D.Scripts;
 using Jun.Display;

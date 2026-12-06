@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using Hyunwoo._Scripts.RenderCore;
+using Hyunwoo._Scripts.RenderObjects;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;

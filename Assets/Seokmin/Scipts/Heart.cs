@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
+using Hyunwoo._Scripts.Write;
 
 public class Heart : MonoBehaviour
 {

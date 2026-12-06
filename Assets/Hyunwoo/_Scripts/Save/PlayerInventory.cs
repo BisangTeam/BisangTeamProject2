@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Hyunwoo.Save
+namespace Hyunwoo._Scripts.Save
 {
     public sealed class PlayerInventory : MonoBehaviour
     {
@@ -11,7 +11,6 @@ namespace Hyunwoo.Save
         {
             public string id;
             [Min(0)] public int quantity;
-            [Tooltip("한 번에 들 수 있는 개수. 0이면 제한 없음")]
             [Min(0)] public int max;
             public GameObject icon;
         }
@@ -24,7 +23,6 @@ namespace Hyunwoo.Save
 
         public int Count(string id) => FindSlot(id)?.quantity ?? 0;
 
-        // 0이면 제한 없음
         public int Max(string id) => FindSlot(id)?.max ?? 0;
 
         public bool IsFull(string id)
