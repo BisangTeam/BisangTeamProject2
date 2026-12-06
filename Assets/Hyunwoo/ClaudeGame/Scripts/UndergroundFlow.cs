@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Hyunwoo._Scripts.Gameplay;
 using Hyunwoo.HumanBodySystem;
 using Hyunwoo.Raycasting2D.Scripts;
 using UnityEngine;
@@ -45,6 +46,8 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private Rect liftCar;
         [Tooltip("첫 추격 동안 07이 다니는 곳 (엘리베이터 칸과 문 칸은 뺀다)")]
         [SerializeField] private Rect[] liftArea;
+        [Tooltip("엘리베이터를 부른 뒤 07이 문을 부수고 나오기까지 초. 0보다 작으면 EventTuning(liftChase.delay) 값을 쓴다")]
+        [SerializeField] private float liftChaseDelay = -1f;
 
         [Header("내려가기")]
         [SerializeField] private Transform b2Arrival;
@@ -162,7 +165,7 @@ namespace Hyunwoo.ClaudeGame
             if (_lift != Lift.Idle) return;
             _lift = Lift.Waiting;
             if (director != null && liftCheckpoint != null) director.SetCheckpoint(liftCheckpoint);
-            StartCoroutine(LiftChaseAfter(T.liftChase.delay, true));
+            StartCoroutine(LiftChaseAfter(liftChaseDelay >= 0f ? liftChaseDelay : T.liftChase.delay, true));
         }
 
         private IEnumerator LiftChaseAfter(float seconds, bool burst)

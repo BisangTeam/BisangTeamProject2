@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-namespace Hyunwoo.Raycasting2D.Scripts
+namespace Hyunwoo._Scripts.Write
 {
     [RequireComponent(typeof(RaycastDocumentReader))]
     public sealed class ReadDocumentArchive : MonoBehaviour

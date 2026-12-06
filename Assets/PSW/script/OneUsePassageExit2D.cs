@@ -1,3 +1,4 @@
+using Hyunwoo._Scripts.Gameplay;
 using UnityEngine;
 
 namespace Hyunwoo.Raycasting2D.Scripts

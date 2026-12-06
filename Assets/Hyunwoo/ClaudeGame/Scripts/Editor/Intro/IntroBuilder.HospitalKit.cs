@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using Hyunwoo._Scripts.Gameplay;
+using Hyunwoo._Scripts.Lighting;
 using Hyunwoo.Raycasting2D.Scripts;
 using Jun.Enemies;
 using NavMeshPlus.Components;
@@ -381,7 +383,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         #region NavMesh
 
         // 팀이 쓰는 NavMesh 에셋(HyunwooTestScene2)은 건드리지 않고 Intro 폴더에 새로 굽는다.
-        private static void BakeHospitalNavMesh(Ctx c)
+        // path: 구운 NavMesh를 저장할 곳. JUN 씬 2구역 빌더(IntroBuilder.NewZone2.cs)는 그 씬의 NavMesh 에셋에 굽는다.
+        private static void BakeHospitalNavMesh(Ctx c, string path = NavMeshPath)
         {
             GameObject go = Find(c.Scene, "Left/NavMesh");
             var surface = go != null ? go.GetComponent<NavMeshSurface>() : null;
@@ -429,11 +432,11 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             }
             System.IO.Directory.CreateDirectory(System.IO.Path.Combine(System.IO.Directory.GetParent(Application.dataPath)!.FullName, Root + "NavMesh"));
             AssetDatabase.Refresh();
-            AssetDatabase.DeleteAsset(NavMeshPath);
-            AssetDatabase.CreateAsset(data, NavMeshPath);
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(data, path);
             S(surface, "m_NavMeshData", data);
             NavMeshTriangulation triangulation = NavMesh.CalculateTriangulation();
-            Report.AppendLine($"NavMesh: {NavMeshPath} (정점 {triangulation.vertices.Length}, 삼각형 {triangulation.indices.Length / 3})");
+            Report.AppendLine($"NavMesh: {path} (정점 {triangulation.vertices.Length}, 삼각형 {triangulation.indices.Length / 3})");
         }
 
         #endregion

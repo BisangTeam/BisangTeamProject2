@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Hyunwoo._Scripts.Lighting;
 using Hyunwoo.Raycasting2D.Scripts;
 using UnityEngine;
 using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;

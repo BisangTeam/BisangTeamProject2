@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Hyunwoo._Scripts.Gameplay;
 using Hyunwoo.Raycasting2D.Scripts;
 using UnityEngine;
 using UnityEngine.AI;

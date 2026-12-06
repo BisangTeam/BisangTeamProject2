@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using Hyunwoo._Scripts.RenderCore;
+using Hyunwoo._Scripts.RenderObjects;
 using Hyunwoo.ClaudeGame;
 using Hyunwoo.Raycasting2D.Scripts;
 using UnityEngine;

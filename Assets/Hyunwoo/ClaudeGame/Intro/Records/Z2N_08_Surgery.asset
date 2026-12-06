@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: Z2N_08_Surgery
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "\uC218\uC220\uC2E4 \uBA54\uBAA8"
+  <Writing>k__BackingField: "\uC774 \uBC29\uC5D0\uC11C \uD55C \uCC98\uCE58\uB294
+    \uC218\uC220 \uAE30\uB85D\uC73C\uB85C \uB0A8\uAE30\uC9C0 \uB9D0\uB77C\uB294 \uC9C0\uC2DC\uAC00
+    \uC788\uC5C8\uB2E4. \uADF8\uB798\uC11C \uC774 \uC885\uC774\uB294 \uAE30\uB85D\uC774
+    \uC544\uB2C8\uB77C \uB0B4 \uBA54\uBAA8\uB2E4.\n\n0412. \uAC00\uC2B4\uC744 \uC5F4\uAE30\uB3C4
+    \uC804\uC5D0 \uCD9C\uD608\uC774 \uBA48\uCDC4\uB2E4. \uC0C1\uCC98\uAC00 \uB2EB\uD788\uB294
+    \uC18D\uB3C4\uAC00 \uC6B0\uB9AC\uAC00 \uAFF0\uB9E4\uB294 \uC18D\uB3C4\uBCF4\uB2E4
+    \uBE68\uB790\uB2E4. \uACFC\uC7A5\uC740 \uAC80\uCCB4\uB9CC \uB5BC\uC5B4 \uB0B4\uACE0
+    \uB36E\uC73C\uB77C\uACE0 \uD588\uB2E4.\n\n\uCC98\uCE58\uAC00 \uB05D\uB09C \uB4A4
+    \uB300\uC0C1\uC740 \uACA9\uB9AC \uCC98\uCE58\uC2E4\uB85C \uC62E\uACBC\uB2E4.
+    \uC9C1\uC6D0 \uD1B5\uB85C\uB85C \uB098\uAC08 \uB54C \uB300\uC0C1\uC758 \uB208\uC774
+    \uB5A0 \uC788\uC5C8\uB2E4."
+  <Paper>k__BackingField: {fileID: 21300000, guid: 441e8dfb71d22da489715ea7ba197c7b, type: 3}
+  <Image>k__BackingField: []
+  links: []
