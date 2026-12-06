@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>구역 평면</title>
+<style>
+  :root { --bg:#f3f1ec; --panel:#fbfaf7; --line:#d8d4cb; --ink:#26282b; --muted:#6c6f73; --acc:#2f6fd0; --bad:#c0392b; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; }
+  body { display:grid; grid-template-rows:auto 1fr auto; grid-template-columns:220px 1fr; height:100vh;
+         font:13px/1.45 "Malgun Gothic", system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  header { grid-column:1 / 3; display:flex; gap:6px; align-items:center; padding:6px 10px;
+           border-bottom:1px solid var(--line); background:var(--panel); min-width:0; }
+  aside { overflow:auto; padding:6px 12px 12px; border-right:1px solid var(--line); background:var(--panel); }
+  main { overflow:auto; position:relative; }
+  footer { grid-column:1 / 3; padding:4px 10px; border-top:1px solid var(--line); background:var(--panel);
+           color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  button, select, input, textarea { font:inherit; color:inherit; }
+  button { border:1px solid var(--line); background:#fff; border-radius:5px; padding:3px 8px; cursor:pointer; }
+  button:hover { border-color:#9a9a9a; }
+  button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  select { border:1px solid var(--line); border-radius:5px; padding:2px 4px; background:#fff; max-width:220px; }
+  h3 { margin:12px 0 5px; font-size:12px; color:var(--muted); font-weight:600; }
+  .row { display:flex; flex-wrap:wrap; gap:4px; }
+  .col { display:flex; flex-direction:column; gap:3px; }
+  .col button { text-align:left; }
+  .k { color:#9a9da1; font-size:11px; }
+  button.on .k { color:#c9ccd0; }
+  .sw { display:inline-block; width:12px; height:12px; border-radius:2px; vertical-align:-2px; margin-right:6px;
+        border:1px solid rgba(0,0,0,.25); }
+  .hint { margin-top:6px; color:var(--muted); font-size:12px; min-height:34px; }
+  .chk { display:flex; gap:6px; align-items:center; margin-top:6px; font-size:12px; color:var(--muted); cursor:pointer; }
+  .keys { color:var(--muted); font-size:11.5px; line-height:1.6; }
+  textarea { width:100%; height:130px; resize:vertical; border:1px solid var(--line); border-radius:5px; padding:5px;
+             font-size:12px; background:#fff; }
+  #state { margin-left:auto; color:var(--muted); white-space:nowrap; }
+  #state.bad { color:var(--bad); }
+  #banner { display:none; gap:6px; align-items:center; background:#fff3cd; border:1px solid #e6cf7d; border-radius:5px;
+            padding:2px 8px; white-space:nowrap; }
+  .sep { width:10px; }
+  canvas { display:block; }
+  #modal { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.25); z-index:10; }
+  #modal .box { background:#fff; border-radius:8px; padding:14px; width:340px; box-shadow:0 8px 30px rgba(0,0,0,.25); }
+  #modal input { width:100%; margin:10px 0; padding:5px 7px; border:1px solid var(--line); border-radius:5px; }
+  #modal .end { justify-content:flex-end; }
+</style>
+</head>
+<body>
+<header>
+  <b>구역 평면</b>
+  <select id="file" title="평면 파일 (Docs/ZonePlan/plans)"></select>
+  <button id="bNew">새 평면</button>
+  <button id="bSaveAs">다른 이름으로</button>
+  <button id="bSize">크기</button>
+  <span class="sep"></span>
+  <button id="bZoomOut" title="축소 (-)">−</button>
+  <button id="bZoomIn" title="확대 (+)">+</button>
+  <span class="sep"></span>
+  <span id="banner"><span>파일이 밖에서 바뀌었어요.</span>
+    <button id="bTake">파일 것 불러오기</button><button id="bKeep">내 것으로 덮기</button></span>
+  <span id="state"></span>
+</header>
+
+<aside>
+  <h3>층 <span class="k">Tab</span></h3>
+  <div class="row"><button id="lPlan">평면</button><button id="lVent">환풍구</button></div>
+  <label class="chk"><input type="checkbox" id="showVent" checked> 평면 층에서도 환풍구 보기 <span class="k">V</span></label>
+
+  <h3>붓 <span class="k">숫자 1~5</span></h3>
+  <div id="brushes" class="col"></div>
+
+  <h3>도구</h3>
+  <div id="tools" class="row"></div>
+  <div id="hint" class="hint"></div>
+
+  <h3>편집</h3>
+  <div class="row"><button id="bUndo">되돌리기</button><button id="bRedo">다시</button></div>
+  <div class="row" style="margin-top:4px"><button id="bClearMarks">빨간 표시 지우기</button></div>
+
+  <h3>메모</h3>
+  <textarea id="memo" placeholder="이 평면에 대한 메모 (파일에 같이 저장돼요)"></textarea>
+
+  <h3>조작</h3>
+  <div class="keys">
+    왼쪽 끌기: 칠하기 · 오른쪽 끌기: 지우기<br>
+    가운데 버튼이나 Space 누르고 끌기: 화면 옮기기<br>
+    Ctrl+휠 또는 + −: 확대·축소<br>
+    Ctrl+Z 되돌리기 · Ctrl+Y 다시 · Ctrl+S 저장<br>
+    고치면 바로 파일에 저장돼요. 1칸 = 2.1 m
+  </div>
+</aside>
+
+<main id="wrap"><canvas id="cv"></canvas></main>
+<footer id="status"></footer>
+
+<div id="modal"><div class="box">
+  <div id="mTitle"></div>
+  <input id="mInput" autocomplete="off">
+  <div class="row end"><button id="mCancel">취소</button><button id="mOk" class="on">확인</button></div>
+</div></div>
+
+<script>
+'use strict';
+// 평면 파일 형식은 serialize()와 parse()를 본다. 이 도구와 Claude가 같은 글자 파일을 함께 고친다.
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), wrap = $('wrap');
+const ML = 36, MT = 28, PAD = 14, MPU = 2.1;
+const BG = '#e9e6df';
+const PLAN_BRUSH = [['#', '벽', '#34373c'], ['.', '바닥', '#cfe3c9'], ['D', '문', '#e8a83a'], ['L', '잠긴 문', '#d04a3a'], [' ', '지우개 (바깥)', BG]];
+const VENT_BRUSH = [['=', '덕트', '#1f8fd8'], ['O', '환풍구 입구', '#0b5f9c'], [' ', '지우개', BG]];
+const TOOLS = [
+  ['brush', '붓', 'B', '끌면서 칸을 칠해요.'],
+  ['line', '직선', 'L', '끌어서 가로나 세로로 한 줄을 칠해요.'],
+  ['rect', '사각형', 'R', '끌어서 네모 칸을 꽉 채워요.'],
+  ['room', '방', 'M', '끌면 테두리는 벽, 안은 바닥이 돼요. 테두리에 있던 문은 남겨요.'],
+  ['label', '이름표', 'T', '칸을 누르면 방 이름을 달거나 고쳐요. 오른쪽 클릭은 지우기.']
+];
+const TOOL_KEY = { KeyB: 'brush', KeyL: 'line', KeyR: 'rect', KeyM: 'room', KeyT: 'label' };
+const CELL_NAME = { '#': '벽', '.': '바닥', 'D': '문', 'L': '잠긴 문', ' ': '바깥' };
+const SECTION = { '평면': 'plan', '환풍구': 'vent', '이름': 'labels', '메모': 'memo' };
+
+let doc = blank(0, 0, 60, 40), name = null, diskText = null, dirty = false, saving = false;
+let gen = 0, editVer = 0, saveTimer = null, pending = null;
+let layer = 'plan', tool = 'brush', brush = { plan: '#', vent: '=' }, showVent = true, cs = 14;
+let undo = [], redo = [], marks = new Set(), hover = null, drag = null, pan = null, spaceDown = false, R = null;
+
+// ── 평면 데이터 ──
+function blank(x0, y0, w, h) {
+  return { x0, y0, w, h, plan: Array(w * h).fill(' '), vent: Array(w * h).fill(' '), labels: [], memo: '' };
+}
+function inside(d, x, y) { return x >= d.x0 && y >= d.y0 && x < d.x0 + d.w && y < d.y0 + d.h; }
+function idx(d, x, y) { return (y - d.y0) * d.w + (x - d.x0); }
+function planChar(c) {
+  if (c === '#' || c === '.' || c === 'D' || c === 'L' || c === ' ') return c;
+  if (c === 'G' || c === 'X') return 'L';
+  if (/[a-z]/.test(c)) return '.';
+  return '#';
+}
+
+function parse(text) {
+  const lines = text.replace(/\r\n?/g, '\n').split('\n');
+  let x0 = null, y0 = null, w = null, h = null, sec = null, m;
+  const rows = { plan: {}, vent: {} }, labels = [], memo = [];
+  for (const raw of lines) {
+    const line = raw.replace(/\s+$/, '');
+    const hm = line.match(/^\[(.+)\]$/);
+    if (hm && SECTION[hm[1].trim()]) { sec = SECTION[hm[1].trim()]; continue; }
+    if (sec === 'memo') { memo.push(raw); continue; }
+    if (line.startsWith('#')) continue;
+    if (!sec) {
+      if ((m = line.match(/^원점\s+(-?\d+)\s+(-?\d+)/))) { x0 = +m[1]; y0 = +m[2]; }
+      else if ((m = line.match(/^크기\s+(\d+)\s+(\d+)/))) { w = +m[1]; h = +m[2]; }
+      continue;
+    }
+    if (sec === 'labels') {
+      if ((m = line.match(/^\s*(-?\d+)\s*,\s*(-?\d+)\s+(.+)$/))) labels.push({ x: +m[1], y: +m[2], text: m[3].trim() });
+      continue;
+    }
+    const lab = line.slice(0, 4).trim();
+    if (/^-?\d+$/.test(lab) && (line.length <= 4 || line[4] === ' ')) rows[sec][+lab] = line.slice(5);
+  }
+  const ys = Object.keys(rows.plan).map(Number);
+  if (y0 === null) y0 = ys.length ? Math.min(...ys) : 0;
+  if (h === null) h = ys.length ? Math.max(...ys) - y0 + 1 : 40;
+  if (x0 === null) x0 = 0;
+  if (w === null) w = Math.max(10, ...Object.values(rows.plan).map(s => s.length));
+  const d = blank(x0, y0, w, h);
+  for (let y = y0; y < y0 + h; y++) {
+    const pr = rows.plan[y] || '', vr = rows.vent[y] || '';
+    for (let i = 0; i < w; i++) {
+      const k = (y - y0) * w + i;
+      d.plan[k] = planChar(pr[i] || ' ');
+      d.vent[k] = vr[i] === '=' ? '=' : vr[i] === 'O' ? 'O' : ' ';
+    }
+  }
+  d.labels = labels;
+  while (memo.length && memo[memo.length - 1].trim() === '') memo.pop();
+  d.memo = memo.join('\n');
+  return d;
+}
+
+function rulers(d) {
+  let a = '     ', b = '     ';
+  for (let x = d.x0; x < d.x0 + d.w; x++) {
+    const ax = Math.abs(x);
+    a += x % 10 === 0 ? String(Math.floor(ax / 10) % 10) : ' ';
+    b += String(ax % 10);
+  }
+  return [a.replace(/\s+$/, ''), b];
+}
+
+function serialize(d) {
+  const out = [
+    '# 구역 평면 스케치 (Docs/ZonePlan). 1칸 = 2.1 m, x 오른쪽 · y 아래 (게임 설계 좌표와 같다).',
+    '# [평면]   # 벽 · . 바닥 · D 문 · L 잠긴 문 · 빈칸 바깥',
+    '# [환풍구] 평면 위에 = 덕트, O 환풍구 입구를 겹쳐 적는다. 읽을 때는 = 와 O만 본다.',
+    '# [이름]   x,y 방 이름 · [메모] 자유롭게',
+    `원점 ${d.x0} ${d.y0}`,
+    `크기 ${d.w} ${d.h}`,
+    ''
+  ];
+  const r = rulers(d);
+  for (const sec of ['plan', 'vent']) {
+    out.push(sec === 'plan' ? '[평면]' : '[환풍구]', r[0], r[1]);
+    for (let j = 0; j < d.h; j++) {
+      let s = '';
+      for (let i = 0; i < d.w; i++) {
+        const k = j * d.w + i;
+        s += sec === 'vent' && d.vent[k] !== ' ' ? d.vent[k] : d.plan[k];
+      }
+      out.push((String(d.y0 + j).padStart(4) + ' ' + s).replace(/\s+$/, ''));
+    }
+    out.push('');
+  }
+  out.push('[이름]');
+  for (const l of [...d.labels].sort((a, b) => a.y - b.y || a.x - b.x)) out.push(`${l.x},${l.y} ${l.text}`);
+  out.push('', '[메모]');
+  if (d.memo) out.push(d.memo);
+  return out.join('\n') + '\n';
+}
+
+// ── 방 나누기: 벽·문·바깥으로 막힌 바닥 덩어리 하나가 방 하나 ──
+function computeRooms() {
+  const d = doc, n = d.w * d.h, comp = new Int32Array(n).fill(-1), color = [], names = [], size = [];
+  const st = [];
+  let c = 0;
+  const visit = p => { if (d.plan[p] === '.' && comp[p] < 0) { comp[p] = c; st.push(p); } };
+  for (let k = 0; k < n; k++) {
+    if (d.plan[k] !== '.' || comp[k] >= 0) continue;
+    comp[k] = c; st.push(k);
+    let count = 0;
+    while (st.length) {
+      const q = st.pop(), qx = q % d.w, qy = (q - qx) / d.w;
+      count++;
+      if (qx > 0) visit(q - 1);
+      if (qx < d.w - 1) visit(q + 1);
+      if (qy > 0) visit(q - d.w);
+      if (qy < d.h - 1) visit(q + d.w);
+    }
+    const hue = (Math.imul(k + 1, 2654435761) >>> 0) % 360;
+    color.push(`hsl(${hue},40%,84%)`);
+    size.push(count);
+    c++;
+  }
+  for (const l of d.labels) {
+    if (!inside(d, l.x, l.y)) continue;
+    const k = idx(d, l.x, l.y);
+    if (comp[k] >= 0 && !names[comp[k]]) names[comp[k]] = l.text;
+  }
+  return { comp, color, names, size };
+}
+
+// ── 그리기 ──
+function cellRect(x, y) { return [ML + (x - doc.x0) * cs, MT + (y - doc.y0) * cs]; }
+const COLOR = { '#': '#34373c', 'D': '#e8a83a', 'L': '#d04a3a', ' ': BG, '=': '#1f8fd8', 'O': '#0b5f9c', '.': '#cfe3c9' };
+
+function draw() {
+  const d = doc;
+  R = computeRooms();
+  const W = ML + d.w * cs + PAD, H = MT + d.h * cs + PAD, dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#f3f1ec';
+  ctx.fillRect(0, 0, W, H);
+
+  // 눈금
+  ctx.fillStyle = '#6c6f73';
+  ctx.font = '10px "Malgun Gothic", sans-serif';
+  const step = cs >= 12 ? 5 : 10;
+  for (let i = 0; i < d.w; i++) {
+    const x = d.x0 + i;
+    if (((x % step) + step) % step === 0) ctx.fillText(String(x), ML + i * cs + 1, MT - 7);
+  }
+  ctx.textAlign = 'right';
+  for (let j = 0; j < d.h; j++) {
+    const y = d.y0 + j;
+    if (((y % step) + step) % step === 0) ctx.fillText(String(y), ML - 4, MT + j * cs + cs / 2 + 4);
+  }
+  ctx.textAlign = 'left';
+
+  // 칸
+  for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) {
+    const k = j * d.w + i, c = d.plan[k], px = ML + i * cs, py = MT + j * cs;
+    ctx.fillStyle = c === '.' ? R.color[R.comp[k]] : COLOR[c];
+    ctx.fillRect(px, py, cs, cs);
+    if (c === 'L' && cs >= 8) {
+      const s = cs * 0.34, cx = px + cs / 2, cy = py + cs / 2;
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(cx - s / 2, cy - s * 0.15, s, s * 0.75);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1, cs * 0.08);
+      ctx.beginPath(); ctx.arc(cx, cy - s * 0.15, s * 0.3, Math.PI, 0); ctx.stroke();
+    }
+  }
+
+  // 격자선 (10칸마다 진하게)
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= d.w; i++) {
+    ctx.strokeStyle = (d.x0 + i) % 10 === 0 ? 'rgba(0,0,0,.25)' : 'rgba(0,0,0,.07)';
+    ctx.beginPath(); ctx.moveTo(ML + i * cs + 0.5, MT); ctx.lineTo(ML + i * cs + 0.5, MT + d.h * cs); ctx.stroke();
+  }
+  for (let j = 0; j <= d.h; j++) {
+    ctx.strokeStyle = (d.y0 + j) % 10 === 0 ? 'rgba(0,0,0,.25)' : 'rgba(0,0,0,.07)';
+    ctx.beginPath(); ctx.moveTo(ML, MT + j * cs + 0.5); ctx.lineTo(ML + d.w * cs, MT + j * cs + 0.5); ctx.stroke();
+  }
+
+  // 환풍구
+  if (layer === 'vent') { ctx.fillStyle = 'rgba(243,241,236,.6)'; ctx.fillRect(ML, MT, d.w * cs, d.h * cs); }
+  if (layer === 'vent' || showVent) drawVents(layer === 'vent' ? 1 : 0.55);
+
+  // 미리 보기 (직선·사각형·방)
+  if (drag && drag.shape) {
+    ctx.globalAlpha = 0.8;
+    for (const [x, y, v] of shapeCells(drag)) {
+      if (!inside(d, x, y)) continue;
+      const [px, py] = cellRect(x, y);
+      ctx.fillStyle = COLOR[v];
+      ctx.fillRect(px, py, cs, cs);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // 이름표
+  const fs = Math.max(10, Math.min(13, cs - 1));
+  ctx.font = `bold ${fs}px "Malgun Gothic", sans-serif`;
+  ctx.lineJoin = 'round';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#1d1f22';
+  for (const l of d.labels) {
+    if (!inside(d, l.x, l.y)) continue;
+    const [px, py] = cellRect(l.x, l.y);
+    const tx = px + cs / 2, ty = py + cs / 2 + fs * 0.36;
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.92)'; ctx.strokeText(l.text, tx, ty);
+    ctx.fillText(l.text, tx, ty);
+  }
+  ctx.textAlign = 'left';
+
+  // 밖에서 바뀐 칸
+  ctx.strokeStyle = '#e0202a'; ctx.lineWidth = 2;
+  for (const key of marks) {
+    const [x, y] = key.split(',').map(Number);
+    if (!inside(d, x, y)) continue;
+    const [px, py] = cellRect(x, y);
+    ctx.strokeRect(px + 1, py + 1, cs - 2, cs - 2);
+  }
+
+  if (hover && inside(d, hover.x, hover.y)) {
+    const [px, py] = cellRect(hover.x, hover.y);
+    ctx.strokeStyle = '#2f6fd0'; ctx.lineWidth = 2;
+    ctx.strokeRect(px + 1, py + 1, cs - 2, cs - 2);
+  }
+  showStatus();
+}
+
+function drawVents(alpha) {
+  const d = doc, t = Math.max(3, Math.round(cs * 0.38));
+  const isV = k => d.vent[k] !== ' ';
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = '#1f8fd8';
+  for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) {
+    const k = j * d.w + i;
+    if (!isV(k)) continue;
+    const cx = ML + i * cs + cs / 2, cy = MT + j * cs + cs / 2;
+    ctx.fillRect(cx - t / 2, cy - t / 2, t, t);
+    if (i < d.w - 1 && isV(k + 1)) ctx.fillRect(cx, cy - t / 2, cs, t);
+    if (j < d.h - 1 && isV(k + d.w)) ctx.fillRect(cx - t / 2, cy, t, cs);
+  }
+  ctx.lineWidth = Math.max(1.5, cs * 0.14);
+  for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) {
+    if (d.vent[j * d.w + i] !== 'O') continue;
+    const cx = ML + i * cs + cs / 2, cy = MT + j * cs + cs / 2;
+    ctx.beginPath(); ctx.arc(cx, cy, cs * 0.36, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.strokeStyle = '#0b5f9c'; ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function showStatus() {
+  const parts = [];
+  if (hover && inside(doc, hover.x, hover.y)) {
+    const { x, y } = hover, k = idx(doc, x, y);
+    parts.push(`x ${x}, y ${y}`, `${(x * MPU).toFixed(1)} m, ${(y * MPU).toFixed(1)} m`, CELL_NAME[doc.plan[k]]);
+    if (doc.vent[k] === '=') parts.push('덕트');
+    if (doc.vent[k] === 'O') parts.push('환풍구 입구');
+    const lab = doc.labels.find(l => l.x === x && l.y === y);
+    if (lab) parts.push('이름표: ' + lab.text);
+    if (doc.plan[k] === '.' && R) {
+      const c = R.comp[k], n = R.size[c];
+      parts.push(`${R.names[c] ? '방: ' + R.names[c] + ' · ' : ''}넓이 ${n}칸 (${(n * MPU * MPU).toFixed(0)} m²)`);
+    }
+  }
+  if (drag && drag.shape) {
+    const w = Math.abs(drag.last.x - drag.start.x) + 1, h = Math.abs(drag.last.y - drag.start.y) + 1;
+    parts.push(`${w}×${h}칸 (${(w * MPU).toFixed(1)} × ${(h * MPU).toFixed(1)} m)`);
+    if (tool === 'room' && w > 2 && h > 2) parts.push(`방 안쪽 ${w - 2}×${h - 2}칸`);
+  }
+  $('status').textContent = parts.join('  ·  ') || '칸 위에 마우스를 올리면 좌표와 방 넓이가 보여요. 1칸 = 2.1 m';
+}
+
+// ── 칠하기 ──
+function setCell(x, y, v) {
+  if (!inside(doc, x, y)) return false;
+  const arr = layer === 'plan' ? doc.plan : doc.vent, k = idx(doc, x, y);
+  if (arr[k] === v) return false;
+  arr[k] = v;
+  return true;
+}
+
+function lineCells(a, b) {
+  const out = [];
+  let x = a.x, y = a.y;
+  const dx = Math.abs(b.x - x), dy = -Math.abs(b.y - y), sx = x < b.x ? 1 : -1, sy = y < b.y ? 1 : -1;
+  let err = dx + dy;
+  for (;;) {
+    out.push({ x, y });
+    if (x === b.x && y === b.y) break;
+    const e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x += sx; }
+    if (e2 <= dx) { err += dx; y += sy; }
+  }
+  return out;
+}
+
+function shapeCells(dr) {
+  const a = dr.start, b = dr.last, out = [], val = dr.erase ? ' ' : brush[layer];
+  if (tool === 'line') {
+    if (Math.abs(b.x - a.x) >= Math.abs(b.y - a.y)) for (let x = Math.min(a.x, b.x); x <= Math.max(a.x, b.x); x++) out.push([x, a.y, val]);
+    else for (let y = Math.min(a.y, b.y); y <= Math.max(a.y, b.y); y++) out.push([a.x, y, val]);
+    return out;
+  }
+  const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y);
+  const room = tool === 'room' && layer === 'plan' && !dr.erase;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    let v = val;
+    if (room) {
+      if (x === x0 || x === x1 || y === y0 || y === y1) {
+        const cur = inside(doc, x, y) ? doc.plan[idx(doc, x, y)] : ' ';
+        v = cur === 'D' || cur === 'L' ? cur : '#';
+      } else v = '.';
+    }
+    out.push([x, y, v]);
+  }
+  return out;
+}
+
+function cellAt(e) {
+  const r = cv.getBoundingClientRect();
+  const i = Math.floor((e.clientX - r.left - ML) / cs), j = Math.floor((e.clientY - r.top - MT) / cs);
+  return { x: doc.x0 + i, y: doc.y0 + j, ok: i >= 0 && j >= 0 && i < doc.w && j < doc.h };
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('mousedown', e => {
+  if (e.button === 1 || spaceDown) {
+    pan = { x: e.clientX, y: e.clientY, sl: wrap.scrollLeft, st: wrap.scrollTop };
+    e.preventDefault();
+    return;
+  }
+  const c = cellAt(e);
+  if (!c.ok) return;
+  e.preventDefault();
+  const erase = e.button === 2;
+  if (tool === 'label') { if (erase) removeLabel(c); else editLabel(c); return; }
+  drag = { start: c, last: c, erase, shape: tool !== 'brush' };
+  if (tool === 'brush') { drag.snap = snap(); drag.touched = setCell(c.x, c.y, erase ? ' ' : brush[layer]); }
+  draw();
+});
+window.addEventListener('mousemove', e => {
+  if (pan) { wrap.scrollLeft = pan.sl - (e.clientX - pan.x); wrap.scrollTop = pan.st - (e.clientY - pan.y); return; }
+  const c = cellAt(e), h = c.ok ? { x: c.x, y: c.y } : null;
+  let redraw = !(h === hover || (h && hover && h.x === hover.x && h.y === hover.y));
+  hover = h;
+  if (drag) {
+    const cc = { x: clamp(c.x, doc.x0, doc.x0 + doc.w - 1), y: clamp(c.y, doc.y0, doc.y0 + doc.h - 1) };
+    if (cc.x !== drag.last.x || cc.y !== drag.last.y) {
+      if (tool === 'brush') for (const p of lineCells(drag.last, cc)) drag.touched = setCell(p.x, p.y, drag.erase ? ' ' : brush[layer]) || drag.touched;
+      drag.last = cc;
+      redraw = true;
+    }
+  }
+  if (redraw) draw();
+});
+window.addEventListener('mouseup', () => {
+  if (pan) { pan = null; return; }
+  if (!drag) return;
+  const dr = drag;
+  drag = null;
+  if (!dr.shape) { if (dr.touched) { pushUndo(dr.snap); edited(); } }
+  else {
+    const s = snap();
+    let t = false;
+    for (const [x, y, v] of shapeCells(dr)) t = setCell(x, y, v) || t;
+    if (t) { pushUndo(s); edited(); }
+  }
+  draw();
+});
+wrap.addEventListener('wheel', e => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX, e.clientY);
+}, { passive: false });
+
+function zoom(f, mx, my) {
+  const old = cs, ncs = clamp(Math.round(cs * f), 5, 40);
+  if (ncs === old) return;
+  const r = wrap.getBoundingClientRect();
+  const ax = (mx ?? r.left + r.width / 2) - r.left, ay = (my ?? r.top + r.height / 2) - r.top;
+  const wx = (wrap.scrollLeft + ax - ML) / old, wy = (wrap.scrollTop + ay - MT) / old;
+  cs = ncs;
+  draw();
+  wrap.scrollLeft = wx * cs + ML - ax;
+  wrap.scrollTop = wy * cs + MT - ay;
+  localStorage.setItem('zoneplan.cs', cs);
+}
+
+// ── 이름표 ──
+async function editLabel(c) {
+  const l = doc.labels.find(l => l.x === c.x && l.y === c.y);
+  const v = await ask(l ? `(${c.x}, ${c.y}) 방 이름 고치기. 비우면 지워요.` : `(${c.x}, ${c.y}) 방 이름`, l ? l.text : '');
+  if (v === null) return;
+  const t = v.replace(/\s+/g, ' ').trim(), s = snap();
+  if (l) { if (t === l.text) return; if (t) l.text = t; else doc.labels.splice(doc.labels.indexOf(l), 1); }
+  else if (t) doc.labels.push({ x: c.x, y: c.y, text: t });
+  else return;
+  pushUndo(s);
+  edited();
+}
+function removeLabel(c) {
+  const i = doc.labels.findIndex(l => l.x === c.x && l.y === c.y);
+  if (i < 0) return;
+  const s = snap();
+  doc.labels.splice(i, 1);
+  pushUndo(s);
+  edited();
+}
+
+// ── 되돌리기 ──
+function snap() {
+  return { x0: doc.x0, y0: doc.y0, w: doc.w, h: doc.h, plan: doc.plan.slice(), vent: doc.vent.slice(), labels: doc.labels.map(l => ({ ...l })) };
+}
+function restore(s) {
+  Object.assign(doc, { x0: s.x0, y0: s.y0, w: s.w, h: s.h, plan: s.plan.slice(), vent: s.vent.slice(), labels: s.labels.map(l => ({ ...l })) });
+}
+function pushUndo(s) { undo.push(s); if (undo.length > 300) undo.shift(); redo.length = 0; }
+function doUndo() { if (!undo.length) return; redo.push(snap()); restore(undo.pop()); edited(); }
+function doRedo() { if (!redo.length) return; undo.push(snap()); restore(redo.pop()); edited(); }
+function edited() { dirty = true; editVer++; scheduleSave(); draw(); }
+
+// ── 저장과 다시 불러오기 ──
+function setState(text, bad) { const s = $('state'); s.textContent = text; s.classList.toggle('bad', !!bad); }
+const now = () => new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const validName = n => /^[\p{L}\p{N}_\- ]{1,60}$/u.test(n);
+const planUrl = n => '/api/plan?name=' + encodeURIComponent(n);
+
+function scheduleSave() { clearTimeout(saveTimer); setState('저장 기다리는 중…'); saveTimer = setTimeout(save, 600); }
+async function save() {
+  clearTimeout(saveTimer);
+  if (!name) return;
+  const text = serialize(doc), v = editVer;
+  saving = true; gen++;
+  try {
+    const r = await fetch(planUrl(name), { method: 'POST', body: text });
+    if (!r.ok) throw new Error(await r.text());
+    diskText = text;
+    if (v === editVer) dirty = false;
+    setState('저장됨 ' + now());
+  } catch (err) {
+    setState('저장 못 했어요: ' + err.message, true);
+  } finally {
+    saving = false;
+  }
+}
+
+async function poll() {
+  if (!name || saving || pending !== null) return;
+  const g = gen, n = name;
+  try {
+    const r = await fetch(planUrl(n));
+    if (!r.ok) return;
+    const t = (await r.text()).replace(/\r\n?/g, '\n');
+    if (g !== gen || n !== name || saving || t === diskText) return;
+    if (!dirty) takeFile(t);
+    else { pending = t; $('banner').style.display = 'flex'; }
+  } catch (err) { setState('서버에 닿지 않아요 (serve.ps1)', true); }
+}
+
+function takeFile(t) {
+  const nd = parse(t), s = snap();
+  marks = diffMarks(doc, nd);
+  pushUndo(s);
+  doc = nd;
+  diskText = t; dirty = false; pending = null;
+  $('banner').style.display = 'none';
+  showMemo();
+  draw();
+  setState(`파일이 바뀌어 다시 불러왔어요 (${now()}) · 바뀐 칸 ${marks.size}`);
+}
+
+function diffMarks(a, b) {
+  const m = new Set(), get = (d, key, x, y) => inside(d, x, y) ? d[key][idx(d, x, y)] : ' ';
+  const xs = Math.min(a.x0, b.x0), xe = Math.max(a.x0 + a.w, b.x0 + b.w);
+  const ys = Math.min(a.y0, b.y0), ye = Math.max(a.y0 + a.h, b.y0 + b.h);
+  for (let y = ys; y < ye; y++) for (let x = xs; x < xe; x++)
+    if (get(a, 'plan', x, y) !== get(b, 'plan', x, y) || get(a, 'vent', x, y) !== get(b, 'vent', x, y)) m.add(x + ',' + y);
+  const key = l => l.x + ',' + l.y + '|' + l.text;
+  const la = new Set(a.labels.map(key)), lb = new Set(b.labels.map(key));
+  for (const k of la) if (!lb.has(k)) m.add(k.split('|')[0]);
+  for (const k of lb) if (!la.has(k)) m.add(k.split('|')[0]);
+  return m;
+}
+
+async function refreshList(select) {
+  const names = await (await fetch('/api/list')).json();
+  const s = $('file');
+  s.innerHTML = '';
+  for (const n of names) { const o = document.createElement('option'); o.value = o.textContent = n; s.appendChild(o); }
+  if (select) s.value = select;
+  return names;
+}
+
+async function openPlan(n) {
+  if (dirty) await save();
+  gen++;
+  const r = await fetch(planUrl(n));
+  if (!r.ok) { setState('열지 못했어요: ' + n, true); return; }
+  const t = (await r.text()).replace(/\r\n?/g, '\n');
+  name = n; doc = parse(t); diskText = t; dirty = false; pending = null;
+  undo = []; redo = []; marks = new Set();
+  $('banner').style.display = 'none';
+  $('file').value = n;
+  localStorage.setItem('zoneplan.last', n);
+  showMemo();
+  draw();
+  setState('열었어요: ' + n);
+}
+
+async function newName(title, value) {
+  const v = await ask(title, value);
+  if (v === null) return null;
+  const n = v.trim();
+  if (!validName(n)) { setState('이름에는 글자, 숫자, 빈칸, _ - 만 써요', true); return null; }
+  const names = await refreshList(name);
+  if (names.includes(n)) { setState('같은 이름의 평면이 있어요: ' + n, true); return null; }
+  return n;
+}
+
+function showMemo() { if (document.activeElement !== $('memo')) $('memo').value = doc.memo; }
+
+// ── 단추와 글쇠 ──
+function ui() {
+  $('lPlan').classList.toggle('on', layer === 'plan');
+  $('lVent').classList.toggle('on', layer === 'vent');
+  $('showVent').checked = showVent;
+  const bx = $('brushes');
+  bx.innerHTML = '';
+  (layer === 'plan' ? PLAN_BRUSH : VENT_BRUSH).forEach(([v, label, col], i) => {
+    const b = document.createElement('button');
+    b.className = brush[layer] === v ? 'on' : '';
+    b.innerHTML = `<span class="sw" style="background:${col}"></span>${label} <span class="k">${i + 1}</span>`;
+    b.onclick = () => { brush[layer] = v; ui(); };
+    bx.appendChild(b);
+  });
+  const tx = $('tools');
+  tx.innerHTML = '';
+  for (const [id, label, key] of TOOLS) {
+    const b = document.createElement('button');
+    b.className = tool === id ? 'on' : '';
+    b.innerHTML = `${label} <span class="k">${key}</span>`;
+    b.onclick = () => { tool = id; ui(); };
+    tx.appendChild(b);
+  }
+  $('hint').textContent = TOOLS.find(t => t[0] === tool)[3] + (tool === 'room' && layer === 'vent' ? ' (환풍구 층에서는 사각형처럼 칠해요.)' : '');
+}
+function setLayer(l) { layer = l; ui(); draw(); }
+
+$('lPlan').onclick = () => setLayer('plan');
+$('lVent').onclick = () => setLayer('vent');
+$('showVent').onchange = e => { showVent = e.target.checked; draw(); };
+$('bUndo').onclick = doUndo;
+$('bRedo').onclick = doRedo;
+$('bClearMarks').onclick = () => { marks = new Set(); draw(); };
+$('bZoomIn').onclick = () => zoom(1.2);
+$('bZoomOut').onclick = () => zoom(1 / 1.2);
+$('file').onchange = e => openPlan(e.target.value);
+$('memo').addEventListener('input', () => { doc.memo = $('memo').value.replace(/\r/g, ''); dirty = true; editVer++; scheduleSave(); });
+$('bTake').onclick = () => { if (pending !== null) takeFile(pending); };
+$('bKeep').onclick = () => { pending = null; $('banner').style.display = 'none'; save(); };
+
+$('bNew').onclick = async () => {
+  const n = await newName('새 평면 이름 (글자, 숫자, 빈칸, _ -)', '');
+  if (!n) return;
+  if (dirty) await save();
+  const memo = '';
+  name = n; doc = blank(doc.x0, doc.y0, doc.w, doc.h); doc.memo = memo;
+  undo = []; redo = []; marks = new Set(); gen++;
+  await save();
+  await refreshList(n);
+  localStorage.setItem('zoneplan.last', n);
+  showMemo(); draw();
+};
+$('bSaveAs').onclick = async () => {
+  const n = await newName('복사본 이름 (글자, 숫자, 빈칸, _ -)', name ? name + ' 사본' : '');
+  if (!n) return;
+  if (dirty) await save();
+  name = n; gen++;
+  await save();
+  await refreshList(n);
+  localStorage.setItem('zoneplan.last', n);
+  setState('복사본으로 옮겼어요: ' + n);
+};
+$('bSize').onclick = async () => {
+  const v = await ask('원점 x, 원점 y, 너비, 높이 (칸). 칸 내용은 좌표대로 남아요.', `${doc.x0} ${doc.y0} ${doc.w} ${doc.h}`);
+  if (v === null) return;
+  const p = v.trim().split(/[\s,]+/).map(Number);
+  if (p.length !== 4 || p.some(n => !Number.isInteger(n)) || p[2] < 1 || p[3] < 1 || p[2] > 300 || p[3] > 300) {
+    setState('숫자 네 개를 적어 주세요 (너비·높이 1~300)', true);
+    return;
+  }
+  const s = snap(), nd = blank(p[0], p[1], p[2], p[3]);
+  for (let y = nd.y0; y < nd.y0 + nd.h; y++) for (let x = nd.x0; x < nd.x0 + nd.w; x++) {
+    if (!inside(doc, x, y)) continue;
+    nd.plan[idx(nd, x, y)] = doc.plan[idx(doc, x, y)];
+    nd.vent[idx(nd, x, y)] = doc.vent[idx(doc, x, y)];
+  }
+  Object.assign(doc, { x0: nd.x0, y0: nd.y0, w: nd.w, h: nd.h, plan: nd.plan, vent: nd.vent, labels: doc.labels.filter(l => inside(nd, l.x, l.y)) });
+  pushUndo(s);
+  edited();
+};
+
+function ask(title, value) {
+  return new Promise(resolve => {
+    const modal = $('modal'), inp = $('mInput');
+    $('mTitle').textContent = title;
+    inp.value = value ?? '';
+    modal.style.display = 'flex';
+    inp.focus(); inp.select();
+    const done = v => { modal.style.display = 'none'; $('mOk').onclick = $('mCancel').onclick = inp.onkeydown = null; resolve(v); };
+    $('mOk').onclick = () => done(inp.value);
+    $('mCancel').onclick = () => done(null);
+    inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') done(inp.value); else if (e.key === 'Escape') done(null); };
+  });
+}
+
+window.addEventListener('keydown', e => {
+  if ($('modal').style.display === 'flex') return;
+  const tag = e.target.tagName;
+  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyS') { e.preventDefault(); save(); return; }
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (e.ctrlKey || e.metaKey) {
+    if (e.code === 'KeyZ' && !e.shiftKey) { e.preventDefault(); doUndo(); }
+    else if (e.code === 'KeyY' || (e.code === 'KeyZ' && e.shiftKey)) { e.preventDefault(); doRedo(); }
+    return;
+  }
+  if (e.key === 'Tab') { e.preventDefault(); setLayer(layer === 'plan' ? 'vent' : 'plan'); return; }
+  if (e.code === 'Space') { spaceDown = true; e.preventDefault(); return; }
+  const digit = /^(Digit|Numpad)([1-5])$/.exec(e.code);
+  if (digit) {
+    const b = (layer === 'plan' ? PLAN_BRUSH : VENT_BRUSH)[+digit[2] - 1];
+    if (b) { brush[layer] = b[0]; ui(); }
+    return;
+  }
+  if (TOOL_KEY[e.code]) { tool = TOOL_KEY[e.code]; ui(); return; }
+  if (e.code === 'KeyV') { showVent = !showVent; ui(); draw(); return; }
+  if (e.code === 'Equal' || e.code === 'NumpadAdd') zoom(1.2);
+  else if (e.code === 'Minus' || e.code === 'NumpadSubtract') zoom(1 / 1.2);
+});
+window.addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
+window.addEventListener('beforeunload', () => { if (dirty && name) navigator.sendBeacon(planUrl(name), serialize(doc)); });
+
+(async () => {
+  cs = clamp(+localStorage.getItem('zoneplan.cs') || 14, 5, 40);
+  ui();
+  draw();
+  try {
+    const names = await refreshList();
+    let n = localStorage.getItem('zoneplan.last');
+    if (!names.includes(n)) n = names[0];
+    if (n) await openPlan(n);
+    else { name = '새 평면'; await save(); await refreshList(name); }
+  } catch (err) {
+    setState('서버에 닿지 않아요: Docs/ZonePlan/serve.ps1을 켜 주세요', true);
+  }
+  setInterval(poll, 1500);
+})();
+</script>
+</body>
+</html>
