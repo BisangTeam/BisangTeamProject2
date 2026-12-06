@@ -315,7 +315,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             GameObject enemy = Find(c.Scene, "Left/Enemy");
             if (enemy != null)
             {
-                c.H.Monster = enemy.GetComponent<TemporaryMonsterAI>();
+                c.H.Monster = enemy.GetComponent<MonsterFSM>();
                 c.H.Capture = enemy.GetComponent<MonsterCapture>();
                 c.H.Sounds = enemy.GetComponent<MonsterSounds>();
             }

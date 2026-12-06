@@ -440,7 +440,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             GameObject player = Find(scene, "Left/Map Player");
             if (enemy == null || player == null) return;
             var stalker = Add<VentStalker>(enemy);
-            S(stalker, "ai", enemy.GetComponent<TemporaryMonsterAI>());
+            S(stalker, "ai", enemy.GetComponent<MonsterFSM>());
+            S(enemy.GetComponent<MonsterFSM>(), "vent", player.GetComponent<VentCrawler>());
             S(stalker, "visual", enemy.GetComponentInChildren<EnemyVisual>(true));
             S(stalker, "crawler", player.GetComponent<VentCrawler>());
         }

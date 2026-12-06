@@ -515,7 +515,7 @@ namespace Hyunwoo.ClaudeGame
 
         // 손 하나를 뻗어 몸을 끈다.
         // 2026-12-04부터 덕트 안의 소리는 07에게 들리지 않는다 (환풍구에 오른 플레이어를 07이 따라오지 못한다).
-        // 플레이어에게만 들리고, 07은 들어간 구멍까지 와서 냄새를 맡다가 물러난다 (VentStalker → TemporaryMonsterAI.LoseTrail).
+        // 플레이어에게만 들리고, 07은 들어간 구멍까지 와서 냄새를 맡다가 물러난다 (MonsterFSM의 VentWatch 상태).
         private void Stroke(Vector2 at, bool hurry)
         {
             Play2D(ProcAudio.DuctHand, hurry ? 0.5f : 0.34f, Random.Range(0.88f, 1.14f));
