@@ -14,8 +14,6 @@ namespace Hyunwoo.ClaudeGame
         [Tune("07 소리")] public EnemySoundTuning enemySounds = new();
         [Tune("07이 가까울 때 (전등·화면)")] public EnemyPresence presence = new();
         [Tune("추격 음악 크기")] public ChaseMusic chaseMusic = new();
-        // 예전 07(StalkerAI)의 값. Main 씬은 이제 쓰지 않지만, StalkerAI를 쓰는 다른 씬 코드가 이 형식을 참조해서 남겨 둔다.
-        [HideInInspector] public MonsterTuning monster = new();
 
         [Header("도입부 (014번 문까지)")]
         [Tune("눈 뜰 때 셔터 소리")] public FlatSound wakeShutter = new(0.55f, 0.9f);
@@ -192,38 +190,6 @@ namespace Hyunwoo.ClaudeGame
     #endregion
 
     #region 07
-
-    [Serializable]
-    public sealed class MonsterTuning
-    {
-        [Tune("배회 속도")] public float wanderSpeed = 0.95f;
-        [Tune("소리 확인 속도"), Tooltip("소리를 듣고 확인하러 갈 때. 놓친 뒤 주변을 뒤질 때는 이 속도의 0.8배")]
-        public float investigateSpeed = 1.5f;
-        [Tune("추격 속도"), Tooltip("플레이어 걷기와 비교해 정한다. 너무 빠르면 숨을 곳까지 못 간다")]
-        public float chaseSpeed = 1.95f;
-
-        [Tune("시야 거리")] public float sightRange = 6.5f;
-        [Tune("시야각", 30f, 360f)] public float sightAngle = 130f;
-        [Tune("등 뒤 감지 거리"), Tooltip("이 거리 안이면 시야각 밖(등 뒤)에 있어도 알아챈다")]
-        public float closeSense = 1.2f;
-        [Tune("청력"), Tooltip("문·장치·발소리가 들리는 반경에 곱한다. 2면 두 배 멀리서 듣고, 0이면 듣지 못한다")]
-        public float hearing = 1f;
-
-        [Tune("잡히는 거리")] public float catchDistance = 0.42f;
-        [Tune("놓친 뒤 수색까지 (초)"), Tooltip("플레이어가 시야에서 사라지고 이 시간이 지나면 쫓기를 멈추고 마지막으로 본 곳 주변을 뒤진다")]
-        public float loseSightTime = 3.2f;
-        [Tune("수색 시간 (초)")] public float searchTime = 10f;
-        [Tune("최대 추격 시간 (초)"), Tooltip("이보다 오래 쫓았는데 못 잡으면 멀리 물러난다")]
-        public float chaseGiveUp = 30f;
-
-        [Tune("몰래 다가오는 간격 (초)"), Tooltip("배회하다가 이 간격(최소, 최대)마다 플레이어에게서 보이지 않는 가까운 곳으로 온다")]
-        public Vector2 stalkEvery = new(45f, 80f);
-        [Tune("배회 중 멈춰 서는 확률", 0f, 1f)] public float pauseChance = 0.4f;
-        [Tune("그르렁 간격 (초)"), Tooltip("쫓지 않을 때 이 간격(최소, 최대)마다 그르렁거린다")]
-        public Vector2 growlEvery = new(16f, 32f);
-        [Tune("플레이어를 발견한 소리"), Tooltip("높낮이는 매번 ±0.05 안에서 조금씩 달라진다. 8초 안에 다시 발견하면 내지 않는다")]
-        public EventSound spotted = new(1f, 0.97f, 30f);
-    }
 
     // JUN의 07은 소리를 내지 않으므로 MonsterSounds가 대신 낸다. 귀로 07을 찾을 수 있게.
     [Serializable]

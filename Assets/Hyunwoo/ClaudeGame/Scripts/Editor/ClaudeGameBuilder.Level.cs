@@ -43,7 +43,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             public Rigidbody2D PlayerBody;
             public RaycastDocumentReader Reader;
             public HudOverlay Hud;
-            public HospitalDirector Director;
             public MissionManager MissionManager;
             public readonly Dictionary<string, StoryGate> Gates = new();
             public readonly Dictionary<string, RaycastDoor2D> DoorByName = new();
@@ -90,8 +89,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             BuildLabs(c);
             BuildNorth(c);
             BuildWaypoints(c);
-            SetupMonster(c);
-            SetupMissionsAndDirector(c);
             BuildCues(c);
         }
 
