@@ -285743,7 +285743,7 @@ MonoBehaviour:
   grateFromBelow: {fileID: 2800000, guid: b285747243e1a404e953f56b804f0498, type: 3}
   ambient: 0.08
   eyeAmbient: 0.7
-  blindSight: 0.22
+  blindSight: 0.6
   leak: 1.1
   leakRadius: 1.4
   roomBelowBrightness: 0.9

@@ -9,16 +9,6 @@ using UnityEngine.SceneManagement;
 
 namespace Hyunwoo.ClaudeGame
 {
-    // 천장 위를 지나는 환풍구 덕트. 맵과 같은 자리 위에 따로 있는 좁은 공간이다.
-    //  · 한 칸은 0.5유닛(1.05m), 덕트 높이는 0.42유닛(0.88m). 바닥은 방 천장보다 조금 위(1.05)에 있다.
-    //  · 칸 종류: 막힘 / 덕트 / 철망(바닥에 철망이 깔려 아래 방이 내려다보인다) / 구멍(방 벽 아래 환기구로 내려가는 곳).
-    //  · 플레이어가 안에 들어오면 RaycastRenderer2D.SceneOverride로 방 대신 이 공간을 그린다.
-    //    덕트 안은 거의 깜깜하다. 아래 방의 전등 빛이 철망과 구멍으로 새어 들어와 그 언저리만 보인다.
-    //    철망 구멍으로는 아래 방 바닥이 보이고, 07이 그 밑을 지나가면 07도 보인다 (JUN의 07 그림을 덕트 바닥 깊이로 가린다).
-    //  · 철창이 박힌 구멍(VentMouth.Barred)은 내려가는 통로가 없어 덕트 바닥 그대로 그리고, 그 앞에서 방을 내다본다 (VentCrawler).
-    //  · 덕트 바닥에 쪽지·핏자국(VentNote)을 그린다.
-    //  · 방에서 올려다보면 철망 칸 자리의 천장에 철망이 보인다 (RaycastRenderer2D.CeilingOverlay).
-    // 칸 배열과 구멍 목록은 IntroBuilder.Vents가 굽는다.
     [DefaultExecutionOrder(-30)]
     public sealed class VentNetwork : MonoBehaviour, IRaycastSceneOverride, IRaycastCeilingOverlay
     {
@@ -32,48 +22,31 @@ namespace Hyunwoo.ClaudeGame
 
         [SerializeField] private RaycastRenderer2D view;
 
-        [Header("칸 (빌더가 굽는다)")]
         [SerializeField] private Vector2 origin;
         [SerializeField, Min(0.1f)] private float cellSize = 0.5f;
         [SerializeField] private int width, height;
         [SerializeField, HideInInspector] private byte[] cells;
         [SerializeField] private List<VentMouth> mouths = new();
-        [Tooltip("덕트 바닥에 놓인 쪽지·핏자국")]
         [SerializeField] private List<VentNote> notes = new();
-        [Tooltip("철망 구멍 너머로 보이는 아래 방의 빌보드 (07)")]
         [SerializeField] private List<RaycastSprite2D> seenBelow = new();
 
-        [Header("높이 (방 바닥 기준, 벽 높이 1)")]
         [SerializeField] private float floorHeight = 1.05f;
         [SerializeField] private float ductHeight = 0.42f;
-        [Tooltip("덕트 바닥에서 눈까지 (엎드려 기는 높이)")]
         [SerializeField] private float eyeHeight = 0.19f;
 
-        [Header("그림 (Read/Write 켜야 한다)")]
         [SerializeField] private Texture2D wallTexture;
         [SerializeField] private Texture2D floorTexture;
         [SerializeField] private Texture2D ceilingTexture;
-        [Tooltip("위에서 내려다본 바닥 철망. 알파 0인 곳이 구멍이다")]
         [SerializeField] private Texture2D grateTexture;
-        [Tooltip("방 벽 환기구로 내려가는 구멍 (위에서 본 모습)")]
         [SerializeField] private Texture2D shaftTexture;
-        [Tooltip("방에서 올려다본 천장 철망")]
         [SerializeField] private Texture2D grateFromBelow;
 
-        [Header("빛")]
-        [Tooltip("눈에 피가 없을 때 덕트 안 기본 밝기. 철망·구멍 언저리 말고는 거의 안 보인다")]
         [SerializeField, Range(0f, 0.5f)] private float ambient = 0.08f;
-        [Tooltip("눈에 피가 가득할 때 덕트 안 기본 밝기. 눈의 피만큼 ambient에서 이 값으로 밝아진다 (어둠에 눈이 익는다)")]
         [SerializeField, Range(0f, 1f)] private float eyeAmbient = 0.7f;
-        [Tooltip("눈에 피가 하나도 없어도 덕트 안에서는 눈의 피가 이 비율만큼 있는 것처럼 보인다. " +
-                 "0.4면 앞쪽 바닥과 덕트 윤곽만 희미하게 보인다 (0.35는 거의 깜깜, 0.45는 바닥이 또렷하다. 2026-12-06 게임 화면으로 맞춤)")]
         [SerializeField, Range(0f, 0.6f)] private float blindSight = 0.4f;
-        [Tooltip("아래 방 빛이 철망·구멍으로 새어 드는 세기")]
         [SerializeField, Range(0f, 3f)] private float leak = 1.1f;
         [SerializeField, Min(0.1f)] private float leakRadius = 1.4f;
-        [Tooltip("철망 구멍으로 내려다보이는 방 바닥 밝기 배율")]
         [SerializeField, Range(0f, 2f)] private float roomBelowBrightness = 0.9f;
-        [Tooltip("철망 구멍 너머 바닥을 구멍에서 얼마나 비껴 보이게 할지. 실제 시선대로면 바닥이 너무 멀어 어둠에 묻힌다")]
         [SerializeField, Range(0f, 2f)] private float holeParallax = 0.35f;
         [SerializeField, Min(1f)] private float maxDistance = 9f;
 
@@ -88,7 +61,6 @@ namespace Hyunwoo.ClaudeGame
         private readonly List<(Vector2 at, float strength)> _lit = new();
         private float _ambientNow;
 
-        // EyeModule: 눈의 피가 0이면 EyeVisibility 0.27, 가득이면 1 (MinimumVisionRatio)
         private const float EyeVisibilityEmpty = 0.27f;
         private readonly RaycastMeshRenderer2D _meshes = new();
         private Color32[] _belowPixels;
