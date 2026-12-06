@@ -5,31 +5,25 @@ using UnityEditor;
 
 namespace Hyunwoo.Raycasting2D.Scripts
 {
-    // 요즘 병원 전동 침대 모양을 박스 13개로 만든다.
-    // 빈 GameObject에 붙이고 인스펙터 ⋮ 메뉴 → "침대 박스 만들기".
-    // 머리 쪽 = -up, 발 쪽 = +up. 오브젝트를 돌리면 침대도 같이 돈다.
-    //
-    // 텍스처: 칸을 비워두면 Assets/Resources/RaycastBed/ 폴더에서 같은 이름의 PNG를 자동으로 찾는다.
-    //         에디터에서 만들 때 Read/Write, Point 필터, 압축 없음도 자동으로 맞춰 준다.
     public class RaycastBedBuilder2D : MonoBehaviour
     {
         [Tooltip("벽 높이 1이 실제로 몇 m인지 (침대 크기를 m로 적어두고 이걸로 나눈다)")]
         [SerializeField, Min(0.5f)] private float metersPerUnit = 2.7f;
 
         [Header("텍스처 (비우면 Resources/RaycastBed/에서 자동으로 찾음)")]
-        [SerializeField] private Texture2D underSide;      // bed_under_side   하부 프레임 옆면 (기둥·바퀴, 나머지 투명)
-        [SerializeField] private Texture2D underEnd;       // bed_under_end    하부 프레임 앞뒤
-        [SerializeField] private Texture2D deckSide;       // bed_deck_side    매트리스 받침 옆면 (흰색 + 연두 줄)
-        [SerializeField] private Texture2D deckEnd;        // bed_deck_end
-        [SerializeField] private Texture2D mattressSide;   // bed_mattress_side
-        [SerializeField] private Texture2D mattressTop;    // bed_mattress_top
-        [SerializeField] private Texture2D blanket;        // bed_blanket
-        [SerializeField] private Texture2D pillow;         // bed_pillow
-        [SerializeField] private Texture2D headboard;      // bed_headboard    손잡이 구멍은 투명
-        [SerializeField] private Texture2D footboard;      // bed_footboard
-        [SerializeField] private Texture2D railHead;       // bed_rail_head    난간 구멍은 투명
-        [SerializeField] private Texture2D railFoot;       // bed_rail_foot
-        [SerializeField] private Texture2D white;          // bed_white        판 두께면·윗면
+        [SerializeField] private Texture2D underSide;
+        [SerializeField] private Texture2D underEnd;
+        [SerializeField] private Texture2D deckSide;
+        [SerializeField] private Texture2D deckEnd;
+        [SerializeField] private Texture2D mattressSide;
+        [SerializeField] private Texture2D mattressTop;
+        [SerializeField] private Texture2D blanket;
+        [SerializeField] private Texture2D pillow;
+        [SerializeField] private Texture2D headboard;
+        [SerializeField] private Texture2D footboard;
+        [SerializeField] private Texture2D railHead;
+        [SerializeField] private Texture2D railFoot;
+        [SerializeField] private Texture2D white;
 
         [Header("텍스처 없을 때 색")]
         [SerializeField] private Color32 whiteColor = new Color32(222, 222, 214, 255);
@@ -66,30 +60,21 @@ namespace Hyunwoo.Raycasting2D.Scripts
             Texture2D tRailHead = Load(railHead, "bed_rail_head");
             Texture2D tRailFoot = Load(railFoot, "bed_rail_foot");
             Texture2D tWhite = Load(white, "bed_white");
-
-            // 단위: m (x = 폭 방향 위치, y = 길이 방향 위치, 머리 쪽이 -)
-            //   이름              중심x    중심y   폭     길이   바닥   높이   색
-            // 하부 프레임 (리프트 기둥 + 바퀴, 사이가 뚫려 있음)
+            
             Part("Box_Under",       0f,      0f,    0.80f, 1.90f, 0f,    0.35f, frameColor,
                 tUnderEnd, tUnderEnd, tUnderSide, null, drawTop: false);
-            // 매트리스 받침 (흰색 + 연두 줄)
             Part("Box_Deck",        0f,      0f,    0.92f, 2.00f, 0.35f, 0.12f, whiteColor,
                 tDeckEnd, tDeckEnd, tDeckSide, tWhite);
-            // 매트리스
             Part("Box_Mattress",    0f,      0f,    0.86f, 1.90f, 0.47f, 0.14f, mattressColor,
                 tMatSide, tMatSide, tMatSide, tMatTop);
-            // 구겨진 이불
             Part("Box_Blanket",     0f,      0.28f, 0.84f, 1.05f, 0.61f, 0.07f, blanketColor,
                 tBlanket, tBlanket, tBlanket, tBlanket);
-            // 베개
             Part("Box_Pillow",      0f,     -0.70f, 0.60f, 0.32f, 0.61f, 0.12f, pillowColor,
                 tPillow, tPillow, tPillow, tPillow);
-            // 머리판 / 발판 (흰 플라스틱, 손잡이 구멍)
             Part("Box_Headboard",   0f,     -1.03f, 0.96f, 0.06f, 0.20f, 0.78f, whiteColor,
                 tHead, tHead, tWhite, tWhite);
             Part("Box_Footboard",   0f,      1.03f, 0.96f, 0.06f, 0.20f, 0.62f, whiteColor,
                 tFoot, tFoot, tWhite, tWhite);
-            // 난간 4개 (머리 쪽 2, 발 쪽 2)
             Part("Box_RailHeadL",  -0.475f, -0.55f, 0.03f, 0.72f, 0.58f, 0.36f, whiteColor,
                 tWhite, tWhite, tRailHead, tWhite);
             Part("Box_RailHeadR",   0.475f, -0.55f, 0.03f, 0.72f, 0.58f, 0.36f, whiteColor,
@@ -131,7 +116,6 @@ namespace Hyunwoo.Raycasting2D.Scripts
         }
 
 #if UNITY_EDITOR
-        // 레이캐스터가 픽셀을 직접 읽으니까 Read/Write를 켜고, 도트 느낌이 나게 Point 필터·무압축으로 맞춘다.
         private static void MakeReadable(Texture2D tex)
         {
             if (tex == null) return;

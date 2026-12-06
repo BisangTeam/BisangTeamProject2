@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace Hyunwoo.Raycasting2D.Scripts
 {
-    // 바닥(또는 일정 높이)에 놓인 박스 하나.
-    // RaycastBoxRenderer2D가 열마다 레이와 박스의 교차를 구해 앞면·윗면·뒷면을 원근 투영으로 그린다.
-    // 로컬 기준: transform.right = 폭(size.x), transform.up = 길이(size.y). 회전해도 된다.
-    // 단위는 벽 높이(RaycastRenderer2D의 wallHeight)와 같은 월드 단위. 눈높이는 wallHeight * 0.5.
     public class RaycastBox2D : MonoBehaviour
     {
         [Header("크기")]
@@ -72,7 +68,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
             Gizmos.DrawLine(c + r - u, c + r + u);
             Gizmos.DrawLine(c + r + u, c - r + u);
             Gizmos.DrawLine(c - r + u, c - r - u);
-            Gizmos.DrawLine(c, c + u);   // 앞(+up) 방향 표시
+            Gizmos.DrawLine(c, c + u);
         }
     }
 }

@@ -1,59 +1,29 @@
 using UnityEngine;
-using DG.Tweening;
+using System;
 
-public class WallBumpFeedback : MonoBehaviour
+public abstract class WallBumpFeedback : MonoBehaviour
 {
-    [SerializeField] private Transform renderPivot;
-    [SerializeField] private float strength = 0.1f;
-    [SerializeField] private float duration = 0.2f;
+    [SerializeField] private WalkFeedback walkFeedback;
 
-    private Vector3 _origin;
-    private Tween _tween;
-
-    private void Awake()
+    protected virtual void OnEnable()
     {
-        _origin = renderPivot.localPosition;
-    }
+        Debug.Log("OnEnable 실행");
 
-    public void PlayBump(Vector2 direction)
-    {
-        if (_tween != null && _tween.IsActive())
+        if (walkFeedback == null)
+        {
+            Debug.LogError("WalkFeedback 연결 안됨");
             return;
+        }
 
-        Vector3 localDir = renderPivot.parent
-            .InverseTransformDirection(direction.normalized);
+        walkFeedback.OnBump += PlayBump;
 
-        Sequence sequence = DOTween.Sequence();
-
-        sequence.Append(
-            renderPivot.DOLocalMove(
-                    _origin + localDir * strength,
-                    duration * 0.15f)
-                .SetEase(Ease.InQuad)
-        );
-
-        sequence.Append(
-            renderPivot.DOLocalMove(
-                    _origin - localDir * strength * 0.6f,
-                    duration * 0.25f)
-                .SetEase(Ease.OutExpo)
-        );
-
-        sequence.Append(
-            renderPivot.DOLocalMove(
-                    _origin,
-                    duration * 0.6f)
-                .SetEase(Ease.OutSine)
-        );
-
-        _tween = sequence.SetLink(renderPivot.gameObject);
+        Debug.Log("벽 충돌 이벤트 구독 완료");
     }
 
-    private void OnDisable()
+    protected virtual void OnDisable()
     {
-        _tween?.Kill();
-
-        if (renderPivot != null)
-            renderPivot.localPosition = _origin;
+        walkFeedback.OnBump -= PlayBump;
     }
+
+    protected abstract void PlayBump();
 }
