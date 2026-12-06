@@ -113,6 +113,12 @@ namespace Hyunwoo.ClaudeGame
         [Tooltip("일반 엔딩에서 몸이 지나가는 문 (설비실 문). 플레이어가 닫아 두었으면 몸이 문 앞에 멈춰 연다")]
         [SerializeField] private RaycastDoor2D exitDoor;
 
+        [Header("엔딩 문서")]
+        [Tooltip("일반 엔딩: 화면이 어두워진 뒤 가운데에 뜨는 문서. 클릭해서 다 넘기면 몇 초 뒤 게임이 꺼진다. 비우면 예전처럼 한 줄과 R 다시 시작")]
+        [SerializeField] private Seonho._09.SO.Scripts.DocumentWritingDataSO normalRecord;
+        [Tooltip("히든 엔딩 문서")]
+        [SerializeField] private Seonho._09.SO.Scripts.DocumentWritingDataSO hiddenRecord;
+
         private enum Lift { Idle, Waiting, Chasing, Boarded, Down }
         private enum BasementEncounter { Waiting, Chasing, Recalled }
 
@@ -609,7 +615,7 @@ namespace Hyunwoo.ClaudeGame
             yield return WalkTo(exit + through * 1.4f, 2.2f);
             if (fade != null) yield return fade;
             yield return new WaitForSeconds(1.2f);
-            yield return EndCard("신호 수신 정상");
+            yield return EndCard("신호 수신 정상", normalRecord);
         }
 
         private IEnumerator HiddenEnding()
@@ -638,12 +644,19 @@ namespace Hyunwoo.ClaudeGame
             director.HoldPlayer(true);
             if (Hud != null) yield return Hud.FadeTo(1f, 2.6f);
             yield return new WaitForSeconds(1.2f);
-            yield return EndCard("외부 신호 없음");
+            yield return EndCard("외부 신호 없음", hiddenRecord);
         }
 
-        // 엔딩 이름 같은 제목 카드는 띄우지 않는다. 설비 화면에 뜨던 한 줄과 다시 시작하는 키만 남긴다.
-        private IEnumerator EndCard(string line)
+        // 엔딩 문서가 있으면 검은 화면 가운데에 띄우고, 다 읽으면 화면이 다시 어두워지며 게임이 꺼진다 (OpsBriefing).
+        // 없으면 예전처럼 설비 화면에 뜨던 한 줄과 다시 시작하는 키만 남긴다. 엔딩 이름 같은 제목 카드는 띄우지 않는다.
+        private IEnumerator EndCard(string line, Seonho._09.SO.Scripts.DocumentWritingDataSO record)
         {
+            if (record != null)
+            {
+                float wind = director != null ? director.BriefingWind : 0.14f;
+                yield return OpsBriefing.Play(record, OpsBriefing.Finish.Quit, wind);
+                yield break;
+            }
             if (Hud != null) Hud.HoldCaption(line, "R  처음부터");
             yield return new WaitUntil(() => Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame);
 #if UNITY_EDITOR

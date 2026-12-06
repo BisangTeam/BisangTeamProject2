@@ -3607,7 +3607,7 @@ GameObject:
   - component: {fileID: 27399170}
   - component: {fileID: 27399169}
   m_Layer: 0
-  m_Name: Record H_36_ResearcherDiary
+  m_Name: Record Z3_06_LastMemo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3660,7 +3660,7 @@ MonoBehaviour:
   prompt: "\uC77D\uAE30"
   reach: 1.25
   focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: 5b6873d39e4291c499f9222d838caf7e, type: 2}
+  record: {fileID: 11400000, guid: f987f595af6f12d4f9550b9ffb86fac9, type: 2}
   reader: {fileID: 4326100010}
 --- !u!114 &27399171
 MonoBehaviour:
@@ -5134,76 +5134,6 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4282137140
   drawTop: 1
---- !u!1 &35833471
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 35833472}
-  - component: {fileID: 35833474}
-  - component: {fileID: 35833473}
-  m_Layer: 0
-  m_Name: Record Z2N_02_Recovery
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &35833472
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 35833471}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.601815, w: 0.79863554}
-  m_LocalPosition: {x: 37.7, y: 36.72, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 705821323}
-  m_Father: {fileID: 661555968}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &35833473
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 35833471}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
-  prompt: "\uC77D\uAE30"
-  reach: 1.25
-  focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: 63dc4d30ef125e941aac65dd91267693, type: 2}
-  reader: {fileID: 4326100010}
---- !u!114 &35833474
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 35833471}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
-  kind: 14
-  metersPerUnit: 2.1
-  size: {x: 0.21, y: 0.3}
-  elevation: 0.8
-  custom: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
-  addCollider: 0
-  carveNavMesh: 0
 --- !u!1 &35870353
 GameObject:
   m_ObjectHideFlags: 0
@@ -7769,7 +7699,7 @@ GameObject:
   - component: {fileID: 57762801}
   - component: {fileID: 57762800}
   m_Layer: 0
-  m_Name: Record H_34_ResearchPlan
+  m_Name: Record Z3_04_Subject08
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7822,7 +7752,7 @@ MonoBehaviour:
   prompt: "\uC77D\uAE30"
   reach: 1.25
   focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: 697a235e41656774ba8f00331e07ba87, type: 2}
+  record: {fileID: 11400000, guid: 9ac22c4696c4e834b883bb932ed4f1ff, type: 2}
   reader: {fileID: 4326100010}
 --- !u!114 &57762802
 MonoBehaviour:
@@ -13969,7 +13899,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
   size: {x: 0.1, y: 0.14285715}
-  elevation: 0.41190478
+  elevation: 0.36428577
   height: 0.0019047621
   frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
   backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
@@ -14229,7 +14159,7 @@ GameObject:
   - component: {fileID: 97446692}
   - component: {fileID: 97446690}
   m_Layer: 0
-  m_Name: "Printout (\uC774\uC1A1 \uC694\uCCAD\uC11C)"
+  m_Name: "Printout (\uD2B9\uC218 \uD658\uC790 \uC774\uC1A1 \uC9C0\uC2DC\uC11C)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14250,7 +14180,7 @@ MonoBehaviour:
   prompt: "\uC77D\uAE30"
   reach: 1.4
   focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: f187c126b1faf6940ad4b7f58ebc4326, type: 2}
+  record: {fileID: 11400000, guid: 05aa6443cc8ae6c458a58ef41c1fee18, type: 2}
   reader: {fileID: 4326100010}
 --- !u!4 &97446691
 Transform:
@@ -28373,7 +28303,7 @@ GameObject:
   - component: {fileID: 176684204}
   - component: {fileID: 176684203}
   m_Layer: 0
-  m_Name: Record H_35_SubjectWatch
+  m_Name: Record Z3_03_Subject07
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28426,7 +28356,7 @@ MonoBehaviour:
   prompt: "\uC77D\uAE30"
   reach: 1.25
   focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: d5207193c7972ba4a89bbb665dd68d60, type: 2}
+  record: {fileID: 11400000, guid: c40980ac096ad1f49af21311ec22ae77, type: 2}
   reader: {fileID: 4326100010}
 --- !u!114 &176684205
 MonoBehaviour:
@@ -34765,61 +34695,6 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4289509562
   drawTop: 1
---- !u!1 &230347560
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 230347561}
-  - component: {fileID: 230347562}
-  m_Layer: 0
-  m_Name: Box_Flat
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &230347561
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 230347560}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 705310095}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &230347562
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 230347560}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
-  size: {x: 0.1, y: 0.14285715}
-  elevation: 0
-  height: 0.0019047621
-  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  topTexture: {fileID: 2800000, guid: 77125e8e12efb1740adde48e5d9f3e74, type: 3}
-  fallbackColor:
-    serializedVersion: 2
-    rgba: 4290761689
-  drawTop: 1
 --- !u!1 &230803058
 GameObject:
   m_ObjectHideFlags: 0
@@ -35350,6 +35225,92 @@ MonoBehaviour:
   radius: 0.9
   flicker: 0
   flickerSpeed: 4
+--- !u!1 &235632148
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 235632149}
+  - component: {fileID: 235632152}
+  - component: {fileID: 235632151}
+  - component: {fileID: 235632150}
+  m_Layer: 0
+  m_Name: "Notice (\uC81C\uD55C\uAD6C\uC5ED \uCD9C\uC785 \uC808\uCC28)"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &235632149
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 235632148}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0.7071068, w: 0.7071068}
+  m_LocalPosition: {x: 41.01, y: 19.65, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 661555968}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &235632150
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 235632148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 748e86e210f186447be5bca9ebbdeb26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlacedObject
+  key: "Records/Notice (\uCD9C\uC785 \uD1B5\uC81C \uC548\uB0B4\uBB38)@14.60,9.99"
+  builtPosition: {x: 14.6, y: 9.988, z: 0}
+  builtAngle: 180
+  builtScale: {x: 1, y: 1, z: 1}
+--- !u!114 &235632151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 235632148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
+  prompt: "\uC77D\uAE30"
+  reach: 1.4
+  focusOffset: {x: 0, y: 0.06}
+  record: {fileID: 11400000, guid: ffc782a4ad6793945b7c517f05322992, type: 2}
+  reader: {fileID: 4326100010}
+--- !u!114 &235632152
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 235632148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13d86deeb2e01464ca283e3c99563f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastWallDecoration2D
+  image: {fileID: 2800000, guid: c890b20b5dc0d204f9ba5e87453bb8b7, type: 3}
+  width: 0.36061028
+  height: 0.47619048
+  elevation: 0.30952382
+  twoSided: 0
+  swayAmplitude: 0
+  swayCyclesPerSecond: 0.6
 --- !u!1 &235786297
 GameObject:
   m_ObjectHideFlags: 0
@@ -41111,93 +41072,6 @@ MonoBehaviour:
   custom: {fileID: 2800000, guid: 1449e3b8eab8d693928aecbb4c41ee61, type: 3}
   addCollider: 0
   carveNavMesh: 0
---- !u!1 &278030103
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 278030104}
-  - component: {fileID: 278030107}
-  - component: {fileID: 278030106}
-  - component: {fileID: 278030105}
-  m_Layer: 0
-  m_Name: Record H_19_BreachRule
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &278030104
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 278030103}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.104528464, w: 0.9945219}
-  m_LocalPosition: {x: 115.8, y: 54.88, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 511431772}
-  m_Father: {fileID: 368898695}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &278030105
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 278030103}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 748e86e210f186447be5bca9ebbdeb26, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlacedObject
-  key: Records/Record H_19_BreachRule@115.80,54.88
-  builtPosition: {x: 115.8, y: 54.88, z: 0}
-  builtAngle: 12
-  builtScale: {x: 1, y: 1, z: 1}
---- !u!114 &278030106
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 278030103}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
-  prompt: "\uC77D\uAE30"
-  reach: 1.25
-  focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: c1d33b3e97f35b64b97ccfc73901974a, type: 2}
-  reader: {fileID: 4326100010}
---- !u!114 &278030107
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 278030103}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
-  kind: 14
-  metersPerUnit: 2.1
-  size: {x: 0.21, y: 0.3}
-  elevation: 0.48
-  custom: {fileID: 2800000, guid: e1122f145ee18fb47b6675323b4231d7, type: 3}
-  addCollider: 0
-  carveNavMesh: 0
 --- !u!1 &279681039
 GameObject:
   m_ObjectHideFlags: 0
@@ -41741,76 +41615,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
   texture: {fileID: 2800000, guid: d30884034dcf2e44ba4fbadd28048348, type: 3}
   pickAs: {fileID: 0}
---- !u!1 &282644345
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 282644346}
-  - component: {fileID: 282644348}
-  - component: {fileID: 282644347}
-  m_Layer: 0
-  m_Name: Record Z2N_03_DrugLog
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &282644346
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 282644345}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.74314487, w: 0.66913056}
-  m_LocalPosition: {x: 40.15, y: 33.12, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 872562034}
-  m_Father: {fileID: 661555968}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &282644347
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 282644345}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
-  prompt: "\uC77D\uAE30"
-  reach: 1.25
-  focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: 253d42a1ce367144c895aac91b694ca3, type: 2}
-  reader: {fileID: 4326100010}
---- !u!114 &282644348
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 282644345}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
-  kind: 14
-  metersPerUnit: 2.1
-  size: {x: 0.21, y: 0.3}
-  elevation: 0.9
-  custom: {fileID: 2800000, guid: 77125e8e12efb1740adde48e5d9f3e74, type: 3}
-  addCollider: 0
-  carveNavMesh: 0
 --- !u!1 &282700970
 GameObject:
   m_ObjectHideFlags: 0
@@ -47359,6 +47163,92 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4282137140
   drawTop: 0
+--- !u!1 &318125410
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 318125411}
+  - component: {fileID: 318125414}
+  - component: {fileID: 318125413}
+  - component: {fileID: 318125412}
+  m_Layer: 0
+  m_Name: "Notice (\uD2B9\uBCC4\uBCD1\uC2E4 \uADFC\uBB34 \uC77C\uC815\uD45C)"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &318125411
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 318125410}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -1, w: -0.00000004371139}
+  m_LocalPosition: {x: 23.5, y: 26.97, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 368898695}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &318125412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 318125410}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 748e86e210f186447be5bca9ebbdeb26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlacedObject
+  key: "Records/Notice (\uCD9C\uC785 \uD1B5\uC81C \uC548\uB0B4\uBB38)@14.60,9.99"
+  builtPosition: {x: 14.6, y: 9.988, z: 0}
+  builtAngle: 180
+  builtScale: {x: 1, y: 1, z: 1}
+--- !u!114 &318125413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 318125410}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
+  prompt: "\uC77D\uAE30"
+  reach: 1.4
+  focusOffset: {x: 0, y: 0.06}
+  record: {fileID: 11400000, guid: ee19084a4b722f647a4ac487dbda61c6, type: 2}
+  reader: {fileID: 4326100010}
+--- !u!114 &318125414
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 318125410}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13d86deeb2e01464ca283e3c99563f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastWallDecoration2D
+  image: {fileID: 2800000, guid: c890b20b5dc0d204f9ba5e87453bb8b7, type: 3}
+  width: 0.36061028
+  height: 0.47619048
+  elevation: 0.30952382
+  twoSided: 0
+  swayAmplitude: 0
+  swayCyclesPerSecond: 0.6
 --- !u!1 &318150484
 GameObject:
   m_ObjectHideFlags: 0
@@ -59452,7 +59342,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
   size: {x: 0.1, y: 0.14285715}
-  elevation: 0.36190477
+  elevation: 0.33333334
   height: 0.0019047621
   frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
   backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
@@ -60080,6 +59970,93 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
   texture: {fileID: 2800000, guid: 3654378ed5443ae4cb8b8c3ea059878a, type: 3}
   pickAs: {fileID: 0}
+--- !u!1 &360172182
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 360172183}
+  - component: {fileID: 360172186}
+  - component: {fileID: 360172185}
+  - component: {fileID: 360172184}
+  m_Layer: 0
+  m_Name: Record Z2_03_LockerRoom
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &360172183
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 360172182}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: 0.08715574, w: 0.9961947}
+  m_LocalPosition: {x: 37, y: 18.55, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1575616701}
+  m_Father: {fileID: 661555968}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &360172184
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 360172182}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 748e86e210f186447be5bca9ebbdeb26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlacedObject
+  key: Records/Record H_03_NurseLog@23.15,19.78
+  builtPosition: {x: 23.15, y: 19.78, z: 0}
+  builtAngle: 9.999999
+  builtScale: {x: 1, y: 1, z: 1}
+--- !u!114 &360172185
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 360172182}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
+  prompt: "\uC77D\uAE30"
+  reach: 1.25
+  focusOffset: {x: 0, y: 0}
+  record: {fileID: 11400000, guid: 1f238915ca0e2bf409d72cd303670f60, type: 2}
+  reader: {fileID: 4326100010}
+--- !u!114 &360172186
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 360172182}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
+  kind: 14
+  metersPerUnit: 2.1
+  size: {x: 0.21, y: 0.3}
+  elevation: 0.48
+  custom: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
+  addCollider: 0
+  carveNavMesh: 0
 --- !u!1 &360451882
 GameObject:
   m_ObjectHideFlags: 0
@@ -61837,12 +61814,6 @@ Transform:
   - {fileID: 365951115}
   - {fileID: 1521986495}
   - {fileID: 2060188685}
-  - {fileID: 923731726}
-  - {fileID: 1262475113}
-  - {fileID: 399326964}
-  - {fileID: 1117085157}
-  - {fileID: 1375503376}
-  - {fileID: 1548776958}
   - {fileID: 1155290252}
   - {fileID: 1824752613}
   - {fileID: 1513186687}
@@ -61851,14 +61822,15 @@ Transform:
   - {fileID: 2091243555}
   - {fileID: 1680890707}
   - {fileID: 941611570}
-  - {fileID: 868035183}
-  - {fileID: 2075710510}
-  - {fileID: 1228358710}
   - {fileID: 176684202}
-  - {fileID: 278030104}
-  - {fileID: 1550746295}
   - {fileID: 1709012821}
   - {fileID: 1000600443}
+  - {fileID: 1619557575}
+  - {fileID: 1734328628}
+  - {fileID: 930388687}
+  - {fileID: 1687579323}
+  - {fileID: 2030831285}
+  - {fileID: 318125411}
   m_Father: {fileID: 151988610}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &369133318
@@ -66641,93 +66613,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 398687748}
   m_CullTransparentMesh: 1
---- !u!1 &399326963
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 399326964}
-  - component: {fileID: 399326967}
-  - component: {fileID: 399326966}
-  - component: {fileID: 399326965}
-  m_Layer: 0
-  m_Name: Record H_04_PatientNote
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &399326964
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 399326963}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.25881907, w: 0.9659259}
-  m_LocalPosition: {x: 11.13, y: 28.28, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 572787269}
-  m_Father: {fileID: 368898695}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &399326965
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 399326963}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 748e86e210f186447be5bca9ebbdeb26, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlacedObject
-  key: Records/Record H_04_PatientNote@11.13,28.28
-  builtPosition: {x: 11.13, y: 28.28, z: 0}
-  builtAngle: 30.000002
-  builtScale: {x: 1, y: 1, z: 1}
---- !u!114 &399326966
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 399326963}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
-  prompt: "\uC77D\uAE30"
-  reach: 1.25
-  focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: 8ff60d85cac45a74590eb3ec88118ffe, type: 2}
-  reader: {fileID: 4326100010}
---- !u!114 &399326967
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 399326963}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
-  kind: 14
-  metersPerUnit: 2.1
-  size: {x: 0.21, y: 0.3}
-  elevation: 0.725
-  custom: {fileID: 2800000, guid: 24c04d7358ce1a2408a3fe9ee23792cc, type: 3}
-  addCollider: 0
-  carveNavMesh: 0
 --- !u!1 &400280860
 GameObject:
   m_ObjectHideFlags: 0
@@ -78711,61 +78596,6 @@ MonoBehaviour:
   twoSided: 0
   swayAmplitude: 0
   swayCyclesPerSecond: 0.6
---- !u!1 &498416690
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 498416691}
-  - component: {fileID: 498416692}
-  m_Layer: 0
-  m_Name: Box_Flat
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &498416691
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 498416690}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1117085157}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &498416692
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 498416690}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
-  size: {x: 0.1, y: 0.14285715}
-  elevation: 0.44285718
-  height: 0.0019047621
-  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  topTexture: {fileID: 2800000, guid: 24c04d7358ce1a2408a3fe9ee23792cc, type: 3}
-  fallbackColor:
-    serializedVersion: 2
-    rgba: 4290761689
-  drawTop: 1
 --- !u!1 &498502274
 GameObject:
   m_ObjectHideFlags: 0
@@ -80471,61 +80301,6 @@ MonoBehaviour:
   twoSided: 0
   swayAmplitude: 0
   swayCyclesPerSecond: 0.6
---- !u!1 &511431771
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 511431772}
-  - component: {fileID: 511431773}
-  m_Layer: 0
-  m_Name: Box_Flat
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &511431772
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 511431771}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 278030104}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &511431773
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 511431771}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
-  size: {x: 0.1, y: 0.14285715}
-  elevation: 0.22857143
-  height: 0.0019047621
-  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  topTexture: {fileID: 2800000, guid: e1122f145ee18fb47b6675323b4231d7, type: 3}
-  fallbackColor:
-    serializedVersion: 2
-    rgba: 4290761689
-  drawTop: 1
 --- !u!1 &512521118
 GameObject:
   m_ObjectHideFlags: 0
@@ -82589,6 +82364,93 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.2, y: 0.2}
   m_EdgeRadius: 0
+--- !u!1 &529807820
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 529807821}
+  - component: {fileID: 529807824}
+  - component: {fileID: 529807823}
+  - component: {fileID: 529807822}
+  m_Layer: 0
+  m_Name: Record Z2_02_BloodDraw
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &529807821
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 529807820}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: 0.08715574, w: 0.9961947}
+  m_LocalPosition: {x: 32.234287, y: 23.17, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 928972167}
+  m_Father: {fileID: 661555968}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &529807822
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 529807820}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 748e86e210f186447be5bca9ebbdeb26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlacedObject
+  key: Records/Record H_03_NurseLog@23.15,19.78
+  builtPosition: {x: 23.15, y: 19.78, z: 0}
+  builtAngle: 9.999999
+  builtScale: {x: 1, y: 1, z: 1}
+--- !u!114 &529807823
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 529807820}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
+  prompt: "\uC77D\uAE30"
+  reach: 1.25
+  focusOffset: {x: 0, y: 0}
+  record: {fileID: 11400000, guid: 803599b95d1dfca4898c6aece811781f, type: 2}
+  reader: {fileID: 4326100010}
+--- !u!114 &529807824
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 529807820}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
+  kind: 14
+  metersPerUnit: 2.1
+  size: {x: 0.21, y: 0.3}
+  elevation: 0.76500005
+  custom: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
+  addCollider: 0
+  carveNavMesh: 0
 --- !u!1 &530073752
 GameObject:
   m_ObjectHideFlags: 0
@@ -99568,61 +99430,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 135168865}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &572787268
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 572787269}
-  - component: {fileID: 572787270}
-  m_Layer: 0
-  m_Name: Box_Flat
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &572787269
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 572787268}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 399326964}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &572787270
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 572787268}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
-  size: {x: 0.1, y: 0.14285715}
-  elevation: 0.34523812
-  height: 0.0019047621
-  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  topTexture: {fileID: 2800000, guid: 24c04d7358ce1a2408a3fe9ee23792cc, type: 3}
-  fallbackColor:
-    serializedVersion: 2
-    rgba: 4290761689
-  drawTop: 1
 --- !u!1 &573673045
 GameObject:
   m_ObjectHideFlags: 0
@@ -102067,61 +101874,6 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4282137140
   drawTop: 1
---- !u!1 &590206100
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 590206101}
-  - component: {fileID: 590206102}
-  m_Layer: 0
-  m_Name: Box_Flat
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &590206101
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 590206100}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1262475113}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &590206102
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 590206100}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
-  size: {x: 0.1, y: 0.14285715}
-  elevation: 0.34285718
-  height: 0.0019047621
-  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  topTexture: {fileID: 2800000, guid: 77125e8e12efb1740adde48e5d9f3e74, type: 3}
-  fallbackColor:
-    serializedVersion: 2
-    rgba: 4290761689
-  drawTop: 1
 --- !u!1 &591256710
 GameObject:
   m_ObjectHideFlags: 0
@@ -102844,61 +102596,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.4761905, y: 0.18095239}
   m_EdgeRadius: 0
---- !u!1 &594682066
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 594682067}
-  - component: {fileID: 594682068}
-  m_Layer: 0
-  m_Name: Box_Flat
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &594682067
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 594682066}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1550746295}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &594682068
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 594682066}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
-  size: {x: 0.1, y: 0.14285715}
-  elevation: 0.35952383
-  height: 0.0019047621
-  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  topTexture: {fileID: 2800000, guid: 77125e8e12efb1740adde48e5d9f3e74, type: 3}
-  fallbackColor:
-    serializedVersion: 2
-    rgba: 4290761689
-  drawTop: 1
 --- !u!1 &594688614
 GameObject:
   m_ObjectHideFlags: 0
@@ -103379,6 +103076,8 @@ MonoBehaviour:
   - {fileID: 761190096}
   normalExit: {fileID: 71010399}
   exitDoor: {fileID: 2024213839}
+  normalRecord: {fileID: 11400000, guid: 193534da9c63842438fac5a6bce78c3d, type: 2}
+  hiddenRecord: {fileID: 11400000, guid: f0691d0293a47f64997992bf4f7c4b11, type: 2}
 --- !u!114 &596365860
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -104321,6 +104020,8 @@ MonoBehaviour:
   startHand: 5
   startEar: 25
   startBrain: 0
+  openingRecord: {fileID: 11400000, guid: 2703d7a48d406a54ab555c0b6d2f4caa, type: 2}
+  briefingWind: 0.14
   startMessage: "\uAE30\uAD00\uC744 \uB20C\uB7EC \uD608\uC561\uC744 \uACF5\uAE09\uD560
     \uC218 \uC788\uB2E4."
   deafVolume: 0.3
@@ -129067,14 +128768,12 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 35833472}
-  - {fileID: 282644346}
   - {fileID: 1355750022}
   - {fileID: 1890224787}
-  - {fileID: 705310095}
-  - {fileID: 1773270629}
   - {fileID: 638591226}
-  - {fileID: 1076622239}
+  - {fileID: 235632149}
+  - {fileID: 529807821}
+  - {fileID: 360172183}
   m_Father: {fileID: 1243707379}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &661743616
@@ -129358,7 +129057,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
   size: {x: 0.1, y: 0.14285715}
-  elevation: 0.35952383
+  elevation: 0.38571432
   height: 0.0019047621
   frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
   backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
@@ -136245,76 +135944,6 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4282137140
   drawTop: 1
---- !u!1 &705310094
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 705310095}
-  - component: {fileID: 705310097}
-  - component: {fileID: 705310096}
-  m_Layer: 0
-  m_Name: Record Z2N_06_Control
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &705310095
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 705310094}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.976296, w: -0.21643962}
-  m_LocalPosition: {x: 48.55, y: 31.4, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 230347561}
-  m_Father: {fileID: 661555968}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &705310096
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 705310094}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
-  prompt: "\uC77D\uAE30"
-  reach: 1.25
-  focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: cebbc0ee1883dc545bebf5f5070c8e51, type: 2}
-  reader: {fileID: 4326100010}
---- !u!114 &705310097
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 705310094}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
-  kind: 14
-  metersPerUnit: 2.1
-  size: {x: 0.21, y: 0.3}
-  elevation: 0
-  custom: {fileID: 2800000, guid: 77125e8e12efb1740adde48e5d9f3e74, type: 3}
-  addCollider: 0
-  carveNavMesh: 0
 --- !u!1 &705546607
 GameObject:
   m_ObjectHideFlags: 0
@@ -136370,61 +135999,6 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4282137140
   drawTop: 0
---- !u!1 &705821322
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 705821323}
-  - component: {fileID: 705821324}
-  m_Layer: 0
-  m_Name: Box_Flat
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &705821323
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 705821322}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 35833472}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &705821324
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 705821322}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
-  size: {x: 0.1, y: 0.14285715}
-  elevation: 0.38095242
-  height: 0.0019047621
-  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  topTexture: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
-  fallbackColor:
-    serializedVersion: 2
-    rgba: 4290761689
-  drawTop: 1
 --- !u!1 &705983490
 GameObject:
   m_ObjectHideFlags: 0
@@ -143492,61 +143066,6 @@ MonoBehaviour:
   radius: 3.1
   flicker: 0
   flickerSpeed: 2
---- !u!1 &754716453
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 754716454}
-  - component: {fileID: 754716455}
-  m_Layer: 0
-  m_Name: Box_Flat
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &754716454
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 754716453}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1548776958}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &754716455
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 754716453}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
-  size: {x: 0.1, y: 0.14285715}
-  elevation: 0.43333337
-  height: 0.0019047621
-  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  topTexture: {fileID: 2800000, guid: 24c04d7358ce1a2408a3fe9ee23792cc, type: 3}
-  fallbackColor:
-    serializedVersion: 2
-    rgba: 4290761689
-  drawTop: 1
 --- !u!1 &754906621
 GameObject:
   m_ObjectHideFlags: 0
@@ -148391,6 +147910,61 @@ MonoBehaviour:
   custom: {fileID: 0}
   addCollider: 1
   carveNavMesh: 0
+--- !u!1 &785649670
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 785649671}
+  - component: {fileID: 785649672}
+  m_Layer: 0
+  m_Name: Box_Flat
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &785649671
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 785649670}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 930388687}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &785649672
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 785649670}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.1, y: 0.14285715}
+  elevation: 0.36428577
+  height: 0.0019047621
+  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
+  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
+  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
+  topTexture: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4290761689
+  drawTop: 1
 --- !u!1 &786033019
 GameObject:
   m_ObjectHideFlags: 0
@@ -152311,6 +151885,61 @@ MonoBehaviour:
   fallbackColor:
     serializedVersion: 2
     rgba: 4285952619
+  drawTop: 1
+--- !u!1 &810270266
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 810270267}
+  - component: {fileID: 810270268}
+  m_Layer: 0
+  m_Name: Box_Flat
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &810270267
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810270266}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1734328628}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &810270268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810270266}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.1, y: 0.14285715}
+  elevation: 0.35238093
+  height: 0.0019047621
+  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
+  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
+  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
+  topTexture: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4290761689
   drawTop: 1
 --- !u!1 &810305287
 GameObject:
@@ -160021,93 +159650,6 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4285952619
   drawTop: 1
---- !u!1 &868035182
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 868035183}
-  - component: {fileID: 868035186}
-  - component: {fileID: 868035185}
-  - component: {fileID: 868035184}
-  m_Layer: 0
-  m_Name: Record H_13_BloodStudy
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &868035183
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 868035182}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.6691306, w: 0.7431448}
-  m_LocalPosition: {x: 105.22, y: 64.2, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1079560381}
-  m_Father: {fileID: 368898695}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &868035184
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 868035182}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 748e86e210f186447be5bca9ebbdeb26, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlacedObject
-  key: Records/Record H_13_BloodStudy@105.22,64.20
-  builtPosition: {x: 105.22, y: 64.2, z: 0}
-  builtAngle: 84
-  builtScale: {x: 1, y: 1, z: 1}
---- !u!114 &868035185
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 868035182}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
-  prompt: "\uC77D\uAE30"
-  reach: 1.25
-  focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: 800c5a3a55e6369468a4f6d62dd95aec, type: 2}
-  reader: {fileID: 4326100010}
---- !u!114 &868035186
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 868035182}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
-  kind: 14
-  metersPerUnit: 2.1
-  size: {x: 0.21, y: 0.3}
-  elevation: 0.905
-  custom: {fileID: 2800000, guid: e1122f145ee18fb47b6675323b4231d7, type: 3}
-  addCollider: 0
-  carveNavMesh: 0
 --- !u!1 &868945964
 GameObject:
   m_ObjectHideFlags: 0
@@ -160519,61 +160061,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 859305674}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &872562033
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 872562034}
-  - component: {fileID: 872562035}
-  m_Layer: 0
-  m_Name: Box_Flat
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &872562034
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 872562033}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 282644346}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &872562035
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 872562033}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
-  size: {x: 0.1, y: 0.14285715}
-  elevation: 0.42857143
-  height: 0.0019047621
-  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  topTexture: {fileID: 2800000, guid: 77125e8e12efb1740adde48e5d9f3e74, type: 3}
-  fallbackColor:
-    serializedVersion: 2
-    rgba: 4290761689
-  drawTop: 1
 --- !u!1 &873185893
 GameObject:
   m_ObjectHideFlags: 0
@@ -167499,93 +166986,6 @@ Transform:
   - {fileID: 553634260}
   m_Father: {fileID: 1697184404}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &923731725
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 923731726}
-  - component: {fileID: 923731729}
-  - component: {fileID: 923731728}
-  - component: {fileID: 923731727}
-  m_Layer: 0
-  m_Name: Record H_01_Reception
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &923731726
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 923731725}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.76604444, w: 0.64278764}
-  m_LocalPosition: {x: 24.35, y: 13.424, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1238073954}
-  m_Father: {fileID: 368898695}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &923731727
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 923731725}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 748e86e210f186447be5bca9ebbdeb26, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlacedObject
-  key: Records/Record H_01_Reception@24.35,13.42
-  builtPosition: {x: 24.35, y: 13.424, z: 0}
-  builtAngle: 99.99999
-  builtScale: {x: 1, y: 1, z: 1}
---- !u!114 &923731728
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 923731725}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
-  prompt: "\uC77D\uAE30"
-  reach: 1.25
-  focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: 3093652799c638f4585ac03f1e3b750b, type: 2}
-  reader: {fileID: 4326100010}
---- !u!114 &923731729
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 923731725}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
-  kind: 14
-  metersPerUnit: 2.1
-  size: {x: 0.21, y: 0.3}
-  elevation: 0.88
-  custom: {fileID: 2800000, guid: 24c04d7358ce1a2408a3fe9ee23792cc, type: 3}
-  addCollider: 0
-  carveNavMesh: 0
 --- !u!1 &924289968
 GameObject:
   m_ObjectHideFlags: 0
@@ -168520,6 +167920,61 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4291087566
   drawTop: 1
+--- !u!1 &928972166
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 928972167}
+  - component: {fileID: 928972168}
+  m_Layer: 0
+  m_Name: Box_Flat
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &928972167
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 928972166}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 529807821}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &928972168
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 928972166}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.1, y: 0.14285715}
+  elevation: 0.36428577
+  height: 0.0019047621
+  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
+  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
+  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
+  topTexture: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4290761689
+  drawTop: 1
 --- !u!1 &929062778
 GameObject:
   m_ObjectHideFlags: 0
@@ -168740,6 +168195,93 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4282137140
   drawTop: 1
+--- !u!1 &930388686
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 930388687}
+  - component: {fileID: 930388690}
+  - component: {fileID: 930388689}
+  - component: {fileID: 930388688}
+  m_Layer: 0
+  m_Name: Record Z1_08_VisitStop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &930388687
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 930388686}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: 0.08715574, w: 0.9961947}
+  m_LocalPosition: {x: 16.7, y: 30, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 785649671}
+  m_Father: {fileID: 368898695}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &930388688
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 930388686}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 748e86e210f186447be5bca9ebbdeb26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlacedObject
+  key: Records/Record H_03_NurseLog@23.15,19.78
+  builtPosition: {x: 23.15, y: 19.78, z: 0}
+  builtAngle: 9.999999
+  builtScale: {x: 1, y: 1, z: 1}
+--- !u!114 &930388689
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 930388686}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
+  prompt: "\uC77D\uAE30"
+  reach: 1.25
+  focusOffset: {x: 0, y: 0}
+  record: {fileID: 11400000, guid: f76948e872fdfca45aff9c28413d4516, type: 2}
+  reader: {fileID: 4326100010}
+--- !u!114 &930388690
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 930388686}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
+  kind: 14
+  metersPerUnit: 2.1
+  size: {x: 0.21, y: 0.3}
+  elevation: 0.76500005
+  custom: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
+  addCollider: 0
+  carveNavMesh: 0
 --- !u!1 &930421497
 GameObject:
   m_ObjectHideFlags: 0
@@ -170082,7 +169624,7 @@ GameObject:
   - component: {fileID: 941611572}
   - component: {fileID: 941611571}
   m_Layer: 0
-  m_Name: Record H_37_GovOrder
+  m_Name: Record Z3_01_MissionNotice
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -170097,7 +169639,7 @@ Transform:
   m_GameObject: {fileID: 941611569}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: 0.9961947, w: -0.08715577}
-  m_LocalPosition: {x: 111.75, y: 50.2, z: 0}
+  m_LocalPosition: {x: 101.4, y: 55.85, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -170135,7 +169677,7 @@ MonoBehaviour:
   prompt: "\uC77D\uAE30"
   reach: 1.25
   focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: cace81bcf29ff1d4c8477a68eed2499a, type: 2}
+  record: {fileID: 11400000, guid: 219bc2ed2813e3147b0d8e76df21515c, type: 2}
   reader: {fileID: 4326100010}
 --- !u!114 &941611573
 MonoBehaviour:
@@ -170152,7 +169694,7 @@ MonoBehaviour:
   kind: 14
   metersPerUnit: 2.1
   size: {x: 0.21, y: 0.3}
-  elevation: 0.865
+  elevation: 0.76500005
   custom: {fileID: 2800000, guid: 77125e8e12efb1740adde48e5d9f3e74, type: 3}
   addCollider: 0
   carveNavMesh: 0
@@ -173683,6 +173225,61 @@ MonoBehaviour:
   twoSided: 0
   swayAmplitude: 0
   swayCyclesPerSecond: 0.6
+--- !u!1 &964591312
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 964591313}
+  - component: {fileID: 964591314}
+  m_Layer: 0
+  m_Name: Box_Flat
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &964591313
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 964591312}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2030831285}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &964591314
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 964591312}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.1, y: 0.14285715}
+  elevation: 0.44285718
+  height: 0.0019047621
+  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
+  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
+  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
+  topTexture: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4290761689
+  drawTop: 1
 --- !u!1 &964701171
 GameObject:
   m_ObjectHideFlags: 0
@@ -176188,7 +175785,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
   size: {x: 0.1, y: 0.14285715}
-  elevation: 0.35952383
+  elevation: 0.004761905
   height: 0.0019047621
   frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
   backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
@@ -189113,76 +188710,6 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4282137140
   drawTop: 1
---- !u!1 &1076622238
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1076622239}
-  - component: {fileID: 1076622241}
-  - component: {fileID: 1076622240}
-  m_Layer: 0
-  m_Name: Record Z2N_05_Lift
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1076622239
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1076622238}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0.07845911, w: 0.99691737}
-  m_LocalPosition: {x: 39.82, y: 13.05, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1431347505}
-  m_Father: {fileID: 661555968}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1076622240
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1076622238}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
-  prompt: "\uC77D\uAE30"
-  reach: 1.25
-  focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: 82ba7a2f006be4043ad3b6955af4a35f, type: 2}
-  reader: {fileID: 4326100010}
---- !u!114 &1076622241
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1076622238}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
-  kind: 14
-  metersPerUnit: 2.1
-  size: {x: 0.21, y: 0.3}
-  elevation: 0.755
-  custom: {fileID: 2800000, guid: 77125e8e12efb1740adde48e5d9f3e74, type: 3}
-  addCollider: 0
-  carveNavMesh: 0
 --- !u!1 &1078616137
 GameObject:
   m_ObjectHideFlags: 0
@@ -189517,61 +189044,6 @@ MonoBehaviour:
   fallbackColor:
     serializedVersion: 2
     rgba: 4292271838
-  drawTop: 1
---- !u!1 &1079560380
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1079560381}
-  - component: {fileID: 1079560382}
-  m_Layer: 0
-  m_Name: Box_Flat
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1079560381
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1079560380}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 868035183}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1079560382
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1079560380}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
-  size: {x: 0.1, y: 0.14285715}
-  elevation: 0.4309524
-  height: 0.0019047621
-  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  topTexture: {fileID: 2800000, guid: e1122f145ee18fb47b6675323b4231d7, type: 3}
-  fallbackColor:
-    serializedVersion: 2
-    rgba: 4290761689
   drawTop: 1
 --- !u!1 &1079656887
 GameObject:
@@ -195474,93 +194946,6 @@ MonoBehaviour:
   custom: {fileID: 2800000, guid: 3b7bd2f521a9452459753366fff23d25, type: 3}
   addCollider: 0
   carveNavMesh: 0
---- !u!1 &1117085156
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1117085157}
-  - component: {fileID: 1117085160}
-  - component: {fileID: 1117085159}
-  - component: {fileID: 1117085158}
-  m_Layer: 0
-  m_Name: Record H_30_StoreMemo
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1117085157
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1117085156}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.12186935, w: 0.99254614}
-  m_LocalPosition: {x: 18.02, y: 35.35, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 498416691}
-  m_Father: {fileID: 368898695}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1117085158
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1117085156}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 748e86e210f186447be5bca9ebbdeb26, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlacedObject
-  key: Records/Record H_30_StoreMemo@27.22,30.30
-  builtPosition: {x: 27.22, y: 30.3, z: 0}
-  builtAngle: 14.000001
-  builtScale: {x: 1, y: 1, z: 1}
---- !u!114 &1117085159
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1117085156}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
-  prompt: "\uC77D\uAE30"
-  reach: 1.25
-  focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: a55fcad11ac584941a0deedbf072f881, type: 2}
-  reader: {fileID: 4326100010}
---- !u!114 &1117085160
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1117085156}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
-  kind: 14
-  metersPerUnit: 2.1
-  size: {x: 0.21, y: 0.3}
-  elevation: 0.93
-  custom: {fileID: 2800000, guid: 24c04d7358ce1a2408a3fe9ee23792cc, type: 3}
-  addCollider: 0
-  carveNavMesh: 0
 --- !u!1 &1117467013
 GameObject:
   m_ObjectHideFlags: 0
@@ -197141,7 +196526,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1128371194
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -201356,7 +200741,7 @@ GameObject:
   - component: {fileID: 1155290254}
   - component: {fileID: 1155290253}
   m_Layer: 0
-  m_Name: Record H_32_StaffDoubt
+  m_Name: Record Z1_05_TransferApproval
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -201371,7 +200756,7 @@ Transform:
   m_GameObject: {fileID: 1155290251}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: 0.27563736, w: 0.9612617}
-  m_LocalPosition: {x: 20.4, y: 19.85, z: 0}
+  m_LocalPosition: {x: 24.62, y: 22.6, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -201409,7 +200794,7 @@ MonoBehaviour:
   prompt: "\uC77D\uAE30"
   reach: 1.25
   focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: a7429dcaecc1c1f43b83d59875699e10, type: 2}
+  record: {fileID: 11400000, guid: 63a2d58c3dcfab34c96495903a9b3a3c, type: 2}
   reader: {fileID: 4326100010}
 --- !u!114 &1155290255
 MonoBehaviour:
@@ -201426,7 +200811,7 @@ MonoBehaviour:
   kind: 14
   metersPerUnit: 2.1
   size: {x: 0.21, y: 0.3}
-  elevation: 0.76
+  elevation: 0.7
   custom: {fileID: 2800000, guid: 24c04d7358ce1a2408a3fe9ee23792cc, type: 3}
   addCollider: 0
   carveNavMesh: 0
@@ -208880,6 +208265,61 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.33333334, y: 0.33333334}
   m_EdgeRadius: 0
+--- !u!1 &1206393344
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1206393345}
+  - component: {fileID: 1206393346}
+  m_Layer: 0
+  m_Name: Box_Flat
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1206393345
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1206393344}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1687579323}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1206393346
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1206393344}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.1, y: 0.14285715}
+  elevation: 0.43333334
+  height: 0.0019047621
+  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
+  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
+  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
+  topTexture: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4290761689
+  drawTop: 1
 --- !u!1 &1206516049
 GameObject:
   m_ObjectHideFlags: 0
@@ -212569,93 +212009,6 @@ MonoBehaviour:
   custom: {fileID: 2800000, guid: 978ecc98927206942ba6136608135917, type: 3}
   addCollider: 0
   carveNavMesh: 0
---- !u!1 &1228358709
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1228358710}
-  - component: {fileID: 1228358713}
-  - component: {fileID: 1228358712}
-  - component: {fileID: 1228358711}
-  m_Layer: 0
-  m_Name: Record H_17_SubjectTable
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1228358710
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1228358709}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.74314487, w: 0.66913056}
-  m_LocalPosition: {x: 116.8, y: 65.25, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1251883183}
-  m_Father: {fileID: 368898695}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1228358711
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1228358709}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 748e86e210f186447be5bca9ebbdeb26, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlacedObject
-  key: Records/Record H_17_SubjectTable@116.80,65.25
-  builtPosition: {x: 116.8, y: 65.25, z: 0}
-  builtAngle: 96.00001
-  builtScale: {x: 1, y: 1, z: 1}
---- !u!114 &1228358712
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1228358709}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
-  prompt: "\uC77D\uAE30"
-  reach: 1.25
-  focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: 62327a0388d2d834fa354b55ccead96d, type: 2}
-  reader: {fileID: 4326100010}
---- !u!114 &1228358713
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1228358709}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
-  kind: 14
-  metersPerUnit: 2.1
-  size: {x: 0.21, y: 0.3}
-  elevation: 0.865
-  custom: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
-  addCollider: 0
-  carveNavMesh: 0
 --- !u!1 &1228498590
 GameObject:
   m_ObjectHideFlags: 0
@@ -213825,61 +213178,6 @@ MonoBehaviour:
   fallbackColor:
     serializedVersion: 2
     rgba: 4285952619
-  drawTop: 1
---- !u!1 &1238073953
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1238073954}
-  - component: {fileID: 1238073955}
-  m_Layer: 0
-  m_Name: Box_Flat
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1238073954
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1238073953}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 923731726}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1238073955
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1238073953}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
-  size: {x: 0.1, y: 0.14285715}
-  elevation: 0.41904762
-  height: 0.0019047621
-  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  topTexture: {fileID: 2800000, guid: 24c04d7358ce1a2408a3fe9ee23792cc, type: 3}
-  fallbackColor:
-    serializedVersion: 2
-    rgba: 4290761689
   drawTop: 1
 --- !u!1 &1238127222
 GameObject:
@@ -215790,61 +215088,6 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4282137140
   drawTop: 1
---- !u!1 &1251883182
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1251883183}
-  - component: {fileID: 1251883184}
-  m_Layer: 0
-  m_Name: Box_Flat
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1251883183
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1251883182}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1228358710}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1251883184
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1251883182}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
-  size: {x: 0.1, y: 0.14285715}
-  elevation: 0.41190478
-  height: 0.0019047621
-  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  topTexture: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
-  fallbackColor:
-    serializedVersion: 2
-    rgba: 4290761689
-  drawTop: 1
 --- !u!1 &1252675112
 GameObject:
   m_ObjectHideFlags: 0
@@ -217482,93 +216725,6 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4282137140
   drawTop: 1
---- !u!1 &1262475112
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1262475113}
-  - component: {fileID: 1262475116}
-  - component: {fileID: 1262475115}
-  - component: {fileID: 1262475114}
-  m_Layer: 0
-  m_Name: Record H_33_WardLife
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1262475113
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1262475112}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.9975641, w: -0.06975648}
-  m_LocalPosition: {x: 22.72, y: 29.965, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 590206101}
-  m_Father: {fileID: 368898695}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1262475114
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1262475112}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 748e86e210f186447be5bca9ebbdeb26, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlacedObject
-  key: Records/Record H_33_WardLife@3.28,34.38
-  builtPosition: {x: 3.28, y: 34.38, z: 0}
-  builtAngle: 7.999999
-  builtScale: {x: 1, y: 1, z: 1}
---- !u!114 &1262475115
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1262475112}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
-  prompt: "\uC77D\uAE30"
-  reach: 1.25
-  focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: a7dd948ecba88ea4baaa0c7903d5f0a6, type: 2}
-  reader: {fileID: 4326100010}
---- !u!114 &1262475116
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1262475112}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
-  kind: 14
-  metersPerUnit: 2.1
-  size: {x: 0.21, y: 0.3}
-  elevation: 0.72
-  custom: {fileID: 2800000, guid: 77125e8e12efb1740adde48e5d9f3e74, type: 3}
-  addCollider: 0
-  carveNavMesh: 0
 --- !u!1 &1263219940
 GameObject:
   m_ObjectHideFlags: 0
@@ -226440,61 +225596,6 @@ MonoBehaviour:
   fallbackColor:
     serializedVersion: 2
     rgba: 4282137140
-  drawTop: 1
---- !u!1 &1315904509
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1315904510}
-  - component: {fileID: 1315904511}
-  m_Layer: 0
-  m_Name: Box_Flat
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1315904510
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1315904509}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2075710510}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1315904511
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1315904509}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
-  size: {x: 0.1, y: 0.14285715}
-  elevation: 0.4309524
-  height: 0.0019047621
-  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  topTexture: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
-  fallbackColor:
-    serializedVersion: 2
-    rgba: 4290761689
   drawTop: 1
 --- !u!1 &1316033889
 GameObject:
@@ -235794,93 +234895,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 96605554}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1375503375
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1375503376}
-  - component: {fileID: 1375503379}
-  - component: {fileID: 1375503378}
-  - component: {fileID: 1375503377}
-  m_Layer: 0
-  m_Name: Record H_31_Observation
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1375503376
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1375503375}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.6691306, w: 0.7431448}
-  m_LocalPosition: {x: 16.81, y: 29.95, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1998782061}
-  m_Father: {fileID: 368898695}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1375503377
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1375503375}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 748e86e210f186447be5bca9ebbdeb26, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlacedObject
-  key: Records/Record H_31_Observation@5.66,22.55
-  builtPosition: {x: 5.66, y: 22.55, z: 0}
-  builtAngle: 84
-  builtScale: {x: 1, y: 1, z: 1}
---- !u!114 &1375503378
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1375503375}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
-  prompt: "\uC77D\uAE30"
-  reach: 1.25
-  focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: 352d26a4b90ee6d4cb82f6262a21f20c, type: 2}
-  reader: {fileID: 4326100010}
---- !u!114 &1375503379
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1375503375}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
-  kind: 14
-  metersPerUnit: 2.1
-  size: {x: 0.21, y: 0.3}
-  elevation: 0.755
-  custom: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
-  addCollider: 0
-  carveNavMesh: 0
 --- !u!1 &1375519899
 GameObject:
   m_ObjectHideFlags: 0
@@ -244718,61 +243732,6 @@ MonoBehaviour:
   fallbackColor:
     serializedVersion: 2
     rgba: 4291598454
-  drawTop: 1
---- !u!1 &1431347504
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1431347505}
-  - component: {fileID: 1431347506}
-  m_Layer: 0
-  m_Name: Box_Flat
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1431347505
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1431347504}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1076622239}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1431347506
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1431347504}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
-  size: {x: 0.1, y: 0.14285715}
-  elevation: 0.35952383
-  height: 0.0019047621
-  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  topTexture: {fileID: 2800000, guid: 77125e8e12efb1740adde48e5d9f3e74, type: 3}
-  fallbackColor:
-    serializedVersion: 2
-    rgba: 4290761689
   drawTop: 1
 --- !u!1 &1431517836
 GameObject:
@@ -257845,7 +256804,7 @@ GameObject:
   - component: {fileID: 1513186689}
   - component: {fileID: 1513186688}
   m_Layer: 0
-  m_Name: Record H_05_TransferBook
+  m_Name: Record Z1_04_Suitability
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -257860,7 +256819,7 @@ Transform:
   m_GameObject: {fileID: 1513186686}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0.12186935, w: 0.99254614}
-  m_LocalPosition: {x: 19.8, y: 19.88, z: 0}
+  m_LocalPosition: {x: 21.45, y: 21.75, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -257898,7 +256857,7 @@ MonoBehaviour:
   prompt: "\uC77D\uAE30"
   reach: 1.25
   focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: 950971f5a9350e04bbeae001bdd04be8, type: 2}
+  record: {fileID: 11400000, guid: 12425b816b59a1c4ab52aa560370db64, type: 2}
   reader: {fileID: 4326100010}
 --- !u!114 &1513186690
 MonoBehaviour:
@@ -257915,7 +256874,7 @@ MonoBehaviour:
   kind: 14
   metersPerUnit: 2.1
   size: {x: 0.21, y: 0.3}
-  elevation: 0.755
+  elevation: 0.81000006
   custom: {fileID: 2800000, guid: e1122f145ee18fb47b6675323b4231d7, type: 3}
   addCollider: 0
   carveNavMesh: 0
@@ -262274,93 +261233,6 @@ MonoBehaviour:
   twoSided: 0
   swayAmplitude: 0
   swayCyclesPerSecond: 0.6
---- !u!1 &1548776957
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1548776958}
-  - component: {fileID: 1548776961}
-  - component: {fileID: 1548776960}
-  - component: {fileID: 1548776959}
-  m_Layer: 0
-  m_Name: Record H_06_DutyNote
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1548776958
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1548776957}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0.08715574, w: 0.9961947}
-  m_LocalPosition: {x: 17.2, y: 23.45, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 754716454}
-  m_Father: {fileID: 368898695}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1548776959
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1548776957}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 748e86e210f186447be5bca9ebbdeb26, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlacedObject
-  key: Records/Record H_06_DutyNote@24.15,21.78
-  builtPosition: {x: 24.15, y: 21.78, z: 0}
-  builtAngle: 350
-  builtScale: {x: 1, y: 1, z: 1}
---- !u!114 &1548776960
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1548776957}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
-  prompt: "\uC77D\uAE30"
-  reach: 1.25
-  focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: 9c5128905fce5184e9156a95b274791b, type: 2}
-  reader: {fileID: 4326100010}
---- !u!114 &1548776961
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1548776957}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
-  kind: 14
-  metersPerUnit: 2.1
-  size: {x: 0.21, y: 0.3}
-  elevation: 0.91
-  custom: {fileID: 2800000, guid: 24c04d7358ce1a2408a3fe9ee23792cc, type: 3}
-  addCollider: 0
-  carveNavMesh: 0
 --- !u!1 &1549104258
 GameObject:
   m_ObjectHideFlags: 0
@@ -262449,93 +261321,6 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4285952619
   drawTop: 1
---- !u!1 &1550746294
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1550746295}
-  - component: {fileID: 1550746298}
-  - component: {fileID: 1550746297}
-  - component: {fileID: 1550746296}
-  m_Layer: 0
-  m_Name: Record H_16_StopReport
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1550746295
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1550746294}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.57357645, w: 0.81915206}
-  m_LocalPosition: {x: 127.22, y: 44.25, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 594682067}
-  m_Father: {fileID: 368898695}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1550746296
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1550746294}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 748e86e210f186447be5bca9ebbdeb26, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlacedObject
-  key: Records/Record H_16_StopReport@127.22,44.25
-  builtPosition: {x: 127.22, y: 44.25, z: 0}
-  builtAngle: 70
-  builtScale: {x: 1, y: 1, z: 1}
---- !u!114 &1550746297
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1550746294}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
-  prompt: "\uC77D\uAE30"
-  reach: 1.25
-  focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: 215366f08395ebf4d9f53f6b1573b4f6, type: 2}
-  reader: {fileID: 4326100010}
---- !u!114 &1550746298
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1550746294}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
-  kind: 14
-  metersPerUnit: 2.1
-  size: {x: 0.21, y: 0.3}
-  elevation: 0.755
-  custom: {fileID: 2800000, guid: 77125e8e12efb1740adde48e5d9f3e74, type: 3}
-  addCollider: 0
-  carveNavMesh: 0
 --- !u!1 &1551481074
 GameObject:
   m_ObjectHideFlags: 0
@@ -267073,6 +265858,61 @@ MonoBehaviour:
   twoSided: 0
   swayAmplitude: 0
   swayCyclesPerSecond: 0.6
+--- !u!1 &1575616700
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1575616701}
+  - component: {fileID: 1575616702}
+  m_Layer: 0
+  m_Name: Box_Flat
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1575616701
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1575616700}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 360172183}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1575616702
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1575616700}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
+  size: {x: 0.1, y: 0.14285715}
+  elevation: 0.22857143
+  height: 0.0019047621
+  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
+  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
+  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
+  topTexture: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
+  fallbackColor:
+    serializedVersion: 2
+    rgba: 4290761689
+  drawTop: 1
 --- !u!1 &1576777066
 GameObject:
   m_ObjectHideFlags: 0
@@ -274100,6 +272940,92 @@ MonoBehaviour:
   width: 0.42
   height: 0.21
   elevation: 0.03
+  twoSided: 0
+  swayAmplitude: 0
+  swayCyclesPerSecond: 0.6
+--- !u!1 &1619557574
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1619557575}
+  - component: {fileID: 1619557578}
+  - component: {fileID: 1619557577}
+  - component: {fileID: 1619557576}
+  m_Layer: 0
+  m_Name: "Notice (\uBCD1\uB3D9 \uD658\uAE30 \uACC4\uD1B5 \uC5F0\uACB0\uD45C)"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1619557575
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1619557574}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0.7071068, w: 0.7071068}
+  m_LocalPosition: {x: 20.01, y: 29.6, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 368898695}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1619557576
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1619557574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 748e86e210f186447be5bca9ebbdeb26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlacedObject
+  key: "Records/Notice (\uCD9C\uC785 \uD1B5\uC81C \uC548\uB0B4\uBB38)@14.60,9.99"
+  builtPosition: {x: 14.6, y: 9.988, z: 0}
+  builtAngle: 180
+  builtScale: {x: 1, y: 1, z: 1}
+--- !u!114 &1619557577
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1619557574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
+  prompt: "\uC77D\uAE30"
+  reach: 1.4
+  focusOffset: {x: 0, y: 0.06}
+  record: {fileID: 11400000, guid: b8c9f97a4f4c4784580b4fa204c790af, type: 2}
+  reader: {fileID: 4326100010}
+--- !u!114 &1619557578
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1619557574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13d86deeb2e01464ca283e3c99563f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastWallDecoration2D
+  image: {fileID: 2800000, guid: c890b20b5dc0d204f9ba5e87453bb8b7, type: 3}
+  width: 0.36061028
+  height: 0.47619048
+  elevation: 0.30952382
   twoSided: 0
   swayAmplitude: 0
   swayCyclesPerSecond: 0.6
@@ -283879,7 +282805,7 @@ GameObject:
   - component: {fileID: 1680890709}
   - component: {fileID: 1680890708}
   m_Layer: 0
-  m_Name: Record H_18_Accident
+  m_Name: Record Z3_05_FailureReport
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -283932,7 +282858,7 @@ MonoBehaviour:
   prompt: "\uC77D\uAE30"
   reach: 1.25
   focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: dcfb8376158c0864e9d3977a41df076a, type: 2}
+  record: {fileID: 11400000, guid: 3356784c658f69f4eaf0728b7a01ebc3, type: 2}
   reader: {fileID: 4326100010}
 --- !u!114 &1680890710
 MonoBehaviour:
@@ -285185,6 +284111,93 @@ MonoBehaviour:
   elevation: 0
   custom: {fileID: 0}
   addCollider: 1
+  carveNavMesh: 0
+--- !u!1 &1687579322
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1687579323}
+  - component: {fileID: 1687579326}
+  - component: {fileID: 1687579325}
+  - component: {fileID: 1687579324}
+  m_Layer: 0
+  m_Name: Record Z1_09_StockCheck
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1687579323
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1687579322}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: 0.08715574, w: 0.9961947}
+  m_LocalPosition: {x: 17.16, y: 23.560951, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1206393345}
+  m_Father: {fileID: 368898695}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1687579324
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1687579322}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 748e86e210f186447be5bca9ebbdeb26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlacedObject
+  key: Records/Record H_03_NurseLog@23.15,19.78
+  builtPosition: {x: 23.15, y: 19.78, z: 0}
+  builtAngle: 9.999999
+  builtScale: {x: 1, y: 1, z: 1}
+--- !u!114 &1687579325
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1687579322}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
+  prompt: "\uC77D\uAE30"
+  reach: 1.25
+  focusOffset: {x: 0, y: 0}
+  record: {fileID: 11400000, guid: ebfbff93d11d45a47b0b941da7f198ce, type: 2}
+  reader: {fileID: 4326100010}
+--- !u!114 &1687579326
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1687579322}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
+  kind: 14
+  metersPerUnit: 2.1
+  size: {x: 0.21, y: 0.3}
+  elevation: 0.90999997
+  custom: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
+  addCollider: 0
   carveNavMesh: 0
 --- !u!1 &1688722171
 GameObject:
@@ -287598,7 +286611,7 @@ GameObject:
   - component: {fileID: 1709012823}
   - component: {fileID: 1709012822}
   m_Layer: 0
-  m_Name: Record H_38_FinalGuide
+  m_Name: Record Z3_07_OperationGuide
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -287651,7 +286664,7 @@ MonoBehaviour:
   prompt: "\uC77D\uAE30"
   reach: 1.25
   focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: d6e86e368c3d0d244a34ea0d825b23ce, type: 2}
+  record: {fileID: 11400000, guid: dc2923f50c62edd4db03b2b271cf424f, type: 2}
   reader: {fileID: 4326100010}
 --- !u!114 &1709012824
 MonoBehaviour:
@@ -291295,6 +290308,93 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4282137140
   drawTop: 1
+--- !u!1 &1734328627
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1734328628}
+  - component: {fileID: 1734328631}
+  - component: {fileID: 1734328630}
+  - component: {fileID: 1734328629}
+  m_Layer: 0
+  m_Name: Record Z1_06_HospitalNews
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1734328628
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1734328627}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: 0.08715574, w: 0.9961947}
+  m_LocalPosition: {x: 24.5, y: 13.657144, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 810270267}
+  m_Father: {fileID: 368898695}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1734328629
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1734328627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 748e86e210f186447be5bca9ebbdeb26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlacedObject
+  key: Records/Record H_03_NurseLog@23.15,19.78
+  builtPosition: {x: 23.15, y: 19.78, z: 0}
+  builtAngle: 9.999999
+  builtScale: {x: 1, y: 1, z: 1}
+--- !u!114 &1734328630
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1734328627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
+  prompt: "\uC77D\uAE30"
+  reach: 1.25
+  focusOffset: {x: 0, y: 0}
+  record: {fileID: 11400000, guid: 85cec5576b1993b43834262837b3ff40, type: 2}
+  reader: {fileID: 4326100010}
+--- !u!114 &1734328631
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1734328627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
+  kind: 14
+  metersPerUnit: 2.1
+  size: {x: 0.21, y: 0.3}
+  elevation: 0.73999995
+  custom: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
+  addCollider: 0
+  carveNavMesh: 0
 --- !u!1 &1734503918
 GameObject:
   m_ObjectHideFlags: 0
@@ -297588,76 +296688,6 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4282137140
   drawTop: 0
---- !u!1 &1773270628
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1773270629}
-  - component: {fileID: 1773270631}
-  - component: {fileID: 1773270630}
-  m_Layer: 0
-  m_Name: Record Z2N_07_Equipment
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1773270629
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1773270628}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.9975641, w: 0.06975651}
-  m_LocalPosition: {x: 47.85, y: 9.15, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1989762091}
-  m_Father: {fileID: 661555968}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1773270630
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1773270628}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
-  prompt: "\uC77D\uAE30"
-  reach: 1.25
-  focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: 05696733ae35b7f4a958e21b725289b5, type: 2}
-  reader: {fileID: 4326100010}
---- !u!114 &1773270631
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1773270628}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
-  kind: 14
-  metersPerUnit: 2.1
-  size: {x: 0.21, y: 0.3}
-  elevation: 0.9
-  custom: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
-  addCollider: 0
-  carveNavMesh: 0
 --- !u!1 &1774935739
 GameObject:
   m_ObjectHideFlags: 0
@@ -304858,7 +303888,7 @@ GameObject:
   - component: {fileID: 1824752615}
   - component: {fileID: 1824752614}
   m_Layer: 0
-  m_Name: Record H_03_NurseLog
+  m_Name: Record Z1_01_SpecialRoomRule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -304911,7 +303941,7 @@ MonoBehaviour:
   prompt: "\uC77D\uAE30"
   reach: 1.25
   focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: 3fcca0a5106e0ce4e85a5a7f07fd114d, type: 2}
+  record: {fileID: 11400000, guid: e6b921e85ff62b54e8064ab5c827b905, type: 2}
   reader: {fileID: 4326100010}
 --- !u!114 &1824752616
 MonoBehaviour:
@@ -327801,61 +326831,6 @@ MonoBehaviour:
   radius: 1.5
   flicker: 0
   flickerSpeed: 4
---- !u!1 &1989762090
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1989762091}
-  - component: {fileID: 1989762092}
-  m_Layer: 0
-  m_Name: Box_Flat
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1989762091
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1989762090}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1773270629}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1989762092
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1989762090}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
-  size: {x: 0.1, y: 0.14285715}
-  elevation: 0.42857143
-  height: 0.0019047621
-  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  topTexture: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
-  fallbackColor:
-    serializedVersion: 2
-    rgba: 4290761689
-  drawTop: 1
 --- !u!1 &1989954519
 GameObject:
   m_ObjectHideFlags: 0
@@ -329249,61 +328224,6 @@ MonoBehaviour:
   fallbackColor:
     serializedVersion: 2
     rgba: 4285952619
-  drawTop: 1
---- !u!1 &1998782060
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1998782061}
-  - component: {fileID: 1998782062}
-  m_Layer: 0
-  m_Name: Box_Flat
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1998782061
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1998782060}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1375503376}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1998782062
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1998782060}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2bd5bf25f7ae8be41b39b11ffd121af9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastBox2D
-  size: {x: 0.1, y: 0.14285715}
-  elevation: 0.35952383
-  height: 0.0019047621
-  frontTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  backTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  sideTexture: {fileID: 2800000, guid: d54c7c80db02027458ede29f6845cea6, type: 3}
-  topTexture: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
-  fallbackColor:
-    serializedVersion: 2
-    rgba: 4290761689
   drawTop: 1
 --- !u!114 &1999300204
 MonoBehaviour:
@@ -334189,6 +333109,93 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4292271838
   drawTop: 1
+--- !u!1 &2030831284
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2030831285}
+  - component: {fileID: 2030831288}
+  - component: {fileID: 2030831287}
+  - component: {fileID: 2030831286}
+  m_Layer: 0
+  m_Name: Record Z1_10_RecordFix
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2030831285
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2030831284}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: 0.08715574, w: 0.9961947}
+  m_LocalPosition: {x: 18.1, y: 35.3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 964591313}
+  m_Father: {fileID: 368898695}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2030831286
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2030831284}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 748e86e210f186447be5bca9ebbdeb26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlacedObject
+  key: Records/Record H_03_NurseLog@23.15,19.78
+  builtPosition: {x: 23.15, y: 19.78, z: 0}
+  builtAngle: 9.999999
+  builtScale: {x: 1, y: 1, z: 1}
+--- !u!114 &2030831287
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2030831284}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
+  prompt: "\uC77D\uAE30"
+  reach: 1.25
+  focusOffset: {x: 0, y: 0}
+  record: {fileID: 11400000, guid: 2a6cbc9fe567ae745ac1597b66e43040, type: 2}
+  reader: {fileID: 4326100010}
+--- !u!114 &2030831288
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2030831284}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
+  kind: 14
+  metersPerUnit: 2.1
+  size: {x: 0.21, y: 0.3}
+  elevation: 0.93
+  custom: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
+  addCollider: 0
+  carveNavMesh: 0
 --- !u!1 &2031259057
 GameObject:
   m_ObjectHideFlags: 0
@@ -340636,93 +339643,6 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4292271838
   drawTop: 1
---- !u!1 &2075710509
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2075710510}
-  - component: {fileID: 2075710513}
-  - component: {fileID: 2075710512}
-  - component: {fileID: 2075710511}
-  m_Layer: 0
-  m_Name: Record H_15_ControlTest
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2075710510
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2075710509}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.9986295, w: -0.05233594}
-  m_LocalPosition: {x: 106.3, y: 62.2, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1315904510}
-  m_Father: {fileID: 368898695}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2075710511
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2075710509}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 748e86e210f186447be5bca9ebbdeb26, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.PlacedObject
-  key: Records/Record H_15_ControlTest@106.30,62.20
-  builtPosition: {x: 106.3, y: 62.2, z: 0}
-  builtAngle: 186
-  builtScale: {x: 1, y: 1, z: 1}
---- !u!114 &2075710512
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2075710509}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c6846e1bcec4114aa792417097a245d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordPickup
-  prompt: "\uC77D\uAE30"
-  reach: 1.25
-  focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: 89a2dcbe8adaebc419cff089760db230, type: 2}
-  reader: {fileID: 4326100010}
---- !u!114 &2075710513
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2075710509}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ebce162b9c63f748be96b537a535370, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastPropBuilder2D
-  kind: 14
-  metersPerUnit: 2.1
-  size: {x: 0.21, y: 0.3}
-  elevation: 0.905
-  custom: {fileID: 2800000, guid: 6c80d17025e190a47b3d7bcd4581685c, type: 3}
-  addCollider: 0
-  carveNavMesh: 0
 --- !u!1 &2076136672
 GameObject:
   m_ObjectHideFlags: 0
@@ -343343,7 +342263,7 @@ GameObject:
   - component: {fileID: 2091243557}
   - component: {fileID: 2091243556}
   m_Layer: 0
-  m_Name: Record H_14_Agreement
+  m_Name: Record Z3_02_ControlPlan
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -343358,7 +342278,7 @@ Transform:
   m_GameObject: {fileID: 2091243554}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0.12186935, w: 0.99254614}
-  m_LocalPosition: {x: 100.45, y: 59.64, z: 0}
+  m_LocalPosition: {x: 101.2, y: 51.1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -343396,7 +342316,7 @@ MonoBehaviour:
   prompt: "\uC77D\uAE30"
   reach: 1.25
   focusOffset: {x: 0, y: 0}
-  record: {fileID: 11400000, guid: 6e7f9003b096cd0429818e5ebbff35b7, type: 2}
+  record: {fileID: 11400000, guid: 4b1d7293c5599d042a1e6a43a59e88e6, type: 2}
   reader: {fileID: 4326100010}
 --- !u!114 &2091243558
 MonoBehaviour:
@@ -343413,7 +342333,7 @@ MonoBehaviour:
   kind: 14
   metersPerUnit: 2.1
   size: {x: 0.21, y: 0.3}
-  elevation: 0.755
+  elevation: 0.01
   custom: {fileID: 2800000, guid: a486c62a6c1cf8142baa175cc6ec0274, type: 3}
   addCollider: 0
   carveNavMesh: 0
