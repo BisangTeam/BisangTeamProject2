@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Hyunwoo._Scripts.Gameplay;
 using Hyunwoo.Raycasting2D.Scripts;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -185,6 +186,23 @@ namespace Hyunwoo.ClaudeGame
         }
 
         private Vector2 Place(Vector2 cellPoint, Vector2 centre) => centre + (cellPoint - _me) * cellSize;
+
+        // 귀로 들은 자리(VentMap)를 이 지도 위에 얹을 때 쓴다. 지도 가운데(플레이어)에서 떨어진 캔버스 거리와,
+        // 둥근 범위 가장자리에서 흐려지는 정도(0이면 범위 밖).
+        public bool TryMapOffset(Vector3 world, out Vector2 offset, out float fade)
+        {
+            offset = default;
+            fade = 0f;
+            if (!_ready || floor == null || player == null || _radius <= 0f) return false;
+            Vector2 cell = ToCell(world), me = ToCell(player.position);
+            offset = (cell - me) * cellSize;
+            float d = Vector2.Distance(cell, me);
+            fade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(d - (_radius - 1f)));
+            return fade > 0f;
+        }
+
+        // 한 칸(타일)의 캔버스 크기
+        public float CellSize => cellSize;
 
         private void Marker(VertexHelper mesh, Vector2 at, Vector2 centre, Color32 color, float size, float angle)
         {

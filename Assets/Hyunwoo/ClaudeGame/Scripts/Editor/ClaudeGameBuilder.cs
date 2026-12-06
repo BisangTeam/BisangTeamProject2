@@ -24,13 +24,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         internal static readonly StringBuilder Report = new();
 
-        [MenuItem("Tools/Claude Game/Rebuild Scene")]
-        public static void RebuildFromMenu()
-        {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            Debug.Log(Rebuild());
-        }
-
         public static string Rebuild()
         {
             Report.Clear();

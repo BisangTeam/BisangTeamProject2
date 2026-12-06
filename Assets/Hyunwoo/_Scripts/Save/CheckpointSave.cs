@@ -1,9 +1,9 @@
 using System.Collections.Generic;
+using Hyunwoo._Scripts.Gameplay;
 using Hyunwoo.HumanBodySystem;
-using Hyunwoo.Raycasting2D.Scripts;
 using UnityEngine;
 
-namespace Hyunwoo.Save
+namespace Hyunwoo._Scripts.Save
 {
     [DefaultExecutionOrder(300)]
     [RequireComponent(typeof(Rigidbody2D), typeof(PlayerInventory))]

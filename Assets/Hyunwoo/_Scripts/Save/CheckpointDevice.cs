@@ -1,7 +1,7 @@
-using Hyunwoo.Raycasting2D.Scripts;
+using Hyunwoo._Scripts.Gameplay;
 using UnityEngine;
 
-namespace Hyunwoo.Save
+namespace Hyunwoo._Scripts.Save
 {
     public sealed class CheckpointDevice : MonoBehaviour
     {

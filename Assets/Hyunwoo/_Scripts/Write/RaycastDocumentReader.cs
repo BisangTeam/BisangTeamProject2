@@ -1,4 +1,7 @@
+using Hyunwoo._Scripts.RenderCore;
+using Hyunwoo._Scripts.RenderObjects;
 using Hyunwoo.ClaudeGame;
+using Hyunwoo.Raycasting2D.Scripts;
 using Seonho._09.SO.Scripts;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -6,7 +9,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-namespace Hyunwoo.Raycasting2D.Scripts
+namespace Hyunwoo._Scripts.Write
 {
     [RequireComponent(typeof(RawImage))]
     public sealed class RaycastDocumentReader : MonoBehaviour, IPointerClickHandler
@@ -61,8 +64,6 @@ namespace Hyunwoo.Raycasting2D.Scripts
             }
             RectTransform readingArea = panelParent != null ? panelParent : (RectTransform)transform;
             _panel.Show(document, readingArea, camera, pickupPoint);
-            if (RaycastPaperView.IsReading && TryGetComponent(out ReadDocumentArchive archive))
-                archive.Remember(document);
         }
 
         private void Update()

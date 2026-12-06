@@ -67,7 +67,7 @@
   <div class="row"><button id="lPlan">평면</button><button id="lVent">환풍구</button></div>
   <label class="chk"><input type="checkbox" id="showVent" checked> 평면 층에서도 환풍구 보기 <span class="k">V</span></label>
 
-  <h3>붓 <span class="k">숫자 1~5</span></h3>
+  <h3>붓 <span class="k">숫자 1~6</span></h3>
   <div id="brushes" class="col"></div>
 
   <h3>도구</h3>
@@ -107,8 +107,22 @@ const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d'), wrap = $('wrap');
 const ML = 36, MT = 28, PAD = 14, MPU = 2.1;
 const BG = '#e9e6df';
-const PLAN_BRUSH = [['#', '벽', '#34373c'], ['.', '바닥', '#cfe3c9'], ['D', '문', '#e8a83a'], ['L', '잠긴 문', '#d04a3a'], [' ', '지우개 (바깥)', BG]];
-const VENT_BRUSH = [['=', '덕트', '#1f8fd8'], ['O', '환풍구 입구', '#0b5f9c'], [' ', '지우개', BG]];
+const PLAN_BRUSH = [['#', '벽', '#34373c'], ['.', '바닥', '#cfe3c9'], ['D', '문', '#e8a83a'], ['L', '잠긴 문', '#d04a3a'], ['~', '유리창', '#8fc3de'], [' ', '지우개 (바깥)', BG]];
+// 환풍구 층 글자: = 덕트 · N E S W 드나드는 입구 · n e s w 철창(엿보기만) · + 천장 철망 · O 방향을 안 정한 옛 입구.
+// 입구와 철창은 게임처럼 방 벽 아래의 구멍이다. 벽 칸에 두고, 글자는 그 구멍이 열린 쪽(방이 있는 쪽)이다.
+const VENT_BRUSH = [
+  ['=', '덕트', '#1f8fd8', ''],
+  ['mouth', '입구 · 드나들기', '#0b5f9c', '벽 칸을 눌러요. 붙은 방 쪽으로 열려요. 양쪽이 다 방이면 마우스를 둔 쪽으로 열리고, 같은 칸을 다시 누르면 방향이 바뀌어요. (도구와 상관없이 한 칸씩)'],
+  ['bars', '철창 · 엿보기만', '#55595f', '벽 칸을 눌러요. 덕트 안에서 그 방을 내다보기만 하고 드나들 수는 없어요. 방향은 입구와 같이 정해요. (한 칸씩)'],
+  ['+', '천장 철망 · 내려다보기', '#7fb6e0', '덕트가 지나가는 바닥 칸 위에 깔아요. 덕트에서는 아래 방이 내려다보이고, 방에서는 천장에 철망이 보여요.'],
+  [' ', '지우개', BG, '']
+];
+const DIRS = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
+const DIR_NAME = { N: '북', E: '동', S: '남', W: '서' };
+const VENT_CHARS = new Set(['=', '+', 'O', ...'NESW', ...'nesw']);
+const ventKind = c => c === '=' ? 'duct' : c === '+' ? 'grate' : c === 'O' ? 'mouth' : 'NESW'.includes(c) ? 'mouth' : 'nesw'.includes(c) ? 'bars' : null;
+const faceOf = c => 'NESW'.includes(c) && c !== 'O' ? c : 'nesw'.includes(c) ? c.toUpperCase() : null;
+const dirBrush = () => layer === 'vent' && (brush.vent === 'mouth' || brush.vent === 'bars');
 const TOOLS = [
   ['brush', '붓', 'B', '끌면서 칸을 칠해요.'],
   ['line', '직선', 'L', '끌어서 가로나 세로로 한 줄을 칠해요.'],
@@ -117,7 +131,7 @@ const TOOLS = [
   ['label', '이름표', 'T', '칸을 누르면 방 이름을 달거나 고쳐요. 오른쪽 클릭은 지우기.']
 ];
 const TOOL_KEY = { KeyB: 'brush', KeyL: 'line', KeyR: 'rect', KeyM: 'room', KeyT: 'label' };
-const CELL_NAME = { '#': '벽', '.': '바닥', 'D': '문', 'L': '잠긴 문', ' ': '바깥' };
+const CELL_NAME = { '#': '벽', '.': '바닥', 'D': '문', 'L': '잠긴 문', '~': '유리창', ' ': '바깥' };
 const SECTION = { '평면': 'plan', '환풍구': 'vent', '이름': 'labels', '메모': 'memo' };
 
 let doc = blank(0, 0, 60, 40), name = null, diskText = null, dirty = false, saving = false;
@@ -132,7 +146,7 @@ function blank(x0, y0, w, h) {
 function inside(d, x, y) { return x >= d.x0 && y >= d.y0 && x < d.x0 + d.w && y < d.y0 + d.h; }
 function idx(d, x, y) { return (y - d.y0) * d.w + (x - d.x0); }
 function planChar(c) {
-  if (c === '#' || c === '.' || c === 'D' || c === 'L' || c === ' ') return c;
+  if (c === '#' || c === '.' || c === 'D' || c === 'L' || c === '~' || c === ' ') return c;
   if (c === 'G' || c === 'X') return 'L';
   if (/[a-z]/.test(c)) return '.';
   return '#';
@@ -171,7 +185,7 @@ function parse(text) {
     for (let i = 0; i < w; i++) {
       const k = (y - y0) * w + i;
       d.plan[k] = planChar(pr[i] || ' ');
-      d.vent[k] = vr[i] === '=' ? '=' : vr[i] === 'O' ? 'O' : ' ';
+      d.vent[k] = VENT_CHARS.has(vr[i]) ? vr[i] : ' ';
     }
   }
   d.labels = labels;
@@ -193,8 +207,9 @@ function rulers(d) {
 function serialize(d) {
   const out = [
     '# 구역 평면 스케치 (Docs/ZonePlan). 1칸 = 2.1 m, x 오른쪽 · y 아래 (게임 설계 좌표와 같다).',
-    '# [평면]   # 벽 · . 바닥 · D 문 · L 잠긴 문 · 빈칸 바깥',
-    '# [환풍구] 평면 위에 = 덕트, O 환풍구 입구를 겹쳐 적는다. 읽을 때는 = 와 O만 본다.',
+    '# [평면]   # 벽 · . 바닥 · D 문 · L 잠긴 문 · ~ 유리창 · 빈칸 바깥',
+    '# [환풍구] 평면 위에 겹쳐 적는다. = 덕트 · N E S W 드나드는 입구 · n e s w 철창(엿보기만) · + 천장 철망(내려다보기) · O 방향 안 정한 입구',
+    '#          입구와 철창은 방 벽 아래 구멍이라 벽 칸에 두고, 글자는 열린 쪽(N 북 · E 동 · S 남 · W 서, 방이 있는 쪽)이다.',
     '# [이름]   x,y 방 이름 · [메모] 자유롭게',
     `원점 ${d.x0} ${d.y0}`,
     `크기 ${d.w} ${d.h}`,
@@ -253,7 +268,7 @@ function computeRooms() {
 
 // ── 그리기 ──
 function cellRect(x, y) { return [ML + (x - doc.x0) * cs, MT + (y - doc.y0) * cs]; }
-const COLOR = { '#': '#34373c', 'D': '#e8a83a', 'L': '#d04a3a', ' ': BG, '=': '#1f8fd8', 'O': '#0b5f9c', '.': '#cfe3c9' };
+const COLOR = { '#': '#34373c', 'D': '#e8a83a', 'L': '#d04a3a', '~': '#8fc3de', ' ': BG, '=': '#1f8fd8', 'O': '#0b5f9c', '.': '#cfe3c9' };
 
 function draw() {
   const d = doc;
@@ -287,6 +302,10 @@ function draw() {
     const k = j * d.w + i, c = d.plan[k], px = ML + i * cs, py = MT + j * cs;
     ctx.fillStyle = c === '.' ? R.color[R.comp[k]] : COLOR[c];
     ctx.fillRect(px, py, cs, cs);
+    if (c === '~' && cs >= 8) {
+      ctx.fillStyle = 'rgba(255,255,255,.75)';
+      ctx.fillRect(px + cs * 0.2, py + cs * 0.45, cs * 0.6, Math.max(1, cs * 0.1));
+    }
     if (c === 'L' && cs >= 8) {
       const s = cs * 0.34, cx = px + cs / 2, cy = py + cs / 2;
       ctx.fillStyle = '#fff';
@@ -310,6 +329,11 @@ function draw() {
   // 환풍구
   if (layer === 'vent') { ctx.fillStyle = 'rgba(243,241,236,.6)'; ctx.fillRect(ML, MT, d.w * cs, d.h * cs); }
   if (layer === 'vent' || showVent) drawVents(layer === 'vent' ? 1 : 0.55);
+  if (dirBrush() && hover && !drag && inside(d, hover.x, hover.y)) {
+    ctx.globalAlpha = 0.5;
+    drawOpening(hover.x - d.x0, hover.y - d.y0, ventValue(brush.vent, hover));
+    ctx.globalAlpha = 1;
+  }
 
   // 미리 보기 (직선·사각형·방)
   if (drag && drag.shape) {
@@ -368,15 +392,99 @@ function drawVents(alpha) {
     if (i < d.w - 1 && isV(k + 1)) ctx.fillRect(cx, cy - t / 2, cs, t);
     if (j < d.h - 1 && isV(k + d.w)) ctx.fillRect(cx - t / 2, cy, t, cs);
   }
-  ctx.lineWidth = Math.max(1.5, cs * 0.14);
   for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) {
-    if (d.vent[j * d.w + i] !== 'O') continue;
-    const cx = ML + i * cs + cs / 2, cy = MT + j * cs + cs / 2;
-    ctx.beginPath(); ctx.arc(cx, cy, cs * 0.36, 0, Math.PI * 2);
-    ctx.fillStyle = '#fff'; ctx.fill();
-    ctx.strokeStyle = '#0b5f9c'; ctx.stroke();
+    const c = d.vent[j * d.w + i];
+    if (c !== '=' && c !== ' ') drawOpening(i, j, c);
   }
+  // 게임에서 지을 수 없는 구멍은 주황 점선으로 두른다 (마우스를 올리면 까닭이 보인다)
   ctx.globalAlpha = 1;
+  ctx.setLineDash([3, 2]); ctx.strokeStyle = '#ff6a00'; ctx.lineWidth = 2;
+  for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) {
+    if (ventIssue(d.x0 + i, d.y0 + j)) ctx.strokeRect(ML + i * cs + 1, MT + j * cs + 1, cs - 2, cs - 2);
+  }
+  ctx.setLineDash([]);
+}
+
+// 입구(동그라미)·철창(창살 네모)은 열린 쪽으로 세모를 내민다. 천장 철망은 격자 네모.
+function drawOpening(i, j, c) {
+  const kind = ventKind(c), f = faceOf(c), cx = ML + i * cs + cs / 2, cy = MT + j * cs + cs / 2;
+  if (kind === 'grate') {
+    const s = cs * 0.72;
+    ctx.fillStyle = '#eaf4fb'; ctx.fillRect(cx - s / 2, cy - s / 2, s, s);
+    ctx.strokeStyle = '#1f8fd8'; ctx.lineWidth = Math.max(1, cs * 0.07);
+    ctx.beginPath();
+    for (let q = 1; q < 4; q++) {
+      const o = -s / 2 + s * q / 4;
+      ctx.moveTo(cx + o, cy - s / 2); ctx.lineTo(cx + o, cy + s / 2);
+      ctx.moveTo(cx - s / 2, cy + o); ctx.lineTo(cx + s / 2, cy + o);
+    }
+    ctx.stroke();
+    ctx.strokeRect(cx - s / 2, cy - s / 2, s, s);
+    return;
+  }
+  const col = kind === 'bars' ? '#55595f' : '#0b5f9c';
+  if (f) {
+    const [dx, dy] = DIRS[f], tip = cs * 0.8, base = cs * 0.28, hw = cs * 0.27;
+    ctx.beginPath();
+    ctx.moveTo(cx + dx * tip, cy + dy * tip);
+    ctx.lineTo(cx + dx * base - dy * hw, cy + dy * base + dx * hw);
+    ctx.lineTo(cx + dx * base + dy * hw, cy + dy * base - dx * hw);
+    ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+  }
+  if (kind === 'bars') {
+    const s = cs * 0.62;
+    ctx.fillStyle = '#fff'; ctx.fillRect(cx - s / 2, cy - s / 2, s, s);
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, cs * 0.09);
+    ctx.strokeRect(cx - s / 2, cy - s / 2, s, s);
+    ctx.beginPath();
+    for (let q = 1; q < 4; q++) { const o = -s / 2 + s * q / 4; ctx.moveTo(cx + o, cy - s / 2); ctx.lineTo(cx + o, cy + s / 2); }
+    ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.arc(cx, cy, cs * 0.34, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.5, cs * 0.14); ctx.stroke();
+    if (!f) {
+      ctx.fillStyle = col; ctx.textAlign = 'center';
+      ctx.font = `bold ${Math.max(8, Math.round(cs * 0.5))}px sans-serif`;
+      ctx.fillText('?', cx, cy + cs * 0.18);
+      ctx.textAlign = 'left';
+    }
+  }
+}
+
+function planAt(x, y) { return inside(doc, x, y) ? doc.plan[idx(doc, x, y)] : ' '; }
+function ventAt(x, y) { return inside(doc, x, y) ? doc.vent[idx(doc, x, y)] : ' '; }
+
+// 벽 칸에 구멍을 낼 때 열 쪽: 바닥이 붙은 쪽 가운데 마우스에 가까운 쪽 (붙은 바닥이 없으면 네 쪽 가운데)
+function pickFace(x, y, fx, fy) {
+  let cand = Object.keys(DIRS).filter(f => planAt(x + DIRS[f][0], y + DIRS[f][1]) === '.');
+  if (!cand.length) cand = Object.keys(DIRS);
+  let best = cand[0], bv = -Infinity;
+  for (const f of cand) {
+    const v = DIRS[f][0] * (fx - 0.5) + DIRS[f][1] * (fy - 0.5);
+    if (v > bv) { bv = v; best = f; }
+  }
+  return best;
+}
+function ventValue(kind, c) {
+  const f = pickFace(c.x, c.y, c.fx ?? 0.5, c.fy ?? 0.5);
+  return kind === 'bars' ? f.toLowerCase() : f;
+}
+
+// 게임(IntroBuilder.Vents의 BuildVentMouth·BuildVentBars)에서 그대로 지을 수 없는 구멍이면 까닭을 돌려준다.
+function ventIssue(x, y) {
+  const c = ventAt(x, y), kind = ventKind(c);
+  if (kind !== 'mouth' && kind !== 'bars' && kind !== 'grate') return null;
+  const linked = Object.values(DIRS).some(([dx, dy]) => ventAt(x + dx, y + dy) !== ' ');
+  if (kind === 'grate') {
+    if (planAt(x, y) !== '.') return '천장 철망은 바닥 칸 위에 깔아요';
+    return linked ? null : '덕트와 이어지지 않았어요';
+  }
+  const f = faceOf(c);
+  if (!f) return '열 방향을 안 정했어요 (입구 붓으로 다시 찍어 주세요)';
+  if (planAt(x, y) !== '#') return '벽 칸이 아니에요 (구멍은 방 벽 아래에 나요)';
+  if (planAt(x + DIRS[f][0], y + DIRS[f][1]) !== '.') return '열린 쪽이 방 바닥이 아니에요';
+  return linked ? null : '덕트와 이어지지 않았어요';
 }
 
 function showStatus() {
@@ -384,8 +492,20 @@ function showStatus() {
   if (hover && inside(doc, hover.x, hover.y)) {
     const { x, y } = hover, k = idx(doc, x, y);
     parts.push(`x ${x}, y ${y}`, `${(x * MPU).toFixed(1)} m, ${(y * MPU).toFixed(1)} m`, CELL_NAME[doc.plan[k]]);
-    if (doc.vent[k] === '=') parts.push('덕트');
-    if (doc.vent[k] === 'O') parts.push('환풍구 입구');
+    const v = doc.vent[k], vk = ventKind(v), f = faceOf(v);
+    if (vk === 'duct') parts.push('덕트');
+    if (vk === 'grate') parts.push('천장 철망 (내려다보기)');
+    if (vk === 'mouth' || vk === 'bars') {
+      const what = vk === 'mouth' ? '입구 (드나들기)' : '철창 (엿보기만)';
+      if (!f) parts.push(what + ', 방향 안 정함');
+      else {
+        const fx = x + DIRS[f][0], fy = y + DIRS[f][1], fk = inside(doc, fx, fy) ? idx(doc, fx, fy) : -1;
+        const room = fk >= 0 && R && R.comp[fk] >= 0 ? R.names[R.comp[fk]] : null;
+        parts.push(`${what} → ${DIR_NAME[f]}쪽${room ? ' ' + room : ''}`);
+      }
+    }
+    const issue = ventIssue(x, y);
+    if (issue) parts.push('⚠ ' + issue);
     const lab = doc.labels.find(l => l.x === x && l.y === y);
     if (lab) parts.push('이름표: ' + lab.text);
     if (doc.plan[k] === '.' && R) {
@@ -439,7 +559,7 @@ function shapeCells(dr) {
     if (room) {
       if (x === x0 || x === x1 || y === y0 || y === y1) {
         const cur = inside(doc, x, y) ? doc.plan[idx(doc, x, y)] : ' ';
-        v = cur === 'D' || cur === 'L' ? cur : '#';
+        v = cur === 'D' || cur === 'L' || cur === '~' ? cur : '#';
       } else v = '.';
     }
     out.push([x, y, v]);
@@ -449,8 +569,8 @@ function shapeCells(dr) {
 
 function cellAt(e) {
   const r = cv.getBoundingClientRect();
-  const i = Math.floor((e.clientX - r.left - ML) / cs), j = Math.floor((e.clientY - r.top - MT) / cs);
-  return { x: doc.x0 + i, y: doc.y0 + j, ok: i >= 0 && j >= 0 && i < doc.w && j < doc.h };
+  const gx = (e.clientX - r.left - ML) / cs, gy = (e.clientY - r.top - MT) / cs, i = Math.floor(gx), j = Math.floor(gy);
+  return { x: doc.x0 + i, y: doc.y0 + j, fx: gx - i, fy: gy - j, ok: i >= 0 && j >= 0 && i < doc.w && j < doc.h };
 }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -466,14 +586,21 @@ cv.addEventListener('mousedown', e => {
   e.preventDefault();
   const erase = e.button === 2;
   if (tool === 'label') { if (erase) removeLabel(c); else editLabel(c); return; }
+  if (dirBrush() && !erase) {
+    const s = snap();
+    if (setCell(c.x, c.y, ventValue(brush.vent, c))) { pushUndo(s); edited(); }
+    draw();
+    return;
+  }
   drag = { start: c, last: c, erase, shape: tool !== 'brush' };
   if (tool === 'brush') { drag.snap = snap(); drag.touched = setCell(c.x, c.y, erase ? ' ' : brush[layer]); }
   draw();
 });
 window.addEventListener('mousemove', e => {
   if (pan) { wrap.scrollLeft = pan.sl - (e.clientX - pan.x); wrap.scrollTop = pan.st - (e.clientY - pan.y); return; }
-  const c = cellAt(e), h = c.ok ? { x: c.x, y: c.y } : null;
-  let redraw = !(h === hover || (h && hover && h.x === hover.x && h.y === hover.y));
+  const c = cellAt(e), h = c.ok ? { x: c.x, y: c.y, fx: c.fx, fy: c.fy } : null;
+  if (h && dirBrush()) h.face = pickFace(h.x, h.y, h.fx, h.fy);
+  let redraw = !(h === hover || (h && hover && h.x === hover.x && h.y === hover.y && h.face === hover.face));
   hover = h;
   if (drag) {
     const cc = { x: clamp(c.x, doc.x0, doc.x0 + doc.w - 1), y: clamp(c.y, doc.y0, doc.y0 + doc.h - 1) };
@@ -662,7 +789,7 @@ function ui() {
     const b = document.createElement('button');
     b.className = brush[layer] === v ? 'on' : '';
     b.innerHTML = `<span class="sw" style="background:${col}"></span>${label} <span class="k">${i + 1}</span>`;
-    b.onclick = () => { brush[layer] = v; ui(); };
+    b.onclick = () => { brush[layer] = v; ui(); draw(); };
     bx.appendChild(b);
   });
   const tx = $('tools');
@@ -674,7 +801,9 @@ function ui() {
     b.onclick = () => { tool = id; ui(); };
     tx.appendChild(b);
   }
-  $('hint').textContent = TOOLS.find(t => t[0] === tool)[3] + (tool === 'room' && layer === 'vent' ? ' (환풍구 층에서는 사각형처럼 칠해요.)' : '');
+  const vb = layer === 'vent' && VENT_BRUSH.find(b => b[0] === brush.vent);
+  $('hint').textContent = vb && vb[3] ? vb[3] :
+    TOOLS.find(t => t[0] === tool)[3] + (tool === 'room' && layer === 'vent' ? ' (환풍구 층에서는 사각형처럼 칠해요.)' : '');
 }
 function setLayer(l) { layer = l; ui(); draw(); }
 
@@ -758,10 +887,10 @@ window.addEventListener('keydown', e => {
   }
   if (e.key === 'Tab') { e.preventDefault(); setLayer(layer === 'plan' ? 'vent' : 'plan'); return; }
   if (e.code === 'Space') { spaceDown = true; e.preventDefault(); return; }
-  const digit = /^(Digit|Numpad)([1-5])$/.exec(e.code);
+  const digit = /^(Digit|Numpad)([1-6])$/.exec(e.code);
   if (digit) {
     const b = (layer === 'plan' ? PLAN_BRUSH : VENT_BRUSH)[+digit[2] - 1];
-    if (b) { brush[layer] = b[0]; ui(); }
+    if (b) { brush[layer] = b[0]; ui(); draw(); }
     return;
   }
   if (TOOL_KEY[e.code]) { tool = TOOL_KEY[e.code]; ui(); return; }

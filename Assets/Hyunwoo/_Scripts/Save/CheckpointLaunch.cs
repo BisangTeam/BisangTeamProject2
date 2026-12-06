@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace Hyunwoo.Save
+namespace Hyunwoo._Scripts.Save
 {
     public sealed class CheckpointLaunch : MonoBehaviour
     {

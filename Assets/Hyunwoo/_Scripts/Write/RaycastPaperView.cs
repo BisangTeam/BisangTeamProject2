@@ -1,11 +1,12 @@
 using System.Collections.Generic;
+using Hyunwoo.Raycasting2D.Scripts;
 using Seonho._09.SO.Scripts;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace Hyunwoo.Raycasting2D.Scripts
+namespace Hyunwoo._Scripts.Write
 {
     public sealed class RaycastPaperView : MonoBehaviour, IPointerClickHandler, IScrollHandler
     {
@@ -23,7 +24,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
         public int OpenCount { get; private set; }
         public TextMeshProUGUI Body => noteBody;
         public TextMeshProUGUI Tooltip => tooltipText;
-        public static bool IsReading => _openView != null || ReadDocumentArchive.IsOpen;
+        public static bool IsReading => _openView != null;
 
         private readonly List<Sprite> _pages = new();
         private bool _hasTranscription;

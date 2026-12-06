@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Hyunwoo.Raycasting2D.Scripts;
+using Hyunwoo._Scripts.Gameplay;
 
-namespace Hyunwoo.Save
+namespace Hyunwoo._Scripts.Save
 {
     [Serializable]
     public sealed class CheckpointData

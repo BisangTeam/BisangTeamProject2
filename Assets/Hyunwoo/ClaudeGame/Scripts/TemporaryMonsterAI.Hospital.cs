@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using Hyunwoo._Scripts.RenderCore;
+using Hyunwoo._Scripts.RenderObjects;
 using Hyunwoo.ClaudeGame;
 using Hyunwoo.Raycasting2D.Scripts;
 using UnityEngine;
@@ -651,8 +653,6 @@ namespace Jun.Enemies
 
         private bool Edge(Vector3Int cell, int direction)
         {
-            if (!useHospitalSearch)
-                return CanTraverse(Center(cell), Center(cell + Neighbors[direction]), out _);
             var key = (cell, direction);
             if (edges.TryGetValue(key, out bool open)) return open;
             open = CanTraverse(Center(cell), Center(cell + Neighbors[direction]), out _);

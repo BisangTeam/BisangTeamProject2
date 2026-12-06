@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-namespace Hyunwoo.Save
+namespace Hyunwoo._Scripts.Save
 {
     public static class CheckpointFile
     {

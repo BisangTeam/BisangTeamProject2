@@ -1,3 +1,4 @@
+using Hyunwoo._Scripts.RenderObjects;
 using Hyunwoo.Raycasting2D.Scripts;
 using UnityEngine;
 using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;
@@ -229,18 +230,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(door, "missingFlagMessage", "열리지 않는다.");
             S(door, "oneShot", false);
 
-            // 양옆 창 셋씩: 창턱 0.5 m, 유리 1.5 m. 하나는 롤 블라인드를 반쯤 내렸다. (19,14)는 환풍구 자리라 비운다.
-            (int x, string tex)[] windows =
-            {
-                (20, "window_night_b"), (21, "window_night_blind"), (22, "window_night"),
-                (25, "window_night_b"), (26, "window_night"), (27, "window_night_blind")
-            };
-            foreach ((int x, string tex) in windows)
-            {
-                Decor(c, T(tex), x, 14, 'N', 0f, 0.5f / Mpu, 1.0f, 1.5f / Mpu, name: "Window (정문 옆 창)");
-                Transform sill = Group(c, "Window Sill (창턱)", x + 0.5f, 14.0f, FaceN);
-                Box(sill, "Box_Sill", 0f, 0.06f, Mpu, 0.12f, 0.47f, 0.03f, MetalC, T("sill_stone"), T("sill_stone"), T("sill_stone"), T("sill_stone"));
-            }
+            HallWindows(c);
 
             // 정문 안쪽: 우산꽂이와 손소독제 받침대
             Transform umbrella = Group(c, "Umbrella Stand (우산꽂이)", 22.62f, 13.72f, FaceN);
@@ -253,6 +243,38 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Box(sanitizer, "Box_Pole", 0f, 0f, 0.04f, 0.04f, 0.03f, 1.0f, MetalC, aluTex, aluTex, aluTex, aluTex);
             Box(sanitizer, "Box_Unit", 0f, 0.05f, 0.13f, 0.1f, 0.92f, 0.24f, new Color32(208, 208, 202, 255), T("sanitizer_unit"), aluTex, aluTex, aluTex);
             Solid(sanitizer, 0.3f, 0.3f);
+        }
+
+        // 정문 양옆 창 셋씩 (2026-12-06 다시 만듦). 예전에는 2.1 m 칸을 꽉 채운 유리가 벽 없이 이어져 띠처럼 보였다.
+        // 이제 칸마다 유리 1.6 m × 1.3 m (창턱 0.85 m)를 가운데 두고 양옆에 벽을 남긴다.
+        // 유리는 벽에 붙은 납작한 그림, 알루미늄 틀(위·아래·양옆 6 cm, 벽에서 7 cm 나옴)과 가운데 살, 돌 창턱은 상자다.
+        // 하나는 가로 블라인드를 반쯤 내렸다. (19,14)는 예전 환풍구 자리였고 지금은 빈 벽이다.
+        private const float HallGlassW = 1.6f, HallGlassH = 1.3f, HallGlassBottom = 0.85f;
+        private const string HallWindowName = "Window (정문 옆 창)", HallWindowFrameName = "Window Frame (정문 옆 창틀)";
+
+        private static readonly (int x, string tex)[] HallWindowCells =
+        {
+            (20, "window_night_b"), (21, "window_night_blind"), (22, "window_night"),
+            (25, "window_night_b"), (26, "window_night"), (27, "window_night_blind")
+        };
+
+        private static void HallWindows(Ctx c)
+        {
+            Texture2D alu = T("alu_frame"), stone = T("sill_stone");
+            const float bar = 0.06f, depth = 0.07f, top = HallGlassBottom + HallGlassH;
+            foreach ((int x, string tex) in HallWindowCells)
+            {
+                Decor(c, T(tex), x, 14, 'N', 0f, HallGlassBottom / Mpu, HallGlassW / Mpu, HallGlassH / Mpu, name: HallWindowName);
+                Transform g = Group(c, HallWindowFrameName, x + 0.5f, 14.0f, FaceN);
+                float half = HallGlassW * 0.5f + bar * 0.5f;
+                Box(g, "Box_Head", 0f, depth * 0.5f, HallGlassW + bar * 2f, depth, top, bar, MetalC, alu, alu, alu, alu);
+                Box(g, "Box_BottomRail", 0f, depth * 0.5f, HallGlassW + bar * 2f, depth, HallGlassBottom - bar, bar, MetalC, alu, alu, alu, alu);
+                Box(g, "Box_JambL", -half, depth * 0.5f, bar, depth, HallGlassBottom, HallGlassH, MetalC, alu, alu, alu, alu);
+                Box(g, "Box_JambR", half, depth * 0.5f, bar, depth, HallGlassBottom, HallGlassH, MetalC, alu, alu, alu, alu);
+                Box(g, "Box_Mullion", 0f, depth * 0.4f, 0.05f, depth * 0.8f, HallGlassBottom, HallGlassH, MetalC, alu, alu, alu, alu);
+                // 돌 창턱: 틀 아래에서 방 쪽으로 18 cm 나온다
+                Box(g, "Box_Sill", 0f, 0.09f, HallGlassW + 0.3f, 0.18f, HallGlassBottom - bar - 0.035f, 0.035f, MetalC, stone, stone, stone, stone);
+            }
         }
 
         #endregion
