@@ -196,7 +196,7 @@ public class MiniMapFog : MonoBehaviour
         catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
         {
             _fileAvailable = false;
-            Debug.LogWarning($"방문 기록 파일을 사용할 수 없어 이번 플레이의 지도만 갱신합니다. {error.Message}", this);
+            Debug.LogWarning($"방문 기록 파일을 사용할 수 없어 이번 플레이의 지도만 갱신합니다 {error.Message}", this);
         }
     }
 }

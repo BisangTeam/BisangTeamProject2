@@ -5,30 +5,22 @@ using UnityEditor;
 
 namespace Hyunwoo.Raycasting2D.Scripts
 {
-    // 버려진 수술대 + 천장 무영등을 만든다. (기존 RaycastBox2D / RaycastSprite2D 그대로 사용)
-    // 빈 GameObject에 붙이고 인스펙터 ⋮ 메뉴 → "수술대 박스 만들기".
-    // 머리 쪽 = -up, 발 쪽 = +up.
-    //   - 수술대 본체: RaycastBox2D 박스 8개
-    //   - 무영등: 천장 기둥은 RaycastBox2D, 둥근 조명 머리는 RaycastSprite2D(빌보드)
-    //
-    // 텍스처: 칸을 비워두면 Assets/Resources/RaycastSurgery/ 폴더에서 같은 이름의 PNG를 자동으로 찾는다.
-    //         에디터에서 만들 때 Read/Write, Point 필터, 압축 없음도 자동으로 맞춰 준다.
     public class RaycastSurgeryTableBuilder2D : MonoBehaviour
     {
         [Tooltip("벽 높이 1이 실제로 몇 m인지")]
         [SerializeField, Min(0.5f)] private float metersPerUnit = 2.7f;
 
         [Header("텍스처 (비우면 Resources/RaycastSurgery/에서 자동으로 찾음)")]
-        [SerializeField] private Texture2D baseTex;        // st_base         바닥 받침판
-        [SerializeField] private Texture2D column;         // st_column       기둥 (조작 패널)
-        [SerializeField] private Texture2D frameSide;      // st_frame_side   상판 프레임 옆면
-        [SerializeField] private Texture2D frameEnd;       // st_frame_end
-        [SerializeField] private Texture2D padSide;        // st_pad_side     쿠션 옆면
-        [SerializeField] private Texture2D padTop;         // st_pad_top      쿠션 윗면 (찢어짐, 얼룩)
-        [SerializeField] private Texture2D padSmall;       // st_pad_small    머리받침, 팔받침
-        [SerializeField] private Texture2D steel;          // st_steel
-        [SerializeField] private Texture2D lampArm;        // st_lamp_arm     천장에서 내려오는 기둥
-        [SerializeField] private Texture2D lampSprite;     // st_lamp_sprite  무영등 머리 (빌보드, 배경 투명)
+        [SerializeField] private Texture2D baseTex;        
+        [SerializeField] private Texture2D column;        
+        [SerializeField] private Texture2D frameSide;      
+        [SerializeField] private Texture2D frameEnd;       
+        [SerializeField] private Texture2D padSide;        
+        [SerializeField] private Texture2D padTop;         
+        [SerializeField] private Texture2D padSmall;      
+        [SerializeField] private Texture2D steel;        
+        [SerializeField] private Texture2D lampArm;   
+        [SerializeField] private Texture2D lampSprite; 
 
         [Header("텍스처 없을 때 색")]
         [SerializeField] private Color32 steelColor = new Color32(150, 156, 160, 255);
@@ -63,7 +55,6 @@ namespace Hyunwoo.Raycasting2D.Scripts
             Texture2D tLampArm = Load(lampArm, "st_lamp_arm");
             Texture2D tLampSprite = Load(lampSprite, "st_lamp_sprite");
 
-            // 단위: m       이름            중심x   중심y   폭     길이   바닥   높이   색
             Part("Box_Base",        0f,     0f,    0.55f, 0.90f, 0f,    0.08f, darkSteelColor,
                 tBase, tBase, tBase, tSteel);
             Part("Box_Column",      0f,     0f,    0.30f, 0.42f, 0.08f, 0.62f, steelColor,
@@ -83,9 +74,9 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
             if (addLamp)
             {
-                const float lampBottom = 1.72f, lampHeight = 0.32f;   // 조명 머리 (m)
+                const float lampBottom = 1.72f, lampHeight = 0.32f;  
                 float armBottom = lampBottom + lampHeight - 0.04f;
-                float armHeight = Mathf.Max(0.05f, metersPerUnit - armBottom);   // 벽 높이 1 = 천장까지
+                float armHeight = Mathf.Max(0.05f, metersPerUnit - armBottom);  
 
                 Part("Box_LampArm", 0f, -0.10f, 0.06f, 0.06f, armBottom, armHeight, steelColor,
                     tLampArm, tLampArm, tLampArm, tLampArm);
@@ -114,7 +105,6 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 front, back, side, top);
         }
 
-        // 기존 RaycastSprite2D를 그대로 쓰고, 값만 인스펙터에 넣듯이 채운다.
         private void LampSprite(string partName, float cx, float cy, float bottom, float h, Texture2D image)
         {
             var go = new GameObject(partName);
@@ -129,7 +119,6 @@ namespace Hyunwoo.Raycasting2D.Scripts
             so.FindProperty("height").floatValue = h / metersPerUnit;
             so.FindProperty("elevation").floatValue = bottom / metersPerUnit;
             so.ApplyModifiedPropertiesWithoutUndo();
-            // RaycastSprite2D는 OnEnable 때 목록에 들어가므로 한 번 껐다 켜서 바뀐 값으로 등록
             sprite.enabled = false;
             sprite.enabled = true;
 #else
