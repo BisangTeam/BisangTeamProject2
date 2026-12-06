@@ -1,3 +1,4 @@
+using Hyunwoo.ClaudeGame;
 using Seonho._09.SO.Scripts;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -16,6 +17,19 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
         private RaycastPaperView _panel;
         public bool IsDocumentOpen => _panel != null && _panel.isActiveAndEnabled;
+
+        public bool TryReadWorldDocument(DocumentWritingDataSO document)
+        {
+            if (document == null || RaycastPaperView.IsReading) return false;
+            Canvas canvas = GetComponentInParent<Canvas>();
+            OpenDocument(document, canvas != null ? canvas.rootCanvas.worldCamera : null);
+            if (_panel == null || RaycastPaperView.OpenView != _panel) return false;
+
+            RecordLog.MarkRead(document);
+            AudioHub audio = AudioHub.Instance;
+            if (audio != null) audio.Play2D(audio.PageTurn, 0.7f, Random.Range(0.95f, 1.05f));
+            return true;
+        }
 
         public void OnPointerClick(PointerEventData eventData)
         {

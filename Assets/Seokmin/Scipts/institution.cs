@@ -42,7 +42,7 @@ public class institution : MonoBehaviour
 
     public void Attach(LineTest line, Camera camera)
     {
-        if (_isCon || line == null || line._isCon) return;
+        if (_isCon || line == null || line.IsConnected) return;
         if (_nowLine != null && _nowLine != line) return;
         if (viscera != null)
         {
@@ -71,10 +71,8 @@ public class institution : MonoBehaviour
     {
         if (HasVessel) return;
         var manager = insManager.Instance;
-        var line = manager.GetLine();
+        var line = manager.StartVessel(manager.GetBloodPoint(camera, manager.HeartAnchor));
         if (line == null) return;
-        line.gameObject.SetActive(true);
-        line.IsDrClick(manager.GetBloodPoint(camera, manager._Heart.BloodAnchor));
         _nowLine = line;
         _connectCamera = camera;
         if (!animate)

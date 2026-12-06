@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using Hyunwoo.BloodPack;
 using UnityEditor;
@@ -8,99 +7,14 @@ using static Hyunwoo.ClaudeGame.EditorTools.ClaudeGameBuilder;
 
 namespace Hyunwoo.ClaudeGame.EditorTools
 {
-    // 팀이 디스코드 #사운드 포럼에 모은 소리를 씬에 연결한다.
-    // 파일은 Sounds/<포럼 글 제목>/ 아래에 받아 두었고, 파일 이름 일부로 찾아 SoundBank 칸에 넣는다.
+    // 구 씬을 다시 지을 때도 병원과 같은 효과음 모음을 연결한다.
     public static partial class Claude2Builder
     {
-        private const string SoundFolder = "Assets/Hyunwoo/ClaudeGame/Sounds";
-        private const string SoundBankPath = SoundFolder + "/ClaudeSoundBank.asset";
-
-        // SoundBank 칸 이름 → 파일 이름에 들어 있는 글자
-        private static readonly (string field, string file)[] SoundFiles =
-        {
-            ("walk", "walking-sound-effect"),
-            ("run", "person-running-loop"),
-            ("outOfBreath", "out-of-breath-male"),
-            ("breathingFast", "breathing-fast"),
-            ("wallHit", "wall-hit"),
-            ("heartbeat", "heartbeat-single"),
-            ("tinnitus", "tinnitus"),
-            ("paper", "maimai-paper"),
-            ("doorOpen", "door-opening-454242"),
-            ("slidingDoor", "sliding-door-opening-and-closing"),
-            ("metalClangs", "three-low-metal-clangs"),
-            ("pickup", "key-get"),
-            ("click", "mouse-click"),
-            ("lightSwitch", "light-switch-turn-on"),
-            ("machine", "machine-working-sound"),
-            ("ambience", "dungeon-air"),
-            ("powerBuzz", "power-buzz"),
-            ("airVent", "air-vent"),
-            ("waterDrip", "water-dripping"),
-            ("underwater", "underwater"),
-            ("monsterBreath", "demon-breathing"),
-            ("monsterSteps", "foot-steps-14426"),
-            ("monsterGrowl", "dragon-studio-monster-growl"),
-            ("monsterSpotted", "freesound_community-monster-growl"),
-            ("monsterAppear", "monster-appearing"),
-            ("monsterRoar", "deep-sea-monster-roar"),
-            ("chase", "creepy-horror-background"),
-            ("bloodWarning", "horror-warning"),
-            ("missionComplete", "completed-notify"),
-            ("mapUnfold", "unfold-a-map"),
-            ("vesselOn", "appliance-button-12"),
-            ("vesselOff", "appliance-button-1-"),
-            ("gulp", "gulping"),
-        };
-
-        // 길게 반복만 하는 소리는 잘라 쓰지 않으니 메모리에 압축한 채로 둔다.
-        private static readonly string[] StreamedSounds = { "ambience", "chase", "underwater", "airVent", "outOfBreath" };
-
-        private static SoundBank SoundBankAsset()
-        {
-            var bank = AssetDatabase.LoadAssetAtPath<SoundBank>(SoundBankPath);
-            if (bank == null)
-            {
-                bank = ScriptableObject.CreateInstance<SoundBank>();
-                AssetDatabase.CreateAsset(bank, SoundBankPath);
-            }
-
-            string[] paths = AssetDatabase.FindAssets("t:AudioClip", new[] { SoundFolder })
-                .Select(AssetDatabase.GUIDToAssetPath).ToArray();
-            var so = new SerializedObject(bank);
-            foreach ((string field, string file) in SoundFiles)
-            {
-                string path = paths.FirstOrDefault(p => Path.GetFileName(p).Contains(file));
-                if (path == null)
-                {
-                    Report.AppendLine($"소리 없음: {field} ({file})");
-                    continue;
-                }
-                so.FindProperty(field).objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
-                SetImport(path, StreamedSounds.Contains(field));
-            }
-            so.ApplyModifiedPropertiesWithoutUndo();
-            EditorUtility.SetDirty(bank);
-            AssetDatabase.SaveAssets();
-            return bank;
-        }
-
-        private static void SetImport(string path, bool compressed)
-        {
-            if (AssetImporter.GetAtPath(path) is not AudioImporter importer) return;
-            AudioImporterSampleSettings settings = importer.defaultSampleSettings;
-            // 잘라 쓰는 소리는 Decompress On Load여야 GetData로 읽을 수 있다.
-            AudioClipLoadType load = compressed ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
-            if (settings.loadType == load && importer.loadInBackground == false) return;
-            settings.loadType = load;
-            importer.defaultSampleSettings = settings;
-            importer.loadInBackground = false;
-            importer.SaveAndReimport();
-        }
+        private const string SoundBankPath = "Assets/Hyunwoo/ClaudeGame/Sounds/ClaudeSoundBank.asset";
 
         private static void SetupSound(Ctx2 c)
         {
-            SoundBank bank = SoundBankAsset();
+            SoundBank bank = AssetDatabase.LoadAssetAtPath<SoundBank>(SoundBankPath);
             GameObject directorGo = c.Director.gameObject;
             S(directorGo.GetComponent<AudioHub>(), "bank", bank);
 

@@ -18,6 +18,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 {
     // RealHyunzun_Claude 2 씬을 처음부터 다시 만든다. 1편(RealHyunzun_Claude)의 런타임 부품과 소품 텍스처를 그대로 쓰고,
     // 맵·기록물·연출만 새로 깐다. 메뉴: Tools/Claude Game/Rebuild Scene 2
+    // 그림 방침 (AGENTS.md, 예외 없음): 실사 로우폴리. 부피 있는 물체는 RaycastBox2D·LowPolyProp·LowPolyPlant 입체로, 겉면은 사진을 줄인 텍스처(PhotoSurface, Photo)로 만든다.
+    // 만화풍·외곽선·단색 동그라미 잎·부피 있는 물체의 빌보드는 쓰지 않는다. 다시 지으면 보고 끝의 "그림 방침 검사" 줄을 확인한다.
     public static partial class Claude2Builder
     {
         public const string ScenePath = "Assets/Hyunwoo/Scene2/RealHyunzun_Claude 2.unity";
@@ -59,6 +61,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
+            Report.AppendLine(ArtPolicyCheck.Report(scene));
             Report.Insert(0, "RealHyunzun_Claude 2 재구성 완료\n");
             return Report.ToString();
         }

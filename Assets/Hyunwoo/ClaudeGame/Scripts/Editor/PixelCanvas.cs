@@ -147,8 +147,12 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             }
         }
 
+        // 그림 방침(AGENTS.md): 잎·덤불·나무·구름·이끼를 단색 동그라미를 겹쳐 만들지 않는다. 그런 그림이면 저장할 때 경고한다.
+        private int _leafDiscs;
+
         public void Disc(float cx, float cy, float radius, Color32 c)
         {
+            if (radius >= 1.5f && c.g > c.r + 8 && c.g >= c.b) _leafDiscs++;
             for (int y = (int)(cy - radius - 1); y <= cy + radius + 1; y++)
             for (int x = (int)(cx - radius - 1); x <= cx + radius + 1; x++)
                 if (Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(cx, cy)) <= radius) Set(x, y, c);
@@ -220,6 +224,11 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         public Texture2D Save(string assetPath, bool repeat)
         {
+            if (_leafDiscs >= 4)
+                Debug.LogWarning($"그림 방침 위반 의심: {assetPath}에 초록 동그라미 {_leafDiscs}개. 잎·덤불을 단색 동그라미로 그리지 말고 " +
+                                 "사진(TreeLeaves, Grass001)과 LowPolyPlant를 쓴다 (AGENTS.md \"실사 로우폴리\").");
+            // 소품 그림에는 사진의 결과 때를 입힌다 (그림 방침: 실사 로우폴리, AGENTS.md).
+            PhotoFinish.Apply(this, assetPath, repeat);
             string full = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName, assetPath);
             Directory.CreateDirectory(Path.GetDirectoryName(full)!);
             var tex = new Texture2D(W, H, TextureFormat.RGBA32, false);

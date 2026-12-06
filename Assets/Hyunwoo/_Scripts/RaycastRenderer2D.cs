@@ -54,7 +54,6 @@ namespace Hyunwoo.Raycasting2D.Scripts
         private float peekSlitWidth = 0.08f;
         
         private float _activeFieldOfView;
-        private float _verticalViewOffset;
         
         private RaycastDoor2D _peekingDoor;
 
@@ -76,9 +75,25 @@ namespace Hyunwoo.Raycasting2D.Scripts
         private readonly RaycastWallRenderer2D _walls = new();
         private readonly RaycastObjectRenderer2D _objects = new();
         
-        private readonly RaycastBoxRenderer2D _boxes = new(); 
+        private readonly RaycastBoxRenderer2D _boxes = new();
+        private readonly RaycastMeshRenderer2D _meshes = new();
         private readonly RaycastSurfaceMap _floorMap = new();
         private readonly RaycastSurfaceMap _skyMap = new();
+
+        // 선택 사항. 넣어 두면 바닥·벽·물체 대신 이것이 화면을 그린다 (환풍구 안처럼 다른 공간). 비우면 예전과 같다.
+        public IRaycastSceneOverride SceneOverride { get; set; }
+        // 선택 사항. 천장 픽셀 자리에 다른 그림을 그린다 (천장의 환풍구 철망). 비우면 예전과 같다.
+        public IRaycastCeilingOverlay CeilingOverlay { get; set; }
+        // 선택 사항. 넣어 두면 눈높이를 이 값(벽 높이 1 기준)으로 바꿔 그린다 (환풍구 철창 너머를 바닥 높이에서 볼 때). 비우면 예전과 같다.
+        public float? EyeHeightOverride { get; set; }
+        // 선택 사항. 화면을 다 그린 뒤, 내보내기 전에 픽셀 위에 덧그린다 (철창 너머로 볼 때의 창살·테두리). 비우면 예전과 같다.
+        public Action<RaycastRenderResources, RaycastView2D> AfterDraw { get; set; }
+
+        // 다른 공간을 그리는 쪽(SceneOverride)이 이 맵의 바닥 그림을 같이 쓸 때 읽는다 (환풍구 철망 너머의 방 바닥).
+        public Texture2D FrameTexture => _resources.Texture;
+        public RaycastSurfaceMap FloorMap => _floorMap;
+        public Texture2D FloorTexture => floorTexture;
+        public float SurfaceTileSize => surfaceTileSize;
 
 
         private void Awake()
@@ -89,7 +104,6 @@ namespace Hyunwoo.Raycasting2D.Scripts
             _resources.Resize(rawImage, ScreenWidth);
 
             _activeFieldOfView = fieldOfView;
-            _verticalViewOffset = 0f;
         }
 
         private void LateUpdate()
@@ -103,17 +117,31 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
             var view = new RaycastView2D(player, ScreenWidth, _resources.Height,
                 _activeFieldOfView, wallHeight, maxDistance, lowBloodPulse != null ? lowBloodPulse.HeightOffset : 0f);
+            if (EyeHeightOverride.HasValue)
+                view = view.WithHeights(wallHeight, Mathf.Clamp(EyeHeightOverride.Value, wallHeight * 0.01f, wallHeight * 0.99f));
             RaycastLight2D.Collect(gameObject.scene, view, Time.time, _lights);
             var lighting = new RaycastLighting2D(ShadowStrength, shadowStartDistance,
                 shadowEndDistance, sideWallBrightness, ambientBrightness, _lights, EyeVisibility, _lightGrid);
 
+            if (SceneOverride != null)
+                SceneOverride.Render(_resources, view, lighting);
+            else
+                DrawHospital(view, lighting);
+
+            AfterDraw?.Invoke(_resources, view);
+            _resources.Present();
+        }
+
+        private void DrawHospital(RaycastView2D view, RaycastLighting2D lighting)
+        {
             _floorMap.Resolve(_resources);
             _skyMap.Resolve(_resources);
-            RaycastFloorRenderer2D.Draw(_resources, view, lighting, floorTexture, ceilingTexture, surfaceTileSize, _floorMap, _skyMap);
+            RaycastFloorRenderer2D.Draw(_resources, view, lighting, floorTexture, ceilingTexture,
+                surfaceTileSize, _floorMap, _skyMap, CeilingOverlay);
             _walls.Draw(_resources, view, lighting, wallMask, wallTilemap, defaultWallTexture, _peekingDoor, peekSlitWidth);
             _boxes.Draw(_resources, view, lighting);
+            _meshes.Draw(_resources, view, lighting);
             _objects.Draw(_resources, view, lighting);
-            _resources.Present();
         }
 
         private void OnDestroy()
@@ -137,16 +165,34 @@ namespace Hyunwoo.Raycasting2D.Scripts
             return _resources.Sprites[y * texture.width + x];
         }
 
+        // 마지막으로 그린 화면에서 이 물체가 minBrightness보다 밝게 보인 픽셀 수. 07과 눈이 마주쳤는지 잴 때 쓴다.
+        public int VisiblePixels(RaycastSprite2D sprite, byte minBrightness)
+        {
+            RaycastSprite2D[] sprites = _resources.Sprites;
+            Color32[] pixels = _resources.Pixels;
+            if (sprite == null || sprites == null || pixels == null) return 0;
+            int count = 0;
+            for (int i = 0; i < sprites.Length; i++)
+            {
+                if (sprites[i] != sprite) continue;
+                Color32 c = pixels[i];
+                if (c.r > minBrightness || c.g > minBrightness || c.b > minBrightness) count++;
+            }
+            return count;
+        }
+
+        // 지금 그리는 시야각과, 숨지 않았을 때의 시야각
+        public float FieldOfView => _activeFieldOfView;
+        public float DefaultFieldOfView => fieldOfView;
+
         public void SetHideView(float fieldOfView, float verticalOffset)
         {
             _activeFieldOfView = Mathf.Clamp(fieldOfView, 10f, 150f);
-            _verticalViewOffset = Mathf.Clamp(verticalOffset, -0.3f, 0.3f);
         }
 
         public void ResetHideView()
         {
             _activeFieldOfView = fieldOfView;
-            _verticalViewOffset = 0f;
         }
     }
 }

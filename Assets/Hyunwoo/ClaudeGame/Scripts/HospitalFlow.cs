@@ -1,153 +1,119 @@
 using System.Collections;
 using System.Collections.Generic;
 using Hyunwoo.Raycasting2D.Scripts;
+using Jun.Enemies;
 using UnityEngine;
-using UnityEngine.Events;
-using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 namespace Hyunwoo.ClaudeGame
 {
     // 메인 홀 이후의 진행 (RealHyunzun_Main). 목표 HUD는 없다. 장소·소리·장치의 상태로만 알리고, 기록을 읽는 것은 진행 조건이 아니다.
-    //  · 병동에 들어서면 07이 깨어나 병동을 돈다.
-    //  · 환자 이송 통로로 진료동에 들어서면 07은 병동에 남는다 (플레이어 눈에 띄지 않을 때 치운다. 병동에 돌아가면 다시 깨운다).
-    //  · 진료동 관리실 호출 장치 → 엘리베이터 홀 출입문 해제, 엘리베이터가 지하에서 올라오고, 의료기기 준비실에서 07이 튀어나온다.
-    //  · 엘리베이터가 도착하면 문이 열린다. 안의 버튼으로 지하에 내려간다.
-    //  · 지하는 처음엔 조용하다. 어두운 수용실 C 앞에 가면 07이 문을 부수고 나오고, 내부 조종실 사이렌이 울리며 회수 통로가 열린다.
-    //  · 내부 조종실 장치 → 뒤에서 차단문이 닫히고 사이렌·07 소리가 멎는다. 화면에 "실험체 회수 완료". 07은 보이지 않게 치운다.
-    //  · 최종 설비실 장치를 켜면 일반 엔딩. 정지 경위서의 순서(3번 차단기 → 비상 정지 레버)를 따라 하면 숨겨진 엔딩.
+    //  · 07은 JUN의 Enemy 1 프리팹이다. 움직임(TemporaryMonsterAI)과 잡는 장면(MonsterCapture)은 JUN의 것을 그대로 쓰고,
+    //    여기서는 언제 어디에 나오는지와 1구역 밖으로 나가지 않게 하는 것만 맡는다.
+    //  · 1구역(내과 병동·중정)에 들어서면 07이 꺾인 복도 끝(2구역 문 앞)에서 깨어나 1구역을 돈다. 멀리서 문이 한 번 부딪힌다.
+    //  · 07은 1구역 몫이다. 플레이어가 메인 홀로 물러나 있고, 07이 쫓는 중이 아니고, 눈에 띄지 않으면 치워 둔다.
+    //    다시 1구역에 들어서 잠깐 머물면 플레이어에게서 먼 배회 지점에서 다시 깨운다.
+    //  · 잡히면 MonsterCapture가 마지막 체크포인트로 돌려보낸다. 화면이 검은 사이 07을 멀리 옮겨 둔다. 이미 연 문과 푼 빗장은 그대로다.
+    //  · 2구역(중앙진료부)은 처음에는 조용하다. 중앙 수술 관제실에 처음 들어서면(WakeZone2) 07이 회복실 쪽에서 깨어나
+    //    그때부터 2구역을 돈다. 07은 플레이어가 있는 구역(1구역 또는 2구역) 하나만 돈다. 다른 구역으로 넘어가면
+    //    쫓는 중이 아니고 눈에 띄지 않을 때 치워 두었다가, 새 구역에 잠깐 머물면 그 구역의 먼 배회 지점에서 다시 깨운다.
+    //  · 증축 구역 안쪽(엘리베이터 홀)은 zone2Area에 넣지 않았다. 첫 추격(엘리베이터)과 지하 마지막 추격은 UndergroundFlow가
+    //    BeginScriptedChase로 연다. 그동안은 치우기·다시 깨우기를 멈추고, 잡히면 ScriptedRespawn으로 알린다.
+    //  · 07의 세기(속도, 노려보는 시간, 놓친 뒤 따라오는 시간)는 구역마다 EventTuning에서 읽는다. 1구역이 2구역보다 조금 쉽다.
     public sealed class HospitalFlow : MonoBehaviour
     {
         public enum Stage
         {
             Hall,
-            Ward,
-            Clinic,
-            ElevatorCalled,
-            ElevatorReady,
-            Basement,
-            Breach,
-            Recovered,
-            Ended
+            Zone1,
+            Zone2,
+            Zone3
         }
-
-        public const string BreakerFlag = "final_breaker_3";
-        public const string NormalEndingFlag = "ending_normal";
-        public const string HiddenEndingFlag = "ending_hidden";
 
         [Header("플레이어")]
         [SerializeField] private Rigidbody2D playerBody;
-        [SerializeField] private PlayerMove playerMove;
-        [SerializeField] private PlayerInteractor interactor;
-        [SerializeField] private HidingController2D hiding;
-        [SerializeField] private HudOverlay hud;
         [SerializeField] private RaycastRenderer2D view;
         [SerializeField] private IntroDirector director;
         [SerializeField] private LayerMask wallMask;
 
-        [Header("07")]
-        [SerializeField] private StalkerAI monster;
-        [SerializeField] private Rect[] wardArea;
-        [SerializeField] private Rect[] clinicArea;
-        [SerializeField] private Rect[] basementArea;
-        [Tooltip("병동에 처음 들어설 때 07이 깨어나는 곳 (입구에서 먼 쪽)")]
+        [Header("07 (JUN의 Enemy 1 프리팹)")]
+        [SerializeField] private TemporaryMonsterAI monster;
+        [SerializeField] private MonsterCapture capture;
+        [SerializeField] private MonsterSounds sounds;
+        [Tooltip("07이 도는 1구역 (유니티 좌표). 07은 이 안의 칸으로만 다니고, 깨어나는 자리도 이 안의 배회 지점에서 고른다.")]
+        [SerializeField] private Rect[] zone1Area;
+        [Tooltip("1구역에 처음 들어설 때 07이 깨어나는 곳 (입구에서 먼 쪽)")]
         [SerializeField] private Transform wardWake;
-        [SerializeField] private Transform prepBurst;
-        [SerializeField] private Transform darkBurst;
         [SerializeField] private Transform waypointRoot;
-
-        [Header("진료동")]
-        [SerializeField] private StoryGate shortcutGate;
-        [SerializeField] private StoryGate prepGate;
-        [SerializeField] private StoryGate elevatorHallGate;
-        [SerializeField] private GameObject[] securityLocked;
-        [SerializeField] private GameObject[] securityOpen;
-        [Tooltip("엘리베이터 문 위 층 표시. 아래층부터 (B2, B1, 1)")]
-        [SerializeField] private GameObject[] indicator;
-        [SerializeField] private AudioSource shaft;
-
-        [Header("엘리베이터")]
-        [SerializeField] private StoryGate carGateUp;
-        [SerializeField] private StoryGate carGateDown;
-        [SerializeField] private Rect carUp;
-        [Tooltip("1층 엘리베이터 칸 → 지하 엘리베이터 칸")]
-        [SerializeField] private Vector2 carOffset;
-        [SerializeField] private Transform basementCheckpoint;
-        [SerializeField, Range(0f, 1f)] private float basementAmbient = 0.34f;
-
-        [Header("지하")]
-        [SerializeField] private StoryGate darkGate;
-        [SerializeField] private StoryGate recoveryGate;
-        [SerializeField] private StoryGate blastGate;
-        [SerializeField] private StoryGate controlExitGate;
-        [SerializeField] private StoryGate finalWestGate;
-        [SerializeField] private AudioSource siren;
-        [SerializeField] private GameObject[] sirenLights;
-        [SerializeField] private Rect controlRoom;
-        [SerializeField] private ConsoleScreen recoveryScreen;
-        [SerializeField] private Transform recoveryCheckpoint;
-
-        [Header("최종 설비실")]
-        [SerializeField] private ConsoleScreen finalScreen;
-        [Tooltip("차단기 번호마다 꺼지는 등 (0번 칸은 비워 둔다)")]
-        [SerializeField] private GameObject[] breakerLights;
-        [SerializeField] private UnityEvent onNormalEnding = new();
-        [SerializeField] private UnityEvent onHiddenEnding = new();
+        [Tooltip("07이 도는 2구역 (유니티 좌표). 엘리베이터 홀은 뺀다")]
+        [SerializeField] private Rect[] zone2Area;
+        [Tooltip("2구역에서 07이 처음 깨어나는 곳")]
+        [SerializeField] private Transform zone2Wake;
 
         [Header("밝기")]
         [Tooltip("구역마다 바라는 주변 밝기. 메인 홀에 들어선 뒤부터 플레이어가 선 구역을 따라 천천히 바꾼다.")]
         [SerializeField] private Rect[] ambientRects;
         [SerializeField] private float[] ambientLevels;
 
-        private bool _catching;
-        private bool _breaker3;
-        private float _inWardFor;
+        private float _inZoneFor;
+        private float _music;
+        private Rect[] _area;
+        private Rect[] _lastHere;
+        private ScriptedChase _scripted;
+        private Vector2 _scriptedFrom;
+        private bool _parkWhenFree;
+
+        // 연출 추격 중 잡혀서 체크포인트로 돌아갔다 (화면이 검은 사이). 07은 처음 나온 자리에 가만히 서 있다.
+        public event System.Action ScriptedRespawn;
+        public bool InScriptedChase => _scripted != null;
+        public TemporaryMonsterAI Monster => monster;
 
         public Stage Current { get; private set; } = Stage.Hall;
-        public bool CarReady => Current == Stage.ElevatorReady;
 
-        // 소리 크기, 07이 나오는 때, 07의 추격 값은 IntroDirector에 연결된 EventTuning 에셋에서 읽는다.
+        // 소리 크기, 07이 나오는 때는 IntroDirector에 연결된 EventTuning 에셋에서 읽는다.
         private EventTuning T => director != null ? director.Tuning : EventTuning.Fallback;
+
+        private bool Capturing => capture != null && capture.Capturing;
+        private bool Hunting => monster.isActiveAndEnabled &&
+                                (monster.Hunting || monster.CurrentState == TemporaryMonsterAI.State.Stalk);
 
         private void Awake()
         {
-            if (monster != null) monster.Tuning = T.monster;
+            if (sounds != null) sounds.Tuning = T.enemySounds;
+            if (monster != null && monster.TryGetComponent(out MonsterPresence presence)) presence.Tuning = T.presence;
         }
 
         private void Start()
         {
-            if (monster != null)
-            {
-                monster.Caught += OnCaught;
-                monster.ModeChanged += OnMonsterMode;
-                monster.AllowPoint = Allowed;
-                monster.gameObject.SetActive(false);
-            }
-            if (blastGate != null) blastGate.Unlock(true);
-            SetAll(securityOpen, false);
-            SetAll(securityLocked, true);
-            SetAll(sirenLights, false);
-            ShowFloor(0);
+            if (monster == null) return;
+            _area = zone1Area;
+            monster.AllowPoint = point => Inside(_area, point);
+            if (capture != null) capture.Respawned += OnRespawned;
+            monster.gameObject.SetActive(false);
         }
 
         private void OnDestroy()
         {
-            if (monster == null) return;
-            monster.Caught -= OnCaught;
-            monster.ModeChanged -= OnMonsterMode;
+            if (capture != null) capture.Respawned -= OnRespawned;
         }
 
         private void Update()
         {
             UpdateAmbient();
-            if (monster == null || _catching || Current is Stage.Hall or Stage.Ended) return;
-            if (Current is Stage.Ward or Stage.Clinic) KeepMonsterInWard();
+            EnterZone1ByVent();
+            if (monster == null || Current == Stage.Hall || Capturing) return;
+            if (_parkWhenFree)
+            {
+                _parkWhenFree = false;
+                if (_scripted == null) Park();
+            }
+            UpdateChaseMusic();
+            if (_scripted != null || Current == Stage.Zone3) return;
+            KeepMonsterInZone();
         }
 
         private void UpdateAmbient()
         {
             if (view == null || ambientRects == null || director == null || director.CurrentStage != IntroDirector.Stage.Hall) return;
-            if (Current == Stage.Ended) return;
             Vector2 player = playerBody.position;
             for (int i = 0; i < ambientRects.Length && i < ambientLevels.Length; i++)
             {
@@ -157,381 +123,174 @@ namespace Hyunwoo.ClaudeGame
             }
         }
 
-        // 진료동 호출 전까지 07은 병동 몫이다.
-        private void KeepMonsterInWard()
+        // 07은 플레이어가 선 구역 하나만 돈다. 2구역은 관제실에서 깨어난 뒤부터 센다.
+        private Rect[] PlayerArea(Vector2 player)
+        {
+            if (Inside(zone1Area, player)) return zone1Area;
+            if (Current == Stage.Zone2 && Inside(zone2Area, player)) return zone2Area;
+            return null;
+        }
+
+        private void KeepMonsterInZone()
         {
             Vector2 player = playerBody.position;
-            bool inWard = Inside(wardArea, player);
-            _inWardFor = inWard ? _inWardFor + Time.deltaTime : 0f;
-            bool awake = monster.gameObject.activeSelf;
+            Rect[] here = PlayerArea(player);
+            _inZoneFor = here != null && here == _lastHere ? _inZoneFor + Time.deltaTime : 0f;
+            _lastHere = here;
             WardWake wake = T.wardWake;
-            if (!awake && _inWardFor > wake.rewakeAfter)
+            if (!monster.gameObject.activeSelf)
             {
-                monster.Activate(FarPoint(wardArea, player, wake.rewakeDistance), wake.rewakeGrace);
+                if (here == null || _inZoneFor <= wake.rewakeAfter) return;
+                _area = here;
+                Wake(FarPoint(_area, player, wake.rewakeDistance), wake.rewakeGrace);
                 return;
             }
-            if (!awake || Current != Stage.Clinic || !Inside(clinicArea, player)) return;
-            if (monster.Current is StalkerAI.Mode.Chase or StalkerAI.Mode.Investigate || monster.SeesPlayer) return;
-            if (monster.DistanceToPlayer < 6f || Visible(monster.transform.position)) return;
+            if (Inside(_area, player) || Hunting) return;
+            if (Vector2.Distance(monster.transform.position, player) < 6f || Visible(monster.transform.position)) return;
             Park();
         }
 
-        #region 병동·진료동
+        // 환풍구를 타고 1구역으로 넘어와 방으로 내려오면 입구 트리거를 밟지 않는다. 내려온 자리가 1구역이면 들어온 것으로 친다.
+        private void EnterZone1ByVent()
+        {
+            if (Current != Stage.Hall || VentCrawler.Inside || playerBody == null) return;
+            if (director != null && director.CurrentStage != IntroDirector.Stage.Hall) return;
+            if (Inside(zone1Area, playerBody.position)) EnterZone1();
+        }
 
-        public void EnterWard()
+        // 메인 홀에서 1구역 병동 입구를 지나 간호사실 앞에 서면 부른다.
+        public void EnterZone1()
         {
             if (Current != Stage.Hall) return;
-            Current = Stage.Ward;
+            Current = Stage.Zone1;
+            _inZoneFor = 0f;
             if (monster == null) return;
+            _area = zone1Area;
             WardWake wake = T.wardWake;
-            monster.Activate(wardWake != null ? (Vector2)wardWake.position : FarPoint(wardArea, playerBody.position, 8f), wake.grace);
+            Wake(wardWake != null ? (Vector2)wardWake.position : FarPoint(zone1Area, playerBody.position, 8f), wake.grace);
             // 멀리서 문이 한 번 부딪히는 소리. 이 층에 무언가 있다는 것만 알린다.
             if (wardWake != null) wake.doorBang.PlayAt(ProcAudio.DoorBang, wardWake.position);
         }
 
-        public void EnterClinic()
+        // 2구역 중앙 수술 관제실에 처음 들어서면 부른다. 회복실 너머에서 무언가 넘어지는 소리가 나고, 그때부터 07이 2구역을 돈다.
+        // 07이 1구역에서 쫓던 중이었으면 그대로 두고, 다음에 치워졌다가 2구역에서 깨어난다.
+        public void WakeZone2()
         {
-            if (Current is Stage.Hall or Stage.Ward) Current = Stage.Clinic;
+            if (Current >= Stage.Zone2) return;
+            Current = Stage.Zone2;
+            _inZoneFor = 0f;
+            if (monster == null || Capturing) return;
+            if (monster.gameObject.activeSelf && Hunting) return;
+            _area = zone2Area;
+            WardWake wake = T.wardWake;
+            Vector2 at = zone2Wake != null ? (Vector2)zone2Wake.position : FarPoint(zone2Area, playerBody.position, 8f);
+            Wake(at, wake.grace);
+            wake.doorBang.PlayAt(ProcAudio.DoorBang, at);
         }
 
-        // 진료동 쪽에서 빗장을 풀면 메인 홀과 바로 이어진다.
-        public void OpenShortcut()
+        private void Wake(Vector2 at, float grace)
         {
-            if (shortcutGate == null || !shortcutGate.Locked) return;
-            shortcutGate.Unlock(true);
-            if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Clunk, shortcutGate.transform.position, 0.9f, 0.8f);
-            NoiseBus.Emit(shortcutGate.transform.position, 5f);
+            monster.gameObject.SetActive(true);
+            ApplyZonePressure();
+            monster.Place(at, grace);
         }
 
-        // 진료동 관리실 장치: 엘리베이터를 부른다.
-        public void CallElevator()
+        // 1구역은 2구역보다 아주 조금 쉽다 (EventTuning 07 추격 난이도).
+        private void ApplyZonePressure()
         {
-            if (Current >= Stage.ElevatorCalled) return;
-            Current = Stage.ElevatorCalled;
-            if (elevatorHallGate != null) elevatorHallGate.Unlock(false);
-            SetAll(securityLocked, false);
-            SetAll(securityOpen, true);
-            if (elevatorHallGate != null) T.elevator.accepted.PlayAt(ProcAudio.Accept, elevatorHallGate.transform.position);
-            StartCoroutine(ElevatorRises());
-            StartCoroutine(PrepBurst());
+            if (monster == null || _scripted != null) return;
+            monster.ApplyPressure(_area == zone2Area ? T.zone2Chase : T.zone1Chase);
         }
 
-        private IEnumerator ElevatorRises()
+        #region 연출 추격
+
+        // 07을 from에 세우고 area 안에서만 쫓게 한다. chase.stare만큼 노려본 뒤 달려든다. 놓쳐도 trackSeconds 동안은 어디 있는지 안다.
+        public void BeginScriptedChase(ScriptedChase chase, Rect[] area, Vector2 from, bool loud = true)
         {
-            if (shaft != null)
-            {
-                shaft.clip = ProcAudio.Rumble;
-                shaft.loop = true;
-                shaft.Play();
-            }
-            ElevatorCall call = T.elevator;
-            int floors = indicator != null ? indicator.Length : 0;
-            for (int i = 0; i < floors; i++)
-            {
-                ShowFloor(i);
-                if (i < floors - 1) yield return new WaitForSeconds(call.travelSeconds / Mathf.Max(1, floors - 1));
-            }
-            if (floors == 0) yield return new WaitForSeconds(call.travelSeconds);
-            if (shaft != null) shaft.Stop();
-            if (carGateUp != null)
-            {
-                call.arriveBeep.PlayAt(ProcAudio.Beep, carGateUp.transform.position);
-                call.arriveRumble.PlayAt(ProcAudio.Rumble, carGateUp.transform.position);
-            }
-            yield return new WaitForSeconds(0.6f);
-            if (carGateUp != null) carGateUp.Unlock(true);
-            Current = Stage.ElevatorReady;
+            if (monster == null || chase == null) return;
+            _scripted = chase;
+            _scriptedFrom = from;
+            _parkWhenFree = false;
+            if (area != null) _area = area;
+            monster.gameObject.SetActive(true);
+            monster.ApplyPressure(chase.pressure);
+            monster.Place(from, 0f);
+            if (loud) chase.burst.PlayAt(ProcAudio.DoorBang, from);
+            StartCoroutine(HuntNextFrame(chase.stare));
         }
 
-        // 관리실 바로 옆 준비실 문이 안에서 부서지듯 열리고 07이 나온다.
-        private IEnumerator PrepBurst()
+        // 켠 바로 그 프레임에는 07의 Start가 아직 돌지 않았다. 한 프레임 뒤에 달려들게 한다.
+        private IEnumerator HuntNextFrame(float stare)
         {
-            PrepBurst burst = T.prepBurst;
-            yield return new WaitForSeconds(burst.delay);
-            if (monster == null || prepBurst == null) yield break;
-            burst.slam.PlayAt(ProcAudio.Slam, prepBurst.position);
-            burst.roar.PlayAt(ProcAudio.Roar, prepBurst.position);
-            if (prepGate != null) prepGate.Unlock(true);
-            monster.Activate(prepBurst.position, burst.grace);
-            if (burst.headToPlayer) monster.Investigate(playerBody.position);
+            yield return null;
+            if (_scripted != null && monster.isActiveAndEnabled) monster.Hunt(stare);
+        }
+
+        // 추격을 끝낸다. park면 07을 치운다 (잡는 장면 중이면 끝난 뒤에).
+        public void EndScriptedChase(bool park)
+        {
+            _scripted = null;
+            SetMusic(0f);
+            if (!park || monster == null) return;
+            if (Capturing) _parkWhenFree = true;
+            else Park();
+        }
+
+        // 지하에 내려가면 1·2구역 규칙을 멈춘다. 07은 연출 추격 때만 나온다.
+        public void EnterZone3()
+        {
+            Current = Stage.Zone3;
+            if (_scripted == null && monster != null && monster.gameObject.activeSelf && !Capturing) Park();
         }
 
         #endregion
 
-        #region 엘리베이터
-
-        public void RideDown()
+        // 잡히는 장면 중 화면이 검고, 플레이어는 이미 체크포인트에 있다. 07을 플레이어에게서 먼 배회 지점으로 옮긴다.
+        // 07에 붙은 MonsterCapture가 아직 장면을 돌리는 중이라 끄지는 않는다. 홀로 돌아왔으면 장면이 끝난 뒤 KeepMonsterInZone이 치운다.
+        private void OnRespawned()
         {
-            if (!CarReady || _catching) return;
-            if (!carUp.Contains(playerBody.position))
+            _inZoneFor = 0f;
+            SetMusic(0f);
+            if (_scripted != null)
             {
-                if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Buzz, playerBody.position, 0.4f);
+                // 연출 추격: 07은 처음 나온 자리로 돌아가 가만히 선다. 언제 다시 나올지는 UndergroundFlow가 정한다.
+                // Place만으로는 쫓지 않을 뿐 배회는 한다. Hold로 그 자리에 세워 두고, 다시 나올 때 Hunt가 푼다.
+                monster.Place(_scriptedFrom, 9999f);
+                monster.Hold(9999f);
+                ScriptedRespawn?.Invoke();
                 return;
             }
-            StartCoroutine(Descend());
-        }
-
-        private IEnumerator Descend()
-        {
-            Current = Stage.Basement;
-            Lock(true);
-            if (carGateUp != null) carGateUp.Lock("");
-            if (AudioHub.Instance != null)
+            if (Current == Stage.Zone3)
             {
-                AudioHub.Instance.Play2D(ProcAudio.Slam, 0.5f, 1.3f);
-                AudioHub.Instance.Play2D(ProcAudio.Rumble, 0.8f, 0.8f);
-                AudioHub.Instance.SetChase(0f);
+                _parkWhenFree = true;
+                return;
             }
-            yield return new WaitForSeconds(0.5f);
-            if (monster != null)
-            {
-                monster.Sleep();
-                monster.gameObject.SetActive(false);
-            }
-            yield return hud.FadeTo(1f, 1.4f);
-            Teleport(playerBody.position + carOffset, playerBody.rotation);
-            if (view != null) view.AmbientBrightness = basementAmbient;
-            if (director != null && basementCheckpoint != null) director.SetCheckpoint(basementCheckpoint);
-            yield return new WaitForSeconds(1.6f);
-            if (AudioHub.Instance != null) AudioHub.Instance.Play2D(ProcAudio.Beep, 0.6f, 1.1f);
-            yield return hud.FadeTo(0f, 1.2f);
-            if (carGateDown != null) carGateDown.Unlock(true);
-            Lock(false);
-        }
-
-        #endregion
-
-        #region 지하
-
-        // 어두운 수용실 C 앞: 07이 문을 부수고 나온다. 내부 조종실에서 사이렌이 울리고 회수 통로가 열린다.
-        public void Breach()
-        {
-            if (Current != Stage.Basement) return;
-            Current = Stage.Breach;
-            Breach breach = T.breach;
-            if (darkGate != null)
-            {
-                breach.slam.PlayAt(ProcAudio.Slam, darkGate.transform.position);
-                breach.roar.PlayAt(ProcAudio.Roar, darkGate.transform.position);
-                darkGate.Unlock(true);
-            }
-            if (monster != null && darkBurst != null)
-            {
-                // 문이 열리는 소리를 듣고 돌아설 틈은 준다.
-                monster.Activate(darkBurst.position, breach.grace);
-                if (breach.headToPlayer) monster.Investigate(playerBody.position);
-            }
-            StartCoroutine(SirenLater(breach.sirenAfter));
-        }
-
-        private IEnumerator SirenLater(float seconds)
-        {
-            yield return new WaitForSeconds(seconds);
-            if (Current != Stage.Breach) yield break;
-            Breach breach = T.breach;
-            if (siren != null)
-            {
-                siren.clip = ProcAudio.Alarm;
-                siren.loop = true;
-                siren.volume = breach.sirenVolume;
-                siren.Play();
-            }
-            SetAll(sirenLights, true);
-            if (recoveryGate != null)
-            {
-                recoveryGate.Unlock(true);
-                breach.gateClunk.PlayAt(ProcAudio.Clunk, recoveryGate.transform.position);
-            }
-        }
-
-        // 내부 조종실 회수 장치
-        public void Recover()
-        {
-            if (Current != Stage.Breach) return;
-            StartCoroutine(Recovery());
-        }
-
-        private IEnumerator Recovery()
-        {
-            Current = Stage.Recovered;
-            Recovery recovery = T.recovery;
-            bool monsterInside = monster != null && monster.gameObject.activeSelf && controlRoom.Contains(monster.transform.position);
-            if (blastGate != null)
-            {
-                blastGate.Lock("");
-                recovery.blastSlam.PlayAt(ProcAudio.ShutterSlam, blastGate.transform.position);
-            }
-            if (siren != null) siren.Stop();
-            SetAll(sirenLights, false);
-            if (AudioHub.Instance != null) AudioHub.Instance.SetChase(0f);
-            recovery.powerDown.Play(ProcAudio.PowerDown);
-            if (recoveryScreen != null) recoveryScreen.Show(1);
-            if (monster != null && monster.gameObject.activeSelf)
-            {
-                // 조종실 안까지 따라 들어왔으면 잠깐 불이 나간 사이에 치운다.
-                bool seen = monsterInside || Visible(monster.transform.position);
-                if (seen) yield return hud.FadeTo(0.92f, 0.12f);
-                monster.Sleep();
-                monster.gameObject.SetActive(false);
-                if (seen)
-                {
-                    yield return new WaitForSeconds(0.5f);
-                    yield return hud.FadeTo(0f, 0.7f);
-                }
-            }
-            if (director != null && recoveryCheckpoint != null) director.SetCheckpoint(recoveryCheckpoint);
-            yield return new WaitForSeconds(recovery.exitAfter);
-            if (controlExitGate != null)
-            {
-                controlExitGate.Unlock(false);
-                recovery.exitClunk.PlayAt(ProcAudio.Clunk, controlExitGate.transform.position);
-            }
-            if (finalWestGate != null) finalWestGate.Unlock(false);
-        }
-
-        #endregion
-
-        #region 최종 설비실
-
-        public void PullBreaker(int number)
-        {
-            if (breakerLights != null && number >= 0 && number < breakerLights.Length && breakerLights[number] != null)
-                breakerLights[number].SetActive(false);
-            if (AudioHub.Instance != null) AudioHub.Instance.Play2D(ProcAudio.PowerDown, 0.35f, 1.3f);
-            if (number != 3) return;
-            _breaker3 = true;
-            StoryFlags.Raise(BreakerFlag);
-            if (finalScreen != null) finalScreen.Show(1);
-        }
-
-        // 최종 장치를 켠다: 제어 신호가 다시 나간다 (일반 엔딩).
-        public void FinalDevice()
-        {
-            if (Current == Stage.Ended) return;
-            StartCoroutine(Ending(false));
-        }
-
-        // 3번 차단기를 내린 뒤 비상 정지 레버: 예비 전원까지 끊겨 다시 켤 수 없다 (숨겨진 엔딩).
-        public void EmergencyStop()
-        {
-            if (Current == Stage.Ended || !_breaker3) return;
-            StartCoroutine(Ending(true));
-        }
-
-        private IEnumerator Ending(bool hidden)
-        {
-            Current = Stage.Ended;
-            Lock(true);
-            StoryFlags.Raise(hidden ? HiddenEndingFlag : NormalEndingFlag);
-            if (finalScreen != null) finalScreen.Show(hidden ? 3 : 2);
-            if (AudioHub.Instance != null)
-            {
-                if (hidden) AudioHub.Instance.Play2D(ProcAudio.PowerDown, 0.9f, 0.7f);
-                else
-                {
-                    AudioHub.Instance.Play2D(ProcAudio.PowerUp, 0.8f, 0.9f);
-                    AudioHub.Instance.Play2D(ProcAudio.Swell, 0.6f);
-                }
-            }
-            if (hidden && view != null) StartCoroutine(Dim(view.AmbientBrightness, 0.05f, 2.5f));
-            yield return new WaitForSeconds(hidden ? 3.2f : 2.4f);
-            hud.Suppressed = true;
-            yield return hud.FadeTo(1f, hidden ? 3.5f : 2f);
-            if (hidden) onHiddenEnding.Invoke();
-            else onNormalEnding.Invoke();
-
-            // 다른 연출이 붙어 있지 않으면 검은 화면에서 다시 시작할 수 있게만 해 둔다. 제목이나 결과 문구는 띄우지 않는다.
-            yield return new WaitForSeconds(1.5f);
-            hud.HoldCaption(string.Empty, "R  처음부터");
-            yield return new WaitUntil(() => Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame);
-#if UNITY_EDITOR
-            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(gameObject.scene.path,
-                new LoadSceneParameters(LoadSceneMode.Single));
-#else
-            SceneManager.LoadScene(gameObject.scene.path);
-#endif
-        }
-
-        private IEnumerator Dim(float from, float to, float seconds)
-        {
-            for (float t = 0f; t < 1f; t += Time.deltaTime / seconds)
-            {
-                view.AmbientBrightness = Mathf.Lerp(from, to, t);
-                yield return null;
-            }
-            view.AmbientBrightness = to;
-        }
-
-        #endregion
-
-        #region 잡혔을 때
-
-        private void OnCaught()
-        {
-            if (_catching || Current == Stage.Ended) return;
-            StartCoroutine(CaughtRoutine());
-        }
-
-        // 마지막 체크포인트에서 다시 시작한다. 이미 연 문과 장치 상태는 그대로 둔다.
-        private IEnumerator CaughtRoutine()
-        {
-            _catching = true;
-            Lock(true);
             Caught caught = T.caught;
-            caught.roar.Play(ProcAudio.Roar);
-            if (AudioHub.Instance != null) AudioHub.Instance.SetChase(0f);
-            StartCoroutine(hud.Flash(new Color32(120, 0, 0, 255), 0.8f, 0.5f));
-            yield return hud.FadeTo(1f, 0.7f);
-            if (hiding != null && hiding.IsHidden) hiding.TryHandleInteraction();
-            Transform checkpoint = director != null ? director.Checkpoint : null;
-            if (checkpoint != null) Teleport(checkpoint.position, checkpoint.eulerAngles.z);
-
-            monster.Sleep();
-            monster.gameObject.SetActive(false);
-            yield return new WaitForSeconds(0.9f);
-            Vector2 player = playerBody.position;
-            switch (Current)
-            {
-                case Stage.Ward:
-                case Stage.Clinic:
-                    if (Inside(wardArea, player) || Current == Stage.Ward)
-                        monster.Activate(FarPoint(wardArea, player, caught.respawnDistance), caught.respawnGrace);
-                    break;
-                case Stage.ElevatorCalled:
-                case Stage.ElevatorReady:
-                    monster.Activate(FarPoint(clinicArea, player, caught.respawnDistance), caught.respawnGrace);
-                    break;
-                case Stage.Breach:
-                    monster.Activate(darkBurst != null ? (Vector2)darkBurst.position : FarPoint(basementArea, player, caught.respawnDistance),
-                        caught.respawnGrace);
-                    break;
-            }
-            yield return hud.FadeTo(0f, 1.2f);
-            Lock(false);
-            _catching = false;
+            Rect[] here = PlayerArea(playerBody.position);
+            if (here != null) _area = here;
+            ApplyZonePressure();
+            monster.Place(FarPoint(_area, playerBody.position, caught.respawnDistance), caught.respawnGrace);
         }
-
-        #endregion
 
         #region 도구
 
-        private void OnMonsterMode(StalkerAI.Mode mode)
+        // 쫓길 때는 추격 음악, 놓친 자리를 뒤질 때는 낮게. 등 뒤로 다가오는 동안은 음악 없이 발소리만 들린다.
+        private void UpdateChaseMusic()
         {
-            if (AudioHub.Instance == null) return;
-            ChaseMusic music = T.chaseMusic;
-            AudioHub.Instance.SetChase(mode == StalkerAI.Mode.Chase ? music.chase : mode == StalkerAI.Mode.Search ? music.search : 0f);
+            float level = 0f;
+            if (monster.isActiveAndEnabled)
+            {
+                if (monster.Hunting) level = T.chaseMusic.chase;
+                else if (monster.CurrentState == TemporaryMonsterAI.State.Search) level = T.chaseMusic.search;
+            }
+            SetMusic(level);
         }
 
-        private bool Allowed(Vector2 point)
+        private void SetMusic(float level)
         {
-            Rect[] area = Current switch
-            {
-                Stage.Ward or Stage.Clinic => wardArea,
-                Stage.ElevatorCalled or Stage.ElevatorReady => clinicArea,
-                Stage.Basement or Stage.Breach => basementArea,
-                _ => null
-            };
-            return area == null || Inside(area, point);
+            if (Mathf.Approximately(_music, level)) return;
+            _music = level;
+            if (AudioHub.Instance != null) AudioHub.Instance.SetChase(level);
         }
 
         private static bool Inside(Rect[] area, Vector2 point)
@@ -562,38 +321,8 @@ namespace Hyunwoo.ClaudeGame
 
         private void Park()
         {
-            monster.Sleep();
             monster.gameObject.SetActive(false);
-            if (AudioHub.Instance != null) AudioHub.Instance.SetChase(0f);
-        }
-
-        private void Teleport(Vector2 position, float angle)
-        {
-            playerBody.linearVelocity = Vector2.zero;
-            playerBody.position = position;
-            playerBody.rotation = angle;
-            playerBody.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, 0f, angle));
-            Physics2D.SyncTransforms();
-        }
-
-        private void Lock(bool locked)
-        {
-            if (playerMove != null) playerMove.CanMove = !locked;
-            if (interactor != null) interactor.Locked = locked;
-        }
-
-        private void ShowFloor(int index)
-        {
-            if (indicator == null) return;
-            for (int i = 0; i < indicator.Length; i++)
-                if (indicator[i] != null) indicator[i].SetActive(i == index);
-        }
-
-        private static void SetAll(GameObject[] targets, bool active)
-        {
-            if (targets == null) return;
-            foreach (GameObject target in targets)
-                if (target != null) target.SetActive(active);
+            SetMusic(0f);
         }
 
         #endregion

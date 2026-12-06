@@ -5,6 +5,7 @@ using Hyunwoo.BloodPack;
 using Hyunwoo.HumanBodySystem;
 using Hyunwoo.Raycasting2D.Scripts;
 using Hyunwoo.Save;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -19,6 +20,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     // RealHyunzun_Main에 도입부(후문 반입실 → 메인 홀)를 깐다.
     // 카메라·장기 UI·혈관·혈액팩·레이캐스트 렌더러는 RealHyunzun 것을 그대로 두고, 맵과 소품·문·연출만 새로 만든다.
     // 메뉴: Tools/Claude Game/Rebuild Intro (Main). 다시 눌러도 같은 결과가 나온다.
+    // 그림 방침 (AGENTS.md, 예외 없음): 실사 로우폴리. 부피 있는 물체는 RaycastBox2D·LowPolyProp·LowPolyPlant 입체로, 겉면은 사진을 줄인 텍스처(PhotoSurface, Photo)로 만든다.
+    // 만화풍·외곽선·단색 동그라미 잎·부피 있는 물체의 빌보드는 쓰지 않는다. 다시 지으면 보고 끝의 "그림 방침 검사" 줄을 확인한다.
     public static partial class IntroBuilder
     {
         public const string ScenePath = "Assets/Hyunwoo/Scene2/RealHyunzun_Main.unity";
@@ -30,8 +33,12 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         // 소품 크기: 벽 높이 1유닛을 몇 m로 볼지. 다른 씬은 2.7, 여기서는 2.1로 잡아 소품을 약 1.3배 키운다.
         private const float Mpu = 2.1f;
 
-        // 메인 홀 출입문 번호. 문 옆 번호판에 적혀 있고, 관리실 출입 통제반 숫자판에 넣으면 잠금이 풀린다.
-        private const string HallDoorCode = "472";
+        // 중앙 홀 연결 출입문 식별번호. 문 옆 번호판, 출입문 정기 점검 기록, 관리실 출입 통제반 숫자판이 모두 이 값을 쓴다.
+        // 앞의 0까지 그대로 넣어야 풀린다 (2026-12-05, 예전 472).
+        private const string HallDoorCode = "014";
+
+        // 처음 눈을 뜨는 방. 들어설 때 방 이름을 띄우지 않고, 이름표도 붙이지 않는다.
+        private const string StartRoomName = "후문 반입실";
 
         [MenuItem("Tools/Claude Game/Rebuild Intro (Main)")]
         public static void RebuildFromMenu()
@@ -39,6 +46,9 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             Debug.Log(Rebuild());
         }
+
+        // 에디터를 닫은 채로: Unity -batchmode -quit -executeMethod Hyunwoo.ClaudeGame.EditorTools.IntroBuilder.RebuildBatch
+        public static void RebuildBatch() => Debug.Log(Rebuild());
 
         // 타일맵을 코드에 적힌 처음 평면으로 되돌린다. 손으로 칠한 맵은 사라진다.
         [MenuItem("Tools/Claude Game/Intro/Reset Tilemap To Default Layout")]
@@ -81,6 +91,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             c.Tiles = BuildTiles();
             BuildPalette(c.Tiles);
             bool painted = !repaintTiles && HasPaintedMap(scene, c.Tiles);
+            if (painted) MigrateIntroLayout(scene, c.Tiles);
             if (painted && (repaintHospital || !HasHospitalTiles(scene, c.Tiles)))
             {
                 c.Grid = MergeHospitalGrid(scene, c.Tiles, out c.PaintKeep);
@@ -89,6 +100,11 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             else
             {
                 c.KeepTiles = painted;
+                if (painted)
+                {
+                    int added = PaintAddedRooms(scene, c.Tiles);
+                    if (added > 0) Report.AppendLine($"타일맵: 나중에 더한 방({string.Join(", ", AddedRooms)})의 빈 칸 {added}개만 칠했다.");
+                }
                 c.Grid = c.KeepTiles ? ReadGrid(scene, c.Tiles) : LayoutGrid();
                 Report.AppendLine(c.KeepTiles ? "타일맵: 씬에 칠해진 맵을 그대로 썼다." : "타일맵: 코드의 처음 평면으로 칠했다.");
             }
@@ -105,6 +121,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
+            Report.AppendLine(ArtPolicyCheck.Report(scene));
             Report.Insert(0, "RealHyunzun_Main 도입부 재구성 완료\n");
             return Report.ToString();
         }
@@ -165,6 +182,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             SetupPlayer(c);
             SetupHud(c);
+            WireBrainMap(c);
             SetupDirectorObject(c);
             BuildDoors(c);
 
@@ -181,13 +199,14 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             SetupSound(c);
             WireDirector(c);
+            WireMonsterSenses(c.Scene);
+            BuildRoomLockers(c);
             ApplyPlacementEdits(c, edits);
+            // 환풍구는 손으로 옮긴 소품까지 자리 잡은 뒤에 깐다 (입구 앞이 막혔는지 그 자리로 본다).
+            BuildVents(c);
 
-            // 07(Watcher)은 병동에 들어서야 HospitalFlow가 깨운다. 굽는 동안만 켜 둔다.
-            GameObject watcher = Find(c.Scene, "Left/Watcher");
-            if (watcher != null) watcher.SetActive(true);
+            // 07(JUN의 Enemy)은 타일을 따라 다녀서 NavMesh를 쓰지 않는다. 잠긴 문의 NavMesh 장애물과 다른 도구를 위해 굽기는 그대로 한다.
             BakeHospitalNavMesh(c);
-            if (watcher != null) watcher.SetActive(false);
         }
 
         #region 타일
@@ -293,7 +312,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             float[] darkness = { 3.7f, 3.2f, 2.8f, 2.7f, 2.6f };
             SerializedProperty steps = eye.FindProperty("wantGaugeList");
             for (int i = 0; i < darkness.Length && i < steps.arraySize; i++)
-                steps.GetArrayElementAtIndex(i).FindPropertyRelative("abillityValue").floatValue = darkness[i];
+                steps.GetArrayElementAtIndex(i).FindPropertyRelative("abilityValue").floatValue = darkness[i];
             eye.ApplyModifiedPropertiesWithoutUndo();
 
             // 장기 테두리: 마우스를 올렸을 때만 저해상도 한 픽셀짜리 흰 선. 반투명 선은 디더링에 점선이 되므로 평소에는 그리지 않는다.
@@ -308,14 +327,27 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             // 혈액팩은 맵에서 줍게 한다.
             var inv = new SerializedObject(c.Inventory);
             SerializedProperty slots = inv.FindProperty("slots");
+            // 여러 개를 들 수 있지만 BloodPackCarry개가 차면 더 줍지 못한다 (2026-12-04).
             for (int i = 0; i < slots.arraySize; i++)
-                slots.GetArrayElementAtIndex(i).FindPropertyRelative("quantity").intValue = 0;
+            {
+                SerializedProperty slot = slots.GetArrayElementAtIndex(i);
+                slot.FindPropertyRelative("quantity").intValue = 0;
+                if (slot.FindPropertyRelative("id").stringValue == "blood-pack")
+                    slot.FindPropertyRelative("max").intValue = BloodPackCarry;
+            }
             inv.ApplyModifiedPropertiesWithoutUndo();
+            BloodPackCount(c);
 
             var hiding = Add<HidingController2D>(c.Player);
             S(hiding, "playerMove", c.Player.GetComponent<PlayerMove>());
             S(hiding, "raycastRenderer", c.View);
             S(hiding, "monster", null);
+            // 사물함은 문을 열고 돌아서 들어가 당겨 닫는다. 안에서는 문 안쪽만 보인다.
+            var cabinet = Add<CabinetHideMotion>(c.Player);
+            S(cabinet, "view", c.View);
+            S(cabinet, "doorInside", PropTex("locker_door_inner"));
+            S(cabinet, "wallInside", PropTex("locker_inner_wall"));
+            S(hiding, "cabinetMotion", cabinet);
 
             var interactor = Add<PlayerInteractor>(c.Player);
             S(interactor, "wallMask", 1 << WallLayer);
@@ -332,6 +364,46 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             c.Reader = Find(c.Scene, "Left/MapCanvas/Map Panel/Map View").GetComponent<RaycastDocumentReader>();
             GameObject controls = Find(c.Scene, "Left/MapCanvas/Map Panel/Map View/Controls");
             if (controls != null) controls.SetActive(false);
+        }
+
+        private const int BloodPackCarry = 3;
+
+        // 오른쪽 패널 혈액팩 바로 아래의 "2/3". 끌어 쓰는 팩과 형제로 두어 팩을 끌어도 제자리에 남는다.
+        private static void BloodPackCount(Ctx c)
+        {
+            GameObject bag = Find(c.Scene, "Right/PlayerUI/Item/BloodPack");
+            if (bag == null)
+            {
+                Report.AppendLine("혈액팩 개수: Right/PlayerUI/Item/BloodPack을 못 찾았다.");
+                return;
+            }
+            Transform item = bag.transform.parent;
+            Transform old = item.Find("BloodPack Count");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+
+            var go = new GameObject("BloodPack Count", typeof(RectTransform), typeof(TextMeshProUGUI));
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(item, false);
+            rect.SetSiblingIndex(bag.transform.GetSiblingIndex() + 1);
+            var bagRect = (RectTransform)bag.transform;
+            rect.anchorMin = bagRect.anchorMin;
+            rect.anchorMax = bagRect.anchorMax;
+            rect.pivot = new Vector2(1f, 1f);
+            rect.sizeDelta = new Vector2(110f, 34f);
+            // 팩 바로 아래, 오른쪽 끝을 팩에 맞춘다 (오른쪽 주사기와 겹치지 않게)
+            rect.anchoredPosition = bagRect.anchoredPosition + new Vector2(bagRect.sizeDelta.x * 0.5f, -bagRect.sizeDelta.y * 0.5f - 1f);
+
+            var text = go.GetComponent<TextMeshProUGUI>();
+            text.font = Font();
+            text.fontSize = 30f;
+            text.color = new Color32(214, 204, 192, 255);
+            text.alignment = TextAlignmentOptions.TopRight;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.raycastTarget = false;
+            text.text = string.Empty;
+            var count = go.AddComponent<CarryCount>();
+            S(count, "inventory", c.Inventory);
+            S(count, "itemId", "blood-pack");
         }
 
         private static void SetupHud(Ctx c)
@@ -354,9 +426,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(c.Hud, "font", Font());
             S(c.Hud, "screenCamera", Find(c.Scene, "Camera/Main Camera").GetComponent<Camera>());
             S(c.Hud, "bloodOverlay", Find(c.Scene, "Right/PlayerUI/BloodCanvas").GetComponent<RawImage>());
-            // 시작 암전 동안 CRT 격자도 끈다.
+            // 시작 암전 동안 CRT 격자도 끈다. Left View CRT는 JUN이 왼쪽 화면에 얹은 브라운관 질감이다.
             var grids = new List<Object>();
-            foreach (string path in new[] { "Camera/OutputCamera/Canvas/RawImage/CRT Grid Overlay", "Right/PlayerUI/Item/CRT Grid Overlay" })
+            foreach (string path in new[] { "Camera/OutputCamera/Canvas/RawImage/CRT Grid Overlay", "Right/PlayerUI/Item/CRT Grid Overlay",
+                         "Camera/OutputCamera/Canvas/RawImage/Left View CRT" })
             {
                 GameObject go = Find(c.Scene, path);
                 if (go != null) grids.Add(go.GetComponent<Graphic>());
@@ -381,8 +454,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
         }
 
         // 시작 자리 (설계 좌표)와 바라보는 방향: 후문 반입실 후문 앞에서 방 안쪽(화분, 반입 전실 문)을 본다.
-        private static readonly Vector2 StartAt = new(2.2f, 19.5f);
-        private static float StartAngle => LookAngle(StartAt, new Vector2(4.6f, 18.4f));
+        private static readonly Vector2 StartAt = new(2.2f, 17.5f);
+        private static float StartAngle => LookAngle(StartAt, new Vector2(4.6f, 16.4f));
 
         private static float LookAngle(Vector2 from, Vector2 to)
         {
@@ -423,6 +496,14 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 // 방화문은 한 번 밀어 열면 그대로 둔다.
                 S(door, "canToggle", def.Look != IntroDoor.Heavy);
                 c.DoorByName[def.Name] = door;
+                // 여닫는 소리. 무거운 철문(손으로 미는 문)과 엘리베이터는 자기 소리가 따로 있다.
+                if (def.Look is not (IntroDoor.Heavy or IntroDoor.Elevator))
+                    S(go.AddComponent<DoorVoice>(), "weight", (int)(def.Look switch
+                    {
+                        IntroDoor.Glass => DoorVoice.Weight.Glass,
+                        IntroDoor.Staff or IntroDoor.Ward or IntroDoor.Clinic or IntroDoor.Back or IntroDoor.Theatre => DoorVoice.Weight.Light,
+                        _ => DoorVoice.Weight.Heavy
+                    }));
 
                 if (def.Look == IntroDoor.Heavy)
                 {
@@ -461,7 +542,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         private static Texture2D DoorTexture(DoorSpec def) => def.Look switch
         {
-            IntroDoor.Metal => AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Hyunwoo/Raycasting2D/Textures/Door.png"),
+            IntroDoor.Metal => T("door_metal"), // 예전에는 만화풍 Raycasting2D/Textures/Door.png였다
             IntroDoor.Staff when def.LockedMessage == null => T("door_staff"),
             IntroDoor.Staff => Surface("door_ward"),
             IntroDoor.Back => T("door_back"),
@@ -497,11 +578,12 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             S(body, "syringe", syringe);
             S(body, "warnVolume", 0f);
 
-            // 소리마다 눈에 보이는 출처가 있다: 관리실 CCTV 장비, 탈의실 환기구, 세면대.
+            // 소리마다 눈에 보이는 출처가 있다: 관리실 CCTV 장비, 탈의실 환풍구, 세면대.
             // 삑삑 소리는 반입 전실 검수대 위 심전도 모니터에서만 난다 (BuildAnte).
             Ambient(c, "Machines (관리실 CCTV 장비)", 15.7f, 16.6f, ProcLoopClip.GeneratorRun, 0.4f, 5f);
-            Ambient(c, "Vent (탈의실 환기구)", 1.15f, 12.4f, ProcLoopClip.AirVent, 0.3f, 4f);
-            Ambient(c, "Drip (탈의·세면실 세면대)", 4.8f, 13.3f, ProcLoopClip.WaterDrip, 0.45f, 4f);
+            // 바람 소리는 관리실로 이어지는 탈의실 남쪽 벽 아래 환풍구(13,10)에서 난다. 천장 가까운 급기구는 조용하다.
+            Ambient(c, "Wind (탈의실 환풍구 → 관리실)", 13.5f, 9.9f, ProcLoopClip.AirVent, 0.42f, 4.5f);
+            Ambient(c, "Drip (탈의실 세면대)", 15.8f, 8.45f, ProcLoopClip.WaterDrip, 0.45f, 4f);
         }
 
         private static void Ambient(Ctx c, string name, float x, float y, ProcLoopClip clip, float volume, float range)
@@ -547,12 +629,15 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
             var areas = new SerializedObject(directorGo.GetComponent<AreaNames>());
             SerializedProperty list = areas.FindProperty("areas");
-            list.arraySize = Rooms.Length;
-            for (int i = 0; i < Rooms.Length; i++)
+            // 관찰창 칸(이름이 ~로 시작)은 방이 아니라 유리 자리라 이름을 띄우지 않는다.
+            // 처음 눈을 뜨는 방(후문 반입실)도 이름을 띄우지 않는다 (2026-12-05 팀 요청).
+            Room[] named = Rooms.Where(r => !r.Name.StartsWith("~") && r.Name != StartRoomName).ToArray();
+            list.arraySize = named.Length;
+            for (int i = 0; i < named.Length; i++)
             {
                 SerializedProperty e = list.GetArrayElementAtIndex(i);
-                e.FindPropertyRelative("name").stringValue = Rooms[i].Name;
-                e.FindPropertyRelative("cells").rectIntValue = UnityRect(Rooms[i].Area);
+                e.FindPropertyRelative("name").stringValue = named[i].Name;
+                e.FindPropertyRelative("cells").rectIntValue = UnityRect(named[i].Area);
             }
             areas.FindProperty("player").objectReferenceValue = c.Player.transform;
             areas.ApplyModifiedPropertiesWithoutUndo();

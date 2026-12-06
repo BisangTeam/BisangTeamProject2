@@ -427,7 +427,7 @@ namespace Hyunwoo.ClaudeGame
         {
             _dying = true;
             LockPlayer(true);
-            if (hiding != null && hiding.IsHidden) hiding.TryHandleInteraction();
+            if (hiding != null) hiding.LeaveNow();
             if (AudioHub.Instance != null) AudioHub.Instance.Play2D(ProcAudio.Sting, 1f);
             StartCoroutine(hud.Flash(HospitalPalette.BloodBright, 0.8f, 0.6f));
             yield return hud.FadeTo(1f, 0.35f);

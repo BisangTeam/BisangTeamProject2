@@ -34,28 +34,16 @@ namespace Hyunwoo.HumanBodySystem.Motion
         [SerializeField, Min(0f), Tooltip("심장에서 출발한 파동이 장기에 도착하는 데 걸리는 박자 수")]
         private float pulseArrivalDelay = 0.9f;
 
-        private const float SettleSeconds = 0.25f;
-        private const float RateSmoothing = 0.25f;
-        private const float VitalitySmoothing = 0.35f;
-
+        private readonly Queue<double> _arrivalBeats = new();
         private Vector2[] _restPositions;
         private Quaternion[] _restRotations;
         private Vector3[] _restScales;
-        private float _seed;
-        private float _lastBlood;
-        private float _rate;
-        private float _settle;
-        private readonly Queue<double> _pulseStarts = new();
-        private float _lastPulse = float.NegativeInfinity;
+        private float _lastBloodRatio;
+        private float _ignoreFillUntil;
 
-        /// <summary>천천히 따라가는 혈액 비율. 0이면 비었고 1이면 가득 찼다.</summary>
         protected float Vitality { get; private set; }
-        /// <summary>지금 혈액이 차오르는 정도. 0이면 그대로이거나 줄고, 1이면 최대 반응.</summary>
         protected float Filling { get; private set; }
-        /// <summary>일시정지 중에는 멈추는 움직임 전용 시계.</summary>
-        protected float Clock { get; private set; }
-        /// <summary>마지막 혈관 박동이 장기에 닿은 뒤 지난 시간.</summary>
-        protected float SincePulse => Clock - _lastPulse;
+        protected float Pulse { get; private set; }
         protected virtual Vector2 DefaultPivot => new(0.5f, 0.5f);
 
         protected virtual void Reset()
@@ -80,66 +68,53 @@ namespace Hyunwoo.HumanBodySystem.Motion
                 _restRotations[i] = parts[i].localRotation;
                 _restScales[i] = parts[i].localScale;
             }
-            _seed = Random.Range(0f, 100f);
         }
 
         protected virtual void OnEnable()
         {
             if (organ == null) return;
             organ.BloodSupplied += OnBloodSupplied;
-            Vitality = organ.BloodGaugeRatio;
-            _lastBlood = organ.BloodGauge;
-            _rate = 0f;
-            Filling = 0f;
-            _settle = SettleSeconds;
+            Vitality = _lastBloodRatio = organ.BloodGaugeRatio;
+            Filling = Pulse = 0f;
+            // 씬 시작 때 기본 혈액량을 복원하는 동작은 충전 연출에서 제외한다.
+            _ignoreFillUntil = Time.time + 0.25f;
         }
 
         protected virtual void OnDisable()
         {
             if (organ != null) organ.BloodSupplied -= OnBloodSupplied;
-            _pulseStarts.Clear();
-            _lastPulse = float.NegativeInfinity;
+            _arrivalBeats.Clear();
             Apply(OrganPose.Rest);
         }
 
         private void OnBloodSupplied()
         {
-            _pulseStarts.Enqueue(organ.LastPulseBeat);
+            _arrivalBeats.Enqueue(organ.LastPulseBeat + pulseArrivalDelay);
         }
 
         private void LateUpdate()
         {
-            float deltaTime = Time.deltaTime;
-            if (organ == null || deltaTime <= 0f) return;
+            float dt = Time.deltaTime;
+            if (organ == null || dt <= 0f) return;
 
-            Clock += deltaTime;
-            TrackBlood(deltaTime);
-            if (!organ.ConnectedToHeart) _pulseStarts.Clear();
-            while (_pulseStarts.Count > 0 && organ.HeartBeatsElapsed - _pulseStarts.Peek() >= pulseArrivalDelay)
+            float blood = organ.BloodGaugeRatio;
+            Vitality = Mathf.MoveTowards(Vitality, blood, dt * 3f);
+            Filling = Mathf.MoveTowards(Filling, 0f, dt * 4f);
+            if (Time.time >= _ignoreFillUntil && blood > _lastBloodRatio)
             {
-                _pulseStarts.Dequeue();
-                _lastPulse = Clock;
+                float gainedPerSecond = (blood - _lastBloodRatio) * 100f / dt;
+                Filling = Mathf.Max(Filling, Mathf.Clamp01(gainedPerSecond / fullReactionFillRate));
             }
-            Apply(Evaluate(deltaTime));
-        }
+            _lastBloodRatio = blood;
 
-        private void TrackBlood(float deltaTime)
-        {
-            float blood = organ.BloodGauge;
-            float gained = blood - _lastBlood;
-            _lastBlood = blood;
-            // 시작 직후 기본값이나 저장 기록으로 한꺼번에 채워지는 혈액은 반응으로 치지 않는다.
-            if (_settle > 0f)
+            Pulse = Mathf.MoveTowards(Pulse, 0f, dt * 4f);
+            if (!organ.ConnectedToHeart) _arrivalBeats.Clear();
+            while (_arrivalBeats.Count > 0 && organ.HeartBeatsElapsed >= _arrivalBeats.Peek())
             {
-                _settle -= deltaTime;
-                gained = 0f;
+                _arrivalBeats.Dequeue();
+                Pulse = 1f;
             }
-
-            // 심장 공급과 혈액 소모가 엇갈려 들어오므로 순수 변화량을 부드럽게 만든 뒤 오르는 쪽만 본다.
-            _rate += (gained / deltaTime - _rate) * Smooth(deltaTime, RateSmoothing);
-            float percentPerSecond = Mathf.Max(0f, _rate) * 100f / organ.Capacity;
-            Filling = Mathf.Clamp01(percentPerSecond / fullReactionFillRate);
-            Vitality = Mathf.Lerp(Vitality, organ.BloodGaugeRatio, Smooth(deltaTime, VitalitySmoothing));
+            Apply(Evaluate(dt));
         }
 
         private void Apply(OrganPose pose)
@@ -167,25 +142,5 @@ namespace Hyunwoo.HumanBodySystem.Motion
 
         protected abstract OrganPose Evaluate(float deltaTime);
 
-        /// <summary>대략 -1~1 사이에서 부드럽게 흔들리는 값. 채널마다 다른 흐름을 쓴다.</summary>
-        protected float Noise(float frequency, int channel) =>
-            (Mathf.PerlinNoise(Clock * frequency, _seed + channel * 17.31f) - 0.5f) * 2f;
-
-        /// <summary>혈관 박동이 닿은 뒤 빠르게 흔들리다 잦아드는 값(-1~1).</summary>
-        protected float PulseShake(float frequency, float decay) => Ring(SincePulse, frequency, decay);
-
-        /// <summary>혈관 박동이 닿을 때 부풀었다 가라앉는 값(0~1).</summary>
-        protected float PulseSwell(float rise, float decay)
-        {
-            float time = SincePulse;
-            if (time < 0f) return 0f;
-            return time < rise ? Mathf.SmoothStep(0f, 1f, time / rise) : Mathf.Exp(-(time - rise) / decay);
-        }
-
-        /// <summary>시작 시점부터 진동하며 잦아드는 값(-1~1).</summary>
-        protected static float Ring(float time, float frequency, float decay) =>
-            time < 0f || time > decay * 8f ? 0f : Mathf.Sin(time * frequency * 2f * Mathf.PI) * Mathf.Exp(-time / decay);
-
-        protected static float Smooth(float deltaTime, float seconds) => 1f - Mathf.Exp(-deltaTime / seconds);
     }
 }

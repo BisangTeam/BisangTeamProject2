@@ -2007,7 +2007,8 @@ GameObject:
   m_Component:
   - component: {fileID: 75732610}
   - component: {fileID: 75732612}
-  - component: {fileID: 75732611}
+  - component: {fileID: 75732614}
+  - component: {fileID: 75732613}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -2030,22 +2031,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 10134594}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &75732611
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 75732609}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &75732612
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2062,6 +2047,39 @@ MonoBehaviour:
   radius: 2.3
   flicker: 1
   flickerSpeed: 2.5
+--- !u!114 &75732613
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 75732609}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &75732614
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 75732609}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &76797640
 GameObject:
   m_ObjectHideFlags: 0
@@ -2134,7 +2152,8 @@ GameObject:
   m_Component:
   - component: {fileID: 86772172}
   - component: {fileID: 86772174}
-  - component: {fileID: 86772173}
+  - component: {fileID: 86772176}
+  - component: {fileID: 86772175}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -2157,22 +2176,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 831626871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &86772173
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 86772171}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &86772174
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2189,6 +2192,39 @@ MonoBehaviour:
   radius: 1.8
   flicker: 1
   flickerSpeed: 7
+--- !u!114 &86772175
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 86772171}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &86772176
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 86772171}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &90058227
 GameObject:
   m_ObjectHideFlags: 0
@@ -3399,7 +3435,8 @@ GameObject:
   m_Component:
   - component: {fileID: 143287195}
   - component: {fileID: 143287197}
-  - component: {fileID: 143287196}
+  - component: {fileID: 143287199}
+  - component: {fileID: 143287198}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -3422,22 +3459,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1426566253}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &143287196
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 143287194}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &143287197
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3454,6 +3475,39 @@ MonoBehaviour:
   radius: 2.6
   flicker: 0
   flickerSpeed: 4
+--- !u!114 &143287198
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 143287194}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &143287199
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 143287194}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &151128037
 GameObject:
   m_ObjectHideFlags: 0
@@ -4103,7 +4157,8 @@ GameObject:
   m_Component:
   - component: {fileID: 172648340}
   - component: {fileID: 172648342}
-  - component: {fileID: 172648341}
+  - component: {fileID: 172648344}
+  - component: {fileID: 172648343}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -4126,22 +4181,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 831626871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &172648341
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 172648339}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &172648342
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4158,6 +4197,39 @@ MonoBehaviour:
   radius: 2.3
   flicker: 0
   flickerSpeed: 4
+--- !u!114 &172648343
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 172648339}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &172648344
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 172648339}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &173703151
 GameObject:
   m_ObjectHideFlags: 0
@@ -5471,6 +5543,8 @@ MonoBehaviour:
   screenCamera: {fileID: 245786639}
   bloodOverlay: {fileID: 1682255688}
   objectiveDimDelay: 7
+  crispText: 1
+  crtOverlays: []
 --- !u!1 &237495665
 GameObject:
   m_ObjectHideFlags: 0
@@ -7247,6 +7321,7 @@ MonoBehaviour:
   bloodRect: {fileID: 280915789}
   emptyOverlay: {fileID: 280915792}
   visibleHeight: {x: 0.0037594, y: 0.9962406}
+  fillContrast: 1
   emptyPosY: 0
   fullPosY: 70.933334
   fillDuration: 0.4
@@ -8551,7 +8626,8 @@ GameObject:
   m_Component:
   - component: {fileID: 334168495}
   - component: {fileID: 334168497}
-  - component: {fileID: 334168496}
+  - component: {fileID: 334168499}
+  - component: {fileID: 334168498}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -8574,22 +8650,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1674032032}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &334168496
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 334168494}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &334168497
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8606,6 +8666,39 @@ MonoBehaviour:
   radius: 2.2
   flicker: 1
   flickerSpeed: 4
+--- !u!114 &334168498
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 334168494}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &334168499
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 334168494}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &338098424
 GameObject:
   m_ObjectHideFlags: 0
@@ -10969,7 +11062,8 @@ GameObject:
   m_Component:
   - component: {fileID: 431839688}
   - component: {fileID: 431839690}
-  - component: {fileID: 431839689}
+  - component: {fileID: 431839692}
+  - component: {fileID: 431839691}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -10992,22 +11086,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 831626871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &431839689
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 431839687}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &431839690
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11024,6 +11102,39 @@ MonoBehaviour:
   radius: 2.3
   flicker: 0
   flickerSpeed: 4
+--- !u!114 &431839691
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 431839687}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &431839692
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 431839687}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &434461040
 GameObject:
   m_ObjectHideFlags: 0
@@ -11426,7 +11537,8 @@ GameObject:
   m_Component:
   - component: {fileID: 457055181}
   - component: {fileID: 457055183}
-  - component: {fileID: 457055182}
+  - component: {fileID: 457055185}
+  - component: {fileID: 457055184}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -11449,22 +11561,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 831626871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &457055182
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 457055180}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &457055183
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11481,6 +11577,39 @@ MonoBehaviour:
   radius: 2
   flicker: 1
   flickerSpeed: 4
+--- !u!114 &457055184
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 457055180}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &457055185
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 457055180}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &461223522
 GameObject:
   m_ObjectHideFlags: 0
@@ -18348,7 +18477,8 @@ GameObject:
   m_Component:
   - component: {fileID: 656930619}
   - component: {fileID: 656930621}
-  - component: {fileID: 656930620}
+  - component: {fileID: 656930623}
+  - component: {fileID: 656930622}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -18371,22 +18501,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 831626871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &656930620
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 656930618}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &656930621
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18403,6 +18517,39 @@ MonoBehaviour:
   radius: 2
   flicker: 0
   flickerSpeed: 4
+--- !u!114 &656930622
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 656930618}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &656930623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 656930618}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &657273867
 GameObject:
   m_ObjectHideFlags: 0
@@ -23881,7 +24028,8 @@ GameObject:
   m_Component:
   - component: {fileID: 721733771}
   - component: {fileID: 721733773}
-  - component: {fileID: 721733772}
+  - component: {fileID: 721733775}
+  - component: {fileID: 721733774}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -23904,22 +24052,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 993370422}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &721733772
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 721733770}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &721733773
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23936,6 +24068,39 @@ MonoBehaviour:
   radius: 2
   flicker: 1
   flickerSpeed: 6
+--- !u!114 &721733774
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 721733770}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &721733775
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 721733770}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &724679830
 GameObject:
   m_ObjectHideFlags: 0
@@ -24438,7 +24603,8 @@ GameObject:
   m_Component:
   - component: {fileID: 745068612}
   - component: {fileID: 745068614}
-  - component: {fileID: 745068613}
+  - component: {fileID: 745068616}
+  - component: {fileID: 745068615}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -24461,22 +24627,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1426566253}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &745068613
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 745068611}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &745068614
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24493,6 +24643,39 @@ MonoBehaviour:
   radius: 2
   flicker: 1
   flickerSpeed: 5
+--- !u!114 &745068615
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 745068611}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &745068616
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 745068611}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &750544931
 GameObject:
   m_ObjectHideFlags: 0
@@ -24785,7 +24968,8 @@ GameObject:
   m_Component:
   - component: {fileID: 756103046}
   - component: {fileID: 756103048}
-  - component: {fileID: 756103047}
+  - component: {fileID: 756103050}
+  - component: {fileID: 756103049}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -24808,22 +24992,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 993370422}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &756103047
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 756103045}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &756103048
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24840,6 +25008,39 @@ MonoBehaviour:
   radius: 2.2
   flicker: 1
   flickerSpeed: 3
+--- !u!114 &756103049
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 756103045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &756103050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 756103045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &757166626
 GameObject:
   m_ObjectHideFlags: 0
@@ -24998,7 +25199,8 @@ GameObject:
   m_Component:
   - component: {fileID: 763261534}
   - component: {fileID: 763261533}
-  - component: {fileID: 763261532}
+  - component: {fileID: 763261536}
+  - component: {fileID: 763261535}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -25006,22 +25208,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &763261532
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 763261531}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &763261533
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25053,6 +25239,39 @@ Transform:
   m_Children: []
   m_Father: {fileID: 993370422}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &763261535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 763261531}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &763261536
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 763261531}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &764106225
 GameObject:
   m_ObjectHideFlags: 0
@@ -26153,6 +26372,10 @@ MonoBehaviour:
   locked: 1
   lockedMessage: "\uC154\uD130\uAC00 \uB0B4\uB824\uC640 \uC788\uB2E4. \uC804\uC6D0\uC774
     \uC5C6\uB2E4."
+  requiredItem: 
+  consumeItem: 0
+  unlockMessage: 
+  block: {fileID: 0}
 --- !u!114 &829230517
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28122,7 +28345,8 @@ GameObject:
   m_Component:
   - component: {fileID: 881146916}
   - component: {fileID: 881146918}
-  - component: {fileID: 881146917}
+  - component: {fileID: 881146920}
+  - component: {fileID: 881146919}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -28145,22 +28369,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 831626871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &881146917
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 881146915}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &881146918
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28177,6 +28385,39 @@ MonoBehaviour:
   radius: 2.3
   flicker: 0
   flickerSpeed: 4
+--- !u!114 &881146919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 881146915}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &881146920
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 881146915}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &881502014
 GameObject:
   m_ObjectHideFlags: 0
@@ -28371,6 +28612,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.HeartbeatAudio
   heartbeat: {fileID: 1385264451}
   stalker: {fileID: 962103373}
+  enemy: {fileID: 0}
   calmVolume: 0.12
   nearVolume: 0.7
   nearDistance: 7
@@ -28433,9 +28675,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0788db2fbd1c7b44597f80bd772854a8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.AudioHub
+  bank: {fileID: 0}
   ambienceVolume: 0.32
   effectsVolume: 0.9
   pageTurn: {fileID: 8300000, guid: a7e93bfd108c9eb418bae24e0ce98cbf, type: 3}
+  chaseVolume: 0.5
+  underwaterVolume: 0.35
+  muffledCutoff: 700
+  hiddenAmbience: 0.35
+  hiddenChase: 0.45
   listener: {fileID: 4000000009}
   distantInterval: {x: 28, y: 55}
   distantPoints:
@@ -28593,6 +28841,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.StoryGate
   locked: 1
   lockedMessage: "\uC154\uD130\uAC00 \uB0B4\uB824\uC640 \uC788\uB2E4."
+  requiredItem: 
+  consumeItem: 0
+  unlockMessage: 
+  block: {fileID: 0}
 --- !u!114 &891460765
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -29797,6 +30049,7 @@ MonoBehaviour:
     abillityValue: 1
   gaugeUI: {fileID: 280915790}
   raycastRenderer: {fileID: 4000000017}
+  smoothBloodVision: 0
 --- !u!114 &946273952
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30439,6 +30692,7 @@ MonoBehaviour:
   searchTime: 10
   chaseGiveUp: 30
   stalkEvery: {x: 45, y: 80}
+  growlEvery: {x: 16, y: 32}
   pauseChance: 0.4
 --- !u!114 &962103374
 MonoBehaviour:
@@ -32139,6 +32393,10 @@ MonoBehaviour:
   locked: 1
   lockedMessage: "\uBC29\uD654\uBB38\uC774 \uAFC8\uCA4D\uB3C4 \uC54A\uB294\uB2E4.
     \uC790\uC11D \uC7A0\uAE08\uC774 \uAC78\uB824 \uC788\uB2E4."
+  requiredItem: 
+  consumeItem: 0
+  unlockMessage: 
+  block: {fileID: 0}
 --- !u!114 &1087257690
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -32276,7 +32534,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1087984786}
   - component: {fileID: 1087984788}
-  - component: {fileID: 1087984787}
+  - component: {fileID: 1087984790}
+  - component: {fileID: 1087984789}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -32299,22 +32558,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1674032032}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1087984787
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1087984785}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &1087984788
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -32331,6 +32574,39 @@ MonoBehaviour:
   radius: 1.6
   flicker: 1
   flickerSpeed: 8
+--- !u!114 &1087984789
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1087984785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &1087984790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1087984785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &1096013494
 GameObject:
   m_ObjectHideFlags: 0
@@ -33322,7 +33598,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1135590355}
   - component: {fileID: 1135590357}
-  - component: {fileID: 1135590356}
+  - component: {fileID: 1135590359}
+  - component: {fileID: 1135590358}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -33345,22 +33622,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 831626871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1135590356
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1135590354}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &1135590357
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -33377,6 +33638,39 @@ MonoBehaviour:
   radius: 2.3
   flicker: 1
   flickerSpeed: 4
+--- !u!114 &1135590358
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1135590354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &1135590359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1135590354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &1135840828
 GameObject:
   m_ObjectHideFlags: 0
@@ -33890,6 +34184,7 @@ MonoBehaviour:
   bloodRect: {fileID: 1163783275}
   emptyOverlay: {fileID: 1163783277}
   visibleHeight: {x: 0.024453, y: 0.988417}
+  fillContrast: 1
   emptyPosY: 0
   fullPosY: 93.12
   fillDuration: 0.4
@@ -35024,7 +35319,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1206081146}
   - component: {fileID: 1206081148}
-  - component: {fileID: 1206081147}
+  - component: {fileID: 1206081150}
+  - component: {fileID: 1206081149}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -35047,22 +35343,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1426566253}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1206081147
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1206081145}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &1206081148
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35079,6 +35359,39 @@ MonoBehaviour:
   radius: 2
   flicker: 0
   flickerSpeed: 4
+--- !u!114 &1206081149
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1206081145}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &1206081150
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1206081145}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &1210332235
 GameObject:
   m_ObjectHideFlags: 0
@@ -35773,6 +36086,7 @@ MonoBehaviour:
   interactionDistance: 1.6
   raycastRenderer: {fileID: 4000000017}
   playerMove: {fileID: 4000000010}
+  doorPromptLabel: {fileID: 0}
   holdToPeekTime: 0.2
   peekFieldOfView: 30
 --- !u!1 &1238949590
@@ -36336,6 +36650,7 @@ MonoBehaviour:
   bloodRect: {fileID: 1287336104}
   emptyOverlay: {fileID: 1287336106}
   visibleHeight: {x: 0.0425777, y: 0.9493671}
+  fillContrast: 1
   emptyPosY: 0
   fullPosY: 104.28
   fillDuration: 0.4
@@ -42343,7 +42658,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1537804731}
   - component: {fileID: 1537804733}
-  - component: {fileID: 1537804732}
+  - component: {fileID: 1537804735}
+  - component: {fileID: 1537804734}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -42366,22 +42682,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 831626871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1537804732
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1537804730}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &1537804733
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -42398,6 +42698,39 @@ MonoBehaviour:
   radius: 2.8
   flicker: 0
   flickerSpeed: 4
+--- !u!114 &1537804734
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1537804730}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &1537804735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1537804730}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &1537823117
 GameObject:
   m_ObjectHideFlags: 0
@@ -43111,6 +43444,10 @@ MonoBehaviour:
   locked: 1
   lockedMessage: "\uC7A0\uACA8 \uC788\uB2E4. \uC804\uC790 \uC7A0\uAE08\uC7A5\uCE58\uC5D0
     \uBD88\uC774 \uAEBC\uC838 \uC788\uB2E4."
+  requiredItem: 
+  consumeItem: 0
+  unlockMessage: 
+  block: {fileID: 0}
 --- !u!114 &1584469079
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -43637,7 +43974,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1595233019}
   - component: {fileID: 1595233021}
-  - component: {fileID: 1595233020}
+  - component: {fileID: 1595233023}
+  - component: {fileID: 1595233022}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -43660,22 +43998,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1426566253}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1595233020
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1595233018}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &1595233021
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -43692,6 +44014,39 @@ MonoBehaviour:
   radius: 2
   flicker: 1
   flickerSpeed: 4
+--- !u!114 &1595233022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1595233018}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &1595233023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1595233018}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &1599979378
 GameObject:
   m_ObjectHideFlags: 0
@@ -44738,6 +45093,8 @@ MonoBehaviour:
   amount: 1
   hideWhenTaken: []
   takenMessage: "\uD608\uC561\uD329\uC744 \uCC59\uACBC\uB2E4."
+  fullPrompt: "\uD608\uC561\uD329 (\uB354 \uB4E4 \uC218 \uC5C6\uB2E4)"
+  fullMessage: "\uD608\uC561\uD329\uC744 \uB354 \uB4E4 \uC218 \uC5C6\uB2E4."
 --- !u!208 &1639282532
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -45011,7 +45368,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1657410881}
   - component: {fileID: 1657410883}
-  - component: {fileID: 1657410882}
+  - component: {fileID: 1657410885}
+  - component: {fileID: 1657410884}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -45034,22 +45392,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1426566253}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1657410882
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1657410880}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &1657410883
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -45066,6 +45408,39 @@ MonoBehaviour:
   radius: 2
   flicker: 0
   flickerSpeed: 4
+--- !u!114 &1657410884
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1657410880}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &1657410885
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1657410880}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &1659948631
 GameObject:
   m_ObjectHideFlags: 0
@@ -47441,7 +47816,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1757288974}
   - component: {fileID: 1757288976}
-  - component: {fileID: 1757288975}
+  - component: {fileID: 1757288978}
+  - component: {fileID: 1757288977}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -47464,22 +47840,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 831626871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1757288975
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1757288973}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &1757288976
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -47496,6 +47856,39 @@ MonoBehaviour:
   radius: 2
   flicker: 0
   flickerSpeed: 4
+--- !u!114 &1757288977
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1757288973}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &1757288978
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1757288973}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &1757432373
 GameObject:
   m_ObjectHideFlags: 0
@@ -47549,6 +47942,7 @@ MonoBehaviour:
   bloodRect: {fileID: 1757432374}
   emptyOverlay: {fileID: 1757432376}
   visibleHeight: {x: 0.2104762, y: 0.9085714}
+  fillContrast: 1
   emptyPosY: 0
   fullPosY: 94.92
   fillDuration: 0.4
@@ -47824,7 +48218,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1764761589}
   - component: {fileID: 1764761591}
-  - component: {fileID: 1764761590}
+  - component: {fileID: 1764761593}
+  - component: {fileID: 1764761592}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -47847,22 +48242,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1674032032}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1764761590
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1764761588}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &1764761591
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -47879,6 +48258,39 @@ MonoBehaviour:
   radius: 2.4
   flicker: 0
   flickerSpeed: 4
+--- !u!114 &1764761592
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1764761588}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &1764761593
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1764761588}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &1772490869
 GameObject:
   m_ObjectHideFlags: 0
@@ -48680,7 +49092,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1795552290}
   - component: {fileID: 1795552292}
-  - component: {fileID: 1795552291}
+  - component: {fileID: 1795552294}
+  - component: {fileID: 1795552293}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -48703,22 +49116,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1674032032}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1795552291
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1795552289}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &1795552292
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -48735,6 +49132,39 @@ MonoBehaviour:
   radius: 2.6
   flicker: 0
   flickerSpeed: 4
+--- !u!114 &1795552293
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1795552289}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &1795552294
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1795552289}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &1796055541
 GameObject:
   m_ObjectHideFlags: 0
@@ -49255,7 +49685,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1812624386}
   - component: {fileID: 1812624388}
-  - component: {fileID: 1812624387}
+  - component: {fileID: 1812624390}
+  - component: {fileID: 1812624389}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -49278,22 +49709,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 831626871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1812624387
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1812624385}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &1812624388
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -49310,6 +49725,39 @@ MonoBehaviour:
   radius: 2
   flicker: 0
   flickerSpeed: 4
+--- !u!114 &1812624389
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1812624385}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &1812624390
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1812624385}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &1813476200
 GameObject:
   m_ObjectHideFlags: 0
@@ -49879,6 +50327,8 @@ MonoBehaviour:
   amount: 1
   hideWhenTaken: []
   takenMessage: "\uD608\uC561\uD329\uC744 \uCC59\uACBC\uB2E4."
+  fullPrompt: "\uD608\uC561\uD329 (\uB354 \uB4E4 \uC218 \uC5C6\uB2E4)"
+  fullMessage: "\uD608\uC561\uD329\uC744 \uB354 \uB4E4 \uC218 \uC5C6\uB2E4."
 --- !u!208 &1828906450
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -51919,6 +52369,7 @@ MonoBehaviour:
   bloodRect: {fileID: 1933349046}
   emptyOverlay: {fileID: 1933349048}
   visibleHeight: {x: 0.0106101, y: 0.9982317}
+  fillContrast: 1
   emptyPosY: 0
   fullPosY: 169.65
   fillDuration: 0.4
@@ -52115,6 +52566,7 @@ MonoBehaviour:
   playerMove: {fileID: 4000000010}
   sprintSpeedMultiplier: 1.7
   sprintDrainMultiplier: 2
+  emptyTurnMultiplier: 0.45
 --- !u!1 &1944486056
 GameObject:
   m_ObjectHideFlags: 0
@@ -54696,7 +55148,8 @@ GameObject:
   m_Component:
   - component: {fileID: 2084206043}
   - component: {fileID: 2084206045}
-  - component: {fileID: 2084206044}
+  - component: {fileID: 2084206047}
+  - component: {fileID: 2084206046}
   m_Layer: 0
   m_Name: Lamp
   m_TagString: Untagged
@@ -54719,22 +55172,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 831626871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2084206044
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2084206042}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63f4852bfa164a7d934a558f8ce540a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastSprite2D
-  image: {fileID: 2800000, guid: 00e94ca7539fb4e4b8db12864c687348, type: 3}
-  height: 0.13
-  elevation: 0.85
-  document: {fileID: 0}
 --- !u!114 &2084206045
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -54751,6 +55188,39 @@ MonoBehaviour:
   radius: 2.3
   flicker: 1
   flickerSpeed: 4
+--- !u!114 &2084206046
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2084206042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  kind: 0
+  size: {x: 1.2, y: 0.3, z: 0.07}
+  elevation: 2.03
+  sides: 8
+  shoulder: {x: 0.82, y: 0.3}
+  glow: 1.9
+  tilt: 0
+--- !u!114 &2084206047
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2084206042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e6159f68787e498f266e5ccf91953, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastMesh2D
+  texture: {fileID: 2800000, guid: 2e5c012b1dd5c49419328bfb61ea0ceb, type: 3}
+  pickAs: {fileID: 0}
 --- !u!1 &2085968236
 GameObject:
   m_ObjectHideFlags: 0
@@ -59346,6 +59816,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.RaycastPlayer2D
   MoveSpeed: 3
   turnSpeed: 120
+  backwardSpeedMultiplier: 0.7
   Walk: {fileID: 157019165}
 --- !u!58 &4000000011
 CircleCollider2D:
@@ -59573,6 +60044,7 @@ MonoBehaviour:
     texture: {fileID: 2800000, guid: 9a7b16464ab90dd4bb7765e3a6f6cca2, type: 3}
   - tile: {fileID: 11400000, guid: d47735a1af35cd34e8ef23ea28155f95, type: 2}
     texture: {fileID: 2800000, guid: 9a7b16464ab90dd4bb7765e3a6f6cca2, type: 3}
+  skyTextures: []
   fieldOfView: 80
   wallHeight: 1
   maxDistance: 12
@@ -59581,6 +60053,7 @@ MonoBehaviour:
   shadowEndDistance: 8
   sideWallBrightness: 0.8
   peekSlitWidth: 0.08
+  mirrorDownscale: 2
   ambientBrightness: 0.5
   lowBloodPulse: {fileID: 4210000001}
 --- !u!4 &4000000018
@@ -59774,7 +60247,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: ''
+  m_Text: 
 --- !u!222 &4000000034
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -60032,6 +60505,7 @@ MonoBehaviour:
   slots:
   - id: blood-pack
     quantity: 1
+    max: 0
     icon: {fileID: 197767187}
 --- !u!114 &4210000004
 MonoBehaviour:
@@ -60071,6 +60545,7 @@ MonoBehaviour:
   playerMove: {fileID: 4000000010}
   raycastRenderer: {fileID: 4000000017}
   monster: {fileID: 962103372}
+  cabinetMotion: {fileID: 0}
   cabinetTurnSpeed: 50
   cabinetMaxTurnAngle: 15
   cabinetReturnSpeed: 60
@@ -60139,6 +60614,10 @@ MonoBehaviour:
   images:
   - {fileID: 606760379}
   organ: 1
+  lineColor: {r: 1, g: 1, b: 1, a: 1}
+  organHoverAlpha: 0.8
+  restAlpha: 0
+  fadeSeconds: 0.06
 --- !u!114 &4811000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -60154,6 +60633,10 @@ MonoBehaviour:
   images:
   - {fileID: 1121288150}
   organ: 1
+  lineColor: {r: 1, g: 1, b: 1, a: 1}
+  organHoverAlpha: 0.8
+  restAlpha: 0
+  fadeSeconds: 0.06
 --- !u!114 &4811000002
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -60169,6 +60652,10 @@ MonoBehaviour:
   images:
   - {fileID: 13654659}
   organ: 1
+  lineColor: {r: 1, g: 1, b: 1, a: 1}
+  organHoverAlpha: 0.8
+  restAlpha: 0
+  fadeSeconds: 0.06
 --- !u!114 &4811000003
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -60184,6 +60671,10 @@ MonoBehaviour:
   images:
   - {fileID: 1188245346}
   organ: 1
+  lineColor: {r: 1, g: 1, b: 1, a: 1}
+  organHoverAlpha: 0.8
+  restAlpha: 0
+  fadeSeconds: 0.06
 --- !u!114 &4811000004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -60199,6 +60690,10 @@ MonoBehaviour:
   images:
   - {fileID: 910766213}
   organ: 1
+  lineColor: {r: 1, g: 1, b: 1, a: 1}
+  organHoverAlpha: 0.8
+  restAlpha: 0
+  fadeSeconds: 0.06
 --- !u!114 &4811000005
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -60214,6 +60709,10 @@ MonoBehaviour:
   images:
   - {fileID: 4811000018}
   organ: 1
+  lineColor: {r: 1, g: 1, b: 1, a: 1}
+  organHoverAlpha: 0.8
+  restAlpha: 0
+  fadeSeconds: 0.06
 --- !u!114 &4811000006
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -60229,6 +60728,10 @@ MonoBehaviour:
   images:
   - {fileID: 197767190}
   organ: 0
+  lineColor: {r: 1, g: 1, b: 1, a: 1}
+  organHoverAlpha: 0.8
+  restAlpha: 0
+  fadeSeconds: 0.06
 --- !u!114 &4811000007
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -60245,6 +60748,10 @@ MonoBehaviour:
   - {fileID: 376297695}
   - {fileID: 992601954}
   organ: 0
+  lineColor: {r: 1, g: 1, b: 1, a: 1}
+  organHoverAlpha: 0.8
+  restAlpha: 0
+  fadeSeconds: 0.06
 --- !u!114 &4811000008
 MonoBehaviour:
   m_ObjectHideFlags: 0

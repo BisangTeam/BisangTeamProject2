@@ -13,6 +13,9 @@ namespace Hyunwoo.Raycasting2D.Scripts
 
         private static readonly List<RaycastLight2D> Active = new();
 
+        // 선택 사항. (전등 자리, 시간) → 밝기 배율. 넣어 두면 모든 전등에 곱한다 (RealHyunzun_Main은 07 근처 전등이 깜빡인다).
+        public static System.Func<Vector2, float, float> Disturbance { get; set; }
+
         public readonly struct Sample
         {
             private readonly Vector2 _center;
@@ -31,6 +34,9 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 float falloff = Mathf.Max(0f, 1f - (point - _center).sqrMagnitude * _inverseRadiusSquared);
                 return _brightness * falloff * falloff;
             }
+
+            internal bool HasSameArea(Sample other) =>
+                _center.Equals(other._center) && _inverseRadiusSquared == other._inverseRadiusSquared;
 
             internal bool ReachesCell(Vector2Int cell)
             {
@@ -59,6 +65,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
                     float noise = Mathf.PerlinNoise(center.x + 17.3f, center.y + time * light.flickerSpeed);
                     intensity *= Mathf.Lerp(0.12f, 1f, Mathf.InverseLerp(0.32f, 0.66f, noise));
                 }
+                if (Disturbance != null) intensity *= Disturbance(center, time);
                 samples.Add(new Sample(center, light.radius, intensity));
             }
         }

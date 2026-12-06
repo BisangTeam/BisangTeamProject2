@@ -1,7 +1,5 @@
-using System;
 using DG.Tweening;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Seonho._01.Scripts.LineRenderer
 {
@@ -19,13 +17,7 @@ namespace Seonho._01.Scripts.LineRenderer
         
         private void Awake()
         {
-            Initialize();
-        }
-        
-        void Initialize()
-        {
             lineRenderer = GetComponent<UnityEngine.LineRenderer>();
-            
             lineRenderer.useWorldSpace = true;
         }
     
@@ -49,16 +41,6 @@ namespace Seonho._01.Scripts.LineRenderer
             }
         }
 
-        private void Update()
-        {
-            return;
-            
-            for (int i = 1; i < lineRenderer.positionCount - 1; i++)
-            {
-                ResetLine(i);
-            }
-        }
-        
         public void AddLinePositionCount(int addCount)
         {
             lineRenderer.positionCount += addCount;

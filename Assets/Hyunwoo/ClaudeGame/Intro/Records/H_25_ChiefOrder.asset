@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: H_25_ChiefOrder
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "\uC678\uACFC \uACFC\uC7A5 \uC9C0\uC2DC\uC11C"
+  <Writing>k__BackingField: "\uC218\uC2E0  \uC218\uC220\uBD80 \uC57C\uAC04 \uADFC\uBB34\uC790\n\n\uC9C0\uD558
+    2\uCE35 \uC5F0\uAD6C \uC2DC\uC124\uACFC \uAD00\uB828\uB41C \uCC98\uCE58\uB294
+    \uC774 \uC9C0\uC2DC\uC11C\uB97C \uB530\uB978\uB2E4. \uC5F0\uAD6C \uC2DC\uC124\uC774
+    \uC788\uB2E4\uB294 \uAC83\uC740 \uC774 \uCE35\uC5D0\uC11C \uC11C\uBA85\uD55C
+    \uC0AC\uB78C\uB9CC \uC548\uB2E4.\n\n\uBC88\uD638 \uD658\uC790\uC758 \uAE30\uB85D\uC740
+    \uC758\uBB34\uAE30\uB85D\uC2E4\uC5D0 \uB450\uC9C0 \uC54A\uB294\uB2E4. \uC758\uB8CC
+    \uAE30\uB85D \uBCF4\uAD00\uC18C \uC548\uCABD \uC11C\uAC00\uC5D0 \uB530\uB85C
+    \uAF42\uB294\uB2E4.\n\uBCF4\uAD00\uC18C \uBB38\uC740 \uC804\uC790\uC2DD\uC73C\uB85C
+    \uC7A0\uAC00 \uB454\uB2E4. \uBB38\uC740 \uB0B4 \uBC29 \uBCBD\uC758 \uCD9C\uC785
+    \uD1B5\uC81C\uBC18\uC5D0\uC11C\uB9CC \uC5F0\uB2E4. \uC5F4\uC1E0\uB098 \uCD9C\uC785
+    \uCE74\uB4DC\uB294 \uB9CC\uB4E4\uC9C0 \uC54A\uC558\uB2E4.\n\uC5F0\uAD6C \uC2DC\uC124\uB85C
+    \uB0B4\uB824\uAC00\uB294 \uAE38\uC740 \uBCF4\uAD00\uC18C \uB108\uBA38 \uC99D\uCD95
+    \uAD6C\uC5ED\uC5D0 \uC788\uB2E4. \uAE38\uC744 \uBB3B\uB294 \uC0AC\uB78C\uC5D0\uAC8C\uB294
+    \uACF5\uC0AC \uC911\uC774\uB77C\uACE0 \uB2F5\uD55C\uB2E4.\n\n\uC678\uACFC \uACFC\uC7A5"
+  <Paper>k__BackingField: {fileID: 21300000, guid: 1334e9c159ffcfa40875f1b87d11b137, type: 3}
+  <Image>k__BackingField: []
+  links:
+  - term: "\uCD9C\uC785 \uD1B5\uC81C\uBC18"
+    gloss: "\uC678\uACFC \uACFC\uC7A5\uC2E4 \uBD81\uCABD \uBCBD, \uC720\uB9AC \uCC45\uC7A5
+      \uC606\uC5D0 \uBD99\uC740 \uC791\uC740 \uD654\uBA74\uC774\uB2E4. \uBCF4\uAD00\uC18C
+      \uBB38\uC744 \uC5F0\uB2E4."
+    related: {fileID: 0}
+    excerpt: 
+  - term: "\uC9C0\uD558 2\uCE35 \uC5F0\uAD6C \uC2DC\uC124"
+    gloss: "\uC804\uC6A9 \uC5D8\uB9AC\uBCA0\uC774\uD130\uB85C\uB9CC \uB0B4\uB824\uAC00\uB294
+      \uACF3\uC774\uB2E4. \uC774\uC1A1 \uAE30\uB85D\uC5D0\uC11C B2\uB77C\uACE0 \uBD80\uB974\uB358
+      \uACF3\uC774 \uC5EC\uAE30\uB2E4."
+    related: {fileID: 0}
+    excerpt: 

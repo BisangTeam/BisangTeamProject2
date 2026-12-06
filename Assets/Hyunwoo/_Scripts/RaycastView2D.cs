@@ -32,6 +32,16 @@ namespace Hyunwoo.Raycasting2D.Scripts
             Horizon = height * 0.5f;
         }
 
+        // 같은 자리·방향에서 벽 높이와 눈높이만 바꾼 카메라 (환풍구 안처럼 낮은 공간에서 기어갈 때).
+        public RaycastView2D WithHeights(float wallHeight, float eyeHeight) => new(this, wallHeight, eyeHeight);
+
+        private RaycastView2D(RaycastView2D source, float wallHeight, float eyeHeight)
+        {
+            this = source;
+            WallHeight = wallHeight;
+            EyeHeight = eyeHeight;
+        }
+
         public Vector2 GetDirection(int column)
         {
             float screenX = ((column + 0.5f) / Width * 2f - 1f) * HalfPlaneWidth;   

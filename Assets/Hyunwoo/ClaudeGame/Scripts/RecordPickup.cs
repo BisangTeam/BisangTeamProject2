@@ -15,14 +15,7 @@ namespace Hyunwoo.ClaudeGame
 
         public override void Interact(PlayerInteractor interactor)
         {
-            if (reader == null || record == null) return;
-            Canvas canvas = reader.GetComponentInParent<Canvas>();
-            Camera camera = canvas != null ? canvas.rootCanvas.worldCamera : null;
-            reader.OpenDocument(record, camera);
-            if (!RaycastPaperView.IsReading) return;
-
-            RecordLog.MarkRead(record);
-            if (AudioHub.Instance != null) AudioHub.Instance.Play2D(AudioHub.Instance.PageTurn, 0.7f, Random.Range(0.95f, 1.05f));
+            if (reader != null) reader.TryReadWorldDocument(record);
         }
     }
 }

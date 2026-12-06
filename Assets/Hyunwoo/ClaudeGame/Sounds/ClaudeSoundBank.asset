@@ -12,36 +12,57 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a6f8aa612734f8f4b971efe8156422e5, type: 3}
   m_Name: ClaudeSoundBank
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.SoundBank
-  walk: {fileID: 8300000, guid: b4f9093d3e51bfd43bedf37c46220c20, type: 3}
+  walkSteps:
+  - {fileID: 8300000, guid: ec04ff68dcada84b5ac0d6567adc546e, type: 3}
+  - {fileID: 8300000, guid: ab4177dab0678f68fa60e2fa0e2d3b87, type: 3}
+  - {fileID: 8300000, guid: 1725a0de39f75e4f1e5e0dfb5df74635, type: 3}
+  - {fileID: 8300000, guid: 64246cb46557c48123e4d604368e70e6, type: 3}
+  - {fileID: 8300000, guid: db6e0ecf0a11cb24aa2ae4076938ef62, type: 3}
+  - {fileID: 8300000, guid: eb11febd52a509d017d60c9b9749f520, type: 3}
+  - {fileID: 8300000, guid: 0eccc137d88f101fb93be3b389059e08, type: 3}
+  - {fileID: 8300000, guid: d5ccea151850315b85e51d8521ac4b79, type: 3}
+  - {fileID: 8300000, guid: b373c3a77bfa645bb7c0d48ec0b88cf8, type: 3}
   run: {fileID: 8300000, guid: 4295acba9517c984a8010ab40e54532d, type: 3}
-  outOfBreath: {fileID: 8300000, guid: facce3c9697c078409577d9c84acc466, type: 3}
-  breathingFast: {fileID: 8300000, guid: df5c2a09853da7a49acde41a4284d4af, type: 3}
-  wallHit: {fileID: 8300000, guid: 3cbff1a81de09e64dae5f528d6937c94, type: 3}
-  heartbeat: {fileID: 8300000, guid: 44a1666f7b9d2e84b9d9e4af3afcfc2a, type: 3}
-  tinnitus: {fileID: 8300000, guid: 09eaa1ac60ab71747bbcd72f5087dd42, type: 3}
-  paper: {fileID: 8300000, guid: cce10713119b42f4babbe539b9f75ca1, type: 3}
-  doorOpen: {fileID: 8300000, guid: 9a4f2c1957e7bc240a5298c67a97ec57, type: 3}
-  slidingDoor: {fileID: 8300000, guid: 22bbcfbae771b1d4283fe0ac769f4aae, type: 3}
-  metalClangs: {fileID: 8300000, guid: b73cda7cfecc7a744ac14c9d72ae1ae9, type: 3}
-  pickup: {fileID: 8300000, guid: d0399195db30cf74aac82d3dde36474a, type: 3}
-  click: {fileID: 8300000, guid: ee044959e018ed04f997a2758ba7f834, type: 3}
-  lightSwitch: {fileID: 8300000, guid: dbc1f769d9899b442b3c4e4919058bf0, type: 3}
-  machine: {fileID: 8300000, guid: 1cfac22f14700174c80880696b2e1f04, type: 3}
+  outOfBreath: {fileID: 8300000, guid: 953c6732604a59a419311f128cb34f14, type: 3}
+  breathingFast: {fileID: 8300000, guid: 953c6732604a59a419311f128cb34f14, type: 3}
+  wallHit: {fileID: 8300000, guid: 1c1107752cb58b55cd2285f9cee8d7e7, type: 3}
+  heartbeat: {fileID: 8300000, guid: 7fe69a69106d56e75e557085996806a2, type: 3}
+  tinnitus: {fileID: 8300000, guid: d90d2cc590577081a3295ae9da62ce3b, type: 3}
+  paper: {fileID: 8300000, guid: fd56142d10fc081b032c0f441d07ba1d, type: 3}
+  doorOpen: {fileID: 8300000, guid: a00e2fc14a9af22e43ae15cab8de517d, type: 3}
+  gateOpen: {fileID: 8300000, guid: 78a6ca843cf4b772ebe790669f39f661, type: 3}
+  gateClose: {fileID: 8300000, guid: 4eaae769e1fb053eb2dd3930f41aceda, type: 3}
+  metalClangs: {fileID: 8300000, guid: d92f6a7596f16ac288c1e83495e84520, type: 3}
+  slam: {fileID: 8300000, guid: a9790d6b582b789d16e67d99b8fb898e, type: 3}
+  pickup: {fileID: 8300000, guid: 81a8f4159a90e0517382fce11b9c9261, type: 3}
+  click: {fileID: 8300000, guid: e66a824e78333db247fb8be7734a090e, type: 3}
+  lightSwitch: {fileID: 8300000, guid: 3b95bcf42c91b9bdcc052f51d02f200a, type: 3}
+  machine: {fileID: 8300000, guid: 843aa56f6cd8100742baa11927aefc36, type: 3}
   ambience: {fileID: 8300000, guid: 868a2f0f82643784292531ea649a75e5, type: 3}
   powerBuzz: {fileID: 8300000, guid: 796537584e8dfbd49a728a2f870db47f, type: 3}
   airVent: {fileID: 8300000, guid: 3a9e3171e31595549a18a39b68f9e6b2, type: 3}
-  waterDrip: {fileID: 8300000, guid: f8faa975def1c2c4c91a6e84a7ab72f0, type: 3}
+  waterDrip: {fileID: 8300000, guid: 05402e7a1983883391b9c149a03e0b0e, type: 3}
   underwater: {fileID: 8300000, guid: 8a190969b0dc3c444b5b9430afd80fb6, type: 3}
-  monsterBreath: {fileID: 8300000, guid: 4e383f4a1a3d3b646b8e5ad6fe6451b4, type: 3}
-  monsterSteps: {fileID: 8300000, guid: 1b7884917b69b3d4c9a6b496f16b75c8, type: 3}
-  monsterGrowl: {fileID: 8300000, guid: f41ba7a2637934c4593015a0aad12298, type: 3}
-  monsterSpotted: {fileID: 8300000, guid: 7cc79aebb576e9d43b0e7f9c073ad590, type: 3}
-  monsterAppear: {fileID: 8300000, guid: 7fb7726bd7eb1d64d8d29db6d0c3adb4, type: 3}
-  monsterRoar: {fileID: 8300000, guid: 1153e8e025ea8f34d8f4153a7aea50bb, type: 3}
+  monsterBreath: {fileID: 8300000, guid: 97a58b0bb6d65e86427c194cab9d7308, type: 3}
+  monsterFootsteps:
+  - {fileID: 8300000, guid: 0b0bf20a11b14b48e0df301d1f1c3f38, type: 3}
+  - {fileID: 8300000, guid: a2d459b8e06a02ddf363e56bf8f55648, type: 3}
+  - {fileID: 8300000, guid: 110c7043a7df821c71934d25074d0c4c, type: 3}
+  - {fileID: 8300000, guid: 95069033d02e23bb83b65d92f6dce073, type: 3}
+  - {fileID: 8300000, guid: df0eae728dbe82e3c5dabaf15be6d351, type: 3}
+  - {fileID: 8300000, guid: 58d23fcad8f34a799003eebce1f83b27, type: 3}
+  - {fileID: 8300000, guid: 17db09577500d3e509df75f61c2a1b36, type: 3}
+  - {fileID: 8300000, guid: 43a311fb5ecb0a71c820f00460240424, type: 3}
+  - {fileID: 8300000, guid: 78f0ba67972598a6f898858fb5c48372, type: 3}
+  - {fileID: 8300000, guid: 346a3e39b3554d75072b3cb10378ecad, type: 3}
+  monsterGrowl: {fileID: 8300000, guid: 1d8624bb33a168567b7e69725dd40a33, type: 3}
+  monsterSpotted: {fileID: 8300000, guid: b65e7744e4b0bab56ab6b5873dcf0222, type: 3}
+  monsterAppear: {fileID: 8300000, guid: 704f39bd113ed966071addfddaa38a27, type: 3}
+  monsterRoar: {fileID: 8300000, guid: e62dc14a45164b1bf455cb7a33e37ee9, type: 3}
   chase: {fileID: 8300000, guid: 41f8e83354db5514bb834a18f57eab45, type: 3}
-  bloodWarning: {fileID: 8300000, guid: 8658311ee8175dc408324d33fc64f2ca, type: 3}
-  missionComplete: {fileID: 8300000, guid: 185e8da75e7e5df4db991ff450f6cded, type: 3}
-  mapUnfold: {fileID: 8300000, guid: f58affc3916d9a6489a846d404f53972, type: 3}
-  vesselOn: {fileID: 8300000, guid: 403958bb5f7da0f44bf512eb78523d40, type: 3}
-  vesselOff: {fileID: 8300000, guid: b66e71b9ddedf454d8f5e56c1d769f46, type: 3}
-  gulp: {fileID: 8300000, guid: ae0c9b5ae0225cc48b42cfd02d0ead2e, type: 3}
+  bloodWarning: {fileID: 8300000, guid: c4abcc3dab15663314829b7581eceed3, type: 3}
+  missionComplete: {fileID: 8300000, guid: bf094cace5ad710190f8d2f7cc4c4fb8, type: 3}
+  mapUnfold: {fileID: 8300000, guid: 050f28622035b4e66d849baa8ab650e1, type: 3}
+  vesselOn: {fileID: 8300000, guid: 1d97f2a551ee2fffb5f969bb8010791a, type: 3}
+  vesselOff: {fileID: 8300000, guid: fa53d7a0de7ad84f69dcf2208d21c22b, type: 3}
+  gulp: {fileID: 8300000, guid: e200ef21d7bb0eebc8c86a69e1857236, type: 3}

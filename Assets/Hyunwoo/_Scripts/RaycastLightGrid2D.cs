@@ -5,19 +5,29 @@ namespace Hyunwoo.Raycasting2D.Scripts
 {
     internal sealed class RaycastLightGrid2D
     {
-        private readonly Dictionary<Vector2Int, List<RaycastLight2D.Sample>> _cells = new();
-        private readonly List<List<RaycastLight2D.Sample>> _cellLists = new();
+        private readonly Dictionary<Vector2Int, List<int>> _cells = new();
+        private readonly List<List<int>> _cellLists = new();
+        private readonly List<RaycastLight2D.Sample> _layout = new();
         private Vector2Int _lastCell;
-        private List<RaycastLight2D.Sample> _lastLights;
+        private List<int> _lastLights;
 
-        internal void BeginFrame()
+        internal void Prepare(List<RaycastLight2D.Sample> lights)
         {
-            // 깜빡임과 움직임은 이번 프레임 값으로 반영하고, 목록의 메모리는 재사용한다.
+            // 같은 위치와 반경이면 각 칸에 닿는 전등 번호도 같다. 밝기는 매 프레임의 lights에서 읽는다.
+            if (_layout.Count == lights.Count)
+            {
+                int i = 0;
+                while (i < lights.Count && lights[i].HasSameArea(_layout[i])) i++;
+                if (i == lights.Count) return;
+            }
+
+            _layout.Clear();
+            _layout.AddRange(lights);
             _cells.Clear();
             _lastLights = null;
         }
 
-        internal List<RaycastLight2D.Sample> LightsAt(Vector2 point, List<RaycastLight2D.Sample> lights)
+        internal List<int> LightsAt(Vector2 point)
         {
             Vector2Int cell = Vector2Int.FloorToInt(point);
             if (_lastLights != null && cell == _lastCell) return _lastLights;
@@ -25,13 +35,13 @@ namespace Hyunwoo.Raycasting2D.Scripts
             if (!_cells.TryGetValue(cell, out var nearby))
             {
                 int index = _cells.Count;
-                if (index == _cellLists.Count) _cellLists.Add(new List<RaycastLight2D.Sample>());
+                if (index == _cellLists.Count) _cellLists.Add(new List<int>());
                 nearby = _cellLists[index];
                 nearby.Clear();
 
-                foreach (var light in lights)
+                for (int i = 0; i < _layout.Count; i++)
                 {
-                    if (light.ReachesCell(cell)) nearby.Add(light);
+                    if (_layout[i].ReachesCell(cell)) nearby.Add(i);
                 }
                 _cells.Add(cell, nearby);
             }

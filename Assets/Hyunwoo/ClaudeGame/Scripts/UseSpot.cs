@@ -23,6 +23,14 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private bool opensDoor;
         [SerializeField] private string doneMessage;
         [SerializeField, Min(0f)] private float noise = 2f;
+
+        [Header("손 (선택)")]
+        [Tooltip("빗장·걸쇠처럼 손힘으로 푸는 장치. 넣으면 손에 피가 needHandBlood 이상 있어야 풀리고, 풀면 handBloodCost만큼 빠진다. 비우면 손을 보지 않는다")]
+        [SerializeField] private Hyunwoo.HumanBodySystem.HandModule hand;
+        [SerializeField, Min(0f)] private float needHandBlood = 15f;
+        [SerializeField, Min(0f)] private float handBloodCost = 10f;
+        [SerializeField] private string noHandMessage = "손에 혈액량이 부족합니다";
+
         [SerializeField] private UnityEvent onUsed = new();
 
         private bool _used;
@@ -47,6 +55,12 @@ namespace Hyunwoo.ClaudeGame
 
             _used = true;
             if (consumeItem && !string.IsNullOrEmpty(requiredItem)) keyRing.Take(requiredItem);
+            if (hand != null && handBloodCost > 0f)
+            {
+                hand.BloodGauge = Mathf.Max(0f, hand.BloodGauge - handBloodCost);
+                // 뻑뻑한 쇠를 힘으로 젖히는 소리
+                if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Creak, transform.position, 0.6f, Random.Range(0.7f, 0.8f));
+            }
             StoryFlags.Raise(doneFlag);
             NoiseBus.Emit(transform.position, noise);
             if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Clunk, transform.position, 0.8f);
@@ -64,6 +78,7 @@ namespace Hyunwoo.ClaudeGame
                     int need = requiredCounts != null && i < requiredCounts.Length ? Mathf.Max(1, requiredCounts[i]) : 1;
                     if (StoryFlags.Count(requiredFlags[i]) < need) return missingFlagMessage;
                 }
+            if (hand != null && hand.BloodGauge < needHandBlood) return noHandMessage;
             return null;
         }
     }

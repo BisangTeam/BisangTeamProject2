@@ -9,6 +9,19 @@ public class JanggiGuage : MonoBehaviour, IMeshModifier
     [SerializeField] private Graphic emptyOverlay;
     [SerializeField, InspectorName("혈액 표시 높이 (아래 / 위)"), Tooltip("스프라이트의 투명 여백을 제외한 높이입니다. X는 장기의 아래 끝, Y는 위 끝이며 0~1로 표시합니다.")]
     private Vector2 visibleHeight = new(0f, 1f);
+    [SerializeField, InspectorName("혈액 대비"), Tooltip("피가 든 장기에서 빈 부분 덮개에 곱하는 값입니다. 1이면 원래대로이고, 클수록 피가 찬 부분과 빈 부분이 또렷하게 갈립니다.")]
+    private float fillContrast = 1f;
+
+    public float FillContrast
+    {
+        get => fillContrast;
+        set
+        {
+            if (Mathf.Approximately(fillContrast, value)) return;
+            fillContrast = value;
+            ApplyEmptyOverlay(_shown / 100f);
+        }
+    }
 
     private float _gauge;
     public float Gauge 
@@ -91,11 +104,16 @@ public class JanggiGuage : MonoBehaviour, IMeshModifier
             position.y = Mathf.Lerp(emptyPosY, fullPosY, level);
             bloodRect.anchoredPosition = position;
         }
-        if (emptyOverlay != null)
-        {
-            float firstDrops = Mathf.Sqrt(Mathf.Clamp01(level * 8f));
-            emptyOverlay.canvasRenderer.SetAlpha(1f - 0.24f * firstDrops);
-        }
+        ApplyEmptyOverlay(level);
+    }
+
+    private void ApplyEmptyOverlay(float level)
+    {
+        if (emptyOverlay == null) return;
+        float firstDrops = Mathf.Sqrt(Mathf.Clamp01(level * 8f));
+        // 피가 처음 들면 빈 부분도 조금 걷히고, 혈액 대비만큼 다시 덮어 찬 부분과 갈라 보이게 한다.
+        float alpha = (1f - 0.24f * firstDrops) * Mathf.Lerp(1f, fillContrast, firstDrops);
+        emptyOverlay.canvasRenderer.SetAlpha(Mathf.Min(alpha, 1f / Mathf.Max(emptyOverlay.color.a, 0.01f)));
     }
 
     public void ModifyMesh(VertexHelper vertices)

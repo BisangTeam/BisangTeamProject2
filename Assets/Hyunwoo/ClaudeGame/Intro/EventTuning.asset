@@ -59,7 +59,7 @@ MonoBehaviour:
       volume: 0.45
       pitch: 1.5
       range: 8
-    unlockAfter: 0.5
+    unlockAfter: 0
     doorClunk:
       clip: {fileID: 0}
       volume: 1
@@ -75,13 +75,13 @@ MonoBehaviour:
       volume: 0.35
       pitch: 1.3
       range: 6
-    crawlAfter: 1
+    crawlAfter: 0.15
     ventCrawl:
       clip: {fileID: 0}
       volume: 0.9
       pitch: 1.2
       range: 24
-    ripAfter: 0.45
+    ripAfter: 0.3
     slam:
       clip: {fileID: 0}
       volume: 1

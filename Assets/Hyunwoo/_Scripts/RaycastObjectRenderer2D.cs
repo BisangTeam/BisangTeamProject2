@@ -19,6 +19,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
         {
             _visibleSprites.Clear();
 
+
             AddRaycastSprites(view);
             DrawMarksAndCollectDecorations(resources, view, lighting);
 
@@ -31,13 +32,14 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 else
                     DrawBillboard(item, resources, view, lighting);
             }
+
         }
 
         private void AddRaycastSprites(RaycastView2D view)
         {
             foreach (RaycastSprite2D sprite in RaycastSprite2D.Active)
             {
-                if (sprite == null || !sprite.isActiveAndEnabled || sprite.Image == null) continue;
+                if (sprite == null || !sprite.isActiveAndEnabled || sprite.Image == null || sprite.DrawnByMesh) continue;
 
                 Vector2 offset = (Vector2)sprite.transform.position - view.Origin;
 
@@ -111,7 +113,7 @@ namespace Hyunwoo.Raycasting2D.Scripts
                     if (item.depth >= resources.Depths[index]) continue;
                     
                     int textureY = Mathf.Clamp((int)((y + 0.5f - bottom) / height * image.height), 0, image.height - 1);
-                    DrawPixel(resources, index, colors[textureY * image.width + textureX], shade, item.depth, item.sprite);
+                    resources.DrawSurfacePixel(index, colors[textureY * image.width + textureX], shade, item.depth, item.sprite);
                 }
             }
         }
@@ -128,15 +130,12 @@ namespace Hyunwoo.Raycasting2D.Scripts
             Vector2 tangent = decoration.transform.right;
             
             float planeDistance = Vector2.Dot(center - view.Origin, normal);
-            float halfPlaneWidth = view.Width / (2f * view.PixelLength);
             float width = Mathf.Max(0.01f, decoration.Width);
             float sway = decoration.BottomOffset(Time.time) / width;
             bool onWall = decoration.SupportingWall != null;
-
             for (int x = 0; x < view.Width; x++)
             {
-                float screenX = ((x + 0.5f) / view.Width * 2f - 1f) * halfPlaneWidth;
-                Vector2 direction = (view.Forward + view.Right * screenX).normalized;
+                Vector2 direction = view.GetDirection(x);
                 float facing = Vector2.Dot(direction, normal);
                 if (Mathf.Abs(facing) < 0.00001f || (!decoration.TwoSided && facing >= 0f)) continue;
 
@@ -175,29 +174,9 @@ namespace Hyunwoo.Raycasting2D.Scripts
                     if (facing < 0f) rowU = 1f - rowU;
                     int textureX = Mathf.Min((int)(rowU * image.width), image.width - 1);
                     int textureY = Mathf.Clamp((int)(v * image.height), 0, image.height - 1);
-                    DrawPixel(resources, index, colors[textureY * image.width + textureX], brightness, depth);
+                    resources.DrawSurfacePixel(index, colors[textureY * image.width + textureX], brightness, depth);
                 }
             }
-        }
-
-        private static void DrawPixel(RaycastRenderResources resources, int index, Color32 color, float brightness,
-            float depth, RaycastSprite2D sprite = null)
-        {
-            if (color.a == 0) return;
-            byte alpha = color.a;
-            color = RaycastLighting2D.Shade(color, brightness);
-            if (alpha < 255)
-            {
-                // 반투명 픽셀은 이미 그려진 색과 섞고, 불투명 픽셀만 깊이를 기록한다.
-                Color32 behind = resources.Pixels[index];
-                color.r = (byte)((color.r * alpha + behind.r * (255 - alpha)) / 255);
-                color.g = (byte)((color.g * alpha + behind.g * (255 - alpha)) / 255);
-                color.b = (byte)((color.b * alpha + behind.b * (255 - alpha)) / 255);
-            }
-            resources.Pixels[index] = color;
-            // 마지막에 보이게 그린 물체만 클릭할 수 있다. 벽 장식은 뒤쪽 물체의 선택을 가린다.
-            resources.Sprites[index] = brightness > 0f ? sprite : null;
-            if (alpha == 255) resources.Depths[index] = depth;
         }
     }
 }

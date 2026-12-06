@@ -14,7 +14,7 @@ namespace Hyunwoo.HumanBodySystem
         protected override float DrainRateMultiplier =>
             playerMove != null && playerMove.IsSprinting ? sprintDrainMultiplier : 1f;
 
-        protected override void WorkFunction(int index, float walkSpeed)
+        protected override void ApplyBloodStage(int index, float walkSpeed)
         {
             playerMove.MoveSpeed = walkSpeed;
             playerMove.SprintSpeed = BloodGauge > 0f ? walkSpeed * sprintSpeedMultiplier : 0f;
@@ -24,8 +24,8 @@ namespace Hyunwoo.HumanBodySystem
         // 걷는 속도가 단계표의 어디쯤인지에 맞춰 회전도 같이 빨라진다.
         private float TurnMultiplier(float walkSpeed)
         {
-            float slowest = wantGaugeList[0].abillityValue;
-            float fastest = wantGaugeList[wantGaugeList.Count - 1].abillityValue;
+            float slowest = wantGaugeList[0].abilityValue;
+            float fastest = wantGaugeList[wantGaugeList.Count - 1].abilityValue;
             float t = Mathf.Approximately(slowest, fastest) ? 1f : Mathf.InverseLerp(slowest, fastest, walkSpeed);
             return Mathf.Lerp(emptyTurnMultiplier, 1f, t);
         }
