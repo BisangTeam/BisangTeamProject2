@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: Z1_03_VentTable
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "\uBCD1\uB3D9 \uD658\uAE30 \uACC4\uD1B5 \uC5F0\uACB0\uD45C"
+  <Writing>k__BackingField: "\uBE44\uC0C1\uC885\uD569\uBCD1\uC6D0 \uC2DC\uC124\uAD00\uB9AC\uD300\n\uBCD1\uB3D9
+    \uD658\uAE30 \uACC4\uD1B5 \uC5F0\uACB0 \uD604\uD669\n\n[V-01] \uAC04\uD638\uC0AC\uC2E4
+    / \uAC04\uD638 \uC900\uBE44\uC2E4 / \uBB3C\uB9AC\uCE58\uB8CC\uC2E4\n\n[V-02]
+    101\uD638 / 102\uD638 / 104\uD638 / 105\uD638 / 106\uD638\n\n[V-03] \uD658\uC790
+    \uD734\uAC8C\uC2E4 / \uB9B0\uB128 \uBCF4\uAD00\uC2E4 / \uD2B9\uBCC4\uBCD1\uC2E4\n\n[V-04]
+    \uC0E4\uC6CC\uC2E4 / \uC758\uBB34\uAE30\uB85D\uC2E4\n\n\uB3D9\uC77C \uACC4\uD1B5\uC5D0
+    \uC18D\uD55C \uC2DC\uC124\uC740 \uB0B4\uBD80 \uD658\uAE30 \uD1B5\uB85C\uB97C
+    \uACF5\uC720\uD55C\uB2E4."
+  <Paper>k__BackingField: {fileID: 0}
+  <Image>k__BackingField: []
+  links: []

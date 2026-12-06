@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Hyunwoo._Scripts.Gameplay;
 using Hyunwoo.HumanBodySystem;
 using Hyunwoo.Raycasting2D.Scripts;
+using Jun.Enemies;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -48,6 +49,20 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private Rect[] liftArea;
         [Tooltip("엘리베이터를 부른 뒤 07이 문을 부수고 나오기까지 초. 0보다 작으면 EventTuning(liftChase.delay) 값을 쓴다")]
         [SerializeField] private float liftChaseDelay = -1f;
+
+        [Header("엘리베이터 첫 추격 연출 (철창에 부딪힌 뒤 옆문을 부순다)")]
+        [Tooltip("격리 처치실 문 앞. 07이 지나가는 길")]
+        [SerializeField] private Transform rushVia;
+        [Tooltip("제어실 남쪽 철창 앞 (복도 쪽). 07이 달려와 부딪힌다. 비우면 예전처럼 바로 쫓는다")]
+        [SerializeField] private Transform grateFront;
+        [Tooltip("철창 옆 잠긴 문. 07이 몇 번 치다 부수고 들어온다")]
+        [SerializeField] private StoryGate breakDoor;
+        [Tooltip("07이 문을 칠 때 서는 곳 (복도 쪽)")]
+        [SerializeField] private Transform breakFront;
+        [Tooltip("문 안쪽을 막고 있던 것 (쓰러진 비품장). 07이 문을 부수면 안으로 밀려나고 더는 막지 않는다")]
+        [SerializeField] private Transform breakBlocker;
+        [SerializeField, Min(1f)] private float rushSpeed = 6.5f;
+        [SerializeField, Min(1)] private int breakHits = 3;
 
         [Header("내려가기")]
         [SerializeField] private Transform b2Arrival;
@@ -97,6 +112,12 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private Transform normalExit;
         [Tooltip("일반 엔딩에서 몸이 지나가는 문 (설비실 문). 플레이어가 닫아 두었으면 몸이 문 앞에 멈춰 연다")]
         [SerializeField] private RaycastDoor2D exitDoor;
+
+        [Header("엔딩 문서")]
+        [Tooltip("일반 엔딩: 화면이 어두워진 뒤 가운데에 뜨는 문서. 클릭해서 다 넘기면 몇 초 뒤 게임이 꺼진다. 비우면 예전처럼 한 줄과 R 다시 시작")]
+        [SerializeField] private Seonho._09.SO.Scripts.DocumentWritingDataSO normalRecord;
+        [Tooltip("히든 엔딩 문서")]
+        [SerializeField] private Seonho._09.SO.Scripts.DocumentWritingDataSO hiddenRecord;
 
         private enum Lift { Idle, Waiting, Chasing, Boarded, Down }
         private enum BasementEncounter { Waiting, Chasing, Recalled }
@@ -165,7 +186,133 @@ namespace Hyunwoo.ClaudeGame
             if (_lift != Lift.Idle) return;
             _lift = Lift.Waiting;
             if (director != null && liftCheckpoint != null) director.SetCheckpoint(liftCheckpoint);
-            StartCoroutine(LiftChaseAfter(liftChaseDelay >= 0f ? liftChaseDelay : T.liftChase.delay, true));
+            float delay = liftChaseDelay >= 0f ? liftChaseDelay : T.liftChase.delay;
+            if (grateFront != null)
+            {
+                if (breakDoor != null) _breakDoorMessage = breakDoor.LockedMessage;
+                _rush = StartCoroutine(GrateRush(delay, true));
+            }
+            else StartCoroutine(LiftChaseAfter(delay, true));
+        }
+
+        private Coroutine _rush;
+        private string _breakDoorMessage;
+
+        // 07이 격리 처치실에서 튀어나와 제어실 철창까지 달려와 부딪힌다 (쿵). 곧바로 철창 옆 잠긴 문으로 가서
+        // 몇 번 치다 부수고 들어온다. 그 전에 플레이어가 환풍구에 들어가면 문을 그만 치고 07의 추격에 맡긴다.
+        // 이 연출부터 엘리베이터에 탈 때까지 추격 음악이 계속 깔린다. 잡히면 체크포인트에서 이 연출부터 다시 한다.
+        private IEnumerator GrateRush(float delay, bool first)
+        {
+            if (flow == null) yield break;
+            flow.ForceChaseMusic = true;
+            yield return new WaitForSeconds(delay);
+            while (flow.Capturing) yield return null;
+            if (!first) yield return new WaitForSeconds(0.8f);
+            if (_lift is not (Lift.Waiting or Lift.Chasing) || flow.InScriptedChase) yield break;
+            MonsterFSM monster = flow.Monster;
+            if (monster == null) yield break;
+            _lift = Lift.Chasing;
+            if (liftBurstDoor != null) liftBurstDoor.Unlock(true);
+            Vector2 from = liftFrom != null ? (Vector2)liftFrom.position : playerBody.position;
+            flow.BeginScriptedChase(T.liftChase, liftArea, from, true, false);
+            yield return null;
+            Freeze(monster, from);
+            EnemyVisual visual = monster.GetComponentInChildren<EnemyVisual>();
+            if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Roar, from, 0.9f, 1f, 24f);
+            yield return new WaitForSeconds(0.25f);
+
+            // 1) 철창까지 달려와 부딪힌다
+            if (rushVia != null) yield return Run(monster, visual, rushVia.position, null);
+            yield return Run(monster, visual, grateFront.position, null);
+            Vector2 grate = grateFront.position;
+            if (AudioHub.Instance != null)
+            {
+                AudioHub.Instance.PlayAt(ProcAudio.Slam, grate, 1f, 0.7f, 30f);
+                AudioHub.Instance.PlayAt(ProcAudio.ShutterSlam, grate, 1f, 0.8f, 30f);
+            }
+            Vector2 back = from - grate;
+            back = back.sqrMagnitude > 0.0001f ? back.normalized : Vector2.down;
+            yield return Run(monster, visual, grate + back * 0.3f, null, 3f);
+            yield return new WaitForSeconds(0.2f);
+
+            // 2) 곧바로 옆 잠긴 문을 쳐서 부순다. 그 전에 환풍구로 들어가면 07에게 맡긴다.
+            if (breakDoor != null && breakDoor.Locked && breakFront != null)
+            {
+                yield return Run(monster, visual, breakFront.position, () => VentCrawler.Inside);
+                Vector2 door = breakDoor.transform.position;
+                Vector2 stand = breakFront.position;
+                for (int hit = 0; hit < breakHits && !VentCrawler.Inside; hit++)
+                {
+                    yield return Run(monster, visual, Vector2.MoveTowards(stand, door, 0.22f), null, 5f);
+                    if (AudioHub.Instance != null)
+                    {
+                        bool last = hit == breakHits - 1;
+                        AudioHub.Instance.PlayAt(ProcAudio.Slam, door, last ? 1f : 0.9f, Random.Range(0.75f, 0.85f), 26f);
+                        if (last) AudioHub.Instance.PlayAt(ProcAudio.ShutterSlam, door, 1f, 0.7f, 30f);
+                    }
+                    yield return Run(monster, visual, stand, null, 2f);
+                    if (hit < breakHits - 1) yield return new WaitForSeconds(Random.Range(0.45f, 0.65f));
+                }
+                if (!VentCrawler.Inside)
+                {
+                    breakDoor.Unlock(true);
+                    PushBlocker(true);
+                }
+            }
+
+            // 3) 이제 07이 쫓는다 (환풍구에 있으면 07이 알아서 길을 바꾼다).
+            _rush = null;
+            if (_lift == Lift.Chasing && flow.InScriptedChase && monster.isActiveAndEnabled) monster.Hunt(0f);
+        }
+
+        private static void Freeze(MonsterFSM monster, Vector2 at)
+        {
+            monster.Place(at, 9999f);
+            monster.Hold(9999f);
+        }
+
+        // 07을 직접 옮긴다 (판단은 Freeze로 멈춰 둔 채). abort가 참이 되면 멈춘다.
+        private IEnumerator Run(MonsterFSM monster, EnemyVisual visual, Vector2 to, System.Func<bool> abort, float speedScale = 1f)
+        {
+            while (monster != null && monster.isActiveAndEnabled)
+            {
+                if (abort != null && abort()) break;
+                Vector3 at = monster.transform.position;
+                Vector2 next = Vector2.MoveTowards(at, to, rushSpeed * speedScale * Time.deltaTime);
+                monster.transform.position = new Vector3(next.x, next.y, at.z);
+                if (visual != null) visual.SetWalking(true);
+                if ((next - to).sqrMagnitude < 0.0001f) break;
+                yield return null;
+            }
+            if (visual != null) visual.SetWalking(false);
+        }
+
+        private void RelockBreakDoor()
+        {
+            PushBlocker(false);
+            if (breakDoor == null || breakDoor.Locked) return;
+            breakDoor.Lock(_breakDoorMessage ?? "");
+        }
+
+        private Vector3 _blockerPos;
+        private Quaternion _blockerRot;
+        private bool _blockerSaved;
+
+        private void PushBlocker(bool pushed)
+        {
+            if (breakBlocker == null) return;
+            if (!_blockerSaved)
+            {
+                _blockerPos = breakBlocker.position;
+                _blockerRot = breakBlocker.rotation;
+                _blockerSaved = true;
+            }
+            Vector3 into = breakDoor != null ? _blockerPos - breakDoor.transform.position : Vector3.up;
+            into.z = 0f;
+            into = into.sqrMagnitude > 0.0001f ? into.normalized : Vector3.up;
+            breakBlocker.SetPositionAndRotation(pushed ? _blockerPos + into * 0.6f : _blockerPos,
+                pushed ? _blockerRot * Quaternion.Euler(0f, 0f, 22f) : _blockerRot);
+            foreach (Collider2D c in breakBlocker.GetComponentsInChildren<Collider2D>(true)) c.enabled = !pushed;
         }
 
         private IEnumerator LiftChaseAfter(float seconds, bool burst)
@@ -181,6 +328,12 @@ namespace Hyunwoo.ClaudeGame
         {
             bool chasing = _lift == Lift.Chasing;
             _lift = Lift.Boarded;
+            if (_rush != null)
+            {
+                StopCoroutine(_rush);
+                _rush = null;
+            }
+            if (flow != null) flow.ForceChaseMusic = false;
             StartCoroutine(BoardRoutine(chasing));
         }
 
@@ -296,6 +449,15 @@ namespace Hyunwoo.ClaudeGame
 
         private void OnScriptedRespawn()
         {
+            if (_lift == Lift.Chasing && grateFront != null)
+            {
+                // 제어실로 돌아갔다. 부순 문을 다시 닫아 걸고, 07이 튀어나오는 연출부터 다시 한다.
+                if (_rush != null) StopCoroutine(_rush);
+                RelockBreakDoor();
+                flow.EndScriptedChase(false);
+                _rush = StartCoroutine(GrateRush(0f, false));
+                return;
+            }
             if (_lift == Lift.Chasing)
             {
                 // 증축 관제실로 돌아갔다. 07은 보관소 비상문 안쪽에 서 있다가 잠시 뒤 다시 나온다.
@@ -453,7 +615,7 @@ namespace Hyunwoo.ClaudeGame
             yield return WalkTo(exit + through * 1.4f, 2.2f);
             if (fade != null) yield return fade;
             yield return new WaitForSeconds(1.2f);
-            yield return EndCard("신호 수신 정상");
+            yield return EndCard("신호 수신 정상", normalRecord);
         }
 
         private IEnumerator HiddenEnding()
@@ -482,12 +644,19 @@ namespace Hyunwoo.ClaudeGame
             director.HoldPlayer(true);
             if (Hud != null) yield return Hud.FadeTo(1f, 2.6f);
             yield return new WaitForSeconds(1.2f);
-            yield return EndCard("외부 신호 없음");
+            yield return EndCard("외부 신호 없음", hiddenRecord);
         }
 
-        // 엔딩 이름 같은 제목 카드는 띄우지 않는다. 설비 화면에 뜨던 한 줄과 다시 시작하는 키만 남긴다.
-        private IEnumerator EndCard(string line)
+        // 엔딩 문서가 있으면 검은 화면 가운데에 띄우고, 다 읽으면 화면이 다시 어두워지며 게임이 꺼진다 (OpsBriefing).
+        // 없으면 예전처럼 설비 화면에 뜨던 한 줄과 다시 시작하는 키만 남긴다. 엔딩 이름 같은 제목 카드는 띄우지 않는다.
+        private IEnumerator EndCard(string line, Seonho._09.SO.Scripts.DocumentWritingDataSO record)
         {
+            if (record != null)
+            {
+                float wind = director != null ? director.BriefingWind : 0.14f;
+                yield return OpsBriefing.Play(record, OpsBriefing.Finish.Quit, wind);
+                yield break;
+            }
             if (Hud != null) Hud.HoldCaption(line, "R  처음부터");
             yield return new WaitUntil(() => Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame);
 #if UNITY_EDITOR

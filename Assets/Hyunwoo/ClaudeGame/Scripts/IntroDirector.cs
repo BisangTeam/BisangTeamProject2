@@ -51,6 +51,12 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private float startEar = 25f;
         [SerializeField] private float startBrain;
 
+        [Header("시작 문서")]
+        [Tooltip("게임을 켜면 검은 화면 가운데에 먼저 뜨는 임무 문서. 클릭해서 다 넘기면 깨어난다. 비우면 바로 깨어난다.")]
+        [SerializeField] private Seonho._09.SO.Scripts.DocumentWritingDataSO openingRecord;
+        [Tooltip("시작·엔딩 문서를 읽는 동안 깔리는 바람 소리 크기 (0이면 없음)")]
+        [SerializeField, Range(0f, 0.5f)] private float briefingWind = 0.14f;
+
         [Header("안내")]
         [Tooltip("처음 눈을 떴을 때 한 번 띄우는 말")]
         [SerializeField] private string startMessage = "기관을 눌러 혈액을 공급할 수 있다.";
@@ -174,7 +180,13 @@ namespace Hyunwoo.ClaudeGame
                 Time.timeScale = reading ? 0f : 1f;
             }
 
-            UpdateHearing();
+            // 시작·엔딩 문서를 읽는 동안은 귀에 피가 얼마나 있든 또렷하게 듣는다.
+            if (OpsBriefing.Showing)
+            {
+                RestoreHearingVolume();
+                if (AudioHub.Instance != null) AudioHub.Instance.Muffle = 0f;
+            }
+            else UpdateHearing();
             UpdateOrganContrast();
         }
 
@@ -223,6 +235,10 @@ namespace Hyunwoo.ClaudeGame
             SetBlood(HandSocket, startHand);
             SetBlood(EarSocket, startEar);
             SetBlood(BrainSocket, startBrain);
+
+            // 검은 화면 가운데에 임무 문서(OPS-08-001)가 먼저 뜬다. 클릭해서 다 넘기면 종이가 내려가고 깨어난다.
+            if (openingRecord != null)
+                yield return OpsBriefing.Play(openingRecord, OpsBriefing.Finish.Continue, briefingWind);
 
             // 셔터가 잠기는 소리 뒤에 검은 화면이 서서히 밝아진다.
             Tuning.wakeShutter.Play(ProcAudio.ShutterSlam);
@@ -392,6 +408,7 @@ namespace Hyunwoo.ClaudeGame
         // 지하 연출(UndergroundFlow)이 엘리베이터와 엔딩에서 쓴다.
         internal Heart HeartControl => heartControl;
         public HudOverlay Hud => hud;
+        public float BriefingWind => briefingWind;
         public RaycastRenderer2D View => view;
         public IReadOnlyList<institution> Sockets => sockets;
         public void HoldPlayer(bool locked) => LockPlayer(locked);

@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 3197058704916450393}
   - component: {fileID: 4294398232371355150}
   - component: {fileID: 5860122030179939527}
-  - component: {fileID: 5806844547742782827}
+  - component: {fileID: 3465198931874685863}
   m_Layer: 0
   m_Name: Enemy 1
   m_TagString: Untagged
@@ -57,6 +57,15 @@ MonoBehaviour:
   monitor: {fileID: 0}
   gripSound: {fileID: 8300000, guid: 08875f693b8ec054fa2fd9cf90286cb5, type: 3}
   roarSound: {fileID: 8300000, guid: 4ce162626501a8849855a918ad58efa5, type: 3}
+  quickScare: 0
+  shriekSound: {fileID: 0}
+  staticSound: {fileID: 0}
+  shriekVolume: 1
+  staticVolume: 0.9
+  staticSeconds: 1.15
+  shriekUnderStatic: 0.55
+  faceFromFront: 0
+  frontAngle: 60
 --- !u!82 &5860122030179939527
 AudioSource:
   m_ObjectHideFlags: 0
@@ -154,7 +163,7 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &5806844547742782827
+--- !u!114 &3465198931874685863
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -163,17 +172,24 @@ MonoBehaviour:
   m_GameObject: {fileID: 7712437307102309792}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 56857cdf6528b2343962024a0a631f8e, type: 3}
+  m_Script: {fileID: 11500000, guid: 2127a1ea670b8054f9b8f24dc531d901, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Jun.Enemies.TemporaryMonsterAI
+  m_EditorClassIdentifier: Assembly-CSharp::Jun.Enemies.MonsterFSM
   player: {fileID: 0}
+  vent: {fileID: 0}
   floor: {fileID: 0}
   walls:
     serializedVersion: 2
     m_Bits: 8
-  sightRange: 4
-  wanderSpeed: 0.85
-  chaseSpeed: 1.45
+  blockers:
+    serializedVersion: 2
+    m_Bits: 0
+  chaseSpeed: 3.2
+  outpace: 1.12
+  chaseRamp: 0.6
+  noticeSeconds: 0.6
+  trackSeconds: 4
+  searchSeconds: 13
 --- !u!1 &7901680502228406067
 GameObject:
   m_ObjectHideFlags: 0

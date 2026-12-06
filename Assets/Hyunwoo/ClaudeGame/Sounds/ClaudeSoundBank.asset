@@ -23,8 +23,8 @@ MonoBehaviour:
   - {fileID: 8300000, guid: d5ccea151850315b85e51d8521ac4b79, type: 3}
   - {fileID: 8300000, guid: b373c3a77bfa645bb7c0d48ec0b88cf8, type: 3}
   run: {fileID: 8300000, guid: 4295acba9517c984a8010ab40e54532d, type: 3}
-  outOfBreath: {fileID: 8300000, guid: 953c6732604a59a419311f128cb34f14, type: 3}
-  breathingFast: {fileID: 8300000, guid: 953c6732604a59a419311f128cb34f14, type: 3}
+  outOfBreath: {fileID: 8300000, guid: facce3c9697c078409577d9c84acc466, type: 3}
+  breathingFast: {fileID: 8300000, guid: facce3c9697c078409577d9c84acc466, type: 3}
   wallHit: {fileID: 8300000, guid: 1c1107752cb58b55cd2285f9cee8d7e7, type: 3}
   heartbeat: {fileID: 8300000, guid: 7fe69a69106d56e75e557085996806a2, type: 3}
   tinnitus: {fileID: 8300000, guid: d90d2cc590577081a3295ae9da62ce3b, type: 3}

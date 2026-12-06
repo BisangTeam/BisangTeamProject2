@@ -25,6 +25,11 @@ namespace Hyunwoo._Scripts.Write
         public TextMeshProUGUI Body => noteBody;
         public TextMeshProUGUI Tooltip => tooltipText;
         public static bool IsReading => _openView != null;
+        // 시작·엔딩 문서(OpsBriefing)처럼 부르는 쪽이 클릭과 휠을 받아 Turn으로 넘긴다. 바깥을 눌러도 닫히지 않는다.
+        public bool Guided { get; set; }
+        public bool IsRaised => motion.IsRaised;
+        public bool HasNextPage =>
+            (noteBody.isActiveAndEnabled && noteBody.pageToDisplay < noteBody.textInfo.pageCount) || _page < _pages.Count - 1;
 
         private readonly List<Sprite> _pages = new();
         private bool _hasTranscription;
@@ -120,7 +125,7 @@ namespace Hyunwoo._Scripts.Write
         {
             if (eventData.button != PointerEventData.InputButton.Left) return;
             eventData.Use();
-            if (_closing || Time.frameCount == _openedFrame) return;
+            if (Guided || _closing || Time.frameCount == _openedFrame) return;
             // 종이가 아직 손에 닿기 전에 원래 기록물을 한 번 더 눌러도 떨어뜨리지 않는다.
             float clickTolerance = _events != null ? _events.pixelDragThreshold : 5f;
             if (!motion.IsRaised && _pickupPoint.HasValue &&
@@ -130,20 +135,28 @@ namespace Hyunwoo._Scripts.Write
 
         public void OnScroll(PointerEventData eventData)
         {
-            if (_closing || eventData.scrollDelta.y == 0f || !ContainsDocument(eventData.position)) return;
+            if (Guided || _closing || eventData.scrollDelta.y == 0f || !ContainsDocument(eventData.position)) return;
             eventData.Use();
-            int direction = eventData.scrollDelta.y < 0f ? 1 : -1;
+            Turn(eventData.scrollDelta.y < 0f ? 1 : -1);
+        }
+
+        // 본문 쪽을 먼저 넘기고, 본문이 끝나면 첨부 그림으로 넘어간다. 더 갈 곳이 없으면 false.
+        public bool Turn(int direction)
+        {
+            if (_closing) return false;
             if (noteBody.isActiveAndEnabled)
             {
                 int textPage = noteBody.pageToDisplay + direction;
                 if (textPage >= 1 && textPage <= noteBody.textInfo.pageCount)
                 {
                     noteBody.pageToDisplay = textPage;
-                    return;
+                    return true;
                 }
             }
             int next = _page + direction;
-            if (next >= 0 && next < _pages.Count) ShowPage(next, direction < 0);
+            if (next < 0 || next >= _pages.Count) return false;
+            ShowPage(next, direction < 0);
+            return true;
         }
 
         private bool ContainsDocument(Vector2 point)
@@ -168,6 +181,7 @@ namespace Hyunwoo._Scripts.Write
         {
             if (_openView != this) return;
             _openView = null;
+            Guided = false;
             if (_events != null) _events.sendNavigationEvents = _previousNavigation;
             _events = null;
         }
