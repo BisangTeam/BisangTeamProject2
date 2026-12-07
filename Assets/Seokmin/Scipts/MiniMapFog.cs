@@ -20,7 +20,7 @@ public class MiniMapFog : MonoBehaviour
     private Vector3Int? _lastCell;
     public Vector3Int PlayerCell => _lastCell ?? Vector3Int.zero;
     public Vector2 PlayerFacing => ((Vector2)floor.transform.InverseTransformDirection(_player.up)).normalized;
-    public float FadeTime => _fadeTime;
+    public float FadeTime => _fadeTime; 
     public int Revision { get; private set; }
     private string _path;
     private bool _fileAvailable = true;

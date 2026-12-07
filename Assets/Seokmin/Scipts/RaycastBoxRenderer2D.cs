@@ -57,8 +57,8 @@ namespace Hyunwoo.Raycasting2D.Scripts
                 float dirX = Vector2.Dot(ray, axisX);
                 float dirY = Vector2.Dot(ray, axisY);
 
-                float invX = 1f / (Mathf.Abs(dirX) < 1e-6f ? 1e-6f : dirX);
-                float invY = 1f / (Mathf.Abs(dirY) < 1e-6f ? 1e-6f : dirY);
+                float invX = 1f / (Mathf.Abs(dirX) < 0.000001f ? 0.000001f : dirX);
+                float invY = 1f / (Mathf.Abs(dirY) < 0.000001f ? 0.000001f : dirY);
                 float tx1 = (-hx - originX) * invX, tx2 = (hx - originX) * invX;
                 float ty1 = (-hy - originY) * invY, ty2 = (hy - originY) * invY;
                 float txNear = Mathf.Min(tx1, tx2), txFar = Mathf.Max(tx1, tx2);
