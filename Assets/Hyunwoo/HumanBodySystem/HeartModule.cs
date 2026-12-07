@@ -4,11 +4,11 @@ using UnityEngine;
 
 namespace Hyunwoo.HumanBodySystem
 {
-    [DefaultExecutionOrder(-10)] // 장기가 혈액을 소모한 뒤, 혈관과 게이지를 그리기 전에 공급한다.
+    [DefaultExecutionOrder(-10)] 
     public class HeartModule : MonoBehaviour
     {
-        [InspectorName("박동당 총 공급량"), SerializeField, Min(0f)] private float defaultGetBloodValue = 5f;
-        [InspectorName("Heartbeat가 없을 때 박동 간격 (초)"), SerializeField, Min(0.05f)] private float delaySeconds = 2f;
+        [SerializeField, Min(0f)] private float defaultGetBloodValue = 5f;
+        [SerializeField, Min(0.05f)] private float delaySeconds = 2f;
 
         private readonly HashSet<AbstractViscera> _organs = new();
         private Heartbeat _heartbeat;
@@ -52,7 +52,6 @@ namespace Hyunwoo.HumanBodySystem
 
         private static float PumpedAt(float phase)
         {
-            // 한 박자 분량 중 60%는 큰 박동 직후에, 나머지 40%는 박자 전체에 걸쳐 보낸다.
             float cycles = Mathf.Floor(phase);
             float fraction = phase - cycles;
             return cycles + 0.4f * fraction + 0.6f * Mathf.SmoothStep(0f, 1f, fraction / 0.35f);

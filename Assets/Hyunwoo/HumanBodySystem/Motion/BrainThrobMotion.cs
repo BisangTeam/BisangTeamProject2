@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace Hyunwoo.HumanBodySystem.Motion
 {
-    // 뇌는 천천히 숨 쉬듯 움직이고, 혈관의 박동이 도착하면 한 번 부푼다.
     public sealed class BrainThrobMotion : OrganMotion
     {
         [SerializeField, Min(0f), Tooltip("박동 팽창")] private float pulseSwell = 0.027f;

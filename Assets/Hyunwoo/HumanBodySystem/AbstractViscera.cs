@@ -9,7 +9,7 @@ namespace Hyunwoo.HumanBodySystem
     public struct GaugeStruct
     {
         public float needBloodGauge;
-        [FormerlySerializedAs("abillityValue")] public float abilityValue;
+        public float abilityValue;
     }
 
     public abstract class AbstractViscera : MonoBehaviour, IBloodReservoir
@@ -18,7 +18,7 @@ namespace Hyunwoo.HumanBodySystem
         [SerializeField, Min(0.01f)] private float maxGauge = 100f;
 
         [Header("게임 시작 시 기관별 혈액량")]
-        [FormerlySerializedAs("defaultBloodGague"), SerializeField] private float startingBlood;
+        [SerializeField] private float startingBlood;
 
         [Header("1회 혈액 소모량")]
         [SerializeField, Min(0f)] protected float reduceGauge = 1f;
@@ -90,7 +90,6 @@ namespace Hyunwoo.HumanBodySystem
         {
             if (share <= 0f || BloodGauge >= Capacity) return;
             BloodGauge += share;
-            // 연결 직후 첫 혈류를 바로 보여주고, 이후에는 심장의 큰 박동에 맞춘다.
             if (!pulseStart.HasValue && !double.IsNegativeInfinity(LastPulseBeat)) return;
             LastPulseBeat = pulseStart ?? HeartBeatsElapsed;
             BloodSupplied?.Invoke();

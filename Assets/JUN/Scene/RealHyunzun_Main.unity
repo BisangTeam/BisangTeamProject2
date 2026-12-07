@@ -254080,7 +254080,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1497381427}
   m_Layer: 0
-  m_Name: "\uC9C1\uC811 \uB193\uC740 \uC624\uBE0C\uC81D\uD2B8"
+  m_Name: Objects
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
