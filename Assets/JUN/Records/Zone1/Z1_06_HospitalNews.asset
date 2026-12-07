@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
   m_Name: Z1_06_HospitalNews
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
-  <Theme>k__BackingField: "\uBE44\uC0C1\uC885\uD569\uBCD1\uC6D0, \uC815\uBD80 \uC120\uC815
-    \uC6B0\uC218\uC758\uB8CC\uAE30\uAD00"
+  <Theme>k__BackingField: "\uBE44\uC0C1\uC885\uD569\uBCD1\uC6D0, \uC6B0\uC218\uC758\uB8CC\uAE30\uAD00
+    \uC120\uC815"
   <Writing>k__BackingField: "\uBE44\uC0C1\uC885\uD569\uBCD1\uC6D0\uC774 \uC815\uBD80\uAC00
     \uC120\uC815\uD558\uB294 \uC6B0\uC218\uC758\uB8CC\uAE30\uAD00\uC5D0 \uC774\uB984\uC744
     \uC62C\uB838\uB2E4.\n\n\uC815\uBD80\uB294 \uC758\uB8CC \uC11C\uBE44\uC2A4\uC758
