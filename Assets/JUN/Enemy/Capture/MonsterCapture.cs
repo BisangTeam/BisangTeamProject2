@@ -21,13 +21,6 @@ namespace Jun.Enemies
         [SerializeField] private Image monitor;
         [SerializeField] private AudioClip gripSound;
         [SerializeField] private AudioClip shriekSound;
-        [Header("얼굴 (2026-12-07 늘림)")]
-        [Tooltip("얼굴이 달려드는 속도. 1이면 원래 빠르기(0.24초), 낮을수록 천천히 다가온다")]
-        [SerializeField, Range(0.4f, 1f)] private float faceSpeed = 0.8f;
-        [Tooltip("다 다가온 얼굴이 화면을 가득 채운 채 떨며 머무는 시간(초). 0이면 원래처럼 곧바로 지직거림으로 넘어간다")]
-        [SerializeField, Min(0f)] private float faceHold = 0.55f;
-        [Tooltip("머무는 동안 얼굴이 떨리는 폭(UI 픽셀)")]
-        [SerializeField, Min(0f)] private float faceShake = 5f;
 
         public bool Capturing { get; private set; }
         public event Action Respawned;
@@ -43,10 +36,7 @@ namespace Jun.Enemies
         private Material originalMonitor, originalScreen, crt, snow;
         private Pose spawn;
         private bool touched, wasPaused, hudWasHidden, billboardWasOn;
-        private float heading, turnBy, timeScale, staticStart, faceDoneAt = -1f, faceAnimSpeed = 1f;
-        private RectTransform faceRect;
-        private Vector2 faceHome;
-        private Vector3 faceScale = Vector3.one;
+        private float heading, turnBy, timeScale, staticStart;
 
         private void Awake()
         {
@@ -154,15 +144,6 @@ namespace Jun.Enemies
             backdrop.enabled = true;
             AudioListener.pause = true;
             Play(face, shriekSound);
-            faceDoneAt = -1f;
-            faceRect = face.transform as RectTransform;
-            if (faceRect)
-            {
-                faceHome = faceRect.anchoredPosition;
-                faceScale = faceRect.localScale;
-            }
-            faceAnimSpeed = face.speed;
-            face.speed = faceAnimSpeed * faceSpeed;
 
             LeftViewSignal signal = FindFirstObjectByType<LeftViewSignal>();
             if (signal) signal.TrackFace(face);
@@ -173,22 +154,6 @@ namespace Jun.Enemies
             float progress = face.GetCurrentAnimatorStateInfo(0).normalizedTime;
             crt.SetFloat("_EmergencyAmount", Mathf.Lerp(originalMonitor.GetFloat("_EmergencyAmount"), 1f, progress / 0.47f));
             if (progress < 1f) return;
-
-            // 다 다가온 얼굴이 화면을 채운 채 잠깐 머문다. 떨면서 아주 조금 더 다가온다.
-            if (faceDoneAt < 0f) faceDoneAt = Time.unscaledTime;
-            float held = Time.unscaledTime - faceDoneAt;
-            if (held < faceHold)
-            {
-                if (faceRect)
-                {
-                    float k = held / faceHold;
-                    float shake = faceShake * (0.6f + 0.4f * k);
-                    faceRect.anchoredPosition = faceHome + new Vector2(UnityEngine.Random.Range(-shake, shake), UnityEngine.Random.Range(-shake, shake));
-                    faceRect.localScale = faceScale * (1f + 0.06f * k);
-                }
-                return;
-            }
-            RestoreFace();
 
             face.gameObject.SetActive(false);
             backdrop.enabled = false;
@@ -229,17 +194,6 @@ namespace Jun.Enemies
                 yield return null;
             }
             hud.SetFade(to);
-        }
-
-        private void RestoreFace()
-        {
-            if (faceRect)
-            {
-                faceRect.anchoredPosition = faceHome;
-                faceRect.localScale = faceScale;
-            }
-            if (face) face.speed = faceAnimSpeed;
-            faceDoneAt = -1f;
         }
 
         private void Turn(float angle)
@@ -292,7 +246,6 @@ namespace Jun.Enemies
             if (sound) sound.Stop();
             if (staticSource) staticSource.Stop();
             if (hand) hand.gameObject.SetActive(false);
-            if (faceRect) RestoreFace();
             if (face) face.gameObject.SetActive(false);
             if (backdrop) backdrop.enabled = false;
             if (screen)

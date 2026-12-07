@@ -25,8 +25,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             chase.FindProperty("grateLeadIn").floatValue = 1.35f;
             chase.FindProperty("grateDoorwayPause").floatValue = 1.05f;
             chase.ApplyModifiedPropertiesWithoutUndo();
-            // 엘리베이터가 내려가다 멈추는 연출
-            if (!flow.TryGetComponent(out LiftStallScare _)) flow.gameObject.AddComponent<LiftStallScare>();
+            // 엘리베이터가 내려가다 멈추는 연출(LiftStallScare)은 2026-12-07 사용자 요청으로 없앴다. 엘리베이터에서는 적 연출을 하지 않는다.
             var director = new SerializedObject(sceneRoots.SelectMany(go => go.GetComponentsInChildren<IntroDirector>(true)).Single());
             var body = (Rigidbody2D)director.FindProperty("playerBody").objectReferenceValue;
             var move = (Hyunwoo._Scripts.Gameplay.PlayerMove)director.FindProperty("playerMove").objectReferenceValue;

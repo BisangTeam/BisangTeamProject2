@@ -18,9 +18,10 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 {
     // 2026-12-07 플레이 피드백을 JUN 씬(Assets/JUN/Scene/RealHyunzun_Main.unity)에 건다 (인수인계 Docs/Handoff/2026-12-07_play-feedback.md).
     // 메뉴: Tools/Claude Game/12-07 플레이 피드백 (JUN Main). 여러 번 눌러도 결과가 같다.
-    //  · 엘리베이터: 내려가다 멈추는 연출(LiftStallScare + ScreenBreak)을 단다. 칸 안 뒷벽에 입체 버튼판을 달고 B2 버튼에 불을 넣는다.
-    //  · B2 마지막 추격: 수용 구역 복도 등을 UndergroundFlow.holdingLamps로 넘긴다 (꺼졌다가 07이 문간에 선 순간 켜진다).
-    //  · 히든 엔딩: 분전반 이름표, 비상 정지 레버가 걸린 까닭, 레버 자리, 07이 문간에 왔다 가는 길과 문간 등.
+    //  · 엘리베이터: 칸 안 뒷벽에 입체 버튼판을 달고 B2 버튼에 불을 넣는다.
+    //    (내려가다 멈추는 연출 LiftStallScare + ScreenBreak는 2026-12-07 사용자 요청으로 없앴다. 엘리베이터에서는 적 연출을 하지 않는다.)
+    //  · 히든 엔딩: 분전반 이름표, 비상 정지 레버가 걸린 까닭, 레버 자리.
+    //    (B2 마지막 추격 등장과 히든 엔딩의 07 등장은 2026-12-07 사용자 요청으로 JUN 브랜치 연출로 되돌렸다.)
     //  · 헤맬 때 혼잣말 (StuckHints): 도입부 관리실 등 여러 곳.
     //  · 벽 타일: 방마다 바닥 구역(IF_X)에 맞는 벽 그림(IW_X)으로 면을 맞춘다 (RaycastWallFaceSkin2D 하나).
     // 새로 놓는 것은 모두 'Intro Level/Play Feedback (2026-12-07)' 아래에 둔다. 원래 있던 것은 끄고 이름 뒤에 [12-07]을 붙인다 (Retire).
@@ -54,9 +55,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             if (under == null) Report.AppendLine("UndergroundFlow를 못 찾았다. 엘리베이터·B2·엔딩 연결을 건너뛴다.");
             else
             {
-                FeedbackLiftScare(c, under);
                 FeedbackLiftPanel(c, under);
-                FeedbackHoldingLamps(c, under);
                 FeedbackHiddenEnding(c, under);
             }
             FeedbackHints(c);
@@ -166,17 +165,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         #endregion
 
-        #region 엘리베이터 (멈추는 연출, 버튼판)
-
-        private static void FeedbackLiftScare(Ctx c, UndergroundFlow under)
-        {
-            if (!under.TryGetComponent(out LiftStallScare _)) under.gameObject.AddComponent<LiftStallScare>();
-            // 화면 밖 연출 (손가락, 머리 없는 몸, 깨지는 화면). 씬에 하나만 둔다.
-            foreach (ScreenBreak old in All<ScreenBreak>(c).ToList())
-                if (!Ours(c, old)) Object.DestroyImmediate(old.gameObject);
-            string screen = HorrorScreenSetup.Build(c.Level);
-            Report.AppendLine("엘리베이터: B2 버튼을 누르면 내려가다 멈추고, 어둠 속에서 머리 위 철판을 더듬다가 떨어지듯 내려간다 (LiftStallScare). " + screen);
-        }
+        #region 엘리베이터 (버튼판)
 
         private static void FeedbackLiftPanel(Ctx c, UndergroundFlow under)
         {
@@ -226,26 +215,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
 
         #endregion
 
-        #region B2 마지막 추격 (수용 구역 복도 등)
-
-        private static void FeedbackHoldingLamps(Ctx c, UndergroundFlow under)
-        {
-            // 수용 구역 복도와 수용실 넷 (설계 x 116..127, y -38..-27). 회수 통로 유도등은 뺀다 (침입 때 켜는 등).
-            var lamps = All<RaycastLight2D>(c).Where(l =>
-            {
-                if (!l.gameObject.activeInHierarchy || l.name.Contains("Guide Light")) return false;
-                Vector2 d = PD(l.transform.position);
-                return d.x >= 116f && d.x <= 127f && d.y >= -38f && d.y <= -27f;
-            }).Select(l => l.gameObject).ToList();
-            SArray(under, "holdingLamps", lamps.Cast<Object>().ToList());
-            S(under, "cellBangs", 3);
-            S(under, "breachStare", 1.8f);
-            Report.AppendLine($"B2 마지막 추격: 수용 구역 안쪽 끝에 닿으면 전실 문이 닫히고 복도 등 {lamps.Count}개 ({string.Join(", ", lamps.Select(l => l.name))})가 " +
-                              "깜빡이다 꺼지고 바탕 밝기도 0.1로 내려간다. 어둠 속에서 수용실 C 문을 안에서 세 번 치고, 문이 터지는 순간 등이 켜지며 07이 문간 앞 복도에 서서 1.8초 노려본 뒤 달려든다.");
-        }
-
-        #endregion
-
         #region 히든 엔딩
 
         private static readonly string[] BreakerLabels = { "조명", "환기", "주 전원", "예비 회로" };
@@ -268,15 +237,8 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             Transform leverBody = Named<Transform>(c, "Emergency Stop Lever (비상 정지 레버)");
             if (leverBody != null) S(under, "stopLever", leverBody);
 
-            // 07이 왔다 가는 곳: 설비 통로 동쪽 (내부 조종실 쪽). 문간 바깥에 깜빡이는 등.
-            Transform leave = Point(c.Points, "Hidden Ending Leave (07이 왔다 가는 곳, 설비 통로)", 125.2f, -21.0f);
-            S(under, "hiddenLeave", leave);
-            GameObject doorLight = Lamp(c.Lights, 121.5f, -19.95f, 0.9f, 2.2f, false, false, name: "Hidden Ending Door Light (설비실 문간 등)");
-            S(under, "hiddenDoorLight", doorLight);
-
             Report.AppendLine($"히든 엔딩: 분전반 차단기 {labeled}개에 이름표(1 조명 · 2 환기 · 3 주 전원 · 4 예비 회로)를 달았다. " +
-                              "3번(주 전원)을 내리면 예비 전원으로 넘어가며 잠시 뒤 비상 정지 레버 걸쇠가 빠지는 소리가 난다. 그 전에 레버를 당기면 '주 전원을 먼저 내려야 할 것 같다'고 뜬다. " +
-                              "레버를 당기면 불이 하나씩 꺼지고, 문간 등이 깜빡이는 가운데 설비 통로에서 07이 걸어와 열린 문간에 서서 들여다보다 돌아간다." +
+                              "3번(주 전원)을 내리면 예비 전원으로 넘어가며 잠시 뒤 비상 정지 레버 걸쇠가 빠지는 소리가 난다. 그 전에 레버를 당기면 '주 전원을 먼저 내려야 할 것 같다'고 뜬다." +
                               (lever == null ? " 레버 자리(UseSpot)를 못 찾았다." : "") + (leverBody == null ? " 레버 몸체를 못 찾았다." : ""));
         }
 

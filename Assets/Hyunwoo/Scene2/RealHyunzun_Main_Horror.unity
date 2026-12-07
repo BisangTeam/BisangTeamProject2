@@ -107907,7 +107907,6 @@ GameObject:
   - component: {fileID: 596365860}
   - component: {fileID: 596365859}
   - component: {fileID: 596365858}
-  - component: {fileID: 596365869}
   - component: {fileID: 596365868}
   m_Layer: 0
   m_Name: Intro Director
@@ -109106,21 +109105,6 @@ MonoBehaviour:
   deadSilence: 1.5
   knockAfter: 6
   giveUpAfter: 13
---- !u!114 &596365869
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 596365857}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e75cdedc51179794fbe8aa43f2f74cbf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LiftStallScare
-  rideBefore: 1.4
-  darkSilence: 1.1
-  darkness: 0.95
 --- !u!1 &596765320
 GameObject:
   m_ObjectHideFlags: 0

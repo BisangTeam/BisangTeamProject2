@@ -114,23 +114,8 @@ namespace Hyunwoo.ClaudeGame
             KeepMonsterInZone();
         }
 
-        // 연출 동안 바탕 밝기를 잠시 붙잡는다 (B2 수용 구역이 정전되는 순간, 히든 엔딩). 음수면 놓는다.
-        private float _ambientHold = -1f;
-        private float _ambientHoldSpeed = 1f;
-
-        public void HoldAmbient(float level, float perSecond = 1f)
-        {
-            _ambientHold = level;
-            _ambientHoldSpeed = Mathf.Max(0.01f, perSecond);
-        }
-
         private void UpdateAmbient()
         {
-            if (view != null && _ambientHold >= 0f)
-            {
-                view.AmbientBrightness = Mathf.MoveTowards(view.AmbientBrightness, _ambientHold, Time.deltaTime * _ambientHoldSpeed);
-                return;
-            }
             if (view == null || ambientRects == null || director == null || director.CurrentStage != IntroDirector.Stage.Hall) return;
             Vector2 player = playerBody.position;
             for (int i = 0; i < ambientRects.Length && i < ambientLevels.Length; i++)

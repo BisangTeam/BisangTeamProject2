@@ -12,7 +12,8 @@ namespace Hyunwoo.ClaudeGame
 {
     // 2구역 끝 엘리베이터부터 지하 연구부(3구역) 엔딩까지 (RealHyunzun_Main). 목표 HUD는 없다. 소리, 불빛, 장치 화면으로만 알린다.
     //  · 첫 추격: 증축 관제실의 원격 개방 장치가 엘리베이터를 부르면(ElevatorArrival.onCalled) 잠시 뒤 07이 보관소 비상문을 부수고 나온다.
-    //    엘리베이터가 올라오는 동안 버티다가 칸 안에 들어서면 문이 닫히고 추격이 끝난다. 07은 문을 몇 번 두드리다 물러난다.
+    //    엘리베이터가 올라오는 동안 버티다가 칸 안에 들어서면 문이 닫히고 추격이 끝난다.
+    //    엘리베이터 안에서는 07이 나오는 연출을 하지 않는다 (2026-12-07 사용자 요청: 문 두드림, 내려가다 멈추는 연출을 없앴다).
     //    잡히면 증축 관제실로 돌아가고, 잠시 뒤 07이 같은 자리에서 다시 나온다.
     //  · 칸 안의 B2 버튼은 문이 닫힌 뒤에야 듣는다(진행 표시 zone3_ready). 누르면 화면이 검은 채 내려가 지하 승강장에서 문이 열린다.
     //  · 지하에서는 처음에 07이 나오지 않는다. 어두운 수용 구역 안쪽에 닿으면 수용실 C 문이 안에서 부서지고 마지막 추격이 시작된다.
@@ -94,14 +95,6 @@ namespace Hyunwoo.ClaudeGame
         [Tooltip("수용 위반이 나면 끄는 것 (수용실 C 안 숨소리 따위)")]
         [SerializeField] private GameObject[] offOnBreach;
 
-        [Header("지하 마지막 추격 등장 (2026-12-07)")]
-        [Tooltip("수용 구역 복도 등. 07이 나오기 전에 깜빡이다 꺼지고, 문이 부서지는 순간 번쩍 켜진다. 비우면 예전처럼 바로 나온다")]
-        [SerializeField] private GameObject[] holdingLamps;
-        [Tooltip("문이 부서지기 전에 안에서 몇 번 치는지 (처음 한 번만. 잡힌 뒤 다시 나올 때는 바로 부순다)")]
-        [SerializeField, Min(0)] private int cellBangs = 3;
-        [Tooltip("문간에 선 07이 플레이어를 노려보는 시간 (초). 그다음 달려든다")]
-        [SerializeField, Min(0f)] private float breachStare = 1.4f;
-
         [Header("회수 (내부 조종실)")]
         [Tooltip("회수 통로 차단문. 회수 장치를 켜면 닫힌다")]
         [SerializeField] private StoryGate shutter;
@@ -131,10 +124,6 @@ namespace Hyunwoo.ClaudeGame
         [Header("히든 엔딩 (2026-12-07)")]
         [Tooltip("비상 정지 레버. 3번 차단기를 내리면 이 자리에서 잠금 풀리는 소리가 난다")]
         [SerializeField] private Transform stopLever;
-        [Tooltip("연결이 끊긴 뒤 07이 설비실 문간에 왔다가 걸어 나가는 곳 (설비 통로 안쪽)")]
-        [SerializeField] private Transform hiddenLeave;
-        [Tooltip("어둠 속 문간의 07을 비추는 희미한 등. 처음엔 꺼 둔다")]
-        [SerializeField] private GameObject hiddenDoorLight;
 
         [Header("승강기 버튼 (2026-12-07)")]
         [Tooltip("문이 닫혀 B2 버튼을 누를 수 있게 되면 켜지는 버튼 불빛")]
@@ -165,7 +154,6 @@ namespace Hyunwoo.ClaudeGame
             SetActive(guideLights, false);
             SetActive(reserveLights, false);
             SetActive(liftButtonGlow, false);
-            if (hiddenDoorLight != null) hiddenDoorLight.SetActive(false);
             if (siren != null)
             {
                 siren.clip = ProcAudio.Alarm;
@@ -439,7 +427,8 @@ namespace Hyunwoo.ClaudeGame
                 liftDoor.Door.SetOpen(false);
                 if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.ShutterSlam, liftDoor.transform.position, 0.5f, 1.25f);
             }
-            if (chasing && flow != null && flow.Monster != null) flow.Monster.Hold(U.liftBangSeconds + 1f);
+            // 문이 닫히는 동안만 07을 세워 둔다.
+            if (chasing && flow != null && flow.Monster != null) flow.Monster.Hold(2f);
             yield return new WaitForSeconds(0.9f);
             if (liftDoor != null) liftDoor.Lock("");
             StoryFlags.Raise(BoardedFlag);
@@ -447,19 +436,8 @@ namespace Hyunwoo.ClaudeGame
             SetActive(liftButtonGlow, true);
             if (AudioHub.Instance != null && liftButtonGlow != null && liftButtonGlow.Length > 0 && liftButtonGlow[0] != null)
                 AudioHub.Instance.PlayAt(ProcAudio.Beep, liftButtonGlow[0].transform.position, 0.45f, 1.1f, 6f);
-            if (!chasing || flow == null)
-            {
-                if (flow != null && flow.InScriptedChase) flow.EndScriptedChase(true);
-                yield break;
-            }
-            // 닫힌 문을 몇 번 두드리다 물러난다.
-            Vector2 at = liftDoor != null ? (Vector2)liftDoor.transform.position : playerBody.position;
-            for (float t = 0f; t < U.liftBangSeconds; t += 0.8f)
-            {
-                U.liftBang.PlayAt(ProcAudio.DoorBang, at, 0.08f);
-                yield return new WaitForSeconds(Random.Range(0.6f, 1.0f));
-            }
-            flow.EndScriptedChase(true);
+            // 문이 닫히면 추격은 그대로 끝난다. 07이 문을 두드리는 연출은 없앴다 (2026-12-07 사용자 요청).
+            if (flow != null && flow.InScriptedChase) flow.EndScriptedChase(true);
         }
 
         // 칸 안의 B2 버튼. 문이 닫힌 뒤에만 눌린다 (UseSpot의 진행 표시 zone3_ready).
@@ -479,11 +457,7 @@ namespace Hyunwoo.ClaudeGame
             if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Clunk, car, 0.7f, 0.8f);
             yield return new WaitForSeconds(0.6f);
             U.descent.PlayAt(ProcAudio.EngineAway, car);
-            AudioSource rumble = AudioHub.Instance != null
-                ? AudioHub.Instance.LoopAt(ProcAudio.Rumble, car, U.descent.volume, U.descendSeconds, 10f) : null;
-            // LiftStallScare가 붙어 있으면 내려가다 멈추고, 어둠 속에서 머리 위를 긁는다 (없으면 예전 그대로).
-            if (TryGetComponent(out LiftStallScare stall))
-                yield return stall.Play(liftDoor != null ? (Vector2)liftDoor.transform.position : car, rumble, Hud);
+            if (AudioHub.Instance != null) AudioHub.Instance.LoopAt(ProcAudio.Rumble, car, U.descent.volume, U.descendSeconds, 10f);
             if (Hud != null) yield return Hud.FadeTo(1f, 1.6f);
 
             // 검은 화면 동안 지하 칸으로 옮긴다.
@@ -521,54 +495,15 @@ namespace Hyunwoo.ClaudeGame
 
         #region 지하 마지막 추격과 회수
 
-        // 수용 구역 안쪽 끝에 닿으면 (2026-12-07 다시 짬):
-        //  1. 등 뒤 전실 문이 쾅 닫혀 잠긴다. 복도 등이 깜빡이다 꺼지고 조용해진다.
-        //  2. 지나온 수용실 C 문을 안에서 친다. 점점 세게 (처음 한 번만).
-        //  3. 용접된 문이 부서지는 순간 복도 등이 번쩍 켜지고, 07이 문간(복도 쪽)에 서서 플레이어를 노려본다. 사이렌이 운다.
-        //  4. 노려보던 07이 달려든다. 회수 통로 쪽으로만 도망칠 수 있다.
-        // 예전에는 07이 수용실 안쪽에서 나와 플레이어가 등지고 있는 동안 아무도 못 보고 추격이 시작됐다.
+        // 수용 구역 안쪽 끝에 닿으면 수용실 C 문이 부서지고 07이 나온다 (JUN 브랜치의 연출 그대로. 2026-12-07에 되돌림).
         private IEnumerator StartB2Chase()
         {
             _basement = BasementEncounter.Chasing;
             ScriptedChase chase = T.b2Chase;
-            bool first = !StoryFlags.Has(BreachFlag);
-            bool staged = holdingLamps != null && holdingLamps.Length > 0;
-            AudioHub hub = AudioHub.Instance;
             yield return new WaitForSeconds(chase.delay);
             if (_basement != BasementEncounter.Chasing || flow == null) yield break;
-
-            // 1. 전실로 돌아가는 문이 등 뒤에서 닫힌다. 회수 통로 쪽으로만 갈 수 있다.
-            if (holdingDoor != null && !holdingDoor.Locked)
-            {
-                holdingDoor.Lock("");
-                if (hub != null) hub.PlayAt(ProcAudio.ShutterSlam, holdingDoor.transform.position, 0.7f, 1.1f);
-            }
-            Vector2 cell = cellDoor != null ? (Vector2)cellDoor.transform.position : playerBody.position;
-            if (staged)
-            {
-                if (hub != null) hub.SetAmbience(0.25f);
-                yield return FlickerLamps(first ? 1.1f : 0.5f);
-                SetActive(holdingLamps, false);
-                // 바탕 밝기도 거의 끈다 (등만 꺼서는 복도가 그대로 보였다).
-                flow.HoldAmbient(0.1f, 2f);
-                if (hub != null) hub.PlayAt(ProcAudio.LightPop, cell, 0.5f, 0.8f, 14f);
-                yield return new WaitForSeconds(first ? 0.9f : 0.3f);
-
-                // 2. 안에서 문을 친다 (처음 한 번만).
-                if (first)
-                    for (int hit = 0; hit < cellBangs; hit++)
-                    {
-                        float k = cellBangs > 1 ? hit / (cellBangs - 1f) : 1f;
-                        if (hub != null) hub.PlayAt(ProcAudio.DoorBang, cell, Mathf.Lerp(0.55f, 1f, k), Mathf.Lerp(0.9f, 0.72f, k), 24f);
-                        ScareFx.Jolt(Mathf.Lerp(0.2f, 0.55f, k), 0.4f);
-                        if (ScreenBreak.Active) ScreenBreak.Shudder(0.08f + 0.1f * k);
-                        NoiseBus.Emit(cell, 3f);
-                        yield return new WaitForSeconds(hit < cellBangs - 2 ? 1.05f : 0.6f);
-                    }
-            }
-
             // 처음 한 번: 수용 위반. 회수 통로가 열리고 유도등과 사이렌이 켜진다.
-            if (first)
+            if (!StoryFlags.Has(BreachFlag))
             {
                 StoryFlags.Raise(BreachFlag);
                 if (passageDoor != null) passageDoor.Unlock(true);
@@ -581,48 +516,14 @@ namespace Hyunwoo.ClaudeGame
                 if (recallScreen != null) recallScreen.Show(1);
                 SetActive(offOnBreach, false);
             }
-
-            // 3. 문이 부서진다. 07은 문간(복도 쪽)에 선다.
+            // 전실로 돌아가는 문이 등 뒤에서 닫힌다. 회수 통로 쪽으로만 갈 수 있다.
+            if (holdingDoor != null && !holdingDoor.Locked)
+            {
+                holdingDoor.Lock("");
+                if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.ShutterSlam, holdingDoor.transform.position, 0.6f, 1.1f);
+            }
             if (cellDoor != null) cellDoor.Unlock(true);
-            Vector2 inside = b2From != null ? (Vector2)b2From.position : cell;
-            Vector2 outward = cell - inside;
-            outward = outward.sqrMagnitude > 0.0001f ? outward.normalized : Vector2.up;
-            // 문간 바로 바깥(0.55)은 벽 모서리에 걸려 07이 길을 못 찾았다. 복도 안쪽으로 0.9 나와 선다.
-            Vector2 doorway = staged ? cell + outward * 0.9f : inside;
-            if (staged && hub != null)
-            {
-                hub.PlayAt(ProcAudio.Slam, cell, 1f, 0.7f, 30f);
-                hub.PlayAt(ProcAudio.ShutterSlam, cell, 1f, 0.62f, 30f);
-                ScareFx.Jolt(0.9f, 0.8f);
-                if (ScreenBreak.Active) ScreenBreak.Heart(150f, 0.8f, 0.2f);
-            }
-            float stare = staged ? breachStare : chase.stare;
-            flow.BeginScriptedChase(chase, b2Area, doorway, !staged, false);
-            yield return null;
-            if (flow.Monster != null && flow.Monster.isActiveAndEnabled) flow.Monster.Hunt(stare);
-            if (!staged) yield break;
-            // 번쩍 켜진 등 아래 문간에 07이 서 있다.
-            SetActive(holdingLamps, true);
-            flow.HoldAmbient(0.42f, 4f);
-            if (hub != null)
-            {
-                hub.PlayAt(ProcAudio.Roar, doorway, 1f, 0.85f, 30f);
-                hub.SetAmbience(1f);
-            }
-            yield return FlickerLamps(0.35f);
-            SetActive(holdingLamps, true);
-            flow.HoldAmbient(-1f);
-        }
-
-        private IEnumerator FlickerLamps(float seconds)
-        {
-            if (holdingLamps == null) yield break;
-            for (float t = 0f; t < seconds; t += 0.07f)
-            {
-                foreach (GameObject lamp in holdingLamps)
-                    if (lamp != null) lamp.SetActive(Random.value < 0.5f);
-                yield return new WaitForSeconds(0.07f);
-            }
+            flow.BeginScriptedChase(chase, b2Area, b2From != null ? (Vector2)b2From.position : playerBody.position, true);
         }
 
         private void OnScriptedRespawn()
@@ -651,9 +552,6 @@ namespace Hyunwoo.ClaudeGame
                 _basement = BasementEncounter.Waiting;
                 flow.EndScriptedChase(true);
                 if (holdingDoor != null) holdingDoor.Unlock(true);
-                SetActive(holdingLamps, true);
-                flow.HoldAmbient(-1f);
-                if (AudioHub.Instance != null) AudioHub.Instance.SetAmbience(1f);
             }
         }
 
@@ -810,96 +708,34 @@ namespace Hyunwoo.ClaudeGame
             yield return EndCard("신호 수신 정상", normalRecord);
         }
 
-        // 히든 엔딩 (2026-12-07 다시 짬). 엔딩 문서(OPS-08-001_Failure)대로: 설비가 멈추고 외부 연결 복구가 실패한다.
-        // 08(플레이어)은 07과 같은 '통제되지 않는 실험체'가 되어 시설 안에 남는다.
-        //  1. 송출 장치가 멎고 불이 꺼진다. 붉은 예비 등도 하나씩 꺼지고, 문간 쪽 등 하나만 꺼질 듯 깜빡인다.
-        //  2. 회수 장치가 잡아 두던 것이 풀린다. 멀리서 차단문이 열리고, 발소리가 설비 통로를 따라 다가온다. 몸이 저절로 문 쪽을 본다.
-        //  3. 깜빡이는 불빛 속 문간에 07이 선다. 08을 오래 바라보지만 달려들지 않는다. 둘 다 이제 아무의 명령도 받지 않는다.
-        //  4. 07이 돌아서 어둠 속으로 걸어 나간다. 혼자 남은 방에 심장 소리만 들리다 화면이 꺼진다.
+        // 히든 엔딩. JUN 브랜치의 연출 그대로 (2026-12-07에 07이 문간에 오는 연출을 되돌림).
         private IEnumerator HiddenEnding()
         {
             director.HoldPlayer(true);
             if (Hud != null) Hud.Suppressed = true;
-            AudioHub hub = AudioHub.Instance;
             if (finalScreen != null) finalScreen.Show(3);
-            if (hub != null) hub.Play2D(ProcAudio.PowerDown, 0.9f);
+            if (AudioHub.Instance != null) AudioHub.Instance.Play2D(ProcAudio.PowerDown, 0.9f);
             if (machineHum != null) machineHum.Stop();
             if (ventilation != null) ventilation.Stop();
             SetActive(roomLights, false);
-            foreach (ConsoleScreen screen in signalScreens)
-                if (screen != null) screen.Show(0);
             yield return new WaitForSeconds(1.4f);
-
-            // 1. 예비 전원까지 끊긴다. 붉은 등이 하나씩 꺼진다.
+            // 예비 전원까지 끊긴다. 붉은 등이 하나씩 꺼진다.
             foreach (GameObject lamp in reserveLights)
             {
                 if (lamp == null) continue;
                 lamp.SetActive(false);
-                if (hub != null) hub.PlayAt(ProcAudio.LightPop, lamp.transform.position, 0.4f, 0.8f);
+                if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.LightPop, lamp.transform.position, 0.4f, 0.8f);
                 yield return new WaitForSeconds(0.5f);
             }
-            if (hub != null) hub.SetAmbience(0.15f);
-            // 바탕 밝기도 낮춘다. 문간 등과 통로 등만 남아 07이 그림자처럼 보인다.
-            if (flow != null) flow.HoldAmbient(0.22f, 0.5f);
-            Coroutine flicker = hiddenDoorLight != null ? StartCoroutine(FlickerDoorLight()) : null;
-            yield return new WaitForSeconds(1.6f);
-
-            MonsterFSM monster = flow != null ? flow.Monster : null;
-            Vector2 doorway = normalExit != null ? (Vector2)normalExit.position : playerBody.position + (Vector2)playerBody.transform.up * 2f;
-            Vector2 through = normalExit != null ? (Vector2)normalExit.up : (Vector2)playerBody.transform.up;
-            Vector2 away = hiddenLeave != null ? (Vector2)hiddenLeave.position : doorway + through * 3f;
-            if (monster != null)
-            {
-                // 2. 멀리서 차단문이 풀리고, 무언가 다가온다.
-                Vector2 farDoor = shutter != null ? (Vector2)shutter.transform.position : away;
-                if (hub != null) hub.PlayAt(ProcAudio.Clunk, farDoor, 0.9f, 0.6f, 30f);
-                yield return new WaitForSeconds(1.2f);
-                if (exitDoor != null && !exitDoor.IsOpen) exitDoor.SetOpen(true);
-                for (int i = 0; i < 5; i++)
-                {
-                    if (hub != null) hub.PlayAt(ProcAudio.MonsterStep, Vector2.Lerp(away, doorway, i / 4f), Mathf.Lerp(0.35f, 0.8f, i / 4f), 0.9f, 20f);
-                    if (i == 1) StartCoroutine(TurnTo(AngleOf(doorway - playerBody.position), 1.6f));
-                    yield return new WaitForSeconds(0.62f);
-                }
-
-                // 3. 문간에 선다.
-                monster.gameObject.SetActive(true);
-                monster.Place(away, 9999f);
-                monster.Hold(9999f);
-                EnemyVisual visual = monster.GetComponentInChildren<EnemyVisual>();
-                Vector2 stand = doorway - through * 0.2f;
-                yield return Run(monster, visual, stand, null, 0.22f);
-                if (visual != null) visual.SetNoticing(true);
-                if (hub != null) hub.PlayAt(ProcAudio.MonsterBreath, stand, 0.6f, 0.85f, 10f);
-                if (ScreenBreak.Active) ScreenBreak.Heart(96f, 0.55f, 1.2f);
-                yield return new WaitForSeconds(3.2f);
-                if (visual != null) visual.SetNoticing(false);
-                yield return new WaitForSeconds(0.6f);
-
-                // 4. 돌아서 어둠 속으로 걸어 나간다.
-                yield return Run(monster, visual, away, null, 0.2f);
-                monster.gameObject.SetActive(false);
-            }
-            if (flicker != null) StopCoroutine(flicker);
-            if (hiddenDoorLight != null) hiddenDoorLight.SetActive(false);
-            if (hub != null) hub.PlayAt(ProcAudio.LightPop, doorway, 0.3f, 0.7f);
-            yield return new WaitForSeconds(2.2f);
+            if (AudioHub.Instance != null) AudioHub.Instance.SetAmbience(0.2f);
+            yield return new WaitForSeconds(2.5f);
+            // 혈관은 플레이어가 꽂아 둔 그대로다. 잠깐 몸을 돌려 볼 수 있다.
+            director.HoldPlayer(false);
+            yield return new WaitForSeconds(4f);
+            director.HoldPlayer(true);
             if (Hud != null) yield return Hud.FadeTo(1f, 2.6f);
-            if (ScreenBreak.Active) ScreenBreak.Calm(0f, 1f);
             yield return new WaitForSeconds(1.2f);
             yield return EndCard("외부 신호 없음", hiddenRecord);
-        }
-
-        // 문간 쪽 마지막 등. 꺼질 듯 말 듯 깜빡인다 (켜진 때가 더 길다).
-        private IEnumerator FlickerDoorLight()
-        {
-            while (true)
-            {
-                hiddenDoorLight.SetActive(true);
-                yield return new WaitForSeconds(Random.Range(0.25f, 0.9f));
-                hiddenDoorLight.SetActive(false);
-                yield return new WaitForSeconds(Random.Range(0.04f, 0.16f));
-            }
         }
 
         // 엔딩 문서가 있으면 검은 화면 가운데에 띄우고, 다 읽으면 화면이 다시 어두워지며 게임이 꺼진다 (OpsBriefing).

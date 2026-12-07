@@ -28261,8 +28261,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 749761797}
+  m_Children: []
   m_Father: {fileID: 1354498210}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &170696542
@@ -65851,8 +65850,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1822455395}
+  m_Children: []
   m_Father: {fileID: 1354498210}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &376771920
@@ -109697,7 +109695,6 @@ GameObject:
   - component: {fileID: 596365860}
   - component: {fileID: 596365859}
   - component: {fileID: 596365858}
-  - component: {fileID: 596365868}
   m_Layer: 0
   m_Name: Intro Director
   m_TagString: Untagged
@@ -109813,18 +109810,6 @@ MonoBehaviour:
   holdingDoor: {fileID: 607087761}
   offOnBreach:
   - {fileID: 1429619269}
-  holdingLamps:
-  - {fileID: 1042280605}
-  - {fileID: 636642822}
-  - {fileID: 1557782737}
-  - {fileID: 1639978855}
-  - {fileID: 835424966}
-  - {fileID: 703248505}
-  - {fileID: 1260308289}
-  - {fileID: 1359558164}
-  - {fileID: 1090652824}
-  cellBangs: 3
-  breachStare: 1.8
   shutter: {fileID: 104799115}
   recallScreen: {fileID: 1625461156}
   plantDoor: {fileID: 1310117936}
@@ -109853,8 +109838,6 @@ MonoBehaviour:
   normalExit: {fileID: 71010399}
   exitDoor: {fileID: 2024213839}
   stopLever: {fileID: 757203932}
-  hiddenLeave: {fileID: 749761797}
-  hiddenDoorLight: {fileID: 1822455394}
   liftButtonGlow:
   - {fileID: 1235005100}
   normalRecord: {fileID: 11400000, guid: 193534da9c63842438fac5a6bce78c3d, type: 2}
@@ -110952,21 +110935,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &596365868
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 596365857}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e75cdedc51179794fbe8aa43f2f74cbf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LiftStallScare
-  rideBefore: 1.4
-  darkSilence: 1.1
-  darkness: 0.95
 --- !u!1 &596744296
 GameObject:
   m_ObjectHideFlags: 0
@@ -150378,38 +150346,6 @@ MonoBehaviour:
   radius: 2.8
   flicker: 0
   flickerSpeed: 4
---- !u!1 &749761796
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 749761797}
-  m_Layer: 0
-  m_Name: "Hidden Ending Leave (07\uC774 \uC654\uB2E4 \uAC00\uB294 \uACF3, \uC124\uBE44
-    \uD1B5\uB85C)"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &749761797
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 749761796}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 125.2, y: 42, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 170041523}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &749763217
 GameObject:
   m_ObjectHideFlags: 0
@@ -155645,78 +155581,6 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4282137140
   drawTop: 1
---- !u!1 &783879079
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 783879080}
-  - component: {fileID: 783879081}
-  m_Layer: 0
-  m_Name: "Screen Break (\uD654\uBA74 \uBC16 \uACF5\uD3EC \uC5F0\uCD9C)"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &783879080
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 783879079}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1354498210}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &783879081
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 783879079}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ca671b1f6163e24fa36eeb3d3127fb1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.ScreenBreak
-  face:
-  - {fileID: 2800000, guid: 5a3f4648e42ee3a429d9697f4c9e546d, type: 3}
-  - {fileID: 2800000, guid: 47c9b0134d9fcf3499a40b140ae979f1, type: 3}
-  - {fileID: 2800000, guid: 8e08c511daeca5c4db325dbf0c43a05b, type: 3}
-  - {fileID: 2800000, guid: 60dd583ec8ebcf945a9726e3681eb3db, type: 3}
-  - {fileID: 2800000, guid: fd2041dddc29cec40a3f7056fe179c39, type: 3}
-  - {fileID: 2800000, guid: 499a98dec533b7749a5718f00c6b9e50, type: 3}
-  - {fileID: 2800000, guid: b062428e37e64114ab366ccec533c5da, type: 3}
-  - {fileID: 2800000, guid: 2ac44079d54553245856966200be4314, type: 3}
-  - {fileID: 2800000, guid: e54ae4f7b68c6834b82922b3b21396f7, type: 3}
-  hands:
-  - {fileID: 2800000, guid: 9fa6ab41183b045449b50b87b995685f, type: 3}
-  - {fileID: 2800000, guid: 793c9bafd60372c439de08e997f0a93b, type: 3}
-  - {fileID: 2800000, guid: d110a4e1eb2c23b4297e3c0d1dda611d, type: 3}
-  - {fileID: 2800000, guid: 3a8fb8c0caccb7449be9c5cbc495ba92, type: 3}
-  - {fileID: 2800000, guid: fffb5c848e530ea4d854c618db358f60, type: 3}
-  torso: {fileID: 2800000, guid: c3ccb16bfcd2b944394bdc9614d29f87, type: 3}
-  blood: {fileID: 2800000, guid: 11fad122da1ef4d49adb3f7f84888db2, type: 3}
-  vignette: {fileID: 2800000, guid: 422d237e7a3eca44fbc04e899037ec74, type: 3}
-  scream: {fileID: 8300000, guid: a59f062c781867543b674acec4ef76e7, type: 3}
-  roar: {fileID: 8300000, guid: 1153e8e025ea8f34d8f4153a7aea50bb, type: 3}
-  appear: {fileID: 8300000, guid: 7fb7726bd7eb1d64d8d29db6d0c3adb4, type: 3}
-  heartbeat: {fileID: 8300000, guid: 7fe69a69106d56e75e557085996806a2, type: 3}
-  breath: {fileID: 8300000, guid: 4e383f4a1a3d3b646b8e5ad6fe6451b4, type: 3}
-  growl: {fileID: 8300000, guid: f41ba7a2637934c4593015a0aad12298, type: 3}
-  screamVolume: 1
-  lurkPeak: 0.3
-  sortingOrder: 120
 --- !u!1 &784156220
 GameObject:
   m_ObjectHideFlags: 0
@@ -245398,7 +245262,6 @@ Transform:
   - {fileID: 376406098}
   - {fileID: 170041523}
   - {fileID: 1786906346}
-  - {fileID: 783879080}
   - {fileID: 345392197}
   m_Father: {fileID: 151988610}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -320452,54 +320315,6 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4282137140
   drawTop: 1
---- !u!1 &1822455394
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1822455395}
-  - component: {fileID: 1822455396}
-  m_Layer: 0
-  m_Name: "Hidden Ending Door Light (\uC124\uBE44\uC2E4 \uBB38\uAC04 \uB4F1)"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1822455395
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1822455394}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 121.5, y: 40.95, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 376406098}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1822455396
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1822455394}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cb50afe282e45958a5c8778666aa54c8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo._Scripts.Lighting.RaycastLight2D
-  brightness: 0.9
-  radius: 2.2
-  flicker: 0
-  flickerSpeed: 4
 --- !u!1 &1822696625
 GameObject:
   m_ObjectHideFlags: 0
