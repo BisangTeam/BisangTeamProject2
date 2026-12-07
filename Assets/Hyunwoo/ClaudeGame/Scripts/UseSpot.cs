@@ -106,6 +106,7 @@ namespace Hyunwoo.ClaudeGame
                 Refuse(noHandMessage);
                 return;
             }
+            hand.MarkUsed();
             float step = Time.deltaTime / holdSeconds;
             _progress += step;
             hand.BloodGauge = Mathf.Max(0f, hand.BloodGauge - handBloodCost * step);

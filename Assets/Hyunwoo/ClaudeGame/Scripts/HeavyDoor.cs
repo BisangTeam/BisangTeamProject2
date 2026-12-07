@@ -107,6 +107,7 @@ namespace Hyunwoo.ClaudeGame
                 return;
             }
 
+            hand.MarkUsed();
             hand.BloodGauge -= Mathf.Lerp(startDrain, endDrain, _progress) * dt;
             _progress = Mathf.Min(1f, _progress + dt / pushSeconds);
             _handBefore = hand.BloodGauge;

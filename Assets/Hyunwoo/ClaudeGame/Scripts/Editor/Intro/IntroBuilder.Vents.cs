@@ -32,9 +32,11 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     public static partial class IntroBuilder
     {
         private const float VentCellSize = 0.5f;
-        // 설계 칸 (x, y)의 가운데가 덕트 칸 (2x+3, 31-2y)의 가운데에 오도록 잡은 원점 (유니티 월드)
-        private static readonly Vector2 VentOrigin = new(-1.25f, 4.75f);
-        private const int VentW = 152, VentH = 106; // 설계 x 74, y -37까지 (2구역 끝)
+        // 설계 칸 (x, y)의 가운데가 덕트 칸 (2x+3, 39-2y)의 가운데에 오도록 잡은 원점 (유니티 월드)
+        // 2026-12-07: JUN 씬 2구역 평면의 덕트가 y 18까지 내려가 격자를 아래로 네 칸 늘렸다 (예전 원점 (-1.25, 4.75), 높이 106).
+        //   예전 격자로 지은 씬은 Z2Vents가 칸을 옮겨 담는다 (Z2RegridVents).
+        private static readonly Vector2 VentOrigin = new(-1.25f, 0.75f);
+        private const int VentW = 152, VentH = 114; // 설계 x 74, y 19 ~ -37
         private const string VentMapName = "Vent Map (환풍구 안 뇌 지도)";
         private const string Organs = "Right/PlayerUI/Player Panel/Player/";
 

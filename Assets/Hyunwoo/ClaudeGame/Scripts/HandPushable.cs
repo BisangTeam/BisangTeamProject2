@@ -299,6 +299,7 @@ namespace Hyunwoo.ClaudeGame
         private void Move(float step)
         {
             transform.position += (Vector3)(_dir * step);
+            if (hand != null) hand.MarkUsed();
             if (bloodPerUnit > 0f && hand != null) hand.BloodGauge = Mathf.Max(0f, hand.BloodGauge - step * bloodPerUnit);
         }
 
