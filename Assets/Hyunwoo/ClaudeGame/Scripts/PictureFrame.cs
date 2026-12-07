@@ -54,6 +54,10 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private bool dropOnApproach;
         [Tooltip("액자 앞쪽에서 이 거리 안으로 들어오면 떨어진다. 벽 뒤나 닫힌 문 너머에서는 떨어지지 않는다")]
         [SerializeField, Min(0.2f)] private float triggerDistance = 1.5f;
+        [Tooltip("0보다 크면, 플레이어가 이 거리 안에서 액자를 바라보고 있을 때도 떨어진다 (떨어지는 것을 보게 한다)")]
+        [SerializeField, Min(0f)] private float seenDistance;
+        [Tooltip("seenDistance로 떨어질 때 액자가 시선에서 벗어나도 되는 각도 (도)")]
+        [SerializeField, Range(5f, 60f)] private float seenAngle = 28f;
         [Tooltip("떨어지기 전에 흔들리는 시간(초)")]
         [SerializeField, Min(0f)] private float shakeSeconds = 0.7f;
         [Tooltip("벽을 타고 내려온 뒤 바닥에 눕기까지 걸리는 시간(초)")]
@@ -136,8 +140,15 @@ namespace Hyunwoo.ClaudeGame
             Vector2 at = transform.position;
             Vector2 player = _player.position;
             Vector2 to = player - at;
-            if (to.sqrMagnitude > triggerDistance * triggerDistance) return false;
+            float reach = Mathf.Max(triggerDistance, seenDistance);
+            if (to.sqrMagnitude > reach * reach) return false;
             if (Vector2.Dot(to, transform.up) < 0.05f) return false;
+            if (to.sqrMagnitude > triggerDistance * triggerDistance)
+            {
+                // 멀리서는 플레이어가 액자 쪽을 보고 있을 때만 떨어진다.
+                Vector2 forward = Quaternion.Euler(0f, 0f, _player.rotation) * Vector2.up;
+                if (Vector2.Angle(forward, -to) > seenAngle) return false;
+            }
             return !Physics2D.Linecast(player, at + (Vector2)transform.up * 0.04f, wallMask);
         }
 

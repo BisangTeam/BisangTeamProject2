@@ -88,6 +88,7 @@
   - 처치실·화장실 벽: 콘크리트 사진 결을 깐 바랜 흰 타일(`wall_tile`, `TileWall()`).
   - 2구역(검사·처치부, `IntroBuilder.Zone2*.cs`)은 처음부터 이 방침으로 지었다.
 - JUN의 `Assets/JUN/Scene/RealHyunzun_Main.unity` 2구역(검사·처치부): 2026-12-06에 `Docs/ZonePlan/plans/1-2구역.txt` 평면대로 새로 지었다 (`IntroBuilder.NewZone2*.cs`, 메뉴 `Tools/Claude Game/2구역 새로 짓기 (JUN Main · ZonePlan)`). 처음부터 이 방침으로 지었고, 문표는 `PhotoSurface` 판 위에 썼다. 이 씬의 다른 구역은 손대지 않았다.
+- 같은 JUN 씬 2026-12-07 다듬기 (`IntroBuilder.JunPolishPass.cs`, 메뉴 `Tools/Claude Game/12-07 다듬기 (JUN Main)`, 인수인계 `Docs/Handoff/2026-12-07_polish-pass.md`): 벽 그림이던 소화전함·소화기함·자동심장충격기함을 깊이 있는 상자로, 쓰레기통 그림 상자를 원통 쓰레기통으로, 걸레 양동이를 입체로 바꿨다. 보행 거울은 늑목 상자로 바꿨다. 새 겉면은 모두 `PhotoSurface`다. 벽 타일이 방 안에서 섞이던 것은 `RaycastWallFaceSkin2D`(면마다 그림)로 맞췄다.
 - 옛 씬: `RealHyunzun_Claude`, `RealHyunzun_Claude 2`와 `Assets/Hyunwoo`의 다른 씬(`RealHyunzun`, `_GPT`, `_Mission`, `_Main_IronGrate`, 시험 씬)에 있던 천장등·깨진 등·무영등·드레싱 카트·화분 빌보드를 `LowPolyFixtures`로 입체로 바꿨다.
   빌더(`ClaudeGameBuilder.Level`, `Claude2Builder.Kit`, `Claude2Builder.RoomsNorth`)도 처음부터 입체를 만든다.
 - 발전기 계기판, 밸브 손잡이, 드럼통, 기름통, 휠체어 바퀴, 차단기 레버, 자판기 앞·옆면(`Textures/Props`)은 `IntroBuilder.PropPhotoArt()`가 사진 결로 그린다. `Claude2Builder`도 이 함수를 부른다.

@@ -57,7 +57,11 @@ namespace Hyunwoo._Scripts.Save
                 if (index < 0) continue;
                 OrganBlood state = _data.organs[index];
                 organ.BloodGauge = state.blood;
-                if (state.connected && organ.TryGetComponent(out institution socket)) socket.RestoreConnection();
+                if (state.connected && organ.TryGetComponent(out institution socket))
+                {
+                    socket.RestoreConnection();
+                    organ.FirstBeatPending = organ.ConnectedToHeart && state.firstBeatPending;
+                }
             }
             _inventory.Restore(_data.items);
             if (_data.scenePath != gameObject.scene.path) return;
@@ -104,7 +108,8 @@ namespace Hyunwoo._Scripts.Save
                 {
                     id = id,
                     blood = organ.BloodGauge,
-                    connected = organ.TryGetComponent(out institution socket) && socket.Connected
+                    connected = organ.TryGetComponent(out institution socket) && socket.Connected,
+                    firstBeatPending = organ.FirstBeatPending
                 });
             }
             _data.items = _inventory.Capture();
