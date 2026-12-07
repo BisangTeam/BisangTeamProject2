@@ -23523,6 +23523,7 @@ Transform:
   - {fileID: 1345784207}
   - {fileID: 1911389644}
   - {fileID: 1354498210}
+  - {fileID: 1477140375}
   m_Father: {fileID: 1513418147}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &151988611
@@ -40444,10 +40445,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13d86deeb2e01464ca283e3c99563f14, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastWallDecoration2D
-  image: {fileID: 2800000, guid: 102cf43eaff19db409d1c1b2a5b6a7f1, type: 3}
+  image: {fileID: 2800000, guid: 12f6cb34a9fdc07429d9c582c6ea2004, type: 3}
   width: 0.85
-  height: 0.649
-  elevation: 0.247
+  height: 0.6649194
+  elevation: 0.23904032
   twoSided: 0
   swayAmplitude: 0
   swayCyclesPerSecond: 0.6
@@ -172257,10 +172258,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13d86deeb2e01464ca283e3c99563f14, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastWallDecoration2D
-  image: {fileID: 2800000, guid: c9bb0358ce55f784eb7a6db9957c5eac, type: 3}
-  width: 0.78674847
-  height: 0.56
-  elevation: 0.2914286
+  image: {fileID: 2800000, guid: 0bc7b00097bc4de488c5e0a3acd902c5, type: 3}
+  width: 0.6666667
+  height: 0.5208334
+  elevation: 0.3110119
   twoSided: 0
   swayAmplitude: 0
   swayCyclesPerSecond: 0.6
@@ -207535,6 +207536,57 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4287934136
   drawTop: 1
+--- !u!1 &1107622564
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1107622565}
+  - component: {fileID: 1107622566}
+  m_Layer: 0
+  m_Name: "Guide Map Board (\uBCD1\uB3D9 \uC785\uAD6C \uC548\uB0B4\uB3C4)"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1107622565
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1107622564}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: 0.7071068, w: 0.7071067}
+  m_LocalPosition: {x: 21.988, y: 16.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1477140375}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1107622566
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1107622564}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13d86deeb2e01464ca283e3c99563f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo._Scripts.RenderObjects.RaycastWallDecoration2D
+  image: {fileID: 2800000, guid: c7d552cd23482fd499c312e19e7ddce7, type: 3}
+  width: 0.66666675
+  height: 0.5208334
+  elevation: 0.3110119
+  twoSided: 0
+  swayAmplitude: 0
+  swayCyclesPerSecond: 0.6
 --- !u!1 &1107629707
 GameObject:
   m_ObjectHideFlags: 0
@@ -250193,7 +250245,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b2e3ba8faa24bdc9414f0190f156d23, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.HumanBodySystem.HeartModule
-  bloodPerBeat: 11
+  bloodPerBeat: 15
   delaySeconds: 1
 --- !u!224 &1385264449
 RectTransform:
@@ -266400,6 +266452,38 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4290036393
   drawTop: 1
+--- !u!1 &1477140374
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1477140375}
+  m_Layer: 0
+  m_Name: "Guide Maps (2026-12-07 \uC6D0\uB0B4 \uC548\uB0B4\uB3C4)"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1477140375
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1477140374}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1107622565}
+  m_Father: {fileID: 151988610}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1477235348
 GameObject:
   m_ObjectHideFlags: 0
