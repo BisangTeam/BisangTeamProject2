@@ -122,6 +122,7 @@ namespace Hyunwoo._Scripts.Surfaces
             Vector3Int cell = tilemap.WorldToCell(hit.point - hit.normal * 0.001f);
             TileBase tile = tilemap.GetTile(cell);
             u = CalculateU(hit, tilemap, cell);
+            if (tile != null && RaycastWallFaceSkin2D.TryGet(cell, hit.normal, out Texture2D skin)) return skin;
             return tile != null && _tileTextures.TryGetValue(tile, out Texture2D texture) ? texture : fallback;
         }
 

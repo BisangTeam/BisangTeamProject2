@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83c9b4dc0b206154caf2c70020a9a3e7, type: 3}
+  m_Name: OPS-08-001_Success
+  m_EditorClassIdentifier: Assembly-CSharp::Seonho._09.SO.Scripts.DocumentWritingDataSO
+  <Theme>k__BackingField: "OPS-08-001 : \uC784\uBB34 \uC131\uACF5"
+  <Writing>k__BackingField: "**\uBCF4\uC548 \uB4F1\uAE09:** \uAE30\uBC00\n**\uBC1C\uC2E0
+    \uAE30\uAD00:** \u2588\u2588\u2588\u2588 \uD2B9\uBCC4\uC784\uBB34\uAD6D\n**\uB300\uC0C1
+    \uC2DC\uC124:** \uBE44\uC0C1\uC885\uD569\uBCD1\uC6D0\n---\n\uC911\uC559 \uD1B5\uC81C
+    \uC124\uBE44\uC758 \uC815\uC0C1 \uAC00\uB3D9 \uBC0F \uC678\uBD80 \uD1B5\uC81C\uB9DD\uACFC\uC758
+    \uC5F0\uACB0 \uBCF5\uAD6C\uAC00 \uD655\uC778\uB418\uC5C8\uB2E4.\n\n\uC2E4\uD5D8\uCCB4
+    07 \uBC0F 08\uC758 \uC2E0\uCCB4 \uC81C\uC5B4\uAD8C\uC774 \uC911\uC559 \uD1B5\uC81C
+    \uC2DC\uC2A4\uD15C\uC73C\uB85C \uC774\uAD00\uB418\uC5C8\uB2E4. \uB450 \uC2E4\uD5D8\uCCB4\uC758
+    \uC790\uC728\uC801 \uC2E0\uCCB4 \uC81C\uC5B4 \uAD8C\uD55C\uC740 \uD68C\uC218\uB418\uC5C8\uB2E4.\n\n\uB450
+    \uC2E4\uD5D8\uCCB4\uC5D0 \uB300\uD55C \uD68C\uC218 \uC808\uCC28\uB97C \uAC1C\uC2DC\uD558\uB77C.\n---"
+  <Paper>k__BackingField: {fileID: 21300000, guid: 333486f01da5cda44b2e7d9cb5e984fe, type: 3}
+  <Image>k__BackingField: []

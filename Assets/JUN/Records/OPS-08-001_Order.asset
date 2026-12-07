@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83c9b4dc0b206154caf2c70020a9a3e7, type: 3}
+  m_Name: OPS-08-001_Order
+  m_EditorClassIdentifier: Assembly-CSharp::Seonho._09.SO.Scripts.DocumentWritingDataSO
+  <Theme>k__BackingField: OPS-08-001
+  <Writing>k__BackingField: "**\uBCF4\uC548 \uB4F1\uAE09:** \uAE30\uBC00\n**\uBC1C\uC2E0
+    \uAE30\uAD00:** \u2588\u2588\u2588\u2588 \uD2B9\uBCC4\uC784\uBB34\uAD6D\n**\uC218\uC2E0
+    \uB300\uC0C1:** \uC9C0\uC815 \uC784\uBB34 \uC218\uD589\uC790(\uC774\uD558 08)\n**\uB300\uC0C1
+    \uC2DC\uC124:** \uBE44\uC0C1\uC885\uD569\uBCD1\uC6D0\n---\n\uB300\uC0C1 \uC2DC\uC124\uC740
+    \u2588\u2588\u2588\u2588\uB144 \u2588\u2588\uC6D4 \u2588\u2588\uC77C \uBC1C\uC0DD\uD55C
+    \uC0AC\uACE0 \uC774\uD6C4 \uD3D0\uC1C4\uB418\uC5C8\uB2E4. \uC0AC\uACE0 \uB2F9\uC2DC
+    \uB450\uC808\uB41C \uC9C0\uD558 \uC2DC\uC124\uACFC \uC678\uBD80 \uD1B5\uC81C\uB9DD
+    \uAC04\uC758 \uC5F0\uACB0\uC740 \uD604\uC7AC\uAE4C\uC9C0 \uBCF5\uAD6C\uB418\uC9C0
+    \uC54A\uC558\uB2E4.\n\n08\uC740 \uB300\uC0C1 \uC2DC\uC124\uC5D0 \uC9C4\uC785\uD558\uC5EC
+    \uC9C0\uD558 \uC911\uC559 \uD1B5\uC81C \uC124\uBE44\uB97C \uAC00\uB3D9\uD558\uACE0
+    \uC678\uBD80 \uC5F0\uACB0\uC744 \uBCF5\uAD6C\uD558\uB77C.\n\n\uC9C0\uD558 \uC2DC\uC124
+    \uC9C4\uC785 \uC2DC \uC911\uC559\uC9C4\uB8CC\uBD80 \uB0B4 \uC804\uC6A9 \uC5D8\uB9AC\uBCA0\uC774\uD130\uB97C
+    \uC774\uC6A9\uD560 \uAC83. \uD574\uB2F9 \uC5D8\uB9AC\uBCA0\uC774\uD130\uB294
+    \uCCA8\uBD80 \uC9C0\uB3C4\uC5D0 \uC6D0\uC73C\uB85C \uD45C\uC2DC\uB41C \uC81C\uD55C\uAD6C\uC5ED
+    \uB0B4\uC5D0 \uC704\uCE58\uD55C\uB2E4.\n---\n**\uCCA8\uBD80 \uC790\uB8CC:** \uB300\uC0C1
+    \uC2DC\uC124 \uC548\uB0B4\uB3C4\n**\uC2B9\uC778\uC790:** \u2588\u2588\u2588\u2588"
+  <Paper>k__BackingField: {fileID: 21300000, guid: f752545c012dd024bbcdedb74cc90b28, type: 3}
+  <Image>k__BackingField:
+  - {fileID: 21300000, guid: 048cf5f0acac052499c9b99674dfbd1e, type: 3}

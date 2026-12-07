@@ -23,6 +23,7 @@ namespace Hyunwoo._Scripts.Save
         public string id;
         public float blood;
         public bool connected;
+        public bool firstBeatPending;
     }
 
     [Serializable]

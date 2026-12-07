@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace Hyunwoo.HumanBodySystem
 {
-    // LateUpdate에서 심장(-10)이 공급한 혈액까지 반영한 뒤 1인칭 화면(0)을 그린다.
     [DefaultExecutionOrder(-5)]
     public class EyeModule : AbstractViscera
     {
@@ -35,7 +34,6 @@ namespace Hyunwoo.HumanBodySystem
             float visionGauge = Capacity * GetVisionRatio(ratio);
             if (smoothBloodVision && ConnectedToHeart && _visionGauge.HasValue)
             {
-                // 한 박동 안의 출렁임은 무시하되, 피가 비거나 가득 차면 시야도 끝값에 닿는다.
                 float upperBound = visionGauge + PulseBandWidth * ratio;
                 visionGauge = Mathf.Clamp(_visionGauge.Value, upperBound - PulseBandWidth, upperBound);
             }
@@ -55,7 +53,6 @@ namespace Hyunwoo.HumanBodySystem
                 target = Mathf.Lerp(previous.abilityValue, abilityValue, fraction);
             }
 
-            // 혈액팩처럼 한 번에 많이 채워도 화면은 잠깐에 걸쳐 적응한다.
             float blend = 1f - Mathf.Exp(-Time.deltaTime / VisionResponseSeconds);
             float strength = Mathf.Lerp(_currentShadowStrength ?? target, target, blend);
             _currentShadowStrength = strength;

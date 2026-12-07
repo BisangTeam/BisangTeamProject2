@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: P_06_WardStatus
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "\uBCD1\uB3D9 \uD604\uD669\uD310"
+  <Writing>k__BackingField: "101\uD638 \uC138 \uBA85, 102\uD638 \uC138 \uBA85, 104\uD638
+    \uB450 \uBA85, 105\uD638 \uD55C \uBA85, 106\uD638 \uB450 \uBA85. 103\uD638\uB294
+    \uBE44\uC5B4 \uC788\uB2E4.\n\n\uC624\uB298 \uC804\uC6D0 \uB450 \uBA85. \uC62E\uACA8
+    \uAC04 \uBCD1\uC6D0 \uC774\uB984 \uCE78\uC740 \uBE44\uC5B4 \uC788\uB2E4.\n\n\uD2B9\uBCC4\uBCD1\uC2E4
+    \uCE78\uC740 \uC816\uC740 \uAC78\uB808\uB85C \uC9C0\uC6B4 \uC790\uAD6D\uB9CC
+    \uB0A8\uC558\uB2E4. \uC9C0\uC6B4 \uC790\uB9AC \uC544\uB798\uB85C 0412\uB77C\uB294
+    \uC22B\uC790\uAC00 \uD76C\uBBF8\uD558\uAC8C \uBE44\uCE5C\uB2E4."
+  <Paper>k__BackingField: {fileID: 21300000, guid: 097ca364cf12a9c469782c79ac9bc24e, type: 3}
+  <Image>k__BackingField: []
+  links: []

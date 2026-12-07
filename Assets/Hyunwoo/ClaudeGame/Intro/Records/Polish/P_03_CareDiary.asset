@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
+  m_Name: P_03_CareDiary
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
+  <Theme>k__BackingField: "\uAC04\uBCD1 \uC77C\uC9C0"
+  <Writing>k__BackingField: "\uC810\uC2EC\uC740 \uBC18 \uACF5\uAE30 \uB4DC\uC168\uB2E4.
+    \uC624\uD6C4\uC5D0 \uCC44\uD608\uC774 \uB610 \uC788\uC5C8\uB2E4. \uC774\uBC88
+    \uC8FC\uC5D0\uB9CC \uB124 \uBC88\uC9F8\uB2E4. \uBB34\uC2A8 \uAC80\uC0AC\uB0D0\uACE0
+    \uBB3C\uC5C8\uB354\uB2C8 \uC7AC\uAC80\uC774\uB77C\uACE0\uB9CC \uD588\uB2E4.\n\n\uC606
+    \uCE68\uB300 \uD658\uC790\uB294 \uC544\uCE68\uC5D0 \uD2B9\uBCC4\uBCD1\uC2E4\uB85C
+    \uC62E\uACBC\uB2E4. \uC9D0\uC740 \uADF8\uB300\uB85C \uB450\uACE0 \uAC14\uB2E4.
+    \uC800\uB141\uC774 \uB418\uB3C4\uB85D \uC544\uBB34\uB3C4 \uAC00\uC9C0\uB7EC \uC624\uC9C0
+    \uC54A\uC558\uB2E4.\n\n\uBC24\uC5D0 \uBCF5\uB3C4\uC5D0\uC11C \uBC14\uD034 \uC18C\uB9AC\uAC00
+    \uB098\uBA74 \uCEE4\uD2BC\uC744 \uCE58\uB77C\uACE0 \uAC04\uD638\uC0AC\uAC00 \uB9D0\uD588\uB2E4.
+    \uC774\uC720\uB97C \uBB3C\uC73C\uB2C8 \uB2E4\uB978 \uD658\uC790\uB4E4\uC774 \uB180\uB780\uB2E4\uACE0
+    \uD588\uB2E4."
+  <Paper>k__BackingField: {fileID: 21300000, guid: 87c9357b855eac0479e6c3d71ec18166, type: 3}
+  <Image>k__BackingField: []
+  links: []
