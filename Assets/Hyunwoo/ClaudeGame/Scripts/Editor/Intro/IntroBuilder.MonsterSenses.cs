@@ -100,9 +100,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             FillIfEmpty(capture, "hand", Named<Animator>("Grip"), "MonsterCapture.Hand");
             FillIfEmpty(capture, "face", Named<Animator>("Face"), "MonsterCapture.Face");
             FillIfEmpty(capture, "monitor", Named<UnityEngine.UI.Image>("CRT Background"), "MonsterCapture.Monitor");
-            // 이 씬에서 잡히면 짧게 끝난다: 07이 꽥 하고 한 번 지르고, 바로 화면이 지지직거리며 끊긴다 (2026-12-04).
-            // 씬에 놓인 07에만 켠다. JUN의 프리팹과 JUN의 씬은 원래 연출 그대로다.
-            S(capture, "quickScare", true);
             // 그 비명은 합성음 대신 사용자가 고른 녹음이다 (2026-12-04). 07의 숨소리와 같은 사람(pantoman)이 만든 '덮치는 비명'이라
             // 목소리 결이 07과 맞고, 첫 0.1초 안에 커져서 얼굴이 덮치는 0.24초 안에 다 들린다. 남은 꼬리는 지지직 소리 밑으로 잦아든다.
             // 원본(.mp3)이 작게 들려서 +6 dB 키우고 봉우리만 둥글게 누른 사본(-loud.wav)을 쓴다 (2026-12-04, 원본은 다시 만들 때 쓰려고 남겨 둔다).

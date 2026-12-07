@@ -28,8 +28,8 @@ namespace Hyunwoo.ClaudeGame
 
         [Header("07 추격 난이도 (구역마다)")]
         [Tune("1구역 (병동)"), Tooltip("2026-12-04 사용자 요청으로 2구역보다 아주 조금 쉽다: 조금 느리고, 노려보는 시간이 길고, 놓친 뒤 덜 따라온다")]
-        public ChasePressure zone1Chase = new(3.2f, 1.12f, 0.6f, 0.6f, 4f, 13f, 0.55f);
-        [Tune("2구역 (중앙진료부)")] public ChasePressure zone2Chase = new(3.4f, 1.2f, 0.5f, 0.5f, 4.5f, 14f, 0.6f);
+        public ChasePressure zone1Chase = new(2.6f, 0.92f, 0.6f, 0.6f, 4f, 13f, 0.55f);
+        [Tune("2구역 (중앙진료부)")] public ChasePressure zone2Chase = new(2.8f, 0.97f, 0.5f, 0.5f, 4.5f, 14f, 0.6f);
         [Tune("엘리베이터 첫 추격"), Tooltip("엘리베이터가 올라오는 동안. 달리기보다 조금 느려서 기둥을 돌며 버틸 수 있다. 다리 피가 떨어지면 잡힌다")]
         public ScriptedChase liftChase = new(new ChasePressure(2.3f, 0.88f, 1f, 0.9f, 60f, 6f, 0f), 13f, 2.5f);
         [Tune("지하 마지막 추격"), Tooltip("어두운 수용 구역에서 내부 조종실까지")]

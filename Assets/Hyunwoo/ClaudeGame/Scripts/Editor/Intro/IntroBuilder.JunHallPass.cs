@@ -19,7 +19,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
     //  2) 메인 홀 환풍구를 없앤다: 덕트 A·A1·A2와 홀 위 A3 토막, 홀 천장 철망, 입구 '메인 홀 (19,14)'·'남자 화장실 (28,11)'.
     //     도입부 철창 (16,12)과 1구역 덕트는 그대로다.
     //  3) 모든 구역의 포스터·안내문·게시판·액자·문 이름판을 키우고 눈높이로 내린다 (JunPosters). 다른 장식·손잡이·앞 가구와 겹치지 않게 한다.
-    //  4) 07이 앞에서 덮치면 손 없이 바로 얼굴 (MonsterCapture.faceFromFront를 이 씬의 Enemy에서 켠다).
     // 이 씬의 다른 것은 건드리지 않는다 (JUN 씬은 사용자가 허락한 곳만 고친다).
     public static partial class IntroBuilder
     {
@@ -49,7 +48,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             JunHallWindows(c);
             JunHallVents(c);
             JunPosters(c);
-            JunCaptureFromFront(c);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -387,23 +385,6 @@ namespace Hyunwoo.ClaudeGame.EditorTools
                 d.Configure(d.Image, d.Width * scale, heightM / Mpu, bottomM / Mpu);
             EditorUtility.SetDirty(d);
             if (frame != null) EditorUtility.SetDirty(frame);
-        }
-
-        #endregion
-
-        #region 4) 잡기 연출
-
-        private static void JunCaptureFromFront(Ctx c)
-        {
-            GameObject enemy = Find(c.Scene, "Left/Enemy");
-            MonsterCapture capture = enemy != null ? enemy.GetComponent<MonsterCapture>() : null;
-            if (capture == null)
-            {
-                Report.AppendLine("잡기 연출: Left/Enemy의 MonsterCapture를 못 찾았다.");
-                return;
-            }
-            S(capture, "faceFromFront", true);
-            Report.AppendLine("잡기 연출: 07이 앞에서 덮치면 손 없이 바로 얼굴 (faceFromFront 켬, 앞 60°).");
         }
 
         #endregion
