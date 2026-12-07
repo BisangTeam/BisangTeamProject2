@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Hyunwoo.HumanBodySystem
 {
-    [DefaultExecutionOrder(-10)] // 장기가 혈액을 소모한 뒤, 혈관과 게이지를 그리기 전에 공급한다.
+    [DefaultExecutionOrder(-10)] 
     public class HeartModule : MonoBehaviour
     {
         [SerializeField, Min(0f)] private float twoOrganNetGainPerSecond = 0.1f;
