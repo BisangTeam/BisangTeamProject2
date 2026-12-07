@@ -43,7 +43,7 @@ namespace Hyunwoo.ClaudeGame
             _user = null;
         }
 
-        private void OnSolved()
+        internal void OnSolved()
         {
             _solved = true;
             StoryFlags.Raise(solvedFlag);

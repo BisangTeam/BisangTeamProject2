@@ -119,11 +119,13 @@ namespace Hyunwoo.HumanBodySystem
             _heartModule = heart;
         }
 
-        internal void SetDrainRelativeTo(AbstractViscera reference, float ratio)
+        // 1초에 빠지는 기본 양을 정한다. 손·다리는 여기에 DrainRateMultiplier(쉴 때 0.5, 쓸 때 1, 달릴 때 1.5)를 곱한다.
+        internal void SetDrainPerSecond(float perSecond)
         {
-            updateTime = reference.updateTime;
-            reduceGauge = reference.reduceGauge * ratio;
+            reduceGauge = Mathf.Max(0f, perSecond) * Mathf.Max(0.05f, updateTime);
         }
+
+        public float CurrentDrainPerSecond => NaturalDrainPerSecond * DrainRateMultiplier;
 
         public void ConnectionBlood()
         {

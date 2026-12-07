@@ -7,6 +7,10 @@ public class LineTest : MonoBehaviour
     private enum State { Extending, Dragging, Connected, Retracting }
 
     [SerializeField, Min(2)] private int _pointCount = 15;
+    [SerializeField, Range(0f, 1f)] private float _damping = 0.99f;
+    [SerializeField, Range(0f, 1f)] private float _stiffness = 0.5f;
+    [SerializeField, Range(0f, 1f)] private float _bendStiffness = 0.02f;
+    [SerializeField, Min(0f)] private float _segSpringStrength = 10f;
     [SerializeField, Min(0.05f)] private float _extensionDuration = 0.45f;
     [SerializeField, Min(0f)] private float _settleDuration = 0.35f;
     [SerializeField, Min(0.05f)] private float _retractDuration = 0.45f;
@@ -22,15 +26,21 @@ public class LineTest : MonoBehaviour
     private Vector3 _heart;
     private Vector3 _organ;
     private Vector3[] _points;
+    private Vector3[] _previous;
     private Vector3[] _lastShape;
+    private float[] _releaseDistances;
     private float _elapsed;
+    private float _stepRemainder;
+    private const float MotionStep = 1f / 60f;
 
     private void Awake()
     {
         _line = GetComponent<LineRenderer>();
         int count = Mathf.Max(2, _pointCount);
         _points = new Vector3[count];
+        _previous = new Vector3[count];
         _lastShape = new Vector3[count];
+        _releaseDistances = new float[count];
     }
 
     public void Begin(Vector3 heartPos, Mouse mouse = null)
@@ -41,7 +51,8 @@ public class LineTest : MonoBehaviour
         _state = mouse == null ? State.Extending : State.Dragging;
         _elapsed = 0f;
         _line.positionCount = _points.Length;
-        DrawCurve(heartPos, 0f);
+        _stepRemainder = 0f;
+        PlaceStraight(heartPos);
     }
 
     private void LateUpdate()
@@ -49,14 +60,14 @@ public class LineTest : MonoBehaviour
         if (_state == State.Dragging && _mouse != null && _mouse.added)
         {
             Vector3 tip = insManager.Instance.GetBloodPoint(_camera, _mouse.position.ReadValue());
-            DrawCurve(tip, _motionBend);
+            FollowTip(tip, Time.deltaTime, _damping);
         }
         else if (_state == State.Connected && _elapsed < _settleDuration)
         {
-            float t = Advance(_settleDuration);
-            for (int i = 0; i < _points.Length; i++)
-                _points[i] = Vector3.Lerp(_lastShape[i], PointOnCurve(_organ, i, _motionBend * 0.3f), t);
-            _line.SetPositions(_points);
+            float step = Mathf.Min(Time.deltaTime, _settleDuration - _elapsed);
+            _elapsed += step;
+            float damping = _damping * (1f - _elapsed / _settleDuration);
+            FollowTip(_organ, step, damping);
         }
         else if (_state == State.Retracting)
         {
@@ -67,11 +78,19 @@ public class LineTest : MonoBehaviour
     public bool ExtendTowards(Vector3 target)
     {
         float t = Advance(_extensionDuration);
-        DrawCurve(Vector3.Lerp(_heart, target, t), _motionBend * (1f - 0.55f * t));
+        Vector3 travel = target - _heart;
+        Vector3 bow = Vector3.Cross(Vector3.forward, travel) * (_motionBend * 4f * t * (1f - t));
+        FollowTip(_heart + travel * t + bow, Time.deltaTime, _damping);
         return t >= 1f;
     }
 
-    public void PlaceStraight(Vector3 endPos) => DrawCurve(endPos, 0f);
+    public void PlaceStraight(Vector3 endPos)
+    {
+        int last = _points.Length - 1;
+        for (int i = 0; i <= last; i++)
+            _previous[i] = _points[i] = Vector3.Lerp(_heart, endPos, (float)i / last);
+        _line.SetPositions(_points);
+    }
 
     public void AttachTo(Vector3 endPos)
     {
@@ -81,7 +100,6 @@ public class LineTest : MonoBehaviour
         _organ = endPos;
         _points[_points.Length - 1] = endPos;
         _line.SetPositions(_points);
-        System.Array.Copy(_points, _lastShape, _points.Length);
     }
 
     public void Retract()
@@ -90,18 +108,31 @@ public class LineTest : MonoBehaviour
         _state = State.Retracting;
         _elapsed = 0f;
         System.Array.Copy(_points, _lastShape, _points.Length);
+        for (int i = 1; i < _points.Length; i++)
+            _releaseDistances[i] = _releaseDistances[i - 1] + Vector3.Distance(_points[i - 1], _points[i]);
     }
 
     private void UpdateRetraction()
     {
-        float t = Advance(_retractDuration);
+        _elapsed += Time.deltaTime;
+        float t = Mathf.Clamp01(_elapsed / Mathf.Max(0.05f, _retractDuration));
+        float remaining = 1f - Mathf.SmoothStep(0f, 1f, t);
+        int last = _points.Length - 1;
+        Vector3 bend = Vector3.Cross(Vector3.forward, _lastShape[last] - _heart) * _motionBend;
+        int segment = 1;
         // 분리할 때의 곡선을 따라 각 마디가 심장 쪽으로 되감긴다.
         for (int i = 1; i < _points.Length; i++)
         {
-            float index = i * (1f - t);
-            int left = Mathf.FloorToInt(index);
-            int right = Mathf.Min(left + 1, _points.Length - 1);
-            _points[i] = Vector3.Lerp(_lastShape[left], _lastShape[right], index - left);
+            float distance = _releaseDistances[i] * remaining;
+            while (segment < i && _releaseDistances[segment] < distance) segment++;
+            float along = Mathf.InverseLerp(_releaseDistances[segment - 1], _releaseDistances[segment], distance);
+            Vector3 onLine = Vector3.Lerp(_lastShape[segment - 1], _lastShape[segment], along);
+            // 끝에서 먼저 풀리고 가운데 마디가 뒤이어 튕긴다.
+            float u = (float)i / last;
+            float delay = 0.2f * (1f - u);
+            float phase = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(delay, delay + 0.65f, t));
+            float recoil = Mathf.Sin(Mathf.PI * phase) * (1f - phase);
+            _points[i] = onLine + bend * (u * recoil * remaining);
         }
         _line.SetPositions(_points);
         if (t >= 1f) gameObject.SetActive(false);
@@ -113,18 +144,56 @@ public class LineTest : MonoBehaviour
         return Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(_elapsed / Mathf.Max(0.05f, duration)));
     }
 
-    private void DrawCurve(Vector3 tip, float bend)
+    private void FollowTip(Vector3 tip, float deltaTime, float damping)
     {
-        for (int i = 0; i < _points.Length; i++)
-            _points[i] = PointOnCurve(tip, i, bend);
+        int last = _points.Length - 1;
+        Vector3 from = _points[last];
+        float toStep = MotionStep - _stepRemainder;
+        _stepRemainder += deltaTime;
+        while (_stepRemainder >= MotionStep)
+        {
+            _points[last] = Vector3.Lerp(from, tip, toStep / deltaTime);
+            SimulateSegments(damping);
+            _stepRemainder -= MotionStep;
+            toStep += MotionStep;
+        }
+        _points[last] = tip;
         _line.SetPositions(_points);
     }
 
-    private Vector3 PointOnCurve(Vector3 tip, int index, float bend)
+    private void SimulateSegments(float damping)
     {
-        float t = (float)index / (_points.Length - 1);
-        Vector3 side = Vector3.Cross(Vector3.forward, tip - _heart);
-        // 양 끝은 고정하고 가운데 점을 옆으로 밀어 한 줄의 곡선을 만든다.
-        return Vector3.Lerp(_heart, tip, t) + side * (4f * t * (1f - t) * bend);
+        int last = _points.Length - 1;
+        float spacing = Vector3.Distance(_heart, _points[last]) / last;
+        // 이전 위치로 관성을 구하면 끝을 꺾어도 가운데 마디가 뒤늦게 따라온다.
+        for (int i = 1; i < last; i++)
+        {
+            Vector3 velocity = (_points[i] - _previous[i]) * damping;
+            Vector3 springs = Stretch(_points[i - 1] - _points[i], spacing)
+                            + Stretch(_points[i + 1] - _points[i], spacing);
+            _previous[i] = _points[i] + velocity + springs * (_segSpringStrength * MotionStep * MotionStep);
+        }
+        _previous[0] = _heart;
+        _previous[last] = _points[last];
+        (_points, _previous) = (_previous, _points);
+        Constrain(1, spacing, _stiffness);
+        Constrain(2, spacing * 2f, _bendStiffness);
+    }
+
+    private void Constrain(int stride, float restLength, float strength)
+    {
+        int last = _points.Length - 1;
+        for (int a = 0, b = stride; b <= last; a++, b++)
+        {
+            Vector3 correction = Stretch(_points[b] - _points[a], restLength) * strength;
+            if (a > 0) _points[a] += correction * (b == last ? 1f : 0.5f);
+            if (b < last) _points[b] -= correction * (a == 0 ? 1f : 0.5f);
+        }
+    }
+
+    private static Vector3 Stretch(Vector3 offset, float restLength)
+    {
+        float length = offset.magnitude;
+        return length > 0.000001f ? offset * ((length - restLength) / length) : Vector3.zero;
     }
 }

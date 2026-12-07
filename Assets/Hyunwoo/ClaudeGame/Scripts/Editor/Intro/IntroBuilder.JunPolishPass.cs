@@ -64,7 +64,7 @@ namespace Hyunwoo.ClaudeGame.EditorTools
             PolishLinenCart(c);
             PolishDecorOverlaps(c);
             PolishDoors(c);
-            PolishWallSkins(c);
+            UnifyWallSkins(c, c.Level); // 12-07 플레이 피드백: 바닥 구역에 맞춰 면을 모두 맞춘다 (예전 PolishWallSkins 대신)
             PolishLights(c);
 
             EditorSceneManager.MarkSceneDirty(scene);

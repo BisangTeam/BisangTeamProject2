@@ -18,7 +18,10 @@ namespace Hyunwoo.ClaudeGame
         public bool IsDown => _down;
         public event Action<BreakerSwitch> Pulled;
 
-        public override string Prompt => $"{number}번 차단기 내리기";
+        [Tooltip("분전반 이름표 (예: 주 전원). 비우면 번호만 띄운다")]
+        [SerializeField] private string label;
+
+        public override string Prompt => string.IsNullOrEmpty(label) ? $"{number}번 차단기 내리기" : $"{number}번 차단기 ({label}) 내리기";
         public override bool CanInteract => base.CanInteract && !_down;
 
         public override void Interact(PlayerInteractor interactor)

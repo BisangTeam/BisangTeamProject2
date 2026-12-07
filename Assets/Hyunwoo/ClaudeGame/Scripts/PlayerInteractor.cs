@@ -1,5 +1,6 @@
 using Hyunwoo._Scripts.Gameplay;
 using Hyunwoo._Scripts.Write;
+using Hyunwoo.HumanBodySystem;
 using Hyunwoo.Raycasting2D.Scripts;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -95,6 +96,7 @@ namespace Hyunwoo.ClaudeGame
                 if (pressedF || (!target.OpensDoor && keys != null && keys.eKey.wasPressedThisFrame))
                 {
                     if (_doors != null) _doors.ConsumeInputThisFrame();
+                    HandModule.MarkActiveUsed();
                     target.Interact(this);
                 }
                 return;
@@ -107,6 +109,8 @@ namespace Hyunwoo.ClaudeGame
             if (door.isActiveAndEnabled)
             {
                 _doorPrompt = door.InteractionPrompt;
+                // 문은 RaycastDoorInteractor2D가 연다. 여는 순간 손을 쓴 것으로 친다.
+                if (pressedF) HandModule.MarkActiveUsed();
                 return;
             }
 
@@ -119,7 +123,7 @@ namespace Hyunwoo.ClaudeGame
             }
         }
 
-        private FacingInteractable FindTarget()
+        internal FacingInteractable FindTarget()
         {
             Vector2 position = _body.position;
             Vector2 forward = transform.up;
