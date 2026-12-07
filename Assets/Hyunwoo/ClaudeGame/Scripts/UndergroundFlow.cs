@@ -63,6 +63,13 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField] private Transform breakBlocker;
         [SerializeField, Min(1f)] private float rushSpeed = 6.5f;
         [SerializeField, Min(1)] private int breakHits = 3;
+        [SerializeField, Min(0f)] private float grateContactHold;
+        [Tooltip("철창을 붙잡고 미는 시간 (grateContactHold 뒤로 더). grateContactHold가 0이면 쓰지 않는다")]
+        [SerializeField, Min(0f)] private float gratePressExtra = 1.05f;
+        [Tooltip("07이 격리 처치실 문을 열기 전에 비우는 시간 (불이 나가고 조용한 동안). grateContactHold가 0이면 쓰지 않는다")]
+        [SerializeField, Min(0f)] private float grateLeadIn;
+        [Tooltip("문간에 서 있는 시간. grateContactHold가 0이면 쓰지 않는다")]
+        [SerializeField, Min(0f)] private float grateDoorwayPause = 0.62f;
 
         [Header("내려가기")]
         [SerializeField] private Transform b2Arrival;
@@ -180,6 +187,25 @@ namespace Hyunwoo.ClaudeGame
 
         #region 첫 추격과 엘리베이터
 
+#if UNITY_EDITOR
+        internal void PreviewEncounter(IntroDirector.HorrorMoment moment, PlayerInteractor interactor)
+        {
+            if (moment == IntroDirector.HorrorMoment.Grate)
+            {
+                Vector2 atDesk = Vector2.MoveTowards(grateFront.position, liftCheckpoint.position, 1.65f);
+                director.PlaceForPreview(atDesk, grateFront.position);
+                if (interactor.FindTarget() is UseSpot controlSwitch) controlSwitch.Interact(interactor);
+                if (!lift.Called) lift.Call();
+                return;
+            }
+
+            director.PlaceForPreview(liftCar.center, liftDoor.transform.position);
+            _lift = Lift.Boarded;
+            StoryFlags.Raise(BoardedFlag);
+            Descend();
+        }
+#endif
+
         // ElevatorArrival.onCalled. 엘리베이터가 올라오기 시작했다.
         public void OnElevatorCalled()
         {
@@ -197,6 +223,17 @@ namespace Hyunwoo.ClaudeGame
 
         private Coroutine _rush;
         private string _breakDoorMessage;
+        internal float GratePressureTime => grateContactHold > 0f ? grateContactHold + gratePressExtra : 0f;
+        internal MonsterFSM GrateMonster => flow != null ? flow.Monster : null;
+        internal bool HoldingGrate { get; private set; }
+        // 철창 연출의 박자. HorrorGrateImpact가 듣고 불빛·몸 반응을 맞춘다. 듣는 게 없으면 예전과 같다.
+        //  · GrateRushStarting(처음인지): 07이 격리 처치실 안에 멈춰 있고 아직 문이 열리기 전. 여기서 grateLeadIn초를 비운다.
+        //  · GrateCharge: 문간에 서 있던 07이 철창으로 달려들기 시작한다.
+        //  · GrateStruck: 철창에 부딪힌 순간. · GrateReleased: 철창을 놓았다.
+        public event System.Action<bool> GrateRushStarting;
+        public event System.Action GrateCharge;
+        public event System.Action GrateStruck;
+        public event System.Action GrateReleased;
 
         // 07이 격리 처치실에서 튀어나와 제어실 철창까지 달려와 부딪힌다 (쿵). 곧바로 철창 옆 잠긴 문으로 가서
         // 몇 번 치다 부수고 들어온다. 그 전에 플레이어가 환풍구에 들어가면 문을 그만 치고 07의 추격에 맡긴다.
@@ -204,7 +241,8 @@ namespace Hyunwoo.ClaudeGame
         private IEnumerator GrateRush(float delay, bool first)
         {
             if (flow == null) yield break;
-            flow.ForceChaseMusic = true;
+            bool pressOnBars = grateContactHold > 0f;
+            flow.ForceChaseMusic = !pressOnBars;
             yield return new WaitForSeconds(delay);
             while (flow.Capturing) yield return null;
             if (!first) yield return new WaitForSeconds(0.8f);
@@ -212,23 +250,46 @@ namespace Hyunwoo.ClaudeGame
             MonsterFSM monster = flow.Monster;
             if (monster == null) yield break;
             _lift = Lift.Chasing;
-            if (liftBurstDoor != null) liftBurstDoor.Unlock(true);
+            if (liftBurstDoor != null && !pressOnBars) liftBurstDoor.Unlock(true);
             Vector2 from = liftFrom != null ? (Vector2)liftFrom.position : playerBody.position;
-            flow.BeginScriptedChase(T.liftChase, liftArea, from, true, false);
+            flow.BeginScriptedChase(T.liftChase, liftArea, from, !pressOnBars, false);
             yield return null;
             Freeze(monster, from);
             EnemyVisual visual = monster.GetComponentInChildren<EnemyVisual>();
-            if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Roar, from, 0.9f, 1f, 24f);
-            yield return new WaitForSeconds(0.25f);
+            if (pressOnBars)
+            {
+                // 문이 열리기 전에 한 박자 비운다 (불이 나가고 아무 소리도 없는 동안).
+                GrateRushStarting?.Invoke(first);
+                if (grateLeadIn > 0f) yield return new WaitForSeconds(grateLeadIn);
+                if (liftBurstDoor != null) liftBurstDoor.Unlock(true);
+                AudioHub.Instance?.PlayAt(ProcAudio.Clunk, from, 0.42f, 0.74f, 18f);
+            }
+            else
+                AudioHub.Instance?.PlayAt(ProcAudio.Roar, from, 0.9f, 1f, 24f);
+            yield return new WaitForSeconds(pressOnBars ? 0.74f : 0.25f);
 
             // 1) 철창까지 달려와 부딪힌다
-            if (rushVia != null) yield return Run(monster, visual, rushVia.position, null);
-            yield return Run(monster, visual, grateFront.position, null);
+            if (rushVia != null) yield return Run(monster, visual, rushVia.position, null, pressOnBars ? 0.55f : 1f);
+            // The silhouette stops in the doorway long enough to be mistaken for a bystander.
+            if (pressOnBars && rushVia != null) yield return new WaitForSeconds(grateDoorwayPause);
+            if (pressOnBars) GrateCharge?.Invoke();
+            yield return Run(monster, visual, grateFront.position, null, pressOnBars ? 1.55f : 1f);
             Vector2 grate = grateFront.position;
+            HoldingGrate = pressOnBars;
+            GrateStruck?.Invoke();
             if (AudioHub.Instance != null)
             {
-                AudioHub.Instance.PlayAt(ProcAudio.Slam, grate, 1f, 0.7f, 30f);
+                if (!pressOnBars) AudioHub.Instance.PlayAt(ProcAudio.Slam, grate, 1f, 0.7f, 30f);
                 AudioHub.Instance.PlayAt(ProcAudio.ShutterSlam, grate, 1f, 0.8f, 30f);
+            }
+            if (pressOnBars)
+            {
+                yield return new WaitForSeconds(grateContactHold);
+                AudioHub.Instance?.PlayAt(ProcAudio.DuctHand, grate, 0.58f, 0.68f, 14f);
+                yield return new WaitForSeconds(GratePressureTime - grateContactHold);
+                HoldingGrate = false;
+                GrateReleased?.Invoke();
+                flow.ForceChaseMusic = true;
             }
             Vector2 back = from - grate;
             back = back.sqrMagnitude > 0.0001f ? back.normalized : Vector2.down;
@@ -241,6 +302,11 @@ namespace Hyunwoo.ClaudeGame
                 yield return Run(monster, visual, breakFront.position, () => VentCrawler.Inside);
                 Vector2 door = breakDoor.transform.position;
                 Vector2 stand = breakFront.position;
+                if (pressOnBars && !VentCrawler.Inside)
+                {
+                    AudioHub.Instance?.PlayAt(ProcAudio.Clunk, door, 0.52f, 1.23f, 16f);
+                    yield return new WaitForSeconds(0.48f);
+                }
                 for (int hit = 0; hit < breakHits && !VentCrawler.Inside; hit++)
                 {
                     yield return Run(monster, visual, Vector2.MoveTowards(stand, door, 0.22f), null, 5f);
@@ -251,7 +317,13 @@ namespace Hyunwoo.ClaudeGame
                         if (last) AudioHub.Instance.PlayAt(ProcAudio.ShutterSlam, door, 1f, 0.7f, 30f);
                     }
                     yield return Run(monster, visual, stand, null, 2f);
-                    if (hit < breakHits - 1) yield return new WaitForSeconds(Random.Range(0.45f, 0.65f));
+                    if (hit < breakHits - 1)
+                    {
+                        float pause = pressOnBars
+                            ? (hit == breakHits - 2 ? 1.12f : 0.20f)
+                            : Random.Range(0.45f, 0.65f);
+                        yield return new WaitForSeconds(pause);
+                    }
                 }
                 if (!VentCrawler.Inside)
                 {
@@ -333,6 +405,7 @@ namespace Hyunwoo.ClaudeGame
                 StopCoroutine(_rush);
                 _rush = null;
             }
+            HoldingGrate = false;
             if (flow != null) flow.ForceChaseMusic = false;
             StartCoroutine(BoardRoutine(chasing));
         }
@@ -379,7 +452,11 @@ namespace Hyunwoo.ClaudeGame
             if (AudioHub.Instance != null) AudioHub.Instance.PlayAt(ProcAudio.Clunk, car, 0.7f, 0.8f);
             yield return new WaitForSeconds(0.6f);
             U.descent.PlayAt(ProcAudio.EngineAway, car);
-            if (AudioHub.Instance != null) AudioHub.Instance.LoopAt(ProcAudio.Rumble, car, U.descent.volume, U.descendSeconds, 10f);
+            AudioSource rumble = AudioHub.Instance != null
+                ? AudioHub.Instance.LoopAt(ProcAudio.Rumble, car, U.descent.volume, U.descendSeconds, 10f) : null;
+            // LiftStallScare가 붙어 있으면 내려가다 멈추고, 어둠 속에서 머리 위를 긁는다 (없으면 예전 그대로).
+            if (TryGetComponent(out LiftStallScare stall))
+                yield return stall.Play(liftDoor != null ? (Vector2)liftDoor.transform.position : car, rumble, Hud);
             if (Hud != null) yield return Hud.FadeTo(1f, 1.6f);
 
             // 검은 화면 동안 지하 칸으로 옮긴다.
@@ -453,6 +530,7 @@ namespace Hyunwoo.ClaudeGame
             {
                 // 제어실로 돌아갔다. 부순 문을 다시 닫아 걸고, 07이 튀어나오는 연출부터 다시 한다.
                 if (_rush != null) StopCoroutine(_rush);
+                HoldingGrate = false;
                 RelockBreakDoor();
                 flow.EndScriptedChase(false);
                 _rush = StartCoroutine(GrateRush(0f, false));

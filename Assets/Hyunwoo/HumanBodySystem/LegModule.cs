@@ -7,11 +7,22 @@ namespace Hyunwoo.HumanBodySystem
     {
         [SerializeField] private PlayerMove playerMove;
         [SerializeField, Min(1f)] private float sprintSpeedMultiplier = 1.7f;
-        [SerializeField, Min(1f)] private float sprintDrainMultiplier = 2f;
         [SerializeField, Range(0.1f, 1f)] private float emptyTurnMultiplier = 0.45f;
 
-        protected override float DrainRateMultiplier =>
-            playerMove != null && playerMove.IsSprinting ? sprintDrainMultiplier : 1f;
+        [Header("소모 배율 (기본 소모량에 곱한다)")]
+        [SerializeField, Min(0f)] private float idleDrainMultiplier = 0.5f;
+        [SerializeField, Min(0f)] private float walkDrainMultiplier = 1f;
+        [SerializeField, Min(0f)] private float runDrainMultiplier = 1.5f;
+
+        protected override float DrainRateMultiplier
+        {
+            get
+            {
+                if (playerMove == null || !playerMove.isActiveAndEnabled) return idleDrainMultiplier;
+                if (playerMove.IsSprinting) return runDrainMultiplier;
+                return playerMove.IsWalking ? walkDrainMultiplier : idleDrainMultiplier;
+            }
+        }
 
         protected override void ApplyBloodStage(int index, float walkSpeed)
         {

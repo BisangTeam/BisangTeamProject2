@@ -37,6 +37,7 @@ namespace Hyunwoo._Scripts.Gameplay
         public float SprintSpeed { get; set; }
         public float TurnSpeedMultiplier { get; set; } = 1f;
         public bool IsSprinting { get; private set; }
+        public bool IsWalking { get; private set; }
         public float Stamina { get; private set; } = 1f;
         public bool Exhausted { get; private set; }
 
@@ -78,6 +79,7 @@ namespace Hyunwoo._Scripts.Gameplay
             _lastStepWasSprint = sprint;
 
             bool walking = input != Vector2.zero && moved;
+            IsWalking = walking;
             if (walking) Walk?.PlayStep();
             else if (_wasWalking) Walk?.StopStep();
             _wasWalking = walking;

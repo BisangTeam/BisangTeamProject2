@@ -13,12 +13,12 @@ using Random = UnityEngine.Random;
 namespace Hyunwoo.ClaudeGame
 {
     // 환풍구 안에서 엎드려 기어간다. Map Player에 붙는다.
-    //  · 다리가 아니라 손으로 몸을 끌고 간다. 손에 피가 많을수록 빠르고, 기어간 거리만큼 손의 피가 빠진다.
+    //  · 다리가 아니라 손으로 몸을 끌고 간다. 손에 피가 많을수록 빠르고, 기는 동안 손은 '쓰는 중'으로 피가 두 배로 빠진다.
     //    피가 바닥나도 멈추지는 않고 아주 느리게 긴다. 처음 들어가면 "손에 혈액을 넣으면 빨라진다."가 한 번 뜬다.
     //  · 철창이 박힌 구멍 앞에서는 철창에 얼굴을 대고 아래 방을 내다본다 (바닥 높이 눈, 고개만 조금 돌린다).
     //    그 앞을 07이 지나가면 보인다. 07이 철창 바로 앞에 오래 머물면 철창을 내리쳐 물러나게 된다 (VentStalker).
     //  · 덕트 바닥의 쪽지(VentNote)는 가까이 가서 읽는다.
-    //  · 손을 한 번 뻗어 끌 때마다 철판을 짚는 소리가 난다. 서두르면(달리기 키) 빠르지만 피가 더 든다.
+    //  · 손을 한 번 뻗어 끌 때마다 철판을 짚는 소리가 난다. 서두르면(달리기 키) 빠르다.
     //    덕트 안의 소리는 아래층의 07에게 들리지 않는다. 환풍구에 오르면 07은 따라오지 못한다 (2026-12-04).
     //  · 앞은 거의 보이지 않는다. 길은 뇌(VentMap)로, 07이 어디 있는지는 귀로 짐작한다.
     //  · 안에 있는 동안 걷기·문·숨기·손자국은 멈추고 몸 충돌체를 끈다. 방의 트리거도 밟지 않는다.
@@ -48,9 +48,6 @@ namespace Hyunwoo.ClaudeGame
         [SerializeField, Range(0.05f, 0.22f)] private float bodyRadius = 0.13f;
         [Tooltip("손을 한 번 뻗어 끄는 거리 (유닛)")]
         [SerializeField, Min(0.05f)] private float strokeLength = 0.5f;
-        [Tooltip("1유닛(2.1m) 기어갈 때 손에서 빠지는 피")]
-        [SerializeField, Min(0f)] private float bloodPerUnit = 6f;
-        [SerializeField, Min(1f)] private float hurryBloodMultiplier = 1.8f;
         [Tooltip("손의 피가 이만큼 이상이면 제 빠르기로 긴다. 적으면 그만큼 느려진다")]
         [SerializeField, Min(1f)] private float fullSpeedBlood = 30f;
         [Tooltip("손에 피가 하나도 없을 때의 빠르기 (제 빠르기에 곱한다)")]
@@ -408,11 +405,8 @@ namespace Hyunwoo.ClaudeGame
                 _stroke--;
                 Stroke(position, hurry);
             }
-            if (hand != null && bloodPerUnit > 0f)
-            {
-                float cost = distance * bloodPerUnit * (hurry ? hurryBloodMultiplier : 1f);
-                hand.BloodGauge = Mathf.Max(0f, hand.BloodGauge - cost);
-            }
+            // 기어가는 동안 손은 '쓰는 중'(소모 100%)이다. 거리마다 따로 빼던 피는 2026-12-07에 없앴다.
+            if (hand != null) hand.MarkUsed();
         }
 
         private void InteractInDuct(bool use)

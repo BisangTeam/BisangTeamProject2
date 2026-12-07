@@ -149,8 +149,57 @@ namespace Hyunwoo.ClaudeGame
                 heavyDoor.Failed += OnNearHeavyDoor;
                 heavyDoor.Opening += OnHeavyDoorOpening;
             }
+#if UNITY_EDITOR
+            if (PreviewOnStart != HorrorMoment.None)
+            {
+                StartCoroutine(PlayHorrorPreview(PreviewOnStart));
+                return;
+            }
+#endif
             StartCoroutine(Prologue());
         }
+
+#if UNITY_EDITOR
+        public enum HorrorMoment { None, Cctv, Grate, Elevator }
+        public HorrorMoment PreviewOnStart { private get; set; }
+
+        private IEnumerator PlayHorrorPreview(HorrorMoment moment)
+        {
+            // 기관의 Start가 기본 혈액량을 넣고, HUD와 07이 초기화된 다음 재생한다.
+            yield return null;
+            foreach (var socket in new[] { EyeSocket, EarSocket })
+            {
+                socket.Organ.BloodGauge = socket.Organ.Capacity;
+                socket.Organ.SetDrainPerSecond(0f);
+            }
+            hud.Suppressed = false;
+            hud.SetFade(0f);
+            LockPlayer(false);
+
+            if (moment == HorrorMoment.Cctv)
+            {
+                Transform monitor = hallMonitor.transform;
+                PlaceForPreview(monitor.position + monitor.up * 1.1f, monitor.position);
+                accessPad.OnSolved();
+                yield break;
+            }
+
+            CurrentStage = Stage.Hall;
+            GetComponent<UndergroundFlow>().PreviewEncounter(moment, interactor);
+        }
+
+        internal void PlaceForPreview(Vector2 at, Vector2 lookAt)
+        {
+            float angle = Vector2.SignedAngle(Vector2.up, lookAt - at);
+            playerBody.position = at;
+            playerBody.rotation = angle;
+            playerBody.transform.SetPositionAndRotation(new Vector3(at.x, at.y, playerBody.transform.position.z),
+                Quaternion.Euler(0f, 0f, angle));
+            playerBody.linearVelocity = Vector2.zero;
+            playerBody.angularVelocity = 0f;
+            Physics2D.SyncTransforms();
+        }
+#endif
 
         protected override void OnDestroy()
         {
@@ -340,11 +389,15 @@ namespace Hyunwoo.ClaudeGame
             yield return new WaitForSeconds(rip.crawlAfter);
 
             // 4. 해제음과 불빛에 무언가 반응한다. 환기구 속을 기어 오는 소리, 그리고 카메라가 뜯겨 나간다.
+            // CctvDread가 붙어 있으면 쾅 앞을 비우고, 화면이 끊긴 뒤의 연출을 이어 간다 (없으면 예전 그대로).
+            TryGetComponent(out CctvDread dread);
             if (ventPoint != null) rip.ventCrawl.PlayAt(ProcAudio.VentCrawl, ventPoint.position);
+            if (dread != null) dread.Hush();
             yield return new WaitForSeconds(rip.ripAfter);
             Vector2 cam = cameraPoint != null ? (Vector2)cameraPoint.position : panel;
             rip.slam.PlayAt(ProcAudio.Slam, cam);
             rip.roar.PlayAt(ProcAudio.Roar, cam);
+            if (dread != null) dread.Struck();
             for (int i = 0; i < 4; i++)
             {
                 ShowFeed(2 + i % 2);
@@ -361,6 +414,7 @@ namespace Hyunwoo.ClaudeGame
             }
             ShowFeed(6);
             // 5. 잠금은 풀린 채다. 화면이 끊긴 것만으로 알게 한다.
+            if (dread != null) yield return dread.Aftermath();
         }
 
         // 직원 전용 복도, 뜯긴 카메라 아래. 쓰러진 비품함과 깨진 등으로 보여 주고 글은 띄우지 않는다.
