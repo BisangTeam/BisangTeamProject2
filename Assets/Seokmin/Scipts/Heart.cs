@@ -14,8 +14,6 @@ public class Heart : MonoBehaviour
     private LineTest _dragged;
     private Mouse _heartPressMouse;
     private Vector2 _heartPressPoint;
-    private double _lastHeartClick = double.NegativeInfinity;
-    private const double DoubleClickSeconds = 0.3;
     private MedicalHover _heartHover;
     private MedicalHover _hovered;
     private readonly List<RaycastResult> _hits = new();
@@ -69,11 +67,7 @@ public class Heart : MonoBehaviour
         SetHover(organ != null ? organ.Hover : overHeart ? _heartHover : null);
         if (_heartPressMouse == null && mouse.leftButton.wasPressedThisFrame)
         {
-            if (OverItem(point))
-            {
-                _lastHeartClick = double.NegativeInfinity;
-                return;
-            }
+            if (OverItem(point)) return;
             if (organ == null && overHeart)
             {
                 _heartPressMouse = mouse;
@@ -81,7 +75,6 @@ public class Heart : MonoBehaviour
             }
             else
             {
-                _lastHeartClick = double.NegativeInfinity;
                 if (organ == null) return;
                 if (organ.HasVessel) organ.IsRelease();
                 else organ.ConnectToHeart(_camera);
@@ -96,7 +89,6 @@ public class Heart : MonoBehaviour
         float dragThreshold = Mathf.Max(1f, InputSystem.settings.tapRadius);
         if (_dragged == null && (point - _heartPressPoint).sqrMagnitude >= dragThreshold * dragThreshold)
         {
-            _lastHeartClick = double.NegativeInfinity;
             var manager = insManager.Instance;
             _dragged = manager.StartVessel(manager.GetBloodPoint(_camera, _pos), _heartPressMouse);
             if (_dragged == null)
@@ -116,16 +108,10 @@ public class Heart : MonoBehaviour
         }
         else if (overHeart && organ == null)
         {
-            double now = Time.unscaledTimeAsDouble;
-            if (now - _lastHeartClick <= DoubleClickSeconds)
-            {
-                foreach (var socket in organs)
-                    if (socket != null) socket.IsRelease();
-                _lastHeartClick = double.NegativeInfinity;
-            }
-            else _lastHeartClick = now;
+            // 심장을 한 번 누르면 이어 둔 혈관이 모두 빠진다 (예전에는 두 번 눌러야 했다).
+            foreach (var socket in organs)
+                if (socket != null) socket.IsRelease();
         }
-        else _lastHeartClick = double.NegativeInfinity;
     }
 
     private void SetHover(MedicalHover next)
@@ -144,7 +130,6 @@ public class Heart : MonoBehaviour
 
     private void CancelDrag()
     {
-        _lastHeartClick = double.NegativeInfinity;
         _heartPressMouse = null;
         if (_dragged != null) _dragged.Retract();
         _dragged = null;

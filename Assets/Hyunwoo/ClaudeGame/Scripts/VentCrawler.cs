@@ -54,7 +54,7 @@ namespace Hyunwoo.ClaudeGame
         [Tooltip("손의 피가 이만큼 이상이면 제 빠르기로 긴다. 적으면 그만큼 느려진다")]
         [SerializeField, Min(1f)] private float fullSpeedBlood = 30f;
         [Tooltip("손에 피가 하나도 없을 때의 빠르기 (제 빠르기에 곱한다)")]
-        [SerializeField, Range(0.05f, 1f)] private float emptySpeed = 0.22f;
+        [SerializeField, Range(0.05f, 1f)] private float emptySpeed = 0.12f;
         [Tooltip("처음 들어갔을 때 한 번 띄우는 말")]
         [SerializeField] private string bloodHint = "손에 혈액을 넣으면 빨라진다.";
 
