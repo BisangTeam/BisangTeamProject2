@@ -30,6 +30,21 @@ namespace Hyunwoo.UI
         private float _peakX = 0.5f;
         private float _proximity;
         private bool _hasHeartbeat;
+        private bool _flatline;
+        private float _flatHeight;
+
+        public void Flatline(float height)
+        {
+            _flatline = true;
+            _flatHeight = height;
+            SetVerticesDirty();
+        }
+
+        public void EndFlatline()
+        {
+            _flatline = false;
+            SetVerticesDirty();
+        }
 
 #if UNITY_EDITOR
         protected override void OnValidate()
@@ -65,6 +80,12 @@ namespace Hyunwoo.UI
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();
+            if (_flatline)
+            {
+                DrawTrail(mesh, 1f, 100f, peakHeightMultiplier * _flatHeight);
+                return;
+            }
+
             float length = trailLength * Mathf.Lerp(1f, closeTrailMultiplier, _proximity);
             float height = _hasHeartbeat ? peakHeightMultiplier * Mathf.Lerp(1f, closeHeightMultiplier, _proximity) : 0f;
             DrawTrail(mesh, _head, length, height);
