@@ -38427,10 +38427,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13d86deeb2e01464ca283e3c99563f14, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.RaycastWallDecoration2D
-  image: {fileID: 2800000, guid: 11147b0a1c6f5b749b07d7fa73094a59, type: 3}
-  width: 0.9425
-  height: 0.58
-  elevation: 0.28142864
+  image: {fileID: 2800000, guid: 102cf43eaff19db409d1c1b2a5b6a7f1, type: 3}
+  width: 0.85
+  height: 0.67
+  elevation: 0.236
   twoSided: 0
   swayAmplitude: 0
   swayCyclesPerSecond: 0.6
