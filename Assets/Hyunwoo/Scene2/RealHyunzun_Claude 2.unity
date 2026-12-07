@@ -1595,6 +1595,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -1731,6 +1736,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -2214,6 +2224,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -2586,6 +2601,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -3937,6 +3957,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -6191,6 +6216,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 1
   size: {x: 0.07, y: 0, z: 0.15}
   elevation: 0.825
@@ -6525,6 +6555,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -6745,6 +6780,81 @@ MonoBehaviour:
   twoSided: 0
   swayAmplitude: 0
   swayCyclesPerSecond: 0.6
+--- !u!1 &115458848
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 115458849}
+  - component: {fileID: 115458851}
+  - component: {fileID: 115458850}
+  m_Layer: 14
+  m_Name: Image
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &115458849
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 115458848}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 140301794}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -14.02961}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &115458850
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 115458848}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &115458851
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 115458848}
+  m_CullTransparentMesh: 1
 --- !u!1 &116007258
 GameObject:
   m_ObjectHideFlags: 0
@@ -7044,20 +7154,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.HumanBodySystem.EarModule
   maxGauge: 100
-  defaultBloodGague: 0
+  startingBlood: 0
   reduceGauge: 0.4
   updateTime: 0.1
   wantGaugeList:
   - needBloodGauge: 20
-    abillityValue: 0
+    abilityValue: 0
   - needBloodGauge: 40
-    abillityValue: 0
+    abilityValue: 0
   - needBloodGauge: 60
-    abillityValue: 0
+    abilityValue: 0
   - needBloodGauge: 80
-    abillityValue: 0
+    abilityValue: 0
   - needBloodGauge: 100
-    abillityValue: 0
+    abilityValue: 0
   gaugeUI: {fileID: 1163783276}
   loudPos: {fileID: 361896672}
 --- !u!114 &121303718
@@ -7192,6 +7302,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -7640,6 +7755,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -7747,6 +7867,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 120143191}
+  - {fileID: 115458849}
   m_Father: {fileID: 1830260256}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -8927,6 +9048,7 @@ MonoBehaviour:
   bumpStrength: 0.06
   bumpDuration: 0.2
   bumpDarkness: 0.2
+  minBumpSpeed: 2
 --- !u!1 &158412324
 GameObject:
   m_ObjectHideFlags: 0
@@ -10529,7 +10651,6 @@ MonoBehaviour:
   inventory: {fileID: 4210000003}
   canvasRect: {fileID: 1903432345}
   hoverScale: 1.1
-  liquid: {fileID: 4811200003}
 --- !u!114 &197767190
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11611,6 +11732,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -13182,6 +13308,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 1
   size: {x: 0.06, y: 0, z: 0.12}
   elevation: 0.825
@@ -16728,6 +16859,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -19042,17 +19178,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Seonho._01.Scripts.StereophonicSound.SoundNav
   <EarBlood>k__BackingField: 0
-  _audioCompo: {fileID: 0}
   _wallTilemap: {fileID: 547983802}
   _player: {fileID: 4000000009}
   _soundSource: {fileID: 361896671}
   _listener: {fileID: 4000000009}
   _padding: 15
-  _soundDis: 0
   _audioMinDistance: 1.5
   _audioMaxDistance: 12
   _cornerVolume: 0.02
-  _transitionTime: 0.7
   _emptyEarCutoff: 500
   _fullEarCutoff: 18000
   _emptyEarVolume: 0.2
@@ -20446,6 +20579,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -21149,6 +21287,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -23413,6 +23556,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -39167,6 +39315,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -40411,6 +40564,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -41319,6 +41477,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -54685,6 +54848,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 3
   size: {x: 0.68, y: 0.3, z: 0.16}
   elevation: 1.6
@@ -56497,6 +56665,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -57293,30 +57466,30 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.HumanBodySystem.BrainModule
   maxGauge: 100
-  defaultBloodGague: 0
+  startingBlood: 0
   reduceGauge: 0.4
   updateTime: 0.1
   wantGaugeList:
   - needBloodGauge: 0
-    abillityValue: 0
+    abilityValue: 0
   - needBloodGauge: 15
-    abillityValue: 0.6
+    abilityValue: 0.6
   - needBloodGauge: 30
-    abillityValue: 0.9
+    abilityValue: 0.9
   - needBloodGauge: 40
-    abillityValue: 1.2
+    abilityValue: 1.2
   - needBloodGauge: 50
-    abillityValue: 1.5
+    abilityValue: 1.5
   - needBloodGauge: 60
-    abillityValue: 1.8
+    abilityValue: 1.8
   - needBloodGauge: 70
-    abillityValue: 2.1
+    abilityValue: 2.1
   - needBloodGauge: 80
-    abillityValue: 2.4
+    abilityValue: 2.4
   - needBloodGauge: 90
-    abillityValue: 2.7
+    abilityValue: 2.7
   - needBloodGauge: 100
-    abillityValue: 3
+    abilityValue: 3
   gaugeUI: {fileID: 1757432375}
   miniMap: {fileID: 1587534037}
   miniMapDisplay: {fileID: 2081912239}
@@ -59356,6 +59529,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -60475,6 +60653,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -63804,6 +63987,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -64118,6 +64306,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -64524,6 +64717,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -65995,6 +66193,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -67368,6 +67571,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -68445,6 +68653,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -68693,6 +68906,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -68968,6 +69186,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -69217,32 +69440,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.HumanBodySystem.EyeModule
   maxGauge: 100
-  defaultBloodGague: 0
+  startingBlood: 0
   reduceGauge: 0.4
   updateTime: 0.1
   wantGaugeList:
   - needBloodGauge: 0
-    abillityValue: 3
+    abilityValue: 3
   - needBloodGauge: 10
-    abillityValue: 2.8
+    abilityValue: 2.8
   - needBloodGauge: 20
-    abillityValue: 2.6
+    abilityValue: 2.6
   - needBloodGauge: 30
-    abillityValue: 2.4
+    abilityValue: 2.4
   - needBloodGauge: 40
-    abillityValue: 2.2
+    abilityValue: 2.2
   - needBloodGauge: 50
-    abillityValue: 2
+    abilityValue: 2
   - needBloodGauge: 60
-    abillityValue: 1.8
+    abilityValue: 1.8
   - needBloodGauge: 70
-    abillityValue: 1.6
+    abilityValue: 1.6
   - needBloodGauge: 80
-    abillityValue: 1.4
+    abilityValue: 1.4
   - needBloodGauge: 90
-    abillityValue: 1.2
+    abilityValue: 1.2
   - needBloodGauge: 100
-    abillityValue: 1
+    abilityValue: 1
   gaugeUI: {fileID: 280915790}
   raycastRenderer: {fileID: 4000000017}
   smoothBloodVision: 0
@@ -71788,6 +72011,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -72118,6 +72346,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -74608,6 +74841,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -79280,6 +79518,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -80639,14 +80882,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.HumanBodySystem.HandModule
   maxGauge: 100
-  defaultBloodGague: 0
+  startingBlood: 0
   reduceGauge: 0.4
   updateTime: 0.1
   wantGaugeList:
   - needBloodGauge: 0
-    abillityValue: 0
+    abilityValue: 0
   - needBloodGauge: 20
-    abillityValue: 1
+    abilityValue: 1
   gaugeUI: {fileID: 1287336105}
   bloodPerMark: 5
 --- !u!1 &1144169678
@@ -80711,6 +80954,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -81323,6 +81571,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -82840,6 +83093,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -83276,6 +83534,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -84651,6 +84914,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -84954,6 +85222,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -85195,6 +85468,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -88756,6 +89034,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -89325,6 +89608,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -90351,6 +90639,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -91922,6 +92215,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -92170,6 +92468,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -93448,6 +93751,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -94804,6 +95112,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -94918,6 +95231,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -96305,6 +96623,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -96498,6 +96821,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -96618,6 +96946,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -97273,6 +97606,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -98937,10 +99275,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f7f4a612aee058f4b90c8a3af36afd64, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::insManager
-  <InstCount>k__BackingField: 5
+  maxConnections: 5
   _linePrefab: {fileID: 5633444223046486360, guid: f6f5569dd813b9d41aba8927d9e03a12, type: 3}
-  <_Heart>k__BackingField: {fileID: 1385264450}
-  <BloodSprite>k__BackingField: {fileID: -7843899350863918363, guid: 8ad4e6c1f3af1654b90e100958b23ab7, type: 3}
+  heart: {fileID: 1385264450}
   _bloodCav: {fileID: 1682255686}
   _bloodCamera: {fileID: 151498767}
 --- !u!1 &1503802948
@@ -101190,6 +101527,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -103649,6 +103991,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -103732,6 +104079,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -104716,6 +105068,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -105694,6 +106051,129 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1531088399}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1616617785
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1616617788}
+  - component: {fileID: 1616617787}
+  - component: {fileID: 1616617786}
+  - component: {fileID: 1616617790}
+  - component: {fileID: 1616617789}
+  m_Layer: 0
+  m_Name: GameObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!328 &1616617786
+VideoPlayer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1616617785}
+  m_Enabled: 1
+  m_VideoClip: {fileID: 32900000, guid: b8b454af50b11fd49b9e9fc428729f82, type: 3}
+  m_TargetCameraAlpha: 1
+  m_TargetCamera3DLayout: 0
+  m_TargetCamera: {fileID: 0}
+  m_TargetTexture: {fileID: 8400000, guid: cc1e2aa23495a504bab6fdddcf52a353, type: 2}
+  m_TimeReference: 0
+  m_TargetMaterialRenderer: {fileID: 0}
+  m_TargetMaterialProperty: <noninit>
+  m_RenderMode: 2
+  m_AspectRatio: 2
+  m_DataSource: 0
+  m_TimeUpdateMode: 2
+  m_PlaybackSpeed: 1
+  m_AudioOutputMode: 2
+  m_TargetAudioSources:
+  - {fileID: 0}
+  m_DirectAudioVolumes:
+  - 1
+  m_Url: 
+  m_EnabledAudioTracks: 01
+  m_DirectAudioMutes: 00
+  m_ControlledAudioTrackCount: 1
+  m_PlayOnAwake: 1
+  m_SkipOnDrop: 1
+  m_Looping: 0
+  m_WaitForFirstFrame: 1
+  m_FrameReadyEventEnabled: 0
+  m_VideoShaders: []
+--- !u!114 &1616617787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1616617785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a3f5b8fa21191348bed49402a9971b0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VideoController
+  videoPlayer: {fileID: 1616617786}
+--- !u!224 &1616617788
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1616617785}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 13.5, y: 11.3}
+  m_SizeDelta: {x: 256, y: 256}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1616617789
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1616617785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Texture: {fileID: 8400000, guid: cc1e2aa23495a504bab6fdddcf52a353, type: 2}
+  m_UVRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+--- !u!222 &1616617790
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1616617785}
+  m_CullTransparentMesh: 1
 --- !u!1 &1618370757
 GameObject:
   m_ObjectHideFlags: 0
@@ -105921,6 +106401,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -107367,6 +107852,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -109052,6 +109542,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -109524,6 +110019,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -113167,6 +113667,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -113848,6 +114353,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -116798,6 +117308,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -118184,6 +118699,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -119244,6 +119764,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -123060,32 +123585,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.HumanBodySystem.LegModule
   maxGauge: 100
-  defaultBloodGague: 0
+  startingBlood: 0
   reduceGauge: 0.4
   updateTime: 0.1
   wantGaugeList:
   - needBloodGauge: 0
-    abillityValue: 1
+    abilityValue: 1
   - needBloodGauge: 10
-    abillityValue: 1.2
+    abilityValue: 1.2
   - needBloodGauge: 20
-    abillityValue: 1.4
+    abilityValue: 1.4
   - needBloodGauge: 30
-    abillityValue: 1.6
+    abilityValue: 1.6
   - needBloodGauge: 40
-    abillityValue: 1.8
+    abilityValue: 1.8
   - needBloodGauge: 50
-    abillityValue: 2
+    abilityValue: 2
   - needBloodGauge: 60
-    abillityValue: 2.2
+    abilityValue: 2.2
   - needBloodGauge: 70
-    abillityValue: 2.4
+    abilityValue: 2.4
   - needBloodGauge: 80
-    abillityValue: 2.6
+    abilityValue: 2.6
   - needBloodGauge: 90
-    abillityValue: 2.8
+    abilityValue: 2.8
   - needBloodGauge: 100
-    abillityValue: 3
+    abilityValue: 3
   gaugeUI: {fileID: 1933349047}
   playerMove: {fileID: 4000000010}
   sprintSpeedMultiplier: 1.7
@@ -123451,6 +123976,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -124413,6 +124943,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -125765,6 +126300,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -126625,6 +127165,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -128437,6 +128982,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -129313,6 +129863,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -132332,6 +132887,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5678142f1d63c4044b9823399d602e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.LowPolyProp
+  points: []
+  normals: []
+  uv: []
+  tint: []
+  triangles: 
   kind: 0
   size: {x: 1.2, y: 0.3, z: 0.07}
   elevation: 2.03
@@ -142239,7 +142799,6 @@ MonoBehaviour:
   shadowEndDistance: 12
   sideWallBrightness: 0.8
   peekSlitWidth: 0.08
-  mirrorDownscale: 2
   ambientBrightness: 0.5
   lowBloodPulse: {fileID: 4210000001}
 --- !u!4 &4000000018
@@ -142648,13 +143207,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d079ee61f1954c7a20bdfa8fa3d3b25, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Raycasting2D.Scripts.LowBloodPulse
-  bloodSource: {fileID: 0}
-  heartbeat: {fileID: 1385264451}
-  threshold: 0.3
-  maximumHeight: 0.026
-  pulseDuration: 0.26
-  preview: 0
-  previewBlood: 0.6
 --- !u!114 &4210000002
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -143151,12 +143703,17 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  deepColor: {r: 0.22352941, g: 0.03137255, b: 0.09803922, a: 1}
-  litColor: {r: 0.7254902, g: 0.15294118, b: 0.20392157, a: 1}
-  rimColor: {r: 0.9098039, g: 0.41960785, b: 0.36862746, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 0b04fc0dbcb504743bac930f150dbec5, type: 3}
+  m_Type: 3
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 1
+  m_FillAmount: 0.79
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
   fillLevel: 0.79
-  sloshHeight: 0.19
-  damping: 9
 --- !u!1 &4811200004
 GameObject:
   m_ObjectHideFlags: 0
@@ -143218,7 +143775,6 @@ MonoBehaviour:
   tremorFrequency: 9
   pulseTwitch: 0.72
   emptyDroop: 1.2
-  emptySway: 1.2
 --- !u!114 &4811300002
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -143247,10 +143803,6 @@ MonoBehaviour:
   followDistance: 4
   upFollowDistance: 1
   socketShift: 0.2
-  saccadeAngle: 1
-  saccadeInterval: {x: 0.6, y: 2.4}
-  fillIntervalScale: 0.3
-  microTremor: 0.2
   pulseSwell: 0.025
   emptyDroop: 0.5
 --- !u!114 &4811300003
@@ -143275,10 +143827,8 @@ MonoBehaviour:
   pulseSwell: 0.027
   breath: 0.0072
   breathPeriod: 4.2
-  emptyBreathPeriod: 1.8
   fillBuzz: 0.0108
   emptyShrink: 0.025
-  emptyWobble: 0.009
 --- !u!114 &4811300004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -143301,10 +143851,7 @@ MonoBehaviour:
   idleSway: 0.72
   pulseTwitch: 1.08
   fillTwitch: 2.16
-  twitchInterval: {x: 0.35, y: 1.1}
   emptyDroop: 1
-  emptyTwitch: 1.08
-  emptyTwitchInterval: {x: 1.2, y: 3.5}
 --- !u!114 &4811300005
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -143342,3 +143889,4 @@ SceneRoots:
   - {fileID: 1772490870}
   - {fileID: 950411067}
   - {fileID: 953901738}
+  - {fileID: 1616617788}
