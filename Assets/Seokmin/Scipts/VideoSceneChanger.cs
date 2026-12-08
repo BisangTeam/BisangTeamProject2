@@ -22,4 +22,4 @@ public class VideoSceneChanger : MonoBehaviour
     {
         videoPlayer.loopPointReached -= ChangeScene;
     }
-}
+}   
