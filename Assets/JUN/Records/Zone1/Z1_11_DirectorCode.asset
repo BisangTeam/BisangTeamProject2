@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e2825fdea20a5640bfc7e5314738511, type: 3}
   m_Name: Z1_11_DirectorCode
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.ClaudeGame.RecordLinkSO
-  <Theme>k__BackingField: "\uC6D0\uC7A5\uC2E4 \uAE30\uB85D (JUN\uC774 \uC4F8 \uC790\uB9AC)"
-  <Writing>k__BackingField: "(JUN\uC774 \uAE00\uC744 \uC4F8 \uC790\uB9AC)\n\n\uD658\uC790
-    \uC774\uC1A1 \uD1B5\uB85C \uBB38 \uBC88\uD638: 7193"
+  <Theme>k__BackingField: "\uCD9C\uC785 \uC778\uC99D\uBC88\uD638 \uBCC0\uACBD \uD655\uC778\uC11C"
+  <Writing>k__BackingField: "\uD2B9\uBCC4\uBCD1\uC2E4 \uCD9C\uC785\uBB38\uC758 \uC778\uC99D\uBC88\uD638\uB97C
+    7193\uB85C \uBCC0\uACBD\uD558\uC600\uC74C.\n\uBCC0\uACBD \uD6C4 \uC6D0\uC7A5\uC774
+    \uC9C1\uC811 \uBB38\uC774 \uC5F4\uB9AC\uB294 \uAC83\uC744 \uD655\uC778\uD568.\n\uBCD1\uB3D9
+    \uADFC\uBB34\uC77C\uC9C0\uC5D0\uB294 \uBC88\uD638\uB97C \uAE30\uC7AC\uD558\uC9C0
+    \uB9D0 \uAC83."
   <Paper>k__BackingField: {fileID: 0}
   <Image>k__BackingField: []
   links: []

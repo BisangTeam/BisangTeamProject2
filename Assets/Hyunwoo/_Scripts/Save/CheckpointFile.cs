@@ -27,22 +27,27 @@ namespace Hyunwoo._Scripts.Save
         private static CheckpointData ReadOne(string path)
         {
             if (!File.Exists(path)) return null;
+            
             try
             {
-                var data = JsonUtility.FromJson<CheckpointData>(File.ReadAllText(path));
+                CheckpointData data = JsonUtility.FromJson<CheckpointData>(File.ReadAllText(path));
+                
                 if (data != null && data.version == 1 && !string.IsNullOrEmpty(data.scenePath) &&
                     !string.IsNullOrEmpty(data.pointId) && data.levels != null && data.FindLevel(data.scenePath) != null)
                 {
                     data.levels.RemoveAll(level => level == null);
+
                     data.organs ??= new();
+                    
                     foreach (var level in data.levels) level.devices ??= new();
+                    
                     return data;
                 }
-                Debug.LogWarning($"Unrecognized checkpoint: {path}");
+                Debug.LogWarning($"체크 포인트가 설정이 안됐어 : {path}");
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException)
             {
-                Debug.LogWarning($"Could not read checkpoint: {e.Message}");
+                Debug.LogWarning($"체크 포인트를 읽어오기 실패: {e.Message}");
             }
             return null;
         }
