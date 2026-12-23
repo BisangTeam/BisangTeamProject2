@@ -677,5 +677,4 @@ Shader "Retro Shaders Pro/Retro Lit"
 		}
     }
 
-	CustomEditor "RetroShadersPro.URP.Editor.RetroLitShaderGUI"
 }

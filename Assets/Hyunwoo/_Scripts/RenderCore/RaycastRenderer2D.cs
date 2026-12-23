@@ -20,17 +20,14 @@ namespace Hyunwoo._Scripts.RenderCore
 
     public class RaycastRenderer2D : MonoBehaviour
     {
-        [Header("Components")]
         [SerializeField] private Transform player;
         [SerializeField] private RawImage rawImage;
         [SerializeField] private LayerMask wallMask;
 
-        [Header("WallTextures")]
         [SerializeField] private Tilemap wallTilemap;
         [SerializeField] private Texture2D defaultWallTexture;
         [SerializeField] private WallTexture[] wallTextures;
 
-        [Header("Floor")]
         [SerializeField] private Texture2D floorTexture;
         [SerializeField] private Texture2D ceilingTexture;
         [SerializeField, Min(0.01f)] private float surfaceTileSize = 1f;
@@ -39,12 +36,10 @@ namespace Hyunwoo._Scripts.RenderCore
         [SerializeField] private WallTexture[] floorTextures;
         [SerializeField] private WallTexture[] skyTextures;
 
-        [Header("Settings")]
         [SerializeField, Range(10f, 150f)] private float fieldOfView = 80f;
         [SerializeField, Min(0.01f)] private float wallHeight = 1f;
         [SerializeField, Min(0.1f)] private float maxDistance = 30f;
 
-        [Header("DistanceDarkness")]
         [field:SerializeField, Min(0f)] public float ShadowStrength { get; set; } = 1f;
         public float EyeVisibility { get; set; } = 1f;
         [SerializeField, Min(0f)] private float shadowStartDistance = 2f;
@@ -63,7 +58,6 @@ namespace Hyunwoo._Scripts.RenderCore
             _peekingDoor = door;
         }
 
-        [Header("Corridor Lighting")]
         [SerializeField, Range(0f, 1f)] private float ambientBrightness = 1f;
         public float AmbientBrightness { get => ambientBrightness; set => ambientBrightness = Mathf.Clamp01(value); }
         [SerializeField] private LowBloodPulse lowBloodPulse;

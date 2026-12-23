@@ -366,5 +366,4 @@ Shader "Retro Shaders Pro/CRT (Mesh)"
         }
     }
 
-    CustomEditor "RetroShadersPro.URP.Editor.CRTMeshShaderGUI"
 }

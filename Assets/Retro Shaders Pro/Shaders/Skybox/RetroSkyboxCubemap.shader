@@ -253,5 +253,4 @@ Shader "Retro Shaders Pro/Skybox/Retro Skybox"
         }
     }
 
-	CustomEditor "RetroShadersPro.URP.Editor.RetroSkyboxShaderGUI"
 }
